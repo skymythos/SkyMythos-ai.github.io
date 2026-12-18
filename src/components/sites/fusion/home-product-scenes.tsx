@@ -1,0 +1,191 @@
+"use client";
+
+import Image from "next/image";
+import { X, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n";
+import type { FlagshipSlug } from "./products-data";
+import { GatewayPreview, gatewayCalls, gatewayTotal } from "./gateway-preview";
+import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
+import styles from "./home-product-scenes.module.css";
+
+type SceneProps = {
+  locale: Locale;
+  product: FlagshipSlug;
+  phase: number;
+  paused: boolean;
+  onHover: (hovered: boolean) => void;
+  onDetails: () => void;
+  detailsOpen: boolean;
+  onClose: () => void;
+};
+
+type Text = (zh: string, en: string) => string;
+
+function productImage(locale: Locale, kind: Exclude<FlagshipSlug, "solir">) {
+  return kind === "harness"
+    ? `/sites/fusion/whitepaper/${locale}/skybot-project-workspace.png`
+    : `/sites/fusion/lyra-whitepaper/${locale}/lyra-orchestration-detail.png`;
+}
+
+function CompactWorkspace({ phase, text }: { phase: number; text: Text }) {
+  return (
+    <span className={styles.compact}>
+      <strong className={styles.appTitle}>SkyBot <span>{text("项目工作区", "Workspace")}</span></strong>
+      <span className={styles.request}>
+        {text("参照《私有化安全与交付规范》，整理上线检查清单，附上原文出处。", "Draft a go-live checklist from our rollout policy and cite the source for each check.")}
+      </span>
+      <span data-visible={phase >= 1}>
+        <strong>{text("私有化交付检查清单", "Rollout checklist")}</strong>
+        <span>{text("核对网络出站策略", "Check network policies")} <b>§ 3.2</b></span>
+        <span>{text("验证沙箱凭据隔离", "Verify secret isolation")} <b>§ 4.1</b></span>
+      </span>
+      <span className={styles.result} data-visible={phase >= 2}>rollout-checklist.md <b>{text("待确认", "Pending")}</b></span>
+    </span>
+  );
+}
+
+type ScreenshotProps = { locale: Locale; text: Text } & (
+  | { kind: "harness" | "ai-gateway" }
+  | { kind: "solir"; view: SolirView; alt: string }
+);
+
+function Screenshot(props: ScreenshotProps) {
+  const { locale, kind, text } = props;
+  const [zoomed, setZoomed] = useState(false);
+  const solir = kind === "solir";
+  const alt = solir
+    ? props.alt
+    : kind === "harness"
+      ? text("白皮书中的 SkyBot 项目工作区界面", "SkyBot project workspace from the whitepaper")
+      : text("白皮书中的 Lyra 编排执行详情界面", "Lyra orchestration execution details from the whitepaper");
+
+  return (
+    <figure className={styles.figure}>
+      <div className={styles.imageToolbar}>
+        <figcaption>{solir ? text("Orbit · 示例数据", "Orbit · Sample data") : text("白皮书原图", "Whitepaper screenshot")}</figcaption>
+        <button type="button" onClick={() => setZoomed((value) => !value)} aria-pressed={zoomed}>
+          {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
+          {zoomed ? text("适应窗口", "Fit to window") : text("放大查看", "Zoom in")}
+        </button>
+      </div>
+      <div className={styles.imageViewport} data-zoomed={zoomed} tabIndex={0} aria-label={text("可滚动的界面原图", "Scrollable screenshot")}>
+        {solir ? (
+          <SolirFrame locale={locale} view={props.view} alt={alt} />
+        ) : (
+          <Image src={productImage(locale, kind)} width={2880} height={1800} unoptimized alt={alt} />
+        )}
+      </div>
+      {zoomed && <p className={styles.imageHint}>{text("滚动查看放大后的界面。", "Scroll to explore the enlarged image.")}</p>}
+    </figure>
+  );
+}
+
+function GatewayDetails({ locale, text }: { locale: Locale; text: Text }) {
+  return (
+    <div className={styles.detailBody}>
+      <div className={styles.detailIntro}>
+        <div><h3>lyra/code-review-pro</h3><p>{text("rev #14 · 3 个候选模型，1 个合成模型", "rev #14 · 3 candidate models, 1 synthesis model")}</p></div>
+        <span>{text("示例数据", "Example data")}</span>
+      </div>
+      <div className={styles.tableWrap}>
+        <table className={styles.traceTable}>
+          <thead><tr><th>{text("模型", "Model")}</th><th>{text("耗时", "Latency")}</th><th>{text("费用 (USD)", "Cost (USD)")}</th></tr></thead>
+          <tbody>{gatewayCalls.map(({ model, duration, cost }) => (
+              <tr key={model}><td>{model}</td><td>{duration.toLocaleString("en-US")} ms</td><td>{cost.toFixed(6)}</td></tr>
+            ))}</tbody>
+          <tfoot><tr><th>{text("调用费用合计", "Total cost")}</th><td /><td>{gatewayTotal}</td></tr></tfoot>
+        </table>
+      </div>
+      <Screenshot locale={locale} kind="ai-gateway" text={text} />
+    </div>
+  );
+}
+
+function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; text: Text }) {
+  const [view, setView] = useState<SolirView>(solirViews[phase]);
+  const labels = {
+    project: text("项目工作区", "Project"),
+    session: text("主会话", "Chat"),
+    tasks: text("任务总览", "Tasks"),
+  };
+  const descriptions = {
+    project: text("Orbit 本地项目的分支会话、快捷操作和助手选择", "Local Orbit project with branch sessions, quick actions and assistant selection"),
+    session: text("Claude Code 在主会话中汇总待批准的分支推送与待验收的文档", "Claude Code summarizing a pending branch push and documentation review"),
+    tasks: text("Orbit 任务看板，显示待审批、运行中、待验收和已完成的任务", "Orbit tasks grouped by needs action, running, ready to review and completed"),
+  };
+  return (
+    <div className={styles.detailBody}>
+      <div className={styles.views} role="group" aria-label={text("选择 Solir 界面", "Choose a Solir view")}>
+        {solirViews.map(item => (
+          <button key={item} type="button" aria-pressed={item === view} onClick={() => setView(item)}>
+            {labels[item]}
+          </button>
+        ))}
+      </div>
+      <Screenshot key={view} locale={locale} kind="solir" view={view} text={text} alt={descriptions[view]} />
+    </div>
+  );
+}
+
+export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose }: SceneProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const text: Text = (zh, en) => locale === "zh" ? zh : en;
+  const title = product === "harness"
+    ? text("SkyBot · 项目工作区", "SkyBot · Project workspace")
+    : product === "ai-gateway"
+      ? text("Lyra · 执行明细", "Lyra · Execution details")
+      : text("Solir · 本地工作区", "Solir · Local workspace");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !detailsOpen) return;
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (previousFocus.current?.isConnected) previousFocus.current.focus({ preventScroll: true });
+    };
+  }, [detailsOpen]);
+
+  return (
+    <div className={styles.root} data-phase={phase} data-paused={paused} data-screen={product}>
+      <button
+        type="button"
+        className={styles.screen}
+        onClick={onDetails}
+        onMouseMove={() => onHover(true)}
+        onMouseLeave={() => onHover(false)}
+        aria-haspopup="dialog"
+        aria-label={product === "harness" ? text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace") : product === "ai-gateway" ? text("放大查看 Lyra 执行记录", "Enlarge Lyra trace") : text("放大查看 Solir 工作区", "Enlarge Solir workspace")}
+      >
+        <span key={product} className={styles.display} aria-hidden="true">
+          {product === "solir" ? (
+            <SolirPreview phase={phase} locale={locale} />
+          ) : product === "ai-gateway" ? (
+            <GatewayPreview phase={phase} locale={locale} />
+          ) : (
+            <>
+              <span className={styles.workspace} data-view="workspace" />
+              <span className={styles.composer} />
+              <CompactWorkspace phase={phase} text={text} />
+            </>
+          )}
+        </span>
+      </button>
+      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+        {detailsOpen && <>
+          <div className={styles.dialogHeader}>
+            <h2 id={titleId}>{title}</h2>
+            <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
+          </div>
+          {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
+          {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} />}
+          {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
+        </>}
+      </dialog>
+    </div>
+  );
+}

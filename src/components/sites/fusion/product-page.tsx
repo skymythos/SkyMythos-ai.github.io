@@ -1,20 +1,31 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Maximize2 } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getCapabilities } from "./content";
 import { SiteShell } from "./site-shell";
 import styles from "./site.module.css";
+
+const featureScreens: Record<string, string> = {
+  skybot: "skybot-project-workspace",
+  employees: "employees-skill-upgrade",
+  flows: "tasks-execution-dag",
+  automations: "autopilot-mcp-approval",
+  knowledge: "knowledge-lightrag-citation",
+  environments: "vault-inbox-governance",
+};
 
 export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: Locale }) {
   const capabilities = getCapabilities(locale);
   const capability = capabilities.find((item) => item.slug === slug);
   if (!capability) notFound();
   const zh = locale === "zh";
+  const screen = `/sites/fusion/whitepaper/${locale}/${featureScreens[slug]}.png`;
   return (
     <SiteShell>
       <main id="main-content" className={`${styles.container} ${styles.article}`}>
-        <div className={styles.articleHeader}>
+        <header className={styles.featureHeader}>
           <nav className={styles.breadcrumbs} aria-label={zh ? "面包屑" : "Breadcrumb"}>
             <Link href={localizeHref("/", locale)}>{zh ? "首页" : "Home"}</Link>
             <ChevronRight size={13} />
@@ -22,20 +33,45 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
             <ChevronRight size={13} />
             <span>{capability.name}</span>
           </nav>
-          <h1>{capability.title}</h1>
-          <p className={styles.articleLead}>{capability.description}</p>
-          <div className={styles.articleActions}>
-            <Link className={styles.primaryLink} href={localizeHref("/poc", locale)}>
-              {zh ? "申请 POC" : "Request a POC"} <ArrowRight size={16} />
-            </Link>
-            <Link
-              className={styles.secondaryLink}
-              href={localizeHref(capability.docLinks?.[0]?.href ?? "/docs", locale)}
-            >
-              {zh ? "阅读文档" : "Read the docs"}
-            </Link>
+          <div className={styles.featureHero}>
+            <div>
+              <h1>{capability.title}</h1>
+              <p className={styles.articleLead}>{capability.description}</p>
+              <div className={styles.articleActions}>
+                <Link className={styles.primaryLink} href={localizeHref("/poc", locale)}>
+                  {zh ? "预约演示" : "Book a demo"} <ArrowRight size={16} />
+                </Link>
+                <Link
+                  className={styles.secondaryLink}
+                  href={localizeHref(capability.docLinks?.[0]?.href ?? "/docs", locale)}
+                >
+                  {zh ? "阅读文档" : "Read the docs"}
+                </Link>
+              </div>
+            </div>
+            <a className={styles.featureScreen} href={screen} target="_blank" rel="noopener noreferrer">
+              <Image
+                unoptimized
+                src={screen}
+                width={2880}
+                height={1800}
+                className={slug === "skybot" ? styles.screenLight : undefined}
+                alt={zh ? capability.name + " 界面" : capability.name + " interface"}
+              />
+              {slug === "skybot" && (
+                <Image
+                  unoptimized
+                  src={`/sites/fusion/home/harness/${locale}-dark.webp`}
+                  width={2880}
+                  height={1800}
+                  className={styles.screenDark}
+                  alt={zh ? "SkyBot 项目工作区" : "SkyBot project workspace"}
+                />
+              )}
+              <span>{zh ? "查看完整界面" : "View full screenshot"} <Maximize2 size={14} aria-hidden="true" /></span>
+            </a>
           </div>
-        </div>
+        </header>
         <div className={styles.articleContent}>
           <nav className={styles.articleNav} aria-label={zh ? "产品能力" : "Product capabilities"}>
             <p>{zh ? "产品能力" : "Product capabilities"}</p>

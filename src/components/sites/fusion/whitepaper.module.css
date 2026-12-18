@@ -20,102 +20,87 @@
     "Noto Sans SC",
     "Segoe UI",
     sans-serif;
-  padding: 28px 16px 64px;
+  padding: 88px 16px 64px;
 }
 
 :global(html[data-theme="dark"]) .publicationRoot {
   --wp-desk: #24272c;
 }
 
-:global(html[data-theme="dark"]) .floatingUtility {
-  background: rgba(36, 36, 36, 0.92);
-  border-color: var(--f-line);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-}
-
-:global(html[data-theme="dark"]) .utilLink {
-  color: var(--f-text);
-}
-
-:global(html[data-theme="dark"]) .utilLink:hover {
-  background: var(--f-raised);
-  color: var(--f-text);
-}
-
-:global(html[data-theme="dark"]) .utilSep {
-  background: var(--f-line);
-}
-
-/* Whisper-quiet floating top-right utility bar (hidden on print) */
 .floatingUtility {
   position: fixed;
-  top: 14px;
-  right: 18px;
+  inset: 0 0 auto;
   z-index: 50;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px max(20px, (100% - 1280px) / 2);
+  border-bottom: 1px solid var(--f-line);
+  background: var(--f-header);
+  color: var(--f-text);
   backdrop-filter: blur(12px);
-  border: 1px solid #d5dbe3;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 
 .utilLink,
-.utilBtn {
-  appearance: none;
+.utilPrintBtn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 0;
-  background: transparent;
-  color: #334155;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 550;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, color 140ms ease;
 }
 
-.utilLink:hover,
-.utilBtn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+.utilLink {
+  margin-right: auto;
+  color: var(--f-text);
+  text-decoration: none;
+}
+
+.utilLink:hover {
+  color: var(--f-accent);
 }
 
 .utilPrintBtn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: 999px;
+  justify-content: center;
+  min-width: 36px;
+  padding-inline: 14px;
   border: 0;
-  background: var(--wp-accent);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 140ms ease;
+  background: var(--f-action);
+  color: white;
 }
 
 .utilPrintBtn:hover {
-  background: var(--wp-accent-deep);
+  background: var(--f-action-hover);
 }
 
 .utilSep {
   width: 1px;
-  height: 14px;
-  background: #e2e8f0;
+  height: 16px;
+  background: var(--f-line);
 }
 
-/* Continuous vertical A4 sheet stream */
+@media (max-width: 540px) {
+  .floatingUtility {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .utilLink {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .utilPrintBtn {
+    padding: 0;
+  }
+  .utilPrintBtn span,
+  .utilSep {
+    display: none;
+  }
+}
+
 .paperStream {
   display: flex;
   flex-direction: column;
@@ -1087,14 +1072,7 @@
 /* Mobile Responsive (< 860px) */
 @media (max-width: 860px) {
   .publicationRoot {
-    padding: 58px 10px 40px;
-  }
-
-  .floatingUtility {
-    top: 10px;
-    right: 10px;
-    left: 10px;
-    justify-content: space-between;
+    padding: 72px 10px 40px;
   }
 
   .sheet {

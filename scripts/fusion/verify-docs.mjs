@@ -59,7 +59,7 @@ try {
   await page.goto(`${baseURL}/docs/troubleshooting`, { waitUntil: "networkidle" });
   if ((await page.locator("html").getAttribute("data-theme")) !== "dark") {
     await page
-      .getByRole("button", { name: "切换明暗主题", exact: true })
+      .getByRole("button", { name: "切换到深色主题", exact: true })
       .click();
   }
   await page.waitForFunction(
@@ -90,7 +90,7 @@ try {
   await shot("deployment-dark");
   await page.reload({ waitUntil: "networkidle" });
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-  await page.getByRole("button", { name: "切换明暗主题", exact: true }).click();
+  await page.getByRole("button", { name: "切换到浅色主题", exact: true }).click();
   await page.waitForFunction(
     () => document.documentElement.dataset.theme === "light",
   );

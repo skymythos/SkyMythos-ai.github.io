@@ -249,19 +249,19 @@ export function LyraWhitepaperPage({ locale = "en" }: { locale?: Locale }) {
         aria-label={t("Lyra Gateway whitepaper actions", "Lyra Gateway 白皮书操作栏")}
       >
         <Link href={href("/ai-gateway")} className={styles.utilLink}>
-          <ArrowLeft size={13} aria-hidden="true" />
+          <ArrowLeft size={16} aria-hidden="true" />
           <span>Lyra Gateway</span>
         </Link>
-        <span className={styles.utilSep} aria-hidden="true" />
         <ThemeToggle compact />
         <LanguageSwitch compact />
         <span className={styles.utilSep} aria-hidden="true" />
         <button
           type="button"
           className={styles.utilPrintBtn}
+          aria-label={t("Print / Export PDF", "打印 / 导出 PDF")}
           onClick={() => window.print()}
         >
-          <Printer size={13} aria-hidden="true" />
+          <Printer size={16} aria-hidden="true" />
           <span>{t("Print / Export PDF", "打印 / 导出 PDF")}</span>
         </button>
       </nav>

@@ -48,7 +48,7 @@ export type FlagshipProduct = {
   docsRoute: string;
   githubUrl?: string;
   maasUrl?: string;
-  primaryCta: ProductLink;
+  primaryCta: ProductLink | "download-solir";
   secondaryCta: ProductLink;
   tertiaryCta?: ProductLink;
   featuresTitle: string;
@@ -80,9 +80,9 @@ const enProducts: FlagshipProduct[] = [
     editionBadge: "Open Source · Apache-2.0",
     licenseLabel: "Apache-2.0",
     shortTagline: "Open-source multi-Agent CLI workbench across desktop, mobile, and Web",
-    heroTitle: "One local workbench for all your Agent CLIs.",
+    heroTitle: "Your Agent CLIs,\none workspace",
     heroDescription:
-      "Solir brings Claude Code, OpenAI Codex, Gemini CLI, and Grok into a single local-first workspace. Each run keeps its own isolated config without touching your home directories, while desktop and mobile apps sync directly over encrypted P2P.",
+      "Use Claude Code, Codex, Gemini CLI, and Grok together with isolated run configurations and encrypted device sync.",
     portfolioSummary:
       "Open-source multi-Agent CLI workbench uniting Claude Code, Codex, Gemini CLI, and Grok across desktop, mobile, and Web.",
     highlights: [
@@ -92,18 +92,14 @@ const enProducts: FlagshipProduct[] = [
     ],
     route: "/solir",
     docsRoute: "/docs/solir",
-    githubUrl: "https://github.com/SkyMythos-ai/skybot",
-    primaryCta: {
-      label: "View on GitHub",
-      href: "https://github.com/SkyMythos-ai/skybot",
-      external: true,
-    },
+    githubUrl: "https://github.com/skymythos/Solir",
+    primaryCta: "download-solir",
     secondaryCta: {
-      label: "Quick Start Docs",
+      label: "Read the docs",
       href: "/docs/solir",
     },
     tertiaryCta: {
-      label: "Open Source vs Enterprise",
+      label: "Compare editions",
       href: "/pricing",
     },
     featuresTitle: "Built for local speed, privacy, and native feel",
@@ -187,7 +183,7 @@ const enProducts: FlagshipProduct[] = [
           "Thin native shells hosting the shared workspace with FaceID / BiometricPrompt approval gates and UniFFI bindings.",
       },
     ],
-    quickStartTitle: "Build & Run Locally",
+    quickStartTitle: "Build Solir from source",
     quickStartSubtitle:
       "Requires Go 1.26+, Node.js 22+ with pnpm 9+, and Rust 1.92+ (plus Xcode for macOS).",
     quickStartCommands: [
@@ -258,9 +254,9 @@ const enProducts: FlagshipProduct[] = [
     editionBadge: "Open Source · AGPL-3.0",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "Open-source Rust LLM gateway, Lyra routing engine & FinOps console",
-    heroTitle: "Turn every token into enterprise productivity.",
+    heroTitle: "One gateway for\nmodels and spend",
     heroDescription:
-      "Open-source Rust LLM gateway, Lyra multi-model router, and Go/React console with unified protocol proxying and synchronous usage settlement.",
+      "Connect model providers through one open-source gateway. Route with Lyra and manage usage and budgets in one console.",
     portfolioSummary:
       "Open-source Rust LLM gateway, Lyra multi-model routing engine, and Go console with spending limits and synchronous usage settlement.",
     highlights: [
@@ -385,9 +381,9 @@ const enProducts: FlagshipProduct[] = [
     editionBadge: "Enterprise · BYOC / SaaS",
     licenseLabel: "BYOC Software License & Managed SaaS (InComing)",
     shortTagline: "Self-hosted enterprise platform for governed Agent delivery",
-    heroTitle: "Turn team goals and repos into auditable, deliverable work.",
+    heroTitle: "AI employees\nfor your team",
     heroDescription:
-      "SkyMythos Harness is an enterprise platform for running AI agents inside your own cloud. It combines project workspaces, reusable AI employees, staged engineering flows, 24/7 Autopilot agents, and source-cited knowledge inside isolated sandboxes.",
+      "Run AI employees in your own cloud with project workspaces, shared knowledge, isolated execution, and reviewable results.",
     portfolioSummary:
       "Commercial enterprise Agent platform for private deployment: SkyBot workspaces, AI Employees, Flows, Autopilot, LightRAG & Vault.",
     highlights: [
@@ -508,9 +504,9 @@ const zhProducts: FlagshipProduct[] = [
     editionBadge: "开源 · Apache-2.0",
     licenseLabel: "Apache-2.0",
     shortTagline: "开源多 Agent CLI 的 ADE，支持桌面、移动与 Web",
-    heroTitle: "在一个本地工作台里，统一用好所有 Agent CLI。",
+    heroTitle: "多个 Agent CLI，\n一个本地工作台",
     heroDescription:
-      "Solir 把 Claude Code、OpenAI Codex、Gemini CLI 和 Grok 收进同一个本地工作台。每次运行都有独立的临时配置，不改动本机原有环境；电脑与手机之间支持局域网与加密 P2P 直连协同。",
+      "在同一工作台使用 Claude Code、Codex、Gemini CLI 和 Grok，运行配置相互隔离，设备间加密同步。",
     portfolioSummary:
       "开源多 Agent CLI 工作台，统一使用 Claude Code、Codex、Gemini CLI 与 Grok，覆盖桌面、移动端与 Web。",
     highlights: [
@@ -520,14 +516,10 @@ const zhProducts: FlagshipProduct[] = [
     ],
     route: "/solir",
     docsRoute: "/docs/solir",
-    githubUrl: "https://github.com/SkyMythos-ai/skybot",
-    primaryCta: {
-      label: "查看 GitHub 仓库",
-      href: "https://github.com/SkyMythos-ai/skybot",
-      external: true,
-    },
+    githubUrl: "https://github.com/skymythos/Solir",
+    primaryCta: "download-solir",
     secondaryCta: {
-      label: "快速开始文档",
+      label: "使用文档",
       href: "/docs/solir",
     },
     tertiaryCta: {
@@ -615,7 +607,7 @@ const zhProducts: FlagshipProduct[] = [
           "轻量原生壳承载共享工作台，集成 FaceID / 指纹生物识别审批与系统安全存储。",
       },
     ],
-    quickStartTitle: "本地构建与启动",
+    quickStartTitle: "从源码构建 Solir",
     quickStartSubtitle:
       "需要 Go 1.26+、Node.js 22+（含 pnpm 9+）和 Rust 1.92+（编译 macOS 原生应用需 Xcode）。",
     quickStartCommands: [
@@ -686,9 +678,9 @@ const zhProducts: FlagshipProduct[] = [
     editionBadge: "开源 · AGPL-3.0",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "开源 Rust 大模型推理网关，自带 Lyra 编排与结算控制台",
-    heroTitle: "让每一个 Token，成为企业的生产力。",
+    heroTitle: "统一模型接入，\n管理路由与用量",
     heroDescription:
-      "Rust 推理网关、Lyra 多模型编排与 Go/React 控制台一体化开源方案，统一接入多厂商模型并同步结算用量。",
+      "通过开源网关接入多家模型，用 Lyra 编排请求，在控制台管理预算与用量。",
     portfolioSummary:
       "开源 Rust 模型网关、Lyra 编排引擎与 Go 管理后台，统一代理多协议模型并实时核算额度与账单。",
     highlights: [
@@ -813,9 +805,9 @@ const zhProducts: FlagshipProduct[] = [
     editionBadge: "企业版 · BYOC / SaaS",
     licenseLabel: "BYOC 私有云软件授权 · SaaS 全托管（InComing）",
     shortTagline: "企业私有化部署的 Agent 协作与工程平台",
-    heroTitle: "把企业目标、知识与代码库，变成可审查的交付成果。",
+    heroTitle: "AI 员工与团队，\n在同一平台协作",
     heroDescription:
-      "SkyMythos Harness 是面向企业私有化部署的商业 Agent 平台。它把项目工作空间、数字员工、分阶段研发流程、7×24 Autopilot 托管服务和可溯源企业知识库放进隔离沙箱，交付带证据的变更与文档。",
+      "在企业自己的云环境中运行数字员工，连接项目与知识，在隔离环境中协作并交付可审查的成果。",
     portfolioSummary:
       "面向企业私有化部署的商业 Agent 平台：提供 SkyBot、数字员工、研发流程、Autopilot、企业知识库与隔离沙箱。",
     highlights: [

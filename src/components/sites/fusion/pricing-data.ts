@@ -371,21 +371,21 @@ const zhPricing: PricingCopy = {
     secondaryHref: "/docs/private-deployment",
   },
   overview: {
-    titleLine1: "开源核心免费自托管，",
-    titleLine2: "企业 Harness 按需授权。",
-    linkLabel: "查看开源与 BYOC / SaaS 定价对比",
+    titleLine1: "开源工具免费自托管",
+    titleLine2: "企业平台按需授权",
+    linkLabel: "比较部署方式与定价",
     items: [
       {
-        name: "开源产品（Solir & AI-Gateway）",
-        basis: "Apache-2.0 / AGPL-3.0 · 永久免费自托管运行",
+        name: "Solir 与 AI-Gateway",
+        basis: "Apache-2.0 / AGPL-3.0 · 自行部署",
       },
       {
-        name: "SkyMythos Harness · BYOC 模式",
+        name: "Harness · 企业自有云",
         basis: "客户自有云部署 · 仅收取软件授权费用",
       },
       {
-        name: "SkyMythos Harness · SaaS（InComing）",
-        basis: "资源全部托管在我们这里 · 免运维云端交付",
+        name: "Harness · SaaS（筹备中）",
+        basis: "由 SkyMythos 托管基础设施和运行环境",
       },
     ],
   },
@@ -663,21 +663,21 @@ const enPricing: PricingCopy = {
     secondaryHref: "/docs/private-deployment",
   },
   overview: {
-    titleLine1: "Free open-source stack,",
-    titleLine2: "or enterprise Harness.",
+    titleLine1: "Self-host for free",
+    titleLine2: "or license Harness",
     linkLabel: "Compare open source, BYOC & SaaS",
     items: [
       {
-        name: "Open Source (Solir & AI-Gateway)",
-        basis: "Apache-2.0 / AGPL-3.0 · Free self-hosted forever",
+        name: "Solir and AI-Gateway",
+        basis: "Apache-2.0 / AGPL-3.0 · Free to self-host",
       },
       {
-        name: "SkyMythos Harness · BYOC",
+        name: "Harness · BYOC",
         basis: "Deployed in your cloud · Software license fee only",
       },
       {
-        name: "SkyMythos Harness · SaaS (InComing)",
-        basis: "All resources hosted by us · Zero ops to manage",
+        name: "Harness · SaaS (planned)",
+        basis: "Infrastructure managed by SkyMythos",
       },
     ],
   },

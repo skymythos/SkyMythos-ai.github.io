@@ -23,9 +23,8 @@ import {
   Workflow,
    type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import { useSiteMotion } from "./site-motion";
+import home from "./home.module.css";
 import site from "./site.module.css";
 import styles from "./enterprise-diagrams.module.css";
 
@@ -441,167 +440,61 @@ function IsoAuditTrail() {
   );
 }
 
-/** 首页三步安全治理时间轴（对标左细线节点 + 右等轴测立体卡片）。 */
 export function SecurityJourneySection({ locale = "en" }: { locale?: Locale }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { enabled } = useSiteMotion();
-  const zh = locale === "zh";
-  const text = (z: string, e: string) => (zh ? z : e);
-
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!enabled || !element) return;
-    let frame = 0;
-    let visible = false;
-    const update = () => {
-      frame = 0;
-      const rect = element.getBoundingClientRect();
-      const total = Math.max(1, rect.height - window.innerHeight * 0.35);
-      const progress = Math.max(0.08, Math.min(1, (window.innerHeight * 0.72 - rect.top) / total));
-      element.style.setProperty("--security-progress", String(progress));
-    };
-    const schedule = () => {
-      if (visible && !frame) frame = window.requestAnimationFrame(update);
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) schedule();
-      },
-      { rootMargin: "120px" },
-    );
-    observer.observe(element);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      element.style.removeProperty("--security-progress");
-    };
-  }, [enabled]);
-
+  const text = (zh: string, en: string) => locale === "zh" ? zh : en;
   const steps = [
     {
-      code: "01",
-      tag: text("数据不出域", "Data stays in-house"),
-      title: text("让敏感信息始终留在企业内", "Keep sensitive data inside your boundary"),
-      points: [
-        {
-          heading: text("全栈私有化部署", "Self-hosted infrastructure"),
-          detail: text(
-            "控制面、知识库与执行环境均部署在企业自有服务器或专有云内，核心业务资料无需托管至外部公共平台。",
-            "Deploy the control plane, knowledge store and workspaces inside your own cluster or VPC without handing data to public SaaS.",
-          ),
-        },
-        {
-          heading: text("模型、Vault Gateway 与外联白名单", "Controlled models, Vault Gateway & allowlists"),
-          detail: text(
-            "支持接入企业自有大模型与三层 Embedding 源；个人与工作区密钥托管于零明文 Vault Gateway 后方，按 allowedHosts 白名单代理出站。",
-            "Connect self-hosted LLMs and 3-tier Embeddings; keep credentials inside the zero-plaintext Vault Gateway bounded by allowedHosts.",
-          ),
-        },
-      ],
+      title: text("数据存放在哪里", "Where data lives"),
+      detail: text(
+        "将控制面、知识库与执行环境部署在企业自有云中，指定可访问的模型服务与外部域名。",
+        "Deploy the control plane, knowledge base and workspaces in your cloud. Choose which model endpoints and external hosts they can reach.",
+      ),
       Artwork: IsoDataSovereignty,
     },
     {
-      code: "02",
-      tag: text("行为有边界", "Bounded execution"),
-      title: text("让数字员工只做被授权的事", "Ensure AI employees act strictly within scope"),
-      points: [
-        {
-          heading: text("无状态云沙箱与本机连接协同", "Stateless sandboxes & Local Connector"),
-          detail: text(
-            "每项执行运行于独立 Kubernetes / 无状态 E2B 沙箱，未授权外联与高危指令默认阻断；本机连接器严格按原生目录授权与桌面应用红线执行并落盘作业账本。",
-            "Run jobs inside isolated K8s or OpenKruise stateless E2B sandboxes, while Local Connector enforces native folder grants, desktop redlines, and a durable ledger.",
-          ),
-        },
-        {
-          heading: text("smart_approval 与关键动作人工把关", "smart_approval & human gates"),
-          detail: text(
-            "资料检索与初稿起草自动推进；MCP Allow/Ask/Deny 策略与分级分类器精准拦截代码合并、OAuth 授权与外发动作，挂起等待确认后自动续跑。",
-            "Autonomous drafting runs smoothly while MCP policies and smart_approval durably pause merges, OAuth grants, and external sends until approved.",
-          ),
-        },
-      ],
+      title: text("哪些操作需要批准", "What needs approval"),
+      detail: text(
+        "让智能体在隔离沙箱中处理任务。对合并代码、向外发送文件等操作设置人工审批。",
+        "Run agents in isolated sandboxes and require human approval for actions such as merging code or sending a file externally.",
+      ),
       Artwork: IsoBoundedSandbox,
     },
     {
-      code: "03",
-      tag: text("全程可审计", "End-to-end auditability"),
-      title: text("让每一次调用都可追溯", "Trace every action back to its source"),
-      points: [
-        {
-          heading: text("组织身份与权限继承", "Enterprise identity & RBAC"),
-          detail: text(
-            "对接企业统一身份体系，数字员工严格继承授权人的部门与项目访问边界，越权请求直接拦截。",
-            "Integrate with enterprise SSO and RBAC so AI employees inherit strict project permissions without widening access.",
-          ),
-        },
-        {
-          heading: text("操作留痕与原文溯源", "Audit trail & source citations"),
-          detail: text(
-            "完整记录工具调用、引用文档版本与人工审批节点，支持合规内控复盘与部门用量核算。",
-            "Log tool invocations, cited document versions and human approvals end to end for internal audits and governance.",
-          ),
-        },
-      ],
+      title: text("如何追溯执行过程", "How to audit a run"),
+      detail: text(
+        "沿着任务记录查看工具调用、引用的文档版本和人工审批节点，复核每项交付的依据。",
+        "Review tool calls, cited document versions and human approvals in the task history to see how a deliverable was produced.",
+      ),
       Artwork: IsoAuditTrail,
     },
   ];
 
   return (
-    <section
-      ref={sectionRef}
-      id="governance"
-      className={styles.securityTimelineSection}
-      aria-labelledby="security-timeline-heading"
-    >
+    <section id="governance" className={styles.governance} aria-labelledby="security-timeline-heading">
       <div className={site.container}>
+        <p className={home.eyebrow}>{text("安全合规", "Security and governance")}</p>
         <div className={styles.sectionHeaderRow}>
           <h2 id="security-timeline-heading" className={styles.sectionTitleOnly}>
-            {text("把权限、沙箱与审计", "Permissions, sandboxes, and audit")}
-            <br />
-            {text("做在平台层", "built into the platform.")}
+            {text("由企业掌握数据和执行权限", "Control your data and agent permissions")}
           </h2>
           <Link href={localizeHref("/security", locale)} className={site.textLink}>
-            {text("查看安全合规详情", "Explore Security & Privacy")}
-            <ArrowRight size={15} />
+            {text("查看安全合规详情", "Explore security")} <ArrowRight size={15} />
           </Link>
         </div>
-
-        <ol className={styles.timelineList}>
-          {steps.map(({ code, tag, title, points, Artwork }) => (
-            <li key={code} className={styles.timelineStep}>
-              <span className={styles.stepDot} aria-hidden="true" />
-              <div className={styles.stepBody}>
-                <div className={styles.stepTagRow}>
-                  <span className={styles.stepCode}>{code}</span>
-                  <span className={styles.stepTagLabel}>{tag}</span>
-                </div>
-                <h3>{title}</h3>
-                <div className={styles.stepPoints}>
-                  {points.map((pt) => (
-                    <div key={pt.heading}>
-                      <h4>{pt.heading}</h4>
-                      <p>{pt.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className={styles.isoArtwork}>
-                <Artwork />
-              </div>
-            </li>
+        <div className={styles.safeguards}>
+          {steps.map(({ title, detail, Artwork }) => (
+            <article key={title}>
+              <Artwork />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </article>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-/** 独立 /security 专页首屏：浅蓝正交电路网格大圆角容器 + 2x2 几何图标白卡。 */
 export function CircuitPrivacyStage({ locale = "en" }: { locale?: Locale }) {
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
@@ -672,39 +565,8 @@ export function CircuitPrivacyStage({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <div className={styles.circuitStage}>
-      <svg
-        className={styles.circuitSvg}
-        viewBox="0 0 1200 640"
-        fill="none"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <path
-          d="M64 0V520M148 0V240H320V460M240 80H520V210M680 0V180H920V540M820 60H1140M1040 0V420H840M80 380H420V640M560 420H980M740 310V640"
-          stroke="currentColor"
-          strokeWidth="1"
-        />
-        {[
-          [64, 120],
-          [148, 240],
-          [320, 240],
-          [240, 80],
-          [520, 80],
-          [680, 180],
-          [920, 180],
-          [820, 60],
-          [1040, 280],
-          [420, 380],
-          [740, 310],
-          [980, 420],
-        ].map(([cx, cy]) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="3" fill="var(--f-surface)" stroke="currentColor" strokeWidth="1" />
-        ))}
-      </svg>
-
       <div className={styles.privacyPill}>
         <strong>{text("安全合规", "SECURITY")}</strong>
-        <span>PRIVACY &amp; SECURITY</span>
       </div>
 
       <header className={styles.circuitHeader}>

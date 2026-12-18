@@ -1,0 +1,355 @@
+import assert from "node:assert/strict";
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
+const origin = (process.env.BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+const errors = [];
+const button = (parent, name) => parent.getByRole("button", { name, exact: true });
+
+async function previewImage(frame) {
+  return frame.evaluate(async node => {
+    const image = new Image();
+    image.src = getComputedStyle(node).backgroundImage.slice(5, -2);
+    await image.decode();
+    return { path: new URL(image.src).pathname, width: image.naturalWidth };
+  });
+}
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("response", response => {
+    if (response.status() >= 400 && response.url().startsWith(origin)) errors.push(response.url());
+  });
+  page.setDefaultTimeout(12000);
+  await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
+  const hero = page.locator("#product-demo");
+  const title = hero.getByRole("heading", { level: 1 });
+  const scene = hero.locator("[data-phase]");
+  const screen = scene.locator("button[aria-haspopup=dialog]");
+  const dialog = hero.getByRole("dialog");
+  const products = ["harness", "ai-gateway", "solir"];
+  const rolePaths = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
+  assert.equal(await title.innerText(), "SkyMythos Harness");
+  assert.equal(await hero.getByRole("button").count(), 2);
+  await title.filter({ hasText: "AI-Gateway" }).waitFor();
+  await scene.locator('[data-complete="true"]').waitFor();
+  assert.equal(await scene.locator('[data-synthesis="false"]').count(), 3);
+  assert.equal(await scene.locator('[data-synthesis="true"]').count(), 1);
+  assert.match(await screen.innerText(), /\$0\.041820/);
+  await screen.press("ArrowRight");
+  assert.equal(await title.innerText(), "Solir");
+  assert(await screen.evaluate(node => document.activeElement === node));
+  assert.equal(await scene.getAttribute("data-phase"), "0");
+  for (const view of ["project", "session", "tasks"]) {
+    const frame = screen.locator(`[data-active="true"][data-view="${view}"]`);
+    await frame.waitFor();
+    assert.equal((await previewImage(frame)).width, 2800);
+  }
+  await page.waitForTimeout(4000);
+  assert.equal(await title.innerText(), "Solir");
+  const solir = button(hero, "放大查看 Solir 工作区");
+  await solir.click();
+  assert.equal(await button(dialog, "任务总览").getAttribute("aria-pressed"), "true");
+  for (const [label, view] of [["项目工作区", "project"], ["主会话", "session"], ["任务总览", "tasks"]]) {
+    await button(dialog, label).click();
+    assert.equal(await button(dialog, label).getAttribute("aria-pressed"), "true");
+    const image = dialog.locator("img");
+    assert.equal(await image.getAttribute("src"), `/sites/fusion/home/solir/zh/${view}.png`);
+    assert(await image.evaluate(async img => { await img.decode(); return !!img.alt; }));
+  }
+  await button(dialog, "放大查看").click();
+  assert(await dialog.locator('[data-zoomed="true"]').isVisible());
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await solir.evaluate(node => document.activeElement === node));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const urls = new Set();
+  for (const path of ["/zh/", "/"]) {
+    const zh = path === "/zh/";
+    await page.goto(origin + path, { waitUntil: "networkidle" });
+    if (!zh) assert.doesNotMatch(await page.locator("main").innerText(), /\p{Script=Han}/u);
+    for (const id of ["products", "platform", "solutions", "work", "governance", "pricing-overview-title", "security-timeline-heading", "developers", "about", "contact"]) {
+      assert.equal(await page.locator("#" + id).count(), 1);
+    }
+    const nav = page.getByRole("navigation", { name: zh ? "主导航" : "Main navigation", exact: true });
+    assert.deepEqual(
+      await nav.locator(":scope > [data-menu] > button, :scope > a").evaluateAll(nodes => nodes.map(node => node.textContent.trim())),
+      ["Harness", "AI-Gateway", "Solir", zh ? "解决方案" : "Solutions", zh ? "定价" : "Pricing", zh ? "安全合规" : "Security"],
+    );
+    const productMenus = [
+      {
+        id: "fusion-products", product: "harness", next: "menu-ai-gateway",
+        links: ["harness", "product/skybot", "product/employees", "product/flows", "product/automations", "product/knowledge", "product/environments", "docs", "docs/architecture", "docs/getting-started", "whitepaper", "poc"],
+      },
+      {
+        id: "menu-ai-gateway", product: "ai-gateway", next: "menu-solir",
+        links: ["ai-gateway", "ai-gateway#gw-routing", "ai-gateway#gw-finops", "https://apigo.ai", "docs/lyra", "ai-gateway/whitepaper", "https://github.com/apigo-labs/ai-gateway"],
+      },
+      {
+        id: "menu-solir", product: "solir", next: "fusion-solutions-menu",
+        links: ["solir", "solir#solir-arch-heading", "solir#solir-boundary-heading", "docs/solir", "https://github.com/SkyMythos-ai/skybot"],
+      },
+    ];
+    for (const { id, product, next, links } of productMenus) {
+      const productTrigger = nav.locator(`[aria-controls="${id}"]`);
+      const productMenu = page.locator(`#${id}`);
+      const productLinks = productMenu.getByRole("link");
+      await productTrigger.press("Enter");
+      await productMenu.waitFor();
+      assert.equal(await productMenu.locator(`a[href="${path}${product}"]`).count(), 1);
+      assert.deepEqual(
+        await productLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))),
+        links.map(link => link.startsWith("https://") ? link : path + link),
+      );
+      await page.keyboard.press("Tab");
+      assert(await productLinks.first().evaluate(link => link.matches(":focus-visible")));
+      await page.keyboard.press("Escape");
+      await productMenu.waitFor({ state: "hidden" });
+      assert(await productTrigger.evaluate(trigger => trigger === document.activeElement));
+      await page.keyboard.press("Enter");
+      await productMenu.waitFor();
+      await productLinks.last().press("Tab");
+      await productMenu.waitFor({ state: "hidden" });
+      assert(await nav.locator(`[aria-controls="${next}"]`).evaluate(node => node === document.activeElement));
+    }
+    const solutionTrigger = nav.locator('[aria-controls="fusion-solutions-menu"]');
+    const solutionMenu = page.locator("#fusion-solutions-menu");
+    const solutionLinks = solutionMenu.getByRole("link");
+    assert(await solutionTrigger.evaluate(node => node === document.activeElement));
+    await solutionTrigger.press("Enter");
+    await solutionMenu.waitFor();
+    assert.deepEqual(
+      await solutionLinks.evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      [...rolePaths.map(slug => path + "solutions/" + slug), path + "solutions", path + "poc?enquiry=enterprise#main-content"],
+    );
+    await page.keyboard.press("Tab");
+    assert(await solutionLinks.first().evaluate(node => node.matches(":focus-visible")));
+    await page.keyboard.press("Escape");
+    await solutionMenu.waitFor({ state: "hidden" });
+    assert(await solutionTrigger.evaluate(node => node === document.activeElement));
+    await solutionTrigger.press("Space");
+    await solutionMenu.waitFor();
+    await solutionLinks.last().press("Tab");
+    await solutionMenu.waitFor({ state: "hidden" });
+    assert(await nav.getByRole("link", { name: zh ? "定价" : "Pricing", exact: true }).evaluate(node => node === document.activeElement));
+    assert.deepEqual(
+      await page.locator("#products nav a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      products.map(product => path + product),
+    );
+    await page.setViewportSize({ width: 1120, height: 320 });
+    const productTrigger = nav.locator('[aria-controls="fusion-products"]');
+    const productMenu = page.locator("#fusion-products");
+    const productLinks = productMenu.getByRole("link");
+    await productTrigger.hover();
+    await productMenu.waitFor();
+    const triggerBox = await productTrigger.boundingBox();
+    const panelBox = await productMenu.boundingBox();
+    assert(triggerBox && panelBox);
+    await page.mouse.move(triggerBox.x + triggerBox.width / 2, panelBox.y + 10, { steps: 10 });
+    await page.waitForTimeout(210);
+    assert(await productMenu.evaluate(node => node.matches(":hover")), "鼠标无法从导航直接移入产品菜单");
+    const productPanel = await productMenu.boundingBox();
+    assert(productPanel && productPanel.x >= 0 && productPanel.y >= 0 && productPanel.x + productPanel.width <= 1120 && productPanel.y + productPanel.height <= 320, "短窗口下产品菜单超出视口");
+    await productTrigger.focus();
+    for (const link of await productLinks.all()) {
+      await page.keyboard.press("Tab");
+      assert(await link.evaluate(node => node === document.activeElement), "短窗口下产品菜单键盘焦点顺序异常");
+    }
+    assert(await productMenu.evaluate(node => node.scrollHeight > node.clientHeight && node.scrollTop > 0), "短窗口下产品菜单未随焦点滚动");
+    const shortcuts = await productLinks.last().boundingBox();
+    assert(shortcuts && shortcuts.y >= productPanel.y && shortcuts.y + shortcuts.height <= productPanel.y + productPanel.height, "短窗口下产品菜单底部链接不可见");
+    await page.keyboard.press("Escape");
+    await productMenu.waitFor({ state: "hidden" });
+    assert(await productTrigger.evaluate(trigger => trigger === document.activeElement));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+    const language = zh ? "zh" : "en";
+    const workspace = screen.locator('[data-view="workspace"]');
+    assert.equal((await previewImage(workspace)).path, `/sites/fusion/home/harness/${language}-dark.webp`);
+    await screen.press("ArrowRight");
+    const gatewayColor = await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color);
+    await screen.press("ArrowRight");
+    for (const view of ["project", "session", "tasks"]) {
+      const image = await previewImage(screen.locator(`[data-view="${view}"]`));
+      assert.equal(image.path, `/sites/fusion/home/solir/${language}/${view}-dark.webp`);
+    }
+    await screen.click();
+    const darkView = dialog.locator("picture img");
+    await darkView.waitFor();
+    assert.equal(await darkView.evaluate(async img => {
+      await img.decode();
+      return new URL(img.currentSrc).pathname;
+    }), `/sites/fusion/home/solir/${language}/tasks-dark.webp`);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
+    await screen.press("ArrowLeft");
+    assert.notEqual(await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color), gatewayColor);
+    await screen.press("ArrowLeft");
+    assert.equal((await previewImage(workspace)).path, `/sites/fusion/whitepaper/${language}/skybot-project-workspace.png`);
+    const actions = zh ? ["查看工作区", "查看执行明细"] : ["View workspace", "View trace"];
+    for (const [index, label] of actions.entries()) {
+      if (index > 0) await screen.press("ArrowRight");
+      await button(hero, label).click();
+      assert(await dialog.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth >= 1440; }));
+      if (index === 1) assert.equal(await dialog.locator("tbody tr").count(), 4);
+      await button(dialog, zh ? "放大查看" : "Zoom in").click();
+      assert(await dialog.locator('[data-zoomed="true"]').isVisible());
+      await button(dialog, zh ? "关闭详情" : "Close details").click();
+    }
+    await screen.press("ArrowLeft");
+    assert.equal(await scene.getAttribute("data-screen"), "harness");
+    const diagram = page.locator("#platform");
+    assert(await diagram.isHidden());
+    await page.locator('#about a[href="#platform"]').click();
+    await diagram.waitFor();
+    const collapse = diagram.locator('a[href="#products"]');
+    await collapse.click();
+    await diagram.waitFor({ state: "hidden" });
+    const explore = button(page, zh ? "体验客户反馈处理流程" : "Try the feedback workflow");
+    await explore.click();
+    await page.locator("#work").waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForURL(url => url.hash === "#products");
+    await page.waitForFunction(() => document.activeElement === document.querySelector("#products button"));
+    const roles = page.locator("#solutions").getByRole("tab");
+    assert.equal(await roles.count(), 8);
+    for (const role of await roles.all()) {
+      await role.click();
+      assert.equal(await role.getAttribute("aria-selected"), "true");
+      urls.add(await page.locator("#solutions").getByRole("tabpanel").getByRole("link").evaluate(node => node.href));
+    }
+    for (const id of ["employees", "knowledge", "work"]) {
+      await page.evaluate(hash => { location.hash = hash; }, id);
+      await page.waitForFunction(hash => document.querySelector("#work [role=tab][aria-selected=true]")?.id.includes(hash), id);
+      assert(await page.locator("#work").isVisible());
+      for (const url of await page.locator("#work a").evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
+    }
+    await page.keyboard.press("Escape");
+    await page.locator("#work").waitFor({ state: "hidden" });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    const sizes = [
+      [2436, 1364], [1920, 1080], [1440, 900], [1366, 768], [1280, 720],
+      [3440, 1440], [1280, 1080], [1101, 844], [961, 844], [901, 844], [768, 1024], [1024, 768],
+      [1200, 700], [1840, 900], [2560, 800], [1280, 640], [844, 390], [480, 320], [641, 844], [390, 844], [320, 568],
+    ];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      if (width >= 1920) {
+        const solutions = page.locator('header [aria-controls="fusion-solutions-menu"]');
+        const menu = page.locator("#fusion-solutions-menu");
+        await solutions.hover();
+        await menu.waitFor();
+        const trigger = await solutions.boundingBox();
+        const panel = await menu.boundingBox();
+        await page.mouse.move(trigger.x + trigger.width / 2, panel.y + 10);
+        await page.waitForTimeout(210);
+        assert(await page.locator("#fusion-solutions-menu:hover").isVisible(), "鼠标无法从导航直接移入解决方案菜单 " + width);
+        await page.keyboard.press("Escape");
+        await menu.waitFor({ state: "hidden" });
+      }
+      const initialFrame = await screen.boundingBox();
+      for (let index = 0; index < 3; index++) {
+        if (await scene.getAttribute("data-screen") !== products[index]) await screen.press("ArrowRight");
+        assert.equal(await scene.getAttribute("data-screen"), products[index]);
+        assert.equal(await hero.getByRole("button").count(), 2);
+        assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
+        assert.equal(await scene.getAttribute("data-phase"), index === 2 ? "2" : "3");
+        if (index === 1) {
+          const cost = screen.getByText("$0.041820", { exact: true });
+          const amount = await cost.boundingBox();
+          assert(amount && amount.y + amount.height <= initialFrame.y + initialFrame.height, "费用被截断 " + width);
+        }
+        if (index === 2) {
+          const { path: source } = await previewImage(screen.locator('[data-active="true"]'));
+          const base = `/sites/fusion/home/solir/${zh ? "zh" : "en"}/tasks`;
+          if (width <= height) assert.equal(source, base + "-compact.png", `${path} ${width}×${height}`);
+          else if (width === 2436 || width === 3440 || (height === 1080 && width === 1280)) assert.equal(source, base + "-window.png");
+          else if (width === 1440 || width === 1366) assert.equal(source, base + ".png");
+        }
+        const label = `${path} ${products[index]} ${width}×${height}`;
+        assert.equal(await hero.getByRole("list", { name: zh ? "演示中的功能" : "Features in this demo" }).count(), 0, "首屏不应附加功能标注 " + label);
+        assert.equal(await hero.getByRole("link").getAttribute("href"), (zh ? "/zh/" : "/") + products[index], label);
+        const frame = await screen.boundingBox();
+        assert.equal((await hero.boundingBox()).height, height, "首屏高度不等于视口 " + label);
+        assert.equal(await page.locator("#about").evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), height, label);
+        assert.deepEqual(frame, initialFrame, "轮播切换导致画面移动 " + label);
+        assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
+        if (width >= 1200 && height >= 700) {
+          const heading = await title.boundingBox();
+          const action = await hero.getByRole("link").boundingBox();
+          const detail = await hero.getByRole("button").first().boundingBox();
+          assert(Math.abs(heading.x * 2 + heading.width - width) < 1, "标题未居中 " + label);
+          assert(Math.abs(action.x + detail.x + detail.width - width) < 1, "操作按钮未居中 " + label);
+          assert.equal(action.height, detail.height, label);
+          assert(Math.abs(frame.x * 2 + frame.width - width) < 1, "产品画面未居中 " + label);
+          assert(frame.width <= 1320 && frame.width >= 1000, "产品画面宽度异常 " + label);
+          assert(frame.height <= frame.width * 5 / 8 + 1, "产品窗口过高导致侧栏被裁切 " + label);
+          if (width >= 1920 && height >= 1080) {
+            assert.equal(frame.width, 1320, label);
+            if (height >= 1364) assert(frame.height >= 800 && height - frame.y - frame.height < 150, "原型偏矮或底部留白过大 " + label);
+            assert(action.y > heading.y + heading.height, "操作按钮未置于文案下方 " + label);
+            assert(frame.y - action.y - action.height >= 48 && frame.height >= 560, "首屏留白或产品高度不足 " + label);
+          }
+        }
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
+        if (width === 390) {
+          await screen.click();
+          await dialog.waitFor();
+          if (index === 2) {
+            assert.equal(await button(dialog, zh ? "任务总览" : "Tasks").getAttribute("aria-pressed"), "true");
+            for (const [label, name] of [[zh ? "任务总览" : "Tasks", "tasks"], [zh ? "主会话" : "Chat", "session"], [zh ? "项目工作区" : "Project", "project"]]) {
+              await button(dialog, label).click();
+              const src = await dialog.locator("img").evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname; });
+              assert.equal(src, `/sites/fusion/home/solir/${zh ? "zh" : "en"}/${name}-compact.png`);
+            }
+          }
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "hidden" });
+        }
+        for (const url of await hero.locator("a").evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
+      }
+    }
+    await hero.evaluate(element => {
+      for (const [type, x] of [["touchstart", 245], ["touchend", 40]]) {
+        const touch = new Touch({ identifier: 1, target: element, clientX: x, clientY: 210 });
+        element.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchstart" ? [touch] : [], changedTouches: [touch] }));
+      }
+    });
+    await title.filter({ hasText: "Harness" }).waitFor();
+    await button(page, zh ? "打开导航" : "Open navigation").click();
+    const mobileNav = page.getByRole("dialog");
+    for (const slug of rolePaths) {
+      assert.equal(await mobileNav.locator(`a[href="${path}solutions/${slug}"]`).count(), 1);
+    }
+    await mobileNav.locator('a[href="#about"]').click();
+    await page.waitForURL(url => url.hash === "#about");
+    assert.equal(await page.locator("dialog[open]").count(), 0);
+    for (const url of await page.locator('main a[href^="/"]').evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await page.goto(origin + "/zh/#work", { waitUntil: "networkidle" });
+  await page.locator("dialog[open] #work").waitFor();
+  await page.keyboard.press("Escape");
+  await page.goto(origin + "/#platform", { waitUntil: "networkidle" });
+  await page.locator("#platform").waitFor();
+  await page.goto(origin + "/zh/#foundation-heading", { waitUntil: "networkidle" });
+  await page.locator("#platform").waitFor();
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto(origin + "/#knowledge", { waitUntil: "networkidle" });
+  const selected = page.locator('#work [role="tab"][aria-selected="true"]');
+  await selected.waitFor();
+  assert.match(await selected.getAttribute("id"), /knowledge$/);
+  assert((await selected.boundingBox()).x > 0);
+  assert(await selected.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth));
+  for (const url of urls) assert.equal((await page.request.get(url)).status(), 200, url);
+  assert.deepEqual(errors, []);
+  console.log("首页轮播、详情、导航、双语、主题、岗位、能力锚点和移动端检查通过，站内链接数", urls.size);
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

@@ -1,169 +1,148 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Bot,
-  Layers3,
-  Network,
-  Terminal,
-  Users,
-  Wrench,
-} from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, Maximize2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import { HomeProductScene } from "./home-product-scenes";
 import { useSiteMotion } from "./site-motion";
-import site from "./site.module.css";
-import home from "./home.module.css";
-import motion from "./hero-motion.module.css";
+import styles from "./hero-motion.module.css";
 
-const words = [
-  { zh: "完成工作", en: "deliver work.", href: "/harness", Icon: Bot },
-  { zh: "驱动本地 CLI", en: "run Agent CLIs.", href: "/solir", Icon: Terminal },
-  { zh: "统一路由模型", en: "route models.", href: "/ai-gateway", Icon: Network },
-];
+const interval = 9000;
+const defaultMilestones = [620, 1820, 3150];
+const solirMilestones = [2300, 5400];
 
-/** 词带按时间推进，工作台按滚动展开；二者不截获访客的原生滚轮。 */
-export function HomeHero({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const { enabled, running } = useSiteMotion();
+function slidesFor(locale: Locale) {
+  const text = (zh: string, en: string) => locale === "zh" ? zh : en;
+  return [
+    {
+      slug: "harness",
+      name: "Harness",
+      title: "SkyMythos Harness",
+      description: text("让 SkyBot 对照项目规范整理交付清单，逐项标出原文出处。", "SkyBot turns project standards into a delivery checklist with sources your team can review."),
+      action: text("查看工作区", "View workspace"),
+    },
+    {
+      slug: "ai-gateway",
+      name: "AI-Gateway",
+      title: "AI-Gateway",
+      description: text("三个模型并行评审代码，Lyra 汇总意见，列出每次调用的费用。", "Three models review one change in parallel. Lyra combines their findings and tracks costs."),
+      action: text("查看执行明细", "View trace"),
+    },
+    {
+      slug: "solir",
+      name: "Solir",
+      title: "Solir",
+      description: text("让 Codex 和 Claude Code 在本地并行开发。你来审查改动、批准推送。", "Run Codex and Claude Code on local branches. Review changes and approve pushes."),
+      action: text("查看工作区", "View workspace"),
+    },
+  ] as const;
+}
+
+export function HomeHero({ locale }: { locale: Locale }) {
+  const slides = slidesFor(locale);
+  const count = slides.length;
+  const text = (zh: string, en: string) => locale === "zh" ? zh : en;
+  const { running, reducedMotion } = useSiteMotion();
   const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const [phase, setPhase] = useState(0);
   const [focused, setFocused] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const cameraRef = useRef<HTMLDivElement>(null);
-  const text = (zh: string, en: string) => (locale === "zh" ? zh : en);
-  const selected = enabled ? active : 0;
+  const [inView, setInView] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const slide = slides[active];
+  const milestones = slide.slug === "solir" ? solirMilestones : defaultMilestones;
+  const hold = hovered || focused;
+  const playing = running && inView && !detailsOpen && (!hold || phase < milestones.length);
 
   useEffect(() => {
-    const content = contentRef.current;
-    if (!content) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.15 });
-    observer.observe(content);
+    const node = section.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!running || !inView || hovered || focused) return;
-    const timer = window.setInterval(() => setActive((value) => (value + 1) % words.length), 2800);
-    return () => window.clearInterval(timer);
-  }, [running, inView, hovered, focused]);
+    if (!playing) return;
+    const delay = (milestones[phase] ?? interval) - (milestones[phase - 1] ?? 0);
+    const timer = window.setTimeout(() => {
+      if (phase < milestones.length) {
+        setPhase(phase + 1);
+      } else {
+        setActive(index => (index + 1) % count);
+        setPhase(0);
+      }
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [active, count, milestones, playing, phase]);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const camera = cameraRef.current;
-    if (!enabled || !section || !camera) return;
-    let frame = 0;
-    const render = () => {
-      frame = 0;
-      const rect = camera.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.9 - rect.top) / (window.innerHeight * 0.6)));
-      const spread = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / 600));
-      camera.style.setProperty("--camera-progress", String(progress));
-      section.style.setProperty("--hero-spread", String(spread));
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(render);
-    };
-    render();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      camera.style.removeProperty("--camera-progress");
-      section.style.removeProperty("--hero-spread");
-    };
-  }, [enabled]);
+  function select(index: number) {
+    setActive((index + count) % count);
+    setPhase(0);
+  }
+
+  function showDetails() {
+    setDetailsOpen(true);
+  }
 
   return (
-    <section className={`${home.hero} ${motion.hero}`} ref={sectionRef} aria-labelledby="home-title" data-hero-playing={running && inView}>
-      <div className={motion.field} aria-hidden="true">
-        <div className={`${motion.nodePosition} ${motion.tools}`}><span><Wrench />{text("Agent CLI", "Agent CLIs")}</span></div>
-        <div className={`${motion.nodePosition} ${motion.knowledge}`}><span><BookOpen />{text("企业知识", "Knowledge")}</span></div>
-        <div className={`${motion.nodePosition} ${motion.flows}`}><span><Layers3 />{text("模型网关", "AI-Gateway")}</span></div>
-        <div className={`${motion.nodePosition} ${motion.employees}`}><span><Users />{text("数字员工", "AI employees")}</span></div>
-        <svg className={motion.connections} viewBox="0 0 1440 600" fill="none" preserveAspectRatio="none">
-          <path d="M160 160C320 160 330 440 580 540M1280 120C1110 120 1110 450 860 540M120 390C300 390 350 520 580 540M1320 400C1130 400 1100 520 860 540" />
-        </svg>
-      </div>
-      <div className={`${site.container} ${home.heroContent}`} ref={contentRef}>
-        <h1 id="home-title" aria-label={text("让 AI 完成工作，让能力留在企业。", "Let AI do the work. Keep the capability.")}>
-          <span className={home.titleLine}>
-            {text("让 AI", "Let AI")}{" "}
-            <span
-              className={motion.wordReel}
-              onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => setHovered(false)}
-              onFocusCapture={() => setFocused(true)}
-              onBlurCapture={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-              }}
-            >
-              {words.map(({ zh, en, Icon }) => (
-                <span key={zh} className={`${home.taskPill} ${motion.wordSizer}`} aria-hidden="true">
-                  <Icon />
-                  {text(zh, en)}
-                </span>
-              ))}
-              {words.map(({ zh, en, href, Icon }, index) => {
-                const delta = (index - selected + words.length) % words.length;
-                const offset = delta === 2 ? -1 : delta;
-                return (
-                  <Link
-                    key={zh}
-                    href={localizeHref(href, locale)}
-                    className={`${home.taskPill} ${motion.reelWord}`}
-                    data-offset={offset}
-                    aria-hidden={offset !== 0}
-                    tabIndex={offset === 0 ? 0 : -1}
-                    aria-label={text(`了解${zh}`, `Explore: ${en}`)}
-                  >
-                    <Icon aria-hidden="true" />
-                    {text(zh, en)}
-                  </Link>
-                );
-              })}
-            </span>
-          </span>
-          <span className={home.titleLine}>{text("让能力留在企业。", "Keep the capability.")}</span>
-        </h1>
-        <p className={home.heroDescription}>
-          {text(
-            "SkyMythos 提供开源的多 Agent CLI 工作台（Solir）、大模型推理网关（AI-Gateway），以及面向企业私有化部署的 Agent 平台（SkyMythos Harness）。",
-            "SkyMythos builds Solir (an open-source multi-Agent CLI workbench), AI-Gateway (an open-source LLM proxy), and SkyMythos Harness for enterprise private deployment.",
-          )}
-        </p>
-        <div className={home.heroActions}>
-          <a href="#products" className={site.primaryLink}>
-            {text("了解三大产品", "Explore Products")}
-            <ArrowRight size={16} />
-          </a>
-          <Link href={localizeHref("/poc", locale)} className={site.secondaryLink}>
-            {text("预约演示", "Book a Demo")}
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-      </div>
-      <div className={`${home.heroProduct} ${motion.cameraAnchor}`} id="product-demo" ref={cameraRef}>
-        <div className={home.showcaseCaptionBar}>
-          <span>
-            <strong>SkyMythos Harness</strong> ·{" "}
-            {text("企业级工作台交互演示", "Enterprise workbench preview")}
-          </span>
-          <span className={home.showcaseCaptionLinks}>
-            <Link href={localizeHref("/solir", locale)}>
-              Solir <ArrowRight size={12} aria-hidden="true" />
+    <section
+      id="product-demo"
+      ref={section}
+      className={styles.hero}
+      aria-label={text("SkyMythos 产品演示", "SkyMythos product demos")}
+      aria-roledescription={text("轮播", "carousel")}
+      aria-keyshortcuts="ArrowLeft ArrowRight"
+      onFocusCapture={event => setFocused(event.target.matches(":focus-visible"))}
+      onBlurCapture={() => setFocused(false)}
+      onKeyDown={event => {
+        if (detailsOpen || event.altKey || event.metaKey || event.ctrlKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        event.preventDefault();
+        setFocused(true);
+        select(active + (event.key === "ArrowRight" ? 1 : -1));
+      }}
+      onTouchStart={event => {
+        const first = event.touches[0];
+        touch.current = event.touches.length === 1 && !detailsOpen ? { x: first.clientX, y: first.clientY } : null;
+      }}
+      onTouchEnd={event => {
+        if (!touch.current) return;
+        const dx = event.changedTouches[0].clientX - touch.current.x;
+        const dy = event.changedTouches[0].clientY - touch.current.y;
+        touch.current = null;
+        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.6)) select(active + (dx > 0 ? -1 : 1));
+      }}
+    >
+      <div className={styles.stage}>
+        <div className={styles.copy}>
+          <div aria-live={playing && !hold ? "off" : "polite"} aria-atomic="true">
+            <div key={slide.slug} className={styles.words}>
+              <h1 id="home-title">{slide.title}</h1>
+              <p>{slide.description}</p>
+            </div>
+          </div>
+          <div className={styles.actions} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+            <Link href={localizeHref("/" + slide.slug, locale)}>
+              {text("了解 ", "Explore ")}{slide.name} <ArrowRight size={17} aria-hidden="true" />
             </Link>
-            <Link href={localizeHref("/ai-gateway", locale)}>
-              AI-Gateway <ArrowRight size={12} aria-hidden="true" />
-            </Link>
-          </span>
+            <button type="button" onClick={showDetails} aria-haspopup="dialog">
+              <Maximize2 size={16} strokeWidth={1.7} aria-hidden="true" /> {slide.action}
+            </button>
+          </div>
         </div>
-        <div className={motion.cameraFrame}>{children}</div>
+        <HomeProductScene
+          locale={locale}
+          product={slide.slug}
+          phase={reducedMotion ? milestones.length : phase}
+          paused={!playing}
+          onHover={setHovered}
+          onDetails={showDetails}
+          detailsOpen={detailsOpen}
+          onClose={() => setDetailsOpen(false)}
+        />
       </div>
     </section>
   );

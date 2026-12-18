@@ -6,7 +6,12 @@ export async function verifyBilingual(page, baseURL, report) {
   report.locales = [];
   report.viewports = [];
   const route = (locale, pathname) => `${baseURL}${locale === "zh" ? "/zh" : ""}${pathname}`;
-  const switchName = locale => locale === "en" ? "切换到中文" : "Switch to English";
+  const languageLink = async (locale) => {
+    await page.getByRole("button", { name: locale === "en" ? "Select language (current: English)" : "选择语言（当前：中文）", exact: true }).first().click();
+    const link = page.locator("[data-language-menu]:visible a").filter({ hasText: locale === "en" ? /^中文$/ : /^English$/ });
+    await link.waitFor({ state: "visible" });
+    return link;
+  };
   for (const locale of ["en", "zh"]) {
     const prefix = locale === "zh" ? "/zh" : "";
     const docs = (await readdir(`content/docs/${locale}`, { recursive: true }))
@@ -37,17 +42,18 @@ export async function verifyBilingual(page, baseURL, report) {
     await page.evaluate(() => document.fonts.ready);
     const text = await page.locator("main").innerText();
     if (locale === "en") assert(!/\p{Script=Han}/u.test(text), "英文首页不能残留中文可见文案");
-    else assert.match(text, /让 AI\s+完成工作/);
+    else assert.match(text, /从一项真实任务开始/);
     const headerText = await page.locator("header").first().innerText();
     const pricingLabel = locale === "en" ? "Pricing" : "定价";
     const securityLabel = locale === "en" ? "Security" : "安全合规";
     const docsLabel = locale === "en" ? "Docs" : "产品文档";
     assert(headerText.indexOf(pricingLabel) !== -1 && headerText.indexOf(securityLabel) !== -1 && headerText.indexOf(docsLabel) !== -1, `页头导航缺失：${headerText}`);
     assert(headerText.indexOf(pricingLabel) < headerText.indexOf(securityLabel) && headerText.indexOf(securityLabel) < headerText.indexOf(docsLabel), `页头顺序不符：${headerText}`);
-    const theme = page.getByRole("button", { name: locale === "en" ? "Toggle color theme" : "切换明暗主题", exact: true });
+    const theme = page.getByRole("button", { name: locale === "en" ? "Switch to dark theme" : "切换到深色主题", exact: true });
     await theme.click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    await theme.click();
+    await page.getByRole("button", { name: locale === "en" ? "Switch to light theme" : "切换到浅色主题", exact: true }).click();
+    assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
 
     await page.addInitScript(() => {
       window.__mailtoClicks = [];
@@ -62,7 +68,7 @@ export async function verifyBilingual(page, baseURL, report) {
     for (const enterprise of [false, true]) {
       await page.goto(route(locale, `/poc/${enterprise ? "?enquiry=enterprise#main-content" : ""}`), { waitUntil: "networkidle" });
       const title = await page.getByRole("heading", { level: 1 }).innerText();
-      assert.match(title, locale === "zh" ? enterprise ? /企业需求.*项目与报价/s : /业务场景.*POC/s : enterprise ? /needs.*project and quote/s : /use case.*POC/s);
+      assert.equal(title, locale === "zh" ? enterprise ? "咨询企业部署与报价" : "预约演示，验证实际需求" : enterprise ? "Discuss deployment and pricing" : "Book a demo for your team");
       const submit = page.locator('button[type="submit"]');
       await submit.click();
       assert.equal(await page.locator('[name="name"]').getAttribute("aria-invalid"), "true");
@@ -87,13 +93,13 @@ export async function verifyBilingual(page, baseURL, report) {
       assert.equal(await page.locator('[name="email"]').inputValue(), "static-check@example.com");
       report.enquiries.push({ locale, enterprise, mailtoReady: true, autoCopied: true, draftRetained: true });
       if (enterprise) {
-        const languageLink = page.getByRole("link", { name: switchName(locale), exact: true }).first();
-        const target = new URL(await languageLink.getAttribute("href"), baseURL);
+        const link = await languageLink(locale);
+        const target = new URL(await link.getAttribute("href"), baseURL);
         assert.equal(target.searchParams.get("enquiry"), "enterprise");
         assert.equal(target.hash, "#main-content");
-        await languageLink.click();
+        await link.click();
         await page.waitForURL(url => url.searchParams.get("enquiry") === "enterprise" && url.hash === "#main-content" && (locale === "en" ? url.pathname.startsWith("/zh/") : !url.pathname.startsWith("/zh/")));
-        await page.getByRole("heading", { level: 1 }).filter({ hasText: locale === "en" ? "企业需求" : "Start with your needs" }).waitFor();
+        await page.getByRole("heading", { level: 1, name: locale === "en" ? "咨询企业部署与报价" : "Discuss deployment and pricing", exact: true }).waitFor();
       }
     }
 
@@ -107,16 +113,17 @@ export async function verifyBilingual(page, baseURL, report) {
     await page.waitForURL(url => url.pathname.startsWith(`${prefix}/docs/`) && url.hash.length > 1);
     const current = new URL(page.url());
     const hash = current.hash;
-    const languageLink = page.getByRole("link", { name: switchName(locale), exact: true }).first();
-    assert.equal(new URL(await languageLink.getAttribute("href"), baseURL).hash, hash);
+    let link = await languageLink(locale);
+    assert.equal(new URL(await link.getAttribute("href"), baseURL).hash, hash);
     const [newTab] = await Promise.all([
       page.context().waitForEvent("page"),
-      languageLink.click({ button: "middle" }),
+      link.click({ button: "middle" }),
     ]);
     await newTab.waitForLoadState("load");
     assert.equal(new URL(newTab.url()).hash, hash);
     await newTab.close();
-    await languageLink.click();
+    if (!await link.isVisible()) link = await languageLink(locale);
+    await link.click();
     await page.waitForURL(url => url.hash === hash && (locale === "en" ? url.pathname.startsWith("/zh/docs/") : url.pathname.startsWith("/docs/")));
     assert.equal(await page.locator("html").getAttribute("lang"), locale === "en" ? "zh-CN" : "en");
     assert(await page.evaluate(id => !!document.getElementById(decodeURIComponent(id.slice(1))), hash), "切换后对应章节应存在");

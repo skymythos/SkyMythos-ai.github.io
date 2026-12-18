@@ -20,6 +20,7 @@ import {
   type ComparisonGroup,
 } from "./pricing-data";
 import { SiteShell } from "./site-shell";
+import home from "./home.module.css";
 import site from "./site.module.css";
 import styles from "./pricing.module.css";
 
@@ -38,6 +39,7 @@ export function PricingOverview({ locale = "en" }: { locale?: Locale }) {
       aria-labelledby="pricing-overview-title"
     >
       <div className={styles.overviewLead}>
+        <p className={home.eyebrow}>{locale === "zh" ? "定价与部署" : "Pricing and deployment"}</p>
         <h2 id="pricing-overview-title">
           {copy.titleLine1}
           <br />
@@ -123,75 +125,6 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
         </section>
 
         <div className={site.container}>
-          <section className={styles.ossSection} aria-labelledby="oss-pricing-title">
-            <header className={styles.sectionDividerHead}>
-              <h2 id="oss-pricing-title">{copy.openSource.title}</h2>
-              <p>{copy.openSource.subtitle}</p>
-            </header>
-
-            <div className={styles.plansGrid}>
-              {copy.openSource.cards.map((card) => (
-                <article key={card.id} className={styles.ossCard}>
-                  <header className={styles.cardHeader}>
-                    <div className={styles.planTitleRow}>
-                      <h3>{card.name}</h3>
-                      <span className={styles.metaText}>{card.license}</span>
-                    </div>
-                  </header>
-
-                  <div className={styles.cardSummary}>
-                    <div className={styles.priceRow}>
-                      <span className={styles.priceLabel}>{card.priceLabel}</span>
-                      <span className={styles.priceUnit}>{card.priceUnit}</span>
-                    </div>
-                    <p className={styles.tagline}>{card.tagline}</p>
-                  </div>
-
-                  <ul className={styles.ossHighlights}>
-                    {card.highlights.map((item) => (
-                      <li key={item}>
-                        <Check size={15} aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <footer className={styles.ossActions}>
-                    <a
-                      href={card.primaryHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.ossPrimaryBtn}
-                    >
-                      <span>{card.primaryLabel}</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                    <div className={styles.ossLinkRow}>
-                      <Link
-                        href={localizeHref(card.secondaryHref, locale)}
-                        className={styles.ossSecondaryLink}
-                      >
-                        <span>{card.secondaryLabel}</span>
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
-                      {card.tertiaryLabel && card.tertiaryHref && (
-                        <a
-                          href={card.tertiaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.ossSecondaryLink}
-                        >
-                          <span>{card.tertiaryLabel}</span>
-                          <ArrowUpRight size={13} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </footer>
-                </article>
-              ))}
-            </div>
-          </section>
-
           <section
             className={styles.enterpriseSection}
             aria-labelledby="enterprise-pricing-title"
@@ -338,6 +271,75 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                   })}
                 </table>
               </div>
+            </div>
+          </section>
+
+          <section className={styles.ossSection} aria-labelledby="oss-pricing-title">
+            <header className={styles.sectionDividerHead}>
+              <h2 id="oss-pricing-title">{copy.openSource.title}</h2>
+              <p>{copy.openSource.subtitle}</p>
+            </header>
+
+            <div className={styles.plansGrid}>
+              {copy.openSource.cards.map((card) => (
+                <article key={card.id} className={styles.ossCard}>
+                  <header className={styles.cardHeader}>
+                    <div className={styles.planTitleRow}>
+                      <h3>{card.name}</h3>
+                      <span className={styles.metaText}>{card.license}</span>
+                    </div>
+                  </header>
+
+                  <div className={styles.cardSummary}>
+                    <div className={styles.priceRow}>
+                      <span className={styles.priceLabel}>{card.priceLabel}</span>
+                      <span className={styles.priceUnit}>{card.priceUnit}</span>
+                    </div>
+                    <p className={styles.tagline}>{card.tagline}</p>
+                  </div>
+
+                  <ul className={styles.ossHighlights}>
+                    {card.highlights.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <footer className={styles.ossActions}>
+                    <a
+                      href={card.primaryHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.ossPrimaryBtn}
+                    >
+                      <span>{card.primaryLabel}</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                    <div className={styles.ossLinkRow}>
+                      <Link
+                        href={localizeHref(card.secondaryHref, locale)}
+                        className={styles.ossSecondaryLink}
+                      >
+                        <span>{card.secondaryLabel}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                      {card.tertiaryLabel && card.tertiaryHref && (
+                        <a
+                          href={card.tertiaryHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.ossSecondaryLink}
+                        >
+                          <span>{card.tertiaryLabel}</span>
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </footer>
+                </article>
+              ))}
             </div>
           </section>
 

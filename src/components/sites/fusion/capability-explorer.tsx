@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bot, Users } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { ArrowRight, BookOpen, Bot, Play, Users, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { CapabilityScene } from "./capability-scenes";
 import { useSiteMotion } from "./site-motion";
@@ -13,35 +13,27 @@ type Capability = "work" | "employees" | "knowledge";
 const capabilities: Capability[] = ["work", "employees", "knowledge"];
 const icons = { work: Bot, employees: Users, knowledge: BookOpen };
 
-function subscribeCompact(listener: () => void) {
-  const query = window.matchMedia("(max-width: 1100px)");
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
+function capabilityFromHash(hash: string): Capability | undefined {
+  return capabilities.find((capability) => hash === `#${capability}`);
 }
 
-function stageOffset(stage: HTMLElement) {
-  return Number.parseFloat(getComputedStyle(stage).top) || 104;
+function replaceHash(hash: string) {
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${window.location.pathname}${window.location.search}${hash}`,
+  );
 }
 
-/** 首页能力切换：保留原有锚点入口，并由本地状态控制当前工作面。 */
 export function CapabilityExplorer({ locale }: { locale: Locale }) {
   const [active, setActive] = useState<Capability>("work");
-  const [scrollLayout, setScrollLayout] = useState(false);
-  const scrollLayoutRef = useRef(false);
-  const repositionAfterLayout = useRef(false);
   const { enabled } = useSiteMotion();
-  const compact = useSyncExternalStore(subscribeCompact, () => window.matchMedia("(max-width: 1100px)").matches, () => false);
-  const activeRef = useRef<Capability>("work");
-  const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const indicatorAnimation = useRef<Animation | null>(null);
-  const programmaticScroll = useRef(false);
-  const hashInitialized = useRef(false);
-  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
-  const sectionRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const previousHashRef = useRef("");
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const text = (zh: string, en: string) => locale === "zh" ? zh : en;
   const content = {
@@ -71,157 +63,66 @@ export function CapabilityExplorer({ locale }: { locale: Locale }) {
   const current = content[active];
 
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1280px) and (min-height: 900px)");
-    const update = () => {
-      const next = query.matches && enabled;
-      if (next === scrollLayoutRef.current) return;
-      // 先记住旧布局是否在视野中，轨道收起后仍回到当前能力。
-      const bounds = sectionRef.current?.getBoundingClientRect();
-      repositionAfterLayout.current = Boolean(bounds && bounds.top < window.innerHeight && bounds.bottom > 104);
-      scrollLayoutRef.current = next;
-      setScrollLayout(next);
-    };
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, [enabled]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-  function updateActive(capability: Capability) {
-    if (activeRef.current !== capability) {
-      activeRef.current = capability;
-      setActive(capability);
-    }
-    if (window.location.hash !== `#${capability}`)
-      window.history.replaceState(window.history.state, "", `#${capability}`);
-  }
-
-  function stopProgrammaticScroll() {
-    programmaticScroll.current = false;
-    if (scrollTimer.current) clearTimeout(scrollTimer.current);
-    scrollTimer.current = null;
-  }
-
-  function scrollToCapability(capability: Capability, behavior: ScrollBehavior) {
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    if (!scrollLayout || !track || !stage) {
-      sectionRef.current?.scrollIntoView({ behavior });
-      return;
-    }
-    const distance = Math.max(0, track.offsetHeight - stage.offsetHeight);
-    const top = window.scrollY + track.getBoundingClientRect().top - stageOffset(stage)
-      + distance * (capabilities.indexOf(capability) / (capabilities.length - 1));
-    stopProgrammaticScroll();
-    programmaticScroll.current = true;
-    window.scrollTo({ top, behavior });
-    scrollTimer.current = setTimeout(stopProgrammaticScroll, behavior === "smooth" ? 1100 : 100);
-  }
-
-  useEffect(() => {
-    // 等布局与动效偏好确定后再定位，避免深链被初始滚动进度覆盖。
-    let frame = 0;
-    function selectFromHash() {
-      const capability = window.location.hash.slice(1);
-      if (!capabilities.includes(capability as Capability)) {
-        hashInitialized.current = true;
+    const selectFromHash = () => {
+      const capability = capabilityFromHash(window.location.hash);
+      if (!capability) {
+        if (dialog.open) dialog.close();
         return;
       }
-      updateActive(capability as Capability);
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        scrollToCapability(capability as Capability, "instant");
-        hashInitialized.current = true;
-      });
-    }
-    const bounds = sectionRef.current?.getBoundingClientRect();
-    const visible = bounds && bounds.top < window.innerHeight && bounds.bottom > 104;
-    if (!hashInitialized.current || repositionAfterLayout.current || (scrollLayout && visible)) {
-      repositionAfterLayout.current = false;
-      selectFromHash();
-    }
+      if (!dialog.open) {
+        const focused = document.activeElement;
+        returnFocusRef.current = focused instanceof HTMLElement && focused !== document.body
+          ? focused
+          : triggerRef.current;
+        previousHashRef.current = "";
+        dialog.showModal();
+      }
+      setActive(capability);
+    };
+
+    const frame = requestAnimationFrame(selectFromHash);
     window.addEventListener("hashchange", selectFromHash);
     return () => {
-      window.removeEventListener("hashchange", selectFromHash);
       cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", selectFromHash);
     };
-    // 几何变化时需重新定位当前深链。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrollLayout]);
+  }, []);
 
   useEffect(() => {
-    if (!scrollLayout) {
-      stopProgrammaticScroll();
-      return;
-    }
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const track = trackRef.current;
-      const stage = stageRef.current;
-      if (!track || !stage || programmaticScroll.current) return;
-      const rect = track.getBoundingClientRect();
-      const distance = track.offsetHeight - stage.offsetHeight;
-      const offset = stageOffset(stage);
-      if (distance <= 0 || rect.top > offset || rect.bottom < stage.offsetHeight + offset) return;
-      // 操作演示时保留当前 DOM 和焦点，离开面板后恢复滚动选择。
-      if (stage.querySelector('[role="tabpanel"]:not([hidden])')?.contains(document.activeElement)) return;
-      const progress = Math.max(0, Math.min(1, (offset - rect.top) / distance));
-      updateActive(capabilities[Math.round(progress * (capabilities.length - 1))]);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    const interrupt = () => { stopProgrammaticScroll(); schedule(); };
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    window.addEventListener("wheel", interrupt, { passive: true });
-    window.addEventListener("touchstart", interrupt, { passive: true });
-    window.addEventListener("focusout", schedule);
-    schedule();
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("wheel", interrupt);
-      window.removeEventListener("touchstart", interrupt);
-      window.removeEventListener("focusout", schedule);
-      cancelAnimationFrame(frame);
-      if (programmaticScroll.current) window.scrollTo({ top: window.scrollY, behavior: "instant" });
-      stopProgrammaticScroll();
-    };
-  }, [scrollLayout]);
+    const scroller = scrollerRef.current;
+    const tab = tabRefs.current[capabilities.indexOf(active)];
+    if (!dialogRef.current?.open || !scroller || !tab) return;
+    const bounds = scroller.getBoundingClientRect();
+    const item = tab.getBoundingClientRect();
+    if (item.left < bounds.left) scroller.scrollLeft += item.left - bounds.left;
+    if (item.right > bounds.right) scroller.scrollLeft += item.right - bounds.right;
+  }, [active]);
 
-  useLayoutEffect(() => {
-    const tabs = tabsRef.current;
-    const indicator = indicatorRef.current;
-    const selected = tabRefs.current[capabilities.indexOf(active)];
-    if (!tabs || !indicator || !selected) return;
-    const placeIndicator = (animate: boolean) => {
-      const previous = indicator.getBoundingClientRect();
-      const parent = tabs.getBoundingClientRect();
-      const transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
-      if (!animate && indicator.style.transform === transform && indicator.style.width === `${selected.offsetWidth}px` && indicator.style.height === `${selected.offsetHeight}px`) return;
-      indicatorAnimation.current?.cancel();
-      indicator.style.width = `${selected.offsetWidth}px`;
-      indicator.style.height = `${selected.offsetHeight}px`;
-      indicator.style.transform = transform;
-      if (animate && enabled && tabs.dataset.indicatorReady) {
-        indicatorAnimation.current = indicator.animate(
-          [{ transform: `translate(${previous.left - parent.left}px, ${previous.top - parent.top}px) scale(${previous.width / selected.offsetWidth}, ${previous.height / selected.offsetHeight})` }, { transform }],
-          { duration: 450, easing: "cubic-bezier(.16, 1, .3, 1)" },
-        );
-      }
-      tabs.dataset.indicatorReady = "true";
-    };
-    placeIndicator(true);
-    const observer = new ResizeObserver(() => placeIndicator(false));
-    observer.observe(tabs);
-    tabRefs.current.forEach((tab) => { if (tab) observer.observe(tab); });
-    return () => observer.disconnect();
-  }, [active, locale, enabled]);
+  function openDialog() {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    previousHashRef.current = capabilityFromHash(window.location.hash) ? "" : window.location.hash;
+    returnFocusRef.current = triggerRef.current;
+    setActive("work");
+    replaceHash("#work");
+    dialog.showModal();
+  }
 
-  useEffect(() => () => indicatorAnimation.current?.cancel(), []);
+  function handleClose() {
+    if (dialogRef.current?.open) return;
+    if (capabilityFromHash(window.location.hash)) replaceHash(previousHashRef.current);
+    const focusTarget = returnFocusRef.current;
+    requestAnimationFrame(() => {
+      if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+    });
+  }
 
   function selectCapability(capability: Capability) {
-    updateActive(capability);
-    if (scrollLayout) scrollToCapability(capability, enabled ? "smooth" : "instant");
+    setActive(capability);
+    replaceHash(`#${capability}`);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -237,57 +138,57 @@ export function CapabilityExplorer({ locale }: { locale: Locale }) {
   }
 
   return (
-    <section className={styles.section} id="work" ref={sectionRef} aria-labelledby={`${id}-heading`} data-scroll-layout={scrollLayout}>
-      <div className={styles.container}>
-        <div className={`${styles.stageTrack} ${scrollLayout ? styles.scrollTrack : ""}`} ref={trackRef} data-capability-track>
-          <div className={styles.stage} ref={stageRef} data-capability-stage>
-            <header className={styles.headingRow}>
-              <h2 id={`${id}-heading`}>
-                {text("从交付成果，", "Deliver the work.")}<br />
-                {text("到复用经验。", "Build on what works.")}
-              </h2>
-              <p>{text("以客户反馈改进为例，看看工作如何交付、方法如何复用，每个结论又如何找到依据。", "Follow a customer feedback example: review the deliverable, reuse the method and trace each conclusion to its source.")}</p>
-            </header>
-            <div className={styles.sceneLayout}>
-              <div className={styles.sidebar}>
-                <div className={styles.tabsScroller}>
-                  <div className={styles.tabs} ref={tabsRef} role="tablist" aria-orientation={compact ? "horizontal" : "vertical"} aria-label={text("探索平台能力", "Explore platform capabilities")}>
-                    <span className={styles.indicator} ref={indicatorRef} aria-hidden="true" />
-                    {capabilities.map((capability, index) => {
-                      const Icon = icons[capability];
-                      return (
-                        <button key={capability} ref={element => { tabRefs.current[index] = element; }} type="button" role="tab"
-                          id={`${id}-tab-${capability}`} aria-controls={`${id}-panel-${capability}`} aria-selected={active === capability}
-                          aria-labelledby={`${id}-label-${capability}`} aria-describedby={`${id}-caption-${capability}`}
-                          tabIndex={active === capability ? 0 : -1} onClick={() => selectCapability(capability)} onKeyDown={event => handleKeyDown(event, index)}>
-                          <Icon size={20} aria-hidden="true" />
-                          <span><strong id={`${id}-label-${capability}`}>{content[capability].label}</strong><small id={`${id}-caption-${capability}`}>{content[capability].caption}</small></span>
-                          <ArrowRight className={styles.tabArrow} size={16} aria-hidden="true" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className={styles.summary} id={`${id}-summary-${active}`} key={active}>
-                  <p>{current.description}</p>
-                  <div className={styles.links}>
-                    {current.links.map((link, index) => <Link key={link.href} href={localizeHref(link.href, locale)} className={index === 0 ? styles.mainLink : ""}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}
-                  </div>
-                </div>
-              </div>
-              <div className={styles.sceneViewport}>
-                {capabilities.map(capability => (
-                  <div key={capability} id={`${id}-panel-${capability}`} role="tabpanel" aria-labelledby={`${id}-tab-${capability}`}
-                    aria-describedby={active === capability ? `${id}-summary-${capability}` : undefined} tabIndex={0} hidden={active !== capability}
-                    className={`${styles.panel} ${enabled ? styles.animatedPanel : ""}`}>
-                    {active === capability && <CapabilityScene scene={capability} locale={locale} />}
-                  </div>
-                ))}
-              </div>
+    <>
+      <button type="button" ref={triggerRef} className={styles.trigger} aria-haspopup="dialog" onClick={openDialog}>
+        <Play size={16} strokeWidth={1.7} aria-hidden="true" />
+        <span>{text("体验客户反馈处理流程", "Try the feedback workflow")}</span>
+      </button>
+      <dialog ref={dialogRef} className={styles.dialog} onClose={handleClose} aria-labelledby={`${id}-heading`}>
+        <section id="work" className={styles.section}>
+          <header className={styles.header}>
+            <div>
+              <p>{text("交互示例", "Interactive example")}</p>
+              <h2 id={`${id}-heading`}>{text("客户反馈如何变成改进计划", "How feedback becomes an improvement plan")}</h2>
+            </div>
+            <button type="button" className={styles.close} onClick={() => dialogRef.current?.close()} aria-label={text("关闭演示", "Close demonstration")}>
+              <X size={21} aria-hidden="true" />
+            </button>
+          </header>
+          <div ref={scrollerRef} className={styles.tabsScroller}>
+            <div className={styles.tabs} role="tablist" aria-orientation="horizontal" aria-label={text("探索平台能力", "Explore platform capabilities")}>
+              {capabilities.map((capability, index) => {
+                const Icon = icons[capability];
+                return (
+                  <button key={capability} ref={element => { tabRefs.current[index] = element; }} type="button" role="tab"
+                    id={`${id}-tab-${capability}`} aria-controls={`${id}-panel-${capability}`} aria-selected={active === capability}
+                    aria-labelledby={`${id}-label-${capability}`} aria-describedby={`${id}-caption-${capability}`}
+                    tabIndex={active === capability ? 0 : -1} onClick={() => selectCapability(capability)} onKeyDown={event => handleKeyDown(event, index)}>
+                    <Icon size={19} aria-hidden="true" />
+                    <span><strong id={`${id}-label-${capability}`}>{content[capability].label}</strong><small id={`${id}-caption-${capability}`}>{content[capability].caption}</small></span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+          <div className={styles.sceneLayout}>
+            <div className={styles.summary} id={`${id}-summary-${active}`} key={active}>
+              <p>{current.description}</p>
+              <div className={styles.links}>
+                {current.links.map((link, index) => <Link key={link.href} href={localizeHref(link.href, locale)} className={index === 0 ? styles.mainLink : ""}>{link.label}<ArrowRight size={15} aria-hidden="true" /></Link>)}
+              </div>
+            </div>
+            <div className={styles.sceneViewport}>
+              {capabilities.map(capability => (
+                <div key={capability} id={`${id}-panel-${capability}`} role="tabpanel" aria-labelledby={`${id}-tab-${capability}`}
+                  aria-describedby={active === capability ? `${id}-summary-${capability}` : undefined} tabIndex={0} hidden={active !== capability}
+                  className={`${styles.panel} ${enabled ? styles.animatedPanel : ""}`}>
+                  {active === capability && <CapabilityScene scene={capability} locale={locale} />}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </dialog>
+    </>
   );
 }

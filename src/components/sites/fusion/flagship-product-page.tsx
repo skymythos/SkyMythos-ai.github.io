@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronRight, Layers, Network, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Layers, Network } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import {
   AiGatewayArchitectureTabs,
@@ -10,9 +11,11 @@ import {
   AiGatewayRoutingSection,
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
+import { GatewayPreview } from "./gateway-preview";
 import { ProductShowcase } from "./product-showcase";
 import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
 import { SiteShell } from "./site-shell";
+import { SolirDownloadButton, SolirDownloadDialog } from "./solir-download";
 import { getRoleSolutions } from "./solutions-data";
 import site from "./site.module.css";
 import styles from "./flagship-product.module.css";
@@ -64,10 +67,9 @@ function ProductHeroHeader({
   visual?: React.ReactNode;
 }) {
   const zh = locale === "zh";
-  const isOss = product.edition === "opensource";
 
   return (
-    <section className={`${styles.heroBand} ${isOss ? styles.heroBandOss : ""}`}>
+    <section className={styles.heroBand}>
       <div className={site.container}>
         <nav className={styles.breadcrumbs} aria-label={zh ? "面包屑" : "Breadcrumb"}>
           <Link href={localizeHref("/", locale)}>{zh ? "官网首页" : "Home"}</Link>
@@ -77,15 +79,20 @@ function ProductHeroHeader({
 
         <div className={visual ? styles.heroGrid : undefined}>
           <div className={styles.heroCopy}>
-            <div className={styles.badgeRow}>
-              <span className={isOss ? styles.badgeOss : styles.badgeEnt}>
-                {product.editionBadge}
-              </span>
+            <div className={styles.productIdentity}>
+              <strong>{product.name}</strong>
+              <span>{product.editionBadge}</span>
             </div>
-            <h1>{product.heroTitle}</h1>
+            <h1 aria-label={product.heroTitle.replace("\n", " ")}>
+              {product.heroTitle.split("\n").map((line) => <span key={line}>{line}</span>)}
+            </h1>
             <p>{product.heroDescription}</p>
             <div className={styles.heroActions}>
-              <CtaLink link={product.primaryCta} locale={locale} variant="primary" />
+              {product.primaryCta === "download-solir" ? (
+                <SolirDownloadButton locale={locale} />
+              ) : (
+                <CtaLink link={product.primaryCta} locale={locale} variant="primary" />
+              )}
               <CtaLink link={product.secondaryCta} locale={locale} variant="secondary" />
               {product.tertiaryCta && (
                 <CtaLink link={product.tertiaryCta} locale={locale} variant="text" />
@@ -178,95 +185,61 @@ function QuickStartSection({
   );
 }
 
-function SolirVisual({ locale }: { locale: Locale }) {
+function ProductVisual({ product, locale }: { product: FlagshipProduct; locale: Locale }) {
   const zh = locale === "zh";
-  const statusLabel = zh ? "独立隔离" : "Isolated";
-  const clis = [
-    { name: "Claude Code", path: "~/.solir/runs/r-01", status: statusLabel },
-    { name: "OpenAI Codex", path: "~/.solir/runs/r-02", status: statusLabel },
-    { name: "Gemini CLI", path: "~/.solir/runs/r-03", status: statusLabel },
-    { name: "Grok CLI", path: "~/.solir/runs/r-04", status: statusLabel },
-  ];
-  const clients = [
-    "macOS Liquid Glass",
-    "Windows / Linux Tauri 2",
-    "iOS FaceID",
-    "Android Compose",
-    "Web Workbench",
-  ];
+  if (product.slug === "ai-gateway") {
+    return (
+      <figure className={styles.productVisual}>
+        <figcaption>
+          <span>{zh ? "Lyra 编排执行详情" : "Lyra orchestration details"}</span>
+          <span>{zh ? "示例数据" : "Sample data"}</span>
+        </figcaption>
+        <div className={styles.gatewayScene}>
+          <GatewayPreview locale={locale} phase={3} />
+        </div>
+      </figure>
+    );
+  }
+
+  const images = {
+    harness: {
+      light: `/sites/fusion/whitepaper/${locale}/skybot-project-workspace.png`,
+      dark: `/sites/fusion/home/harness/${locale}-dark.webp`,
+      label: zh ? "SkyBot 项目工作区" : "SkyBot project workspace",
+    },
+    solir: {
+      light: `/sites/fusion/home/solir/${locale}/tasks-window.png`,
+      dark: `/sites/fusion/home/solir/${locale}/tasks-window-dark.webp`,
+      label: zh ? "Solir 任务看板" : "Solir task board",
+    },
+  };
+  const image = images[product.slug];
 
   return (
-    <div className={styles.visualCard}>
-      <div className={styles.visualHeader}>
-        <span className={styles.visualDots} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-        <span>solird · @solir/stave</span>
-      </div>
-      <div className={styles.visualBody}>
-        <div className={styles.cliGrid}>
-          {clis.map((cli) => (
-            <div key={cli.name} className={styles.cliTile}>
-              <strong>
-                <span>{cli.name}</span>
-                <span className={styles.statusBadgeOk}>{cli.status}</span>
-              </strong>
-              <span>{cli.path}</span>
-            </div>
-          ))}
-        </div>
-        <div className={styles.platformRow} aria-label={zh ? "支持客户端" : "Supported clients"}>
-          {clients.map((c) => (
-            <span key={c} className={styles.platformChip}>
-              {c}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AiGatewayVisual({ locale }: { locale: Locale }) {
-  const zh = locale === "zh";
-  const routes = [
-    { endpoint: "/v1/chat/completions", detail: zh ? "OpenAI 对话 & 流式" : "OpenAI Chat & Stream" },
-    { endpoint: "/v1/responses", detail: zh ? "OpenAI Responses" : "OpenAI Responses" },
-    { endpoint: "/v1/messages", detail: zh ? "Anthropic Messages" : "Anthropic Messages" },
-    { endpoint: "lyra/<slug>", detail: zh ? "Lyra 合成 / Auto 路由" : "Lyra Composition / Auto" },
-  ];
-  const layers = ["Rust tclaw-gateway :8080", "Redis Snapshots", "Go Control Plane :18888", "PostgreSQL usage_records"];
-
-  return (
-    <div className={styles.visualCard}>
-      <div className={styles.visualHeader}>
-        <span className={styles.visualDots} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </span>
-        <span>tclaw-gateway · lyra-engine</span>
-      </div>
-      <div className={styles.visualBody}>
-        <div className={styles.protoFlow}>
-          {routes.map((r) => (
-            <div key={r.endpoint} className={styles.protoRow}>
-              <code>{r.endpoint}</code>
-              <span>{r.detail}</span>
-            </div>
-          ))}
-        </div>
-        <div className={styles.platformRow} aria-label={zh ? "核心组件" : "Core components"}>
-          {layers.map((l) => (
-            <span key={l} className={styles.platformChip}>
-              {l}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
+    <figure className={styles.productVisual}>
+      <figcaption>
+        <span>{image.label}</span>
+        <span>{zh ? "示例数据" : "Sample data"}</span>
+      </figcaption>
+      <Image
+        className={styles.visualLight}
+        src={image.light}
+        width={2880}
+        height={1800}
+        alt={image.label}
+        unoptimized
+        fetchPriority="high"
+      />
+      <Image
+        className={styles.visualDark}
+        src={image.dark}
+        width={2880}
+        height={1800}
+        alt={image.label}
+        unoptimized
+        fetchPriority="high"
+      />
+    </figure>
   );
 }
 
@@ -281,7 +254,7 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
         <ProductHeroHeader
           product={product}
           locale={locale}
-          visual={<SolirVisual locale={locale} />}
+          visual={<ProductVisual product={product} locale={locale} />}
         />
 
         <section className={styles.section} aria-labelledby="solir-features-heading">
@@ -358,30 +331,24 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
 
         <section className={site.cta}>
           <div className={site.container}>
-            <h2>
-              {text("开源自托管，用你熟悉的 Agent CLI 开始工作", "Start orchestrating Agent CLIs with Solir")}
-            </h2>
+            <h2>{text("在你的设备上使用 Solir", "Get Solir for your device")}</h2>
             <p>
               {text(
-                "遵循 Apache-2.0 协议开源，欢迎在 GitHub 克隆构建，或连接团队 AI-Gateway 与 SkyMythos Harness。",
-                "Open-source under Apache-2.0. Clone and build locally, or pair with AI-Gateway and SkyMythos Harness.",
+                "在电脑上启动任务，离开工位后也能用手机查看进度、处理审批。",
+                "Start tasks on your computer, then check progress and approve changes from your phone.",
               )}
             </p>
             <div>
+              <SolirDownloadButton locale={locale} />
               <a
                 href={product.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={site.primaryLink}
+                className={site.secondaryLink}
               >
-                <Terminal size={16} aria-hidden="true" />
-                {text("前往 GitHub 仓库", "View on GitHub")}
+                {text("查看 GitHub 源码", "View source on GitHub")}
                 <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              <Link href={localizeHref("/docs/solir", locale)} className={site.secondaryLink}>
-                {text("阅读快速开始指南", "Read Quickstart Docs")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
               <Link href={localizeHref("/harness", locale)} className={site.textLink}>
                 {text("了解企业级 Harness", "Explore Enterprise Harness")}
                 <ArrowRight size={15} aria-hidden="true" />
@@ -389,6 +356,7 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
             </div>
           </div>
         </section>
+        <SolirDownloadDialog locale={locale} />
       </main>
     </SiteShell>
   );
@@ -405,7 +373,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
         <ProductHeroHeader
           product={product}
           locale={locale}
-          visual={<AiGatewayVisual locale={locale} />}
+          visual={<ProductVisual product={product} locale={locale} />}
         />
 
         <AiGatewayConnectionSection locale={locale} />
@@ -503,7 +471,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
   return (
     <SiteShell>
       <main id="main-content" className={styles.page}>
-        <ProductHeroHeader product={product} locale={locale} />
+        <ProductHeroHeader product={product} locale={locale} visual={<ProductVisual product={product} locale={locale} />} />
 
         <div className={styles.showcaseFrame}>
           <div className={site.container}>
@@ -519,8 +487,8 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p>
                 {text(
-                  "SkyMythos Harness 不是给模型套壳的聊天框，而是让研发与业务目标在隔离边界内可追踪、可验证、可恢复的工程控制面。",
-                  "SkyMythos Harness is an engineering control plane—not a chat wrapper—turning intent into verifiable, auditable work inside isolated runtimes.",
+                  "在隔离环境中组织研发和业务工作，保留执行过程、验证结果与交付证据。",
+                  "Organize engineering and business work in isolated environments, with execution history and delivery evidence.",
                 )}
               </p>
             </header>
@@ -567,7 +535,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
           <div className={site.container}>
             <header className={styles.sectionHeader}>
               <h2 id="harness-roles-heading">
-                {text("覆盖 8 大企业核心岗位，并打通 Solir 与 AI-Gateway", "8 Role Solutions + Full Open-Source Synergy")}
+                {text("为团队的不同工作提供支持", "Support work across your team")}
               </h2>
               <p>
                 {text(

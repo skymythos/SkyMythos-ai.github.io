@@ -1,0 +1,154 @@
+button.trigger {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+button.trigger:hover > svg {
+  transform: translateY(2px);
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.dialog {
+  width: min(440px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--f-line);
+  border-radius: 12px;
+  background: var(--f-surface);
+  color: var(--f-text);
+  box-shadow: 0 20px 72px #0003;
+  overscroll-behavior: contain;
+}
+
+.panel {
+  padding: clamp(16px, 5vw, 24px);
+  text-align: left;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  margin: -6px -6px -6px auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: var(--f-muted);
+}
+
+.group {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  color: var(--f-muted);
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17px auto 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 140ms, color 140ms;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option span {
+  color: var(--f-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.check {
+  grid-column: 4;
+  visibility: hidden;
+}
+
+.option:hover, .close:hover {
+  background: var(--f-raised);
+  color: var(--f-text);
+}
+
+.option:has(:checked) {
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+}
+
+.option:has(:checked) .check {
+  visibility: visible;
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--f-accent);
+  outline-offset: -2px;
+}
+
+.dialog .pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 22px;
+  gap: 8px;
+  border: 1px solid var(--f-line);
+  background: var(--f-raised);
+  color: var(--f-muted);
+  font-size: 14px;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  button.trigger {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .option {
+    padding-inline: 8px;
+    gap: 7px;
+  }
+}

@@ -47,11 +47,7 @@ export function DocumentationProvider({
 }) {
   return (
     <RootProvider
-      theme={{
-        attribute: "data-theme",
-        storageKey: "skymythos-theme",
-        hotKey: false,
-      }}
+      theme={{ enabled: false }}
       i18n={{ translations }}
       search={{ SearchDialog: StaticSearchDialog }}
     >

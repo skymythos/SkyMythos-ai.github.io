@@ -1,15 +1,20 @@
+.page {
+  padding-top: 128px;
+  padding-bottom: clamp(56px, 6.4vw, 100px);
+}
 .layout {
   display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: 100px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(56px, 7vw, 96px);
   align-items: start;
 }
 .intro h1 {
-  font-size: 48px;
-  line-height: 1.4;
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.2;
   font-weight: 550;
   letter-spacing: -0.03em;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
+  text-wrap: balance;
 }
 .intro > p {
   font-size: 18px;
@@ -24,12 +29,14 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 0;
 }
 .process > li {
   display: flex;
   align-items: flex-start;
   gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--f-line);
 }
 .process svg {
   width: 18px;
@@ -40,7 +47,7 @@
 .process h2 {
   font-size: 16px;
   line-height: 26px;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 6px;
 }
 .process p {
@@ -53,7 +60,7 @@
   padding: 36px;
   background: var(--f-surface);
   border: 1px solid var(--f-line);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .formHeading {
   margin-bottom: 28px;
@@ -179,10 +186,11 @@
 }
 .submit {
   width: 100%;
-  height: 46px;
+  min-height: 46px;
+  height: auto;
   padding: 10px 18px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -192,6 +200,8 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 24px;
+  white-space: normal;
+  text-align: center;
   margin-top: 24px;
   box-shadow: none;
 }
@@ -288,9 +298,6 @@
   .layout {
     gap: 56px;
   }
-  .intro h1 {
-    font-size: 40px;
-  }
   .intro > p {
     font-size: 16px;
   }
@@ -309,16 +316,13 @@
   .intro {
     max-width: 620px;
   }
-  .intro h1 {
-    font-size: 38px;
-  }
   .intro > p {
     margin-bottom: 28px;
   }
   .process {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    gap: 20px;
   }
   .process > li {
     display: block;
@@ -334,13 +338,13 @@
     width: 100%;
   }
 }
-@media (max-width: 480px) {
-  .intro h1 {
-    font-size: 32px;
+@media (max-width: 600px) {
+  .page {
+    padding-top: 112px;
   }
   .process {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: 0;
   }
   .process > li {
     display: flex;

@@ -1,376 +1,83 @@
-.portfolioSection {
-  padding: 88px 0 76px;
-  border-bottom: 1px solid var(--f-line-soft);
+.intro {
+  padding-block: var(--home-space);
+  background: var(--f-bg);
 }
-
-.header {
-  max-width: 780px;
-  margin-bottom: 44px;
-}
-
-.header h2 {
-  margin: 0 0 14px;
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.26;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--f-text);
-  text-wrap: balance;
-}
-
-.header p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.75;
-  color: var(--f-muted);
-  max-width: 60ch;
-}
-
-.grid {
+.spread {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  gap: 20px;
-  align-items: stretch;
-}
-
-.card {
-  container-type: inline-size;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 16px;
-  padding: 24px;
-  border-radius: 16px;
-  background: var(--f-surface);
-  border: 1px solid var(--f-line);
-  box-shadow:
-    0 1px 2px color-mix(in oklab, var(--f-text) 4%, transparent),
-    0 10px 26px color-mix(in oklab, var(--f-action) 4%, transparent);
-  min-width: 0;
-  transition:
-    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-:global(html[data-theme="dark"]) .card {
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 6%, transparent),
-    0 12px 28px color-mix(in oklab, black 26%, transparent);
-}
-
-@supports (grid-template-rows: subgrid) {
-  .grid {
-    grid-template-rows: repeat(4, auto);
-  }
-  .card {
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-  }
-}
-
-.card:hover {
-  border-color: color-mix(in oklab, var(--f-accent) 45%, var(--f-line));
-  box-shadow:
-    0 2px 6px color-mix(in oklab, var(--f-text) 4%, transparent),
-    0 16px 38px color-mix(in oklab, var(--f-action) 9%, transparent);
-  transform: translateY(-2px);
-}
-
-:global(html[data-theme="dark"]) .card:hover {
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 8%, transparent),
-    0 18px 42px rgba(0, 0, 0, 0.42);
-}
-
-.cardEnterprise {
-  border-color: color-mix(in oklab, var(--f-accent) 36%, var(--f-line));
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--f-accent-soft) 45%, var(--f-surface)),
-    var(--f-surface) 44%
-  );
-}
-
-.cardHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.cardMeta {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 32px;
 }
-
-.layerTag {
-  font-family: var(--f-mono);
-  font-size: 11.5px;
-  color: var(--f-muted);
-}
-
-.badgeOss,
-.badgeEnterprise {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.badgeOss {
-  background: color-mix(in oklab, var(--f-positive) 14%, transparent);
-  color: var(--f-positive);
-}
-
-.badgeEnterprise {
-  background: var(--f-accent-soft);
-  color: var(--f-accent);
-}
-
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.titleMeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-}
-
-.iconBox {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--f-accent-soft);
-  color: var(--f-accent);
-}
-
-.iconBoxOss {
-  background: color-mix(in oklab, var(--f-positive) 12%, transparent);
-  color: var(--f-positive);
-}
-
-.titleRow h3 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  color: var(--f-text);
-}
-
-.summary {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--f-muted);
-}
-
-.highlights {
-  margin: 0;
-  padding: 14px 0 0;
-  border-top: 1px dashed var(--f-line-soft);
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.highlights li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--f-text);
-}
-
-.highlights svg {
-  flex: none;
-  margin-top: 3px;
-  color: var(--f-accent);
-}
-
-.cardFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 14px;
-  border-top: 1px solid var(--f-line-soft);
-}
-
-.primaryCardLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--f-action);
-  color: #fff !important;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.primaryCardLink:hover {
-  background: var(--f-action-hover);
-}
-
-.secondaryCardLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--f-muted) !important;
-  padding: 6px 4px;
-  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.secondaryCardLink:hover {
-  color: var(--f-accent) !important;
-}
-
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Stack Synergy Strip */
-.synergyBox {
-  margin-top: 28px;
-  padding: 24px 26px;
-  border-radius: 16px;
-  background: var(--f-raised);
-  border: 1px solid var(--f-line-soft);
-}
-
-.synergyHeader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.synergyHeader h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--f-text);
-}
-
-.synergyHeader p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--f-muted);
-  max-width: 72ch;
-}
-
-.synergyFlow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.synergyStep {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--f-surface);
-  border: 1px solid var(--f-line);
-  min-width: 0;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.synergyStep:hover {
-  border-color: var(--f-accent);
-}
-
-.synergyTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.synergyNum {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--f-accent);
-  font-weight: 600;
-}
-
-.synergyRole {
-  font-size: 11.5px;
-  color: var(--f-muted);
-}
-
-.synergyStep strong {
+.byline {
   font-size: 15px;
-  font-weight: 600;
-  color: var(--f-text);
+  font-weight: 550;
+  margin-bottom: 18px;
+  color: var(--f-accent);
+}
+.story > h2 {
+  font-size: clamp(32px, 3.4vw, 52px);
+  font-weight: 570;
+  line-height: 1.25;
+  letter-spacing: -.04em;
+}
+.story > h2 + p {
+  margin-top: 20px;
+  max-width: 32em;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.8;
+  color: var(--f-muted);
+  text-wrap: pretty;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 20px;
+}
+.links > a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  color: var(--f-accent);
+  font-weight: 550;
+  font-size: 15px;
+  min-height: 44px;
 }
-
-.synergyStep span.synergyHandoff {
-  font-size: 12.5px;
-  line-height: 1.55;
+.links > a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.directory {
+  border-block: 1px solid var(--f-line);
+}
+.directory a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 1.65vw, 24px);
+  padding: clamp(20px, 2vw, 32px) 3px;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--f-muted);
 }
-
-@media (max-width: 1024px) {
-  .grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-  .card {
-    grid-row: auto;
-    grid-template-rows: auto;
-  }
-  .synergyFlow {
-    grid-template-columns: 1fr;
-  }
+.directory a + a { border-top: 1px solid var(--f-line-soft); }
+.directory a > span:first-child { width: 32px; height: 32px; }
+.directory strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 570 clamp(19px, 1.65vw, 24px)/1.25 var(--font-inter), sans-serif;
+  letter-spacing: -.035em;
+  color: var(--f-text);
 }
-
+.directory svg {
+  width: 20px;
+  transition: transform 170ms ease;
+}
+.directory a:is(:hover, :focus-visible) :is(strong, svg) { color: var(--f-accent); }
+.directory a:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+@media (min-width: 900px) {
+  .spread { grid-template-columns: 45fr 55fr; gap: 8%; }
+}
 @media (max-width: 640px) {
-  .portfolioSection {
-    padding: 56px 0 52px;
-  }
-  .card {
-    padding: 20px;
-  }
-  .synergyBox {
-    padding: 18px;
-  }
+  .links { column-gap: 20px; }
+  .directory a { font-size: 14px; }
+  .directory a > span:first-child { width: 25px; height: 25px; }
+  .directory strong { font-size: 18px; }
 }

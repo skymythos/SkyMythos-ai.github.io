@@ -19,7 +19,7 @@ export const capabilities: Capability[] = [
   {
     slug: "skybot",
     name: "SkyBot",
-    title: "把一个目标，变成有上下文的工作。",
+    title: "项目资料与对话，\n随任务一起交接",
     summary: "在项目里组织目标、对话、工具与工作成果。",
     description:
       "从一个明确的目标开始，在项目工作空间中补充上下文、组织对话和任务。工作过程与交付物留在同一个地方，团队可以接着推进。",
@@ -45,7 +45,7 @@ export const capabilities: Capability[] = [
   {
     slug: "employees",
     name: "AI Employee",
-    title: "把有效的工作经验，留给下一次工作。",
+    title: "把工作经验变成\n数字员工的技能",
     summary: "为数字员工组织职责、技能、知识与工具。",
     description:
       "数字员工承载可复用的工作配置。将一次工作的经验整理成待确认的改进方案，再由人决定是否纳入员工的技能与工作方法。",
@@ -71,7 +71,7 @@ export const capabilities: Capability[] = [
   {
     slug: "flows",
     name: "研发任务与流程",
-    title: "让复杂研发，沿着明确的流程交付。",
+    title: "从需求到交付，\n跟踪每次代码变更",
     summary: "用 Tasks 和 Flows 组织分析、实现、评审与验证。",
     description:
       "把需求与代码仓库组织成研发任务，通过可复用的阶段和流程推进工作。在隔离环境中执行，以变更、产物和检查结果交接。",
@@ -98,10 +98,10 @@ export const capabilities: Capability[] = [
   {
     slug: "automations",
     name: "Autopilot",
-    title: "7×24 云端托管智能体、有状态会话与事件自动化。",
+    title: "按计划运行任务，\n按事件触发流程",
     summary: "在 Autopilot 统一运行 Managed Agents（多轮有状态 Sessions）与定时/事件 Flows。",
     description:
-      "Autopilot 将 7×24 云端 Managed Agents、多轮有状态 Sessions（支持热/冷休眠恢复与 MCP Ask 人工放行）与定时、Webhook 及事件驱动的自动化 Flows 整合在一起，并提供统一 Token/成本看板与 Trace 瀑布图追踪。",
+      "用 Autopilot 在云端托管智能体。会话可以从上次进度继续，遇到需要审批的操作就停下来等你确认。你可以随时查看执行记录和用量。",
     points: [
       {
         title: "Managed Agents 与多渠道接入",
@@ -130,7 +130,7 @@ export const capabilities: Capability[] = [
   {
     slug: "knowledge",
     name: "企业知识",
-    title: "每一次引用，都能回到来源。",
+    title: "每一处引用，\n都能找到原文",
     summary: "将分散资料组织成有来源、可维护的企业知识。",
     description:
       "把项目事实、决策与工作资料组织成知识。在检索结果中查看匹配内容与原文，按访问范围共享，持续维护长期有效的内容。",
@@ -157,10 +157,10 @@ export const capabilities: Capability[] = [
   {
     slug: "environments",
     name: "云电脑、沙箱与治理",
-    title: "自主执行，也有明确的边界。",
+    title: "隔离任务环境，\n管好访问凭据",
     summary: "统一管理云电脑、本机连接器、无状态云沙箱与零明文 Vault 治理。",
     description:
-      "将个人云电脑、本机连接器与无状态云沙箱和零明文 Vault Gateway 统一治理。以身份、allowedHosts 白名单、应用红线与统一 OpenAPI Keys 约束边界，让自动执行始终可控可审计。",
+      "在个人云电脑或隔离沙箱中运行任务。通过 Vault Gateway 管理凭据，按身份限定可访问的主机和应用，并保留操作记录。",
     points: [
       {
         title: "云电脑与本机连接协同",
@@ -215,7 +215,7 @@ const englishCapabilities: Capability[] = [
   {
     slug: "skybot",
     name: "SkyBot",
-    title: "Turn a goal into work with context.",
+    title: "Keep project files and conversations together",
     summary: "Bring goals, conversations, tools and deliverables together in a project.",
     description:
       "Start with a clear goal. Add context, conversations and tasks in a project workspace. Keep the process and its deliverables together so your team can carry the work forward.",
@@ -232,7 +232,7 @@ const englishCapabilities: Capability[] = [
   {
     slug: "employees",
     name: "AI Employee",
-    title: "Let useful experience inform the next task.",
+    title: "Turn team experience into reusable skills",
     summary: "Define responsibilities, skills, knowledge and tools for your AI employees.",
     description:
       "AI employees hold reusable work configurations. Organize experience from a task into a proposed improvement, then decide whether to incorporate it into an employee’s skills and working methods.",
@@ -249,7 +249,7 @@ const englishCapabilities: Capability[] = [
   {
     slug: "flows",
     name: "Tasks & Flows",
-    title: "Give complex engineering work a clear path to delivery.",
+    title: "Track changes from brief to delivery",
     summary: "Organize analysis, implementation, review and validation with Tasks and Flows.",
     description:
       "Bring requirements and repositories into an engineering task, then work through reusable stages and flows. Execute in an isolated environment and hand over changes, artifacts and check results.",
@@ -267,10 +267,10 @@ const englishCapabilities: Capability[] = [
   {
     slug: "automations",
     name: "Autopilot",
-    title: "7×24 Managed Agents, stateful sessions, and event-driven Flows.",
+    title: "Run workflows on a schedule or an event",
     summary: "Run stateful Managed Agent Sessions and scheduled or event Flows from one Autopilot console.",
     description:
-      "Autopilot unifies 7×24 hosted Managed Agents, multi-turn stateful Sessions (with warm/cold resume and inline MCP Ask approvals), scheduled and event-driven Flows, and a cross-workload Usage & Trace dashboard.",
+      "Host agents in the cloud with Autopilot. Sessions resume where they left off and pause for required approvals. Review usage and execution traces in one place.",
     points: [
       { title: "Managed Agents & Multi-Channel Intake", text: "Author direct agents or bind existing AI Employees, publish immutable versions (follow_latest or pinned), and connect Feishu, Lark, Slack, WeCom, DingTalk, plus Native/OpenAI/Anthropic compat endpoints." },
       { title: "Stateful Sessions & MCP Tool Gates", text: "Give each callerId an isolated DomainSession with keepPerUserHistory, idle_warm/idle_cold snapshot resume, Workspace/OBO credentials, and per-tool Allow/Ask/Deny approval gates." },
@@ -287,7 +287,7 @@ const englishCapabilities: Capability[] = [
   {
     slug: "knowledge",
     name: "Knowledge",
-    title: "Follow every reference back to its source.",
+    title: "Trace every citation to its source",
     summary: "Organize scattered materials into maintainable enterprise knowledge with sources.",
     description:
       "Bring project facts, decisions and working materials into knowledge. Inspect matching passages and source text, share within access boundaries and maintain content that stays useful over time.",
@@ -305,7 +305,7 @@ const englishCapabilities: Capability[] = [
   {
     slug: "environments",
     name: "Cloud Computer & Governance",
-    title: "Autonomous work. Clear boundaries.",
+    title: "Isolate tasks and control access",
     summary: "Govern Cloud Computers, Local Connector, stateless cloud sandboxes, and zero-plaintext Vault egress.",
     description:
       "Operate persistent Cloud Computers, macOS/Windows Local Connectors, and OpenKruise stateless E2B sandboxes behind a Zero-Plaintext Vault Gateway. Bound every call with allowedHosts allowlists, unified OpenAPI Keys, and explicit human decisions.",

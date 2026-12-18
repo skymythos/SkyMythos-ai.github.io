@@ -23,18 +23,18 @@ export function PocContent({
   const enterprise = (params.get("enquiry") ?? initialEnquiry) === "enterprise";
 
   return (
-    <main id="main-content" className={`${site.container} ${site.article}`}>
+    <main id="main-content" className={`${site.container} ${styles.page}`}>
       <div className={styles.layout}>
         <section className={styles.intro}>
           <h1>
-            {enterprise ? text("从你的企业需求，", "Start with your needs.") : text("从你的业务场景，", "Start with your use case.")}
-            <br />
-            {enterprise ? text("明确项目与报价。", "Define the project and quote.") : text("开始一次 POC。", "Define a POC together.")}
+            {enterprise
+              ? text("咨询企业部署与报价", "Discuss deployment and pricing")
+              : text("预约演示，验证实际需求", "Book a demo for your team")}
           </h1>
           <p>
             {enterprise
               ? text("说明目标、现有环境和预计使用范围，一起评估部署、集成与服务需求，明确项目方案和报价边界。", "Describe your goals, environment and expected usage. Together, we can assess deployment, integration and support to define the proposal and quote.")
-              : text("告诉我们希望解决的问题。一起评估 SkyMythos 如何连接你的团队、工作与知识，明确一个可以验证的目标。", "Tell us what you want to solve. Assess how SkyMythos can connect your team, work and knowledge, and define a goal you can validate.")}
+              : text("带来一项团队正在处理的任务。我们会一起梳理现有流程，选定试点范围和验收标准。", "Bring a task your team handles today. We’ll review your workflow, define a pilot and agree on how to evaluate the results.")}
           </p>
           <ul className={styles.process}>
             <li>

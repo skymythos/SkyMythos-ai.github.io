@@ -1,0 +1,651 @@
+.section:not(:target):not(:has(:target)) { display: none; }
+.section h2 { scroll-margin-top: 200px; }
+.section .collapse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 28px auto;
+  width: fit-content;
+  color: #e6edff;
+  font-size: 14px;
+}
+.collapse:hover { text-decoration: underline; }
+.section {
+  overflow: hidden;
+  padding-block: 32px 64px;
+  background: #091321;
+  color: #f3f6ff;
+}
+
+.header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.eyebrow {
+  margin: 0 0 15px;
+  color: #80a0ff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: clamp(38px, 3.5vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 330px;
+  margin: 0 0 4px;
+  color: #a4b1c8;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.architecture {
+  position: relative;
+  margin-top: 48px;
+}
+
+.productGraph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(76px, 0.36fr) minmax(0, 1.4fr) minmax(76px, 0.36fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.product {
+  min-width: 0;
+}
+
+.productHeading {
+  min-height: 68px;
+}
+
+.productLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5f7ff !important;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  transition: color 180ms ease;
+}
+
+.productLink svg {
+  color: #8091ad;
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.productLink:hover {
+  color: #a9baff !important;
+}
+
+.productLink:hover svg {
+  color: #a9baff;
+  transform: translate(2px, -2px);
+}
+
+.productHeading p {
+  margin: 5px 0 0;
+  color: #91a1b9;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.window {
+  height: 194px;
+  overflow: hidden;
+  border: 1px solid #263852;
+  border-radius: 8px;
+  background: #0d1a2b;
+  box-shadow: 0 15px 36px rgb(0 0 0 / 14%);
+}
+
+.harnessWindow {
+  border-color: #4766ac;
+  background: #111f36;
+  box-shadow: 0 0 0 1px rgb(107 140 231 / 10%), 0 16px 42px rgb(0 0 0 / 18%);
+}
+
+.windowBar,
+.harnessBar {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  gap: 9px;
+  padding: 0 12px;
+  border-bottom: 1px solid #263650;
+  color: #8d9bb3;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.windowDots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.windowDots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7084a6;
+}
+
+.solirBody,
+.gatewayBody {
+  padding: 12px 15px;
+}
+
+.windowLabel,
+.gatewayLabel {
+  color: #778ba9;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.cliRows {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  color: #ccd6e8;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.cliRows span {
+  margin-right: 5px;
+  color: #80a4ff;
+}
+
+.exportRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #263650;
+  color: #9aaac0;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.exportRow code {
+  color: #a8bcff;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 10px;
+}
+
+.harnessBar {
+  gap: 15px;
+  color: #98a7c0;
+}
+
+.harnessBar strong {
+  color: #e5ebfa;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.brandMark {
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 5px;
+  background: #4969d9;
+}
+
+.harnessBody {
+  padding: 13px 16px 12px;
+}
+
+.workspaceLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8fa2c2;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.workspaceLine span:last-child {
+  color: #c0cce0;
+  letter-spacing: 0;
+}
+
+.runtimeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 11px;
+  padding: 10px 11px;
+  border: 1px solid #334b76;
+  border-radius: 5px;
+  background: #162844;
+}
+
+.runtimeRow > div:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.runtimeRow strong {
+  color: #e8efff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.runtimeRow div > span {
+  color: #9baccc;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.runtimeMark {
+  display: grid;
+  flex: 0 0 28px;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #5878c5;
+  border-radius: 4px;
+}
+
+.runtimeMark span {
+  height: 2px;
+  border-radius: 2px;
+  background: #87a6f8;
+}
+
+.runtimeMark span:nth-child(2) {
+  width: 70%;
+}
+
+.governanceRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  color: #adbcd5;
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gatewayGlyph {
+  color: #9eb6fa;
+  font-size: 15px;
+}
+
+.gatewayLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+}
+
+.gatewayLabel span:first-child {
+  color: #d8e3f8;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.modelRows {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.modelRows div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c6d2e7;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.modelRows div > span:last-child {
+  margin-left: auto;
+  color: #6d83a3;
+}
+
+.modelDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7fa2fb;
+}
+
+.usageRow {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #263650;
+  color: #9aaac0;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 111px;
+  color: #acbad0;
+  text-align: center;
+}
+
+.connectorLabel,
+.connectorDetail {
+  width: calc(100% - 6px);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.connectorDetail {
+  margin-top: 8px;
+  color: #7186a6;
+  font-size: 10px;
+}
+
+.wire {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 10px;
+  background: #4f6ca3;
+}
+
+.wire::after,
+.bidirectional .wire::before {
+  position: absolute;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid #91afff;
+  border-right: 1px solid #91afff;
+  content: "";
+}
+
+.wire::after {
+  right: 1px;
+  transform: rotate(45deg);
+}
+
+.bidirectional .wire::before {
+  left: 1px;
+  transform: rotate(-135deg);
+}
+
+.wire i {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 16px;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #d8e6ff, transparent);
+  box-shadow: 0 0 7px #7fa2ff;
+  animation: travel 4.5s ease-in-out infinite;
+}
+
+.bidirectional .wire i {
+  animation-delay: -2s;
+}
+
+.ecosystem {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 44px;
+  margin-top: 31px;
+  padding-top: 23px;
+  border-top: 1px solid #263851;
+}
+
+.ecosystem::before {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  width: 1px;
+  height: 31px;
+  background: #4f6ca3;
+  content: "";
+}
+
+.ecosystemTitle {
+  color: #a3b7e0;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.integration {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: #8496b0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.integration strong {
+  color: #d0d9e9;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.caption {
+  margin: 16px 0 0;
+  color: #6e809b;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+@keyframes travel {
+  0% { left: 0; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: calc(100% - 16px); opacity: 0; }
+}
+
+:global([data-motion-running="false"]) .wire i {
+  animation-play-state: paused;
+}
+
+@media (max-width: 1000px) {
+  .productLink {
+    font-size: 17px;
+  }
+
+  .ecosystem {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 880px) {
+  .section {
+    padding-block: 72px;
+  }
+
+  .header {
+    display: block;
+  }
+
+  .header h2 {
+    font-size: clamp(28px, 7vw, 34px);
+  }
+
+  .intro {
+    max-width: 34em;
+    margin-top: 18px;
+    font-size: 14px;
+  }
+
+  .architecture {
+    margin-top: 38px;
+  }
+
+  .productGraph {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .productHeading {
+    min-height: 58px;
+  }
+
+  .productLink {
+    font-size: 19px;
+  }
+
+  .window {
+    height: auto;
+    min-height: 194px;
+  }
+
+  .windowBar,
+  .harnessBar,
+  .harnessBar strong,
+  .workspaceLine,
+  .windowLabel,
+  .gatewayLabel,
+  .exportRow,
+  .exportRow code,
+  .runtimeRow div > span,
+  .governanceRow,
+  .usageRow {
+    font-size: 12px;
+  }
+
+  .cliRows,
+  .modelRows div,
+  .runtimeRow strong {
+    font-size: 13px;
+  }
+
+  .connector {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1px auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-content: center;
+    gap: 3px 18px;
+    min-height: 86px;
+    padding: 0;
+    text-align: left;
+  }
+
+  .wire {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 1px;
+    height: 60px;
+    margin: 0;
+    align-self: center;
+  }
+
+  .connectorLabel,
+  .connectorDetail {
+    grid-column: 2;
+    width: auto;
+    font-size: 12px;
+  }
+
+  .connectorLabel {
+    align-self: end;
+  }
+
+  .connectorDetail {
+    align-self: start;
+    margin: 0;
+  }
+
+  .wire::after {
+    top: auto;
+    right: -3px;
+    bottom: 1px;
+    transform: rotate(135deg);
+  }
+
+  .bidirectional .wire::before {
+    top: 1px;
+    left: -3px;
+    transform: rotate(-45deg);
+  }
+
+  .wire i {
+    top: 0;
+    left: -1px;
+    width: 3px;
+    height: 16px;
+    background: linear-gradient(180deg, transparent, #d8e6ff, transparent);
+    animation-name: travelVertical;
+  }
+
+  .ecosystem {
+    display: grid;
+    gap: 12px;
+    justify-content: stretch;
+    margin-top: 38px;
+    padding-top: 20px;
+  }
+
+  .ecosystem::before {
+    display: none;
+  }
+
+  .integration {
+    display: grid;
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .caption {
+    text-align: left;
+  }
+}
+
+@keyframes travelVertical {
+  0% { top: 0; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { top: calc(100% - 16px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire i {
+    display: none;
+    animation: none;
+  }
+
+  .productLink,
+  .productLink svg {
+    transition: none;
+  }
+}

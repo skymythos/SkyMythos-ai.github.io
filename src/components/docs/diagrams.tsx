@@ -1466,7 +1466,7 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
               </p>
             </div>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>Redis 路由与上限投影</p>
+              <p className={styles.nodeTitle}>{zh ? "Redis 路由与上限投影" : "Redis routing and spend limits"}</p>
               <p className={styles.nodeDesc}>
                 {zh
                   ? "高速读取 API Key 权限、可用报价、美元花费上限与模型目录元数据，支持控制面刷新同步。"
@@ -1497,7 +1497,7 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
           </div>
           <div className={styles.nodeGrid3}>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>Console & 供应管理</p>
+              <p className={styles.nodeTitle}>{zh ? "Console & 供应管理" : "Console and provider management"}</p>
               <p className={styles.nodeDesc}>
                 {zh
                   ? "内嵌 React + Vite 管理后台，完成管理员初始化、供应商采购额度、模型报价、Lyra 定义版本与日月账单查询。"
@@ -1505,7 +1505,7 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
               </p>
             </div>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>PostgreSQL 权威账本</p>
+              <p className={styles.nodeTitle}>{zh ? "PostgreSQL 权威账本" : "PostgreSQL ledger"}</p>
               <p className={styles.nodeDesc}>
                 {zh
                   ? "唯一 Schema（001_schema.sql 及 003–012 增量迁移）集中管理成员、固定 Key、供应商余额与 usage_records 结算。"
@@ -1513,7 +1513,7 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
               </p>
             </div>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>OIDC SSO & 平台集成 API</p>
+              <p className={styles.nodeTitle}>{zh ? "OIDC SSO & 平台集成 API" : "OIDC SSO and platform API"}</p>
               <p className={styles.nodeDesc}>
                 {zh
                   ? "支持授权码 + PKCE S256 企业单点登录，以及由 X-Platform-Authorization 保护的幂等成员与凭据自动分配。"

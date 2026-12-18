@@ -34,6 +34,7 @@ import { getCapabilities } from "./content";
 import {
   getRoleSolution,
   getRoleSolutions,
+  type RoleSlug,
   type RoleSubgroup,
 } from "./solutions-data";
 import {
@@ -47,6 +48,8 @@ import {
   type StarterMaterial,
 } from "./solutions-playbooks";
 import { SiteShell } from "./site-shell";
+import { roleLinks } from "./site-navigation";
+import { RoleWorkSample } from "./solutions-preview";
 import site from "./site.module.css";
 import styles from "./solutions.module.css";
 
@@ -528,7 +531,6 @@ function SubgroupBlock({
               onClick={() => selectScenario(scene.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
-              <span className={styles.scenarioIndex}>0{index + 1}</span>
               <span>{scene.label}</span>
             </button>
           ))}
@@ -1055,28 +1057,51 @@ function SubgroupBlock({
   );
 }
 
+const roleHeadlines: Record<RoleSlug, Record<Locale, [string, string]>> = {
+  hr: { zh: ["调岗材料，", "逐项核对"], en: ["Review transfer paperwork", "against policy"] },
+  finance: { zh: ["月末对账，", "先看差异"], en: ["Find the differences", "in month-end close"] },
+  sales: { zh: ["拆解标书，", "逐项回应"], en: ["Turn bid requirements", "into responses"] },
+  legal: { zh: ["合同条款，", "清楚对照"], en: ["Compare contract terms", "against your template"] },
+  operations: { zh: ["客户反馈，", "汇成周报"], en: ["Bring customer feedback", "into a weekly brief"] },
+  product: { zh: ["需求评审，", "提前发现遗漏"], en: ["Find missing requirements", "before the review"] },
+  engineering: { zh: ["代码变更，", "交付有据"], en: ["Deliver code changes", "with evidence"] },
+  "it-admin": { zh: ["团队变动，", "复查访问权限"], en: ["Review access", "when teams change"] },
+};
+
 export function SolutionsHubPage({ locale = "en" }: { locale?: Locale }) {
   const solutions = getRoleSolutions(locale);
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
+  const groups = [
+    {
+      title: text("业务职能", "Business teams"),
+      description: text("减少单据、合同与人员材料的重复核对。", "Make recurring reviews and coordination easier."),
+      roles: ["hr", "finance", "sales", "legal"],
+    },
+    {
+      title: text("运营与技术", "Operations and technology"),
+      description: text("从客户反馈到需求评审、代码交付和权限管理。", "Connect information, requirements and execution across teams."),
+      roles: ["operations", "product", "engineering", "it-admin"],
+    },
+  ];
 
   return (
     <SiteShell>
       <main id="main-content" className={styles.page}>
         <section className={`${site.container} ${styles.hubHero}`}>
           <span className={styles.rolePill}>
-            {text("岗位解决方案 · ROLE SOLUTIONS", "ROLE SOLUTIONS")}
+            {text("岗位解决方案", "ROLE SOLUTIONS")}
           </span>
           <h1>
             {text(
-              "按岗位职责组织，交付有据可查的工作成果。",
-              "Workflows organized around real enterprise roles.",
+              "让数字员工协助对账、审合同和整理需求。",
+              "AI employees help reconcile accounts, review contracts and prepare requirements.",
             )}
           </h1>
           <p className={styles.heroLead}>
             {text(
-              "围绕企业各部门日常工作配置数字员工、内部知识库与人工审批边界，让每次交付都有章可循，逐步沉淀团队工作方法。",
-              "Configure AI employees, cited internal knowledge and clear human sign-off rules around each department's daily work.",
+              "选择岗位，查看数字员工如何处理任务、交付哪些结果，以及哪些步骤需要你确认。",
+              "Choose a role to explore workflows, sample deliverables and setup steps. Your team remains in control of key decisions.",
             )}
           </p>
         </section>
@@ -1085,21 +1110,38 @@ export function SolutionsHubPage({ locale = "en" }: { locale?: Locale }) {
           className={`${site.container} ${styles.hubGridSection}`}
           aria-label={text("全部岗位方案", "All role solutions")}
         >
-          <div className={styles.hubGrid}>
-            {solutions.map((role) => (
-              <Link
-                key={role.slug}
-                href={localizeHref(`/solutions/${role.slug}`, locale)}
-                className={styles.hubCard}
-              >
-                <h2>{role.name}</h2>
-                <p>{role.summary}</p>
-                <span className={styles.hubScope}>{role.tags.join(" · ")}</span>
-                <span className={styles.hubCardLink}>
-                  {text("了解方案详情", "Explore solution")}
-                  <ArrowRight size={15} />
-                </span>
-              </Link>
+          <div className={styles.hubGroups}>
+            {groups.map((group) => (
+              <div className={styles.hubGroup} key={group.title}>
+                <header className={styles.hubGroupHeading}>
+                  <h2>{group.title}</h2>
+                  <p>{group.description}</p>
+                </header>
+                <div className={styles.hubGrid}>
+                  {group.roles.map((slug) => {
+                    const role = solutions.find((item) => item.slug === slug);
+                    if (!role) return null;
+                    const scenario = role.subgroups[0]?.scenarios[0];
+                    const Icon = roleLinks[role.slug][0];
+                    return (
+                      <Link
+                        key={role.slug}
+                        href={localizeHref(`/solutions/${role.slug}`, locale)}
+                        className={styles.hubCard}
+                      >
+                        <Icon className={styles.hubIcon} size={23} strokeWidth={1.5} aria-hidden="true" />
+                        <h3>{role.name}</h3>
+                        <p>{role.summary}</p>
+                        {scenario && <span className={styles.hubScope}>{text("例如：", "For example: ")}{scenario.label}</span>}
+                        <span className={styles.hubCardLink}>
+                          {text("了解方案", "Explore solution")}
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
             ))}
           </div>
         </section>
@@ -1147,6 +1189,8 @@ export function RoleSolutionDetailPage({
   );
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
+  const headline = roleHeadlines[role.slug][locale];
+  const sample = role.subgroups[0]?.scenarios[0];
 
   return (
     <SiteShell>
@@ -1160,34 +1204,43 @@ export function RoleSolutionDetailPage({
             <span>{role.name}</span>
           </nav>
 
-          <span className={styles.rolePill}>
-            {text(`${role.name} · 企业级岗位方案`, `${role.name} · Enterprise Role Solution`)}
-          </span>
-          <h1>{role.tagline}</h1>
-          <p className={styles.heroLead}>{role.heroDescription}</p>
+          <div className={styles.detailHeroGrid}>
+            <div className={styles.detailHeroCopy}>
+              <span className={styles.rolePill}>
+                {text(`${role.name} · 数字员工`, `AI employees for ${role.name}`)}
+              </span>
+              <h1><span>{headline[0]}</span>{zh ? "" : " "}<span>{headline[1]}</span></h1>
+              <p className={styles.heroLead}>{role.summary}</p>
 
-          <div className={site.articleActions}>
-            <Link href={localizeHref("/poc", locale)} className={site.primaryLink}>
-              {text("预约演示", "Book a Demo")}
-              <ArrowRight size={15} />
-            </Link>
-            <Link
-              href={localizeHref(playbook.relatedDocs[0]?.href ?? "/docs/playbooks", locale)}
-              className={styles.heroDocLink}
-            >
-              <BookOpen size={15} aria-hidden="true" />
-              <span>{text("查看岗位落地文档", "Read setup docs")}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+              <div className={site.articleActions}>
+                <Link href={localizeHref("/poc", locale)} className={site.primaryLink}>
+                  {text("预约演示", "Book a Demo")}
+                  <ArrowRight size={15} />
+                </Link>
+                <Link
+                  href={localizeHref(playbook.relatedDocs[0]?.href ?? "/docs/playbooks", locale)}
+                  className={styles.heroDocLink}
+                >
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>{text("查看岗位落地文档", "Read setup docs")}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            {sample && (
+              <div className={styles.detailHeroSample}>
+                <RoleWorkSample roleName={role.name} scenario={sample} locale={locale} heading="h2" />
+              </div>
+            )}
           </div>
 
           <nav className={styles.anchorLinks} aria-label={text("页面章节目录", "Sections on this page")}>
-            <a href="#platform-guide">{text("平台截图与启用指引", "Visual Console guide")}</a>
             {role.subgroups.map((group) => (
               <a key={group.id} href={`#${group.id}`}>
                 {group.name}
               </a>
             ))}
+            <a href="#platform-guide">{text("平台截图与启用指引", "Visual Console guide")}</a>
             <a href="#starter-kit">{text("开箱清单与文档", "Starter kit & docs")}</a>
           </nav>
         </section>
@@ -1204,20 +1257,13 @@ export function RoleSolutionDetailPage({
           ))}
         </section>
 
-        <RolePlatformGuide
-          roleSlug={role.slug}
-          playbook={playbook}
-          locale={locale}
-          onZoom={setZoomedScreen}
-        />
-
         <section className={`${site.container} ${styles.subgroupsSection}`}>
           <header className={styles.subgroupsHeading}>
-            <h2>{text(`${role.name}高频场景工作台`, `Core workflows for ${role.name}`)}</h2>
+            <h2>{text(`${role.name}的常见工作场景`, `Everyday work for ${role.name}`)}</h2>
             <p>
               {text(
-                "切换左侧场景，查看配套平台界面截图（「前置准备 → 怎么创建 → 怎么使用」）、交付成果、可复制指令与脱敏示例物料。",
-                "Select a workflow on the left to inspect annotated Console screenshots (Prerequisites → Creation → Usage), deliverables, copy-ready prompts, and starter materials.",
+                "选择一个场景，了解如何在平台中准备、执行和复核，并查看示例成果与可复用的资料。",
+                "Choose a workflow to see how to prepare, run and review it, with example outputs and reusable materials.",
               )}
             </p>
           </header>
@@ -1233,6 +1279,13 @@ export function RoleSolutionDetailPage({
             ))}
           </div>
         </section>
+
+        <RolePlatformGuide
+          roleSlug={role.slug}
+          playbook={playbook}
+          locale={locale}
+          onZoom={setZoomedScreen}
+        />
 
         <section
           id="starter-kit"

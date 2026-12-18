@@ -1,0 +1,207 @@
+import assert from "node:assert/strict";
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
+const origin = (process.env.BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+const roles = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
+const features = ["skybot", "employees", "flows", "automations", "knowledge", "environments"];
+const routes = [
+  "harness", "ai-gateway", "solir", "pricing", "security", "solutions",
+  "poc", "poc?enquiry=enterprise", "privacy", "docs", "whitepaper", "ai-gateway/whitepaper",
+  ...roles.map(slug => "solutions/" + slug), ...features.map(slug => "product/" + slug),
+];
+const issues = [];
+
+async function measureHeader(page) {
+  const header = page.getByRole("banner").first();
+  await header.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const positions = [];
+  for (const [width, height] of [[390, 844], [1101, 720], [1440, 760], [1690, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const entries = await header.locator("a:visible, button:visible").evaluateAll(nodes =>
+      nodes.map(node => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [node.getAttribute("aria-label") || node.innerText, x, y, width, height];
+      }),
+    );
+    positions.push({ width, height, entries });
+  }
+  return positions;
+}
+
+async function verifyMenus(page, prefix) {
+  const triggers = page.locator("header nav button[aria-controls]");
+  for (const width of [1101, 1261, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    assert.equal(await triggers.count(), 4);
+    for (const trigger of await triggers.all()) {
+      const menu = page.locator("#" + await trigger.getAttribute("aria-controls"));
+      await trigger.press("Enter");
+      await menu.waitFor();
+      const rect = await menu.boundingBox();
+      const available = await page.evaluate(() => document.documentElement.clientWidth);
+      if (rect.x < 0 || rect.x + rect.width > available) {
+        issues.push([prefix, width, await trigger.innerText(), rect]);
+      }
+      await page.keyboard.press("Tab");
+      assert(await menu.getByRole("link").first().evaluate(link => link.matches(":focus-visible")));
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+      assert(await trigger.evaluate(node => node === document.activeElement));
+    }
+  }
+  const solutions = page.locator('header [aria-controls="fusion-solutions-menu"]');
+  await solutions.hover();
+  const panel = page.locator("#fusion-solutions-menu");
+  await panel.locator(`a[href="${prefix}solutions/finance"]`).click();
+  await page.waitForURL(url => url.pathname.replace(/\/$/, "") === prefix + "solutions/finance");
+  await panel.waitFor({ state: "hidden" });
+  await page.setViewportSize({ width: 360, height: 780 });
+  const open = page.getByRole("button", { name: prefix === "/" ? "Open navigation" : "打开导航", exact: true });
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  assert.equal(await dialog.locator('a[href*="/solutions/"]').count(), roles.length);
+  assert.equal(await dialog.locator(`a[href="${prefix}poc?enquiry=enterprise#main-content"]`).count(), 1);
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await open.evaluate(node => document.activeElement === node));
+}
+
+async function verifyDocsNavigation(page, prefix) {
+  const originalUrl = page.url();
+  const start = await page.evaluate(() => performance.timeOrigin);
+  const docs = prefix === "/zh/" ? "产品文档" : "Docs";
+  await page.getByRole("banner").first().getByRole("link", { name: docs, exact: true }).click();
+  await page.waitForURL(url => url.pathname.replace(/\/$/, "") === prefix + "docs");
+  await page.locator("#nd-sidebar").waitFor();
+  assert.equal(await page.evaluate(() => performance.timeOrigin), start, "进入文档应保持客户端导航");
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await page.getByRole("button", { name: /切换到浅色主题|Switch to light theme/ }).click();
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+k" : "Control+k");
+  await page.getByRole("combobox").fill("Solir");
+  await page.getByRole("option").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.goBack();
+  await page.waitForURL(originalUrl);
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+}
+
+async function verifySolirDownload(page, zh) {
+  const title = zh ? "下载 Solir" : "Download Solir";
+  const triggers = page.getByRole("button", { name: title, exact: true });
+  const dialog = page.getByRole("dialog", { name: title });
+  const originalUrl = page.url();
+  assert.equal(await triggers.count(), 2);
+  await triggers.first().press("Enter");
+  await dialog.waitFor();
+  const options = dialog.getByRole("radio");
+  assert.equal(await options.count(), 5);
+  assert.equal(await dialog.locator("a[href]").count(), 0);
+  for (const name of ["macOS", "Windows", "Linux", "iOS", "Android"]) {
+    const option = dialog.getByRole("radio", { name: new RegExp("^" + name) });
+    await option.click();
+    assert(await option.isChecked());
+    const label = zh ? name + " 版暂未开放下载" : name + " · Not yet available";
+    assert(await dialog.getByRole("button", { name: label }).isDisabled());
+  }
+  await page.keyboard.press("ArrowUp");
+  assert(await dialog.getByRole("radio", { name: "iOS" }).isChecked());
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await triggers.first().evaluate(button => document.activeElement === button));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await triggers.last().click();
+  await dialog.waitFor();
+  assert(await dialog.getByRole("radio", { name: "iOS" }).isChecked());
+  assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
+  await dialog.getByRole("button", { name: zh ? "关闭" : "Close", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(page.url(), originalUrl);
+}
+
+async function checkWidth(page, path, width) {
+  await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
+  const problems = await page.evaluate(() => {
+    const available = document.documentElement.clientWidth;
+    const out = [];
+    if (document.documentElement.scrollWidth > available) out.push("page");
+    for (const el of document.querySelectorAll("h1, h1 span, header nav > a, header nav button[aria-controls], main form, footer a, nav > button")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.left < -1 || r.right > available + 1 || (el.clientWidth && el.scrollWidth > el.clientWidth + 2)) {
+        out.push(el.innerText.slice(0, 38));
+      }
+    }
+    return out;
+  });
+  if (problems.length) issues.push([path, width, problems]);
+  if (path.endsWith("/ai-gateway")) {
+    const figure = page.locator("main figure").first();
+    const cost = figure.getByText("$0.041820", { exact: true });
+    const box = await figure.boundingBox();
+    const amount = await cost.boundingBox();
+    if (!amount || amount.y + amount.height > box.y + box.height) issues.push([path, width, "费用合计被截断"]);
+  }
+}
+
+try {
+  for (const prefix of ["/zh/", "/"]) {
+    const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", error => issues.push([page.url(), error.message]));
+    page.on("console", message => {
+      if (message.type() === "error") issues.push([page.url(), message.text()]);
+    });
+    page.on("response", res => {
+      if (res.url().startsWith(origin) && res.status() >= 400) issues.push([res.url(), res.status()]);
+    });
+    await page.goto(origin + prefix);
+    const homeHeader = await measureHeader(page);
+    await page.goto(origin + prefix + "harness", { waitUntil: "networkidle" });
+    assert.deepEqual(homeHeader, await measureHeader(page), prefix + " 首页与 Harness 页导航不一致");
+    await verifyMenus(page, prefix);
+    for (const route of routes) {
+      const path = prefix + route;
+      const response = await page.goto(origin + path);
+      assert(response.ok(), path);
+      await page.locator("main h1").first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      if (route.startsWith("product/")) {
+        const image = page.locator('main a[href$=".png"] img').first();
+        await image.evaluate(node => node.decode());
+      }
+      if (["solir", "harness", "product/skybot"].includes(route)) {
+        const images = page.locator(route === "product/skybot" ? "main a[target=_blank] img" : "main figure img");
+        const visible = images.filter({ visible: true }).first();
+        await visible.evaluate(node => node.decode());
+        assert.match(await visible.getAttribute("src"), /\.png$/);
+        await page.getByRole("button", { name: /切换到深色主题|Switch to dark theme/ }).click();
+        await visible.evaluate(node => node.decode());
+        assert.match(await visible.getAttribute("src"), /-dark\.webp$/);
+        if (route === "solir") {
+          await verifyDocsNavigation(page, prefix);
+          await verifySolirDownload(page, prefix === "/zh/");
+        } else {
+          await page.getByRole("button", { name: /切换到浅色主题|Switch to light theme/ }).click();
+        }
+      }
+      if (route === "poc" || route.startsWith("poc?")) assert.equal(await page.locator("main form").count(), 1);
+      if (route.endsWith("whitepaper")) {
+        const print = page.getByRole("button", { name: /PDF/ }).first();
+        await print.waitFor();
+        await page.emulateMedia({ media: "print" });
+        assert(await print.isHidden());
+        await page.emulateMedia({ media: "screen" });
+      }
+      await page.mouse.move(5, 500);
+      for (const width of [320, 390, 768, 1101, 1440]) await checkWidth(page, path, width);
+    }
+    await page.close();
+  }
+  assert.deepEqual(issues, []);
+  console.log(`已验证中英文 ${routes.length * 2} 个内页地址、5 档宽度、文档跳转与搜索、Solir 下载弹窗、桌面及手机菜单、功能截图和白皮书打印视图。`);
+} finally {
+  await browser.close();
+}

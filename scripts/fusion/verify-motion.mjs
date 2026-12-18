@@ -5,7 +5,7 @@ const { chromium } = await import(
 );
 const origin = (process.env.BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 // 原有中文专项回归保持使用中文路由；默认英文与切换由verify-pages覆盖。
-const baseURL = `${origin}/zh`;
+const baseURL = `${origin}/zh/harness`;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   headless: true,
@@ -92,7 +92,7 @@ try {
   assert.equal(focused.scene, "automation");
   assert.equal(
     await tabs
-      .getByRole("tab", { name: "自动化", exact: true })
+      .getByRole("tab", { name: "Autopilot", exact: true })
       .evaluate((e) => document.activeElement === e),
     true,
   );
