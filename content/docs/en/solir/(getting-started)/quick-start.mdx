@@ -1,9 +1,24 @@
 ---
 title: Quick Start & Build
-description: Set up Go, Node.js, pnpm, and Rust toolchains to compile Solir and launch the macOS Liquid Glass, Tauri 2 desktop, or Vite UI dev preview.
+description: Install Solir on an Apple Silicon or Intel Mac, open a project, and run your first task. You can also build from source.
 ---
 
-Follow this guide to build and run **Solir** (`solird`, `slr`, `skybot`, and native client shells) from source at [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot).
+<Steps>
+  <Step>
+    ### Download and install on macOS [#install-macos]
+
+    Choose the Apple Silicon or Intel DMG for your Mac, open the disk image, and install Solir. The download dialog shows the version and whether it is a prerelease; if a checksum manifest is available, you can optionally verify the downloaded file.
+
+    <SolirDownload />
+  </Step>
+  <Step>
+    ### Open a workspace [#open-workspace]
+
+    Launch Solir, open a project, and configure an Agent CLI as prompted. Create a task on the board and follow its progress and result. See [Workspaces and CLIs](/docs/solir/workspace-and-clis).
+  </Step>
+</Steps>
+
+The following steps describe building from the [source repository](https://github.com/skymythos/Solir).
 
 ## Prerequisites [#prerequisites]
 
@@ -19,8 +34,8 @@ Follow this guide to build and run **Solir** (`solird`, `slr`, `skybot`, and nat
     ### Clone the repository and install JS workspace dependencies
 
     ```bash
-    git clone https://github.com/SkyMythos-ai/skybot.git
-    cd skybot
+    git clone https://github.com/skymythos/Solir.git
+    cd Solir
     pnpm install
     ```
   </Step>

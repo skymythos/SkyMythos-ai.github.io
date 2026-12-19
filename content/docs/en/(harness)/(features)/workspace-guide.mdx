@@ -1,50 +1,53 @@
 ---
 title: Console Layout
-description: Understand the four-zone SkyMythos Web Console layout, all 13 primary navigation modules, resizable context sidebars, and user preferences.
+description: Understand the four-zone SkyMythos Web Console layout, primary navigation modules, resizable context sidebars, and user preferences.
 ---
 
 The SkyMythos Web Console brings daily collaboration, software delivery, reusable capabilities, and platform governance into one layout that adapts dynamically to each user's role (`Member`, `Operations`, `Admin`).
 
 ## Four-Zone Console Layout [#four-zone-console-layout]
 
-1. **Top Status & Utility Bar**: Houses the brand mark, Workspace switcher (personal default workspace displays as `Default`), Personal Cloud Computer health indicator (`SandboxHealthIndicator`), upgrade alerts, language/theme toggles, interactive User Guide launcher, and the Platform Assistant trigger.
-2. **Primary Navigation Rail**: Far-left vertical rail for switching between top-level product modules.
-3. **Context Sidebar**: Adapts to the active module—displaying sub-navigation groups, SkyBot Quick Chats, and Project trees with a draggable resizer.
-4. **Main Canvas & Right Drawer**: The center canvas renders active threads, task drawers, diffs, or editors, while the right drawer opens the global `Platform Assistant` or context files on demand.
+1. **Primary Navigation Rail**: Switch Workspaces and modules in the collapsible far-left rail.
+2. **Context Sidebar**: To its right, browse the active module's groups, conversations, or Project tree; the sidebar is resizable.
+3. **Main Canvas**: Work with conversations, tasks, editors, and deliverables.
+4. **Context & Assistant Panels**: Open project files, memory, run details, or the Platform Assistant as needed.
 
 <DocScreenshot
   name="console-overview"
   alt="Annotated SkyMythos Web Console layout showing four interactive regions"
   caption="Annotated four-zone layout of the SkyMythos Web Console"
   annotations={[
-    { step: "1", title: "Top Modules & Workspace Bar", description: "Switch primary modules, Workspace scope, Cloud Computer health status, language, and Light/Dark appearance." },
-    { step: "2", title: "Conversations & Projects Rail", description: "Adaptive sidebar presenting module groups, Quick Chats, and persistent Project trees." },
-    { step: "3", title: "Goal Composer & Context", description: "Draft goals in the center workspace with bound Knowledge Bases and environment selectors." },
-    { step: "4", title: "Workspace, Memory & Live Runtime Bar", description: "Open Collaborate threads, Workspace files, AGENTS.md rules, Project Memory, and runtime status." },
+    { step: "1", title: "Workspace and main navigation", description: "Switch Workspace and primary modules." },
+    { step: "2", title: "Conversations and Projects", description: "Browse SkyBot conversations, Projects and Tasks." },
+    { step: "3", title: "Goal composer and context", description: "Enter a goal and select model, context and runtime." },
+    { step: "4", title: "Collaboration, workspace and memory", description: "Open project collaboration, tasks, context, workspace and memory." },
   ]}
 />
 
 ## Primary Navigation Module Reference [#primary-navigation-reference]
 
-| Module | Route Pattern | Visible To | Core Purpose |
-| --- | --- | --- | --- |
-| Overview | `overview` | All members | Landing summary of active projects, recent tasks, and pending items |
-| Inbox | `inbox` | All members | Central hub for pending approvals, agent questions, and system alerts |
-| SkyBot | `chat` | All members | Launch Quick Chats (with archive), collaborate inside Projects, and manage `SkyBot Schedules` |
-| Cloud Computer | `development-environments` | Engineers | Frameless Cloud Computer console, Local Connector (`?tab=connector`), and Group Sandboxes |
-| Tasks | `tasks` / `flows` | Engineering teams | Submit Engineering Tasks and author Flow Templates & WorkNodes |
-| Autopilot | `agents/managed` / `agents/sessions` | Business & engineering | Four-group suite: Managed Agents & Sessions, Automation Flows & Traces, Unified Usage, and Shared Environments |
-| AI Employees | `my-ai?section=employees` | All members | Create and refine AI employees; inspect records, memory, and recalls |
-| Knowledge | `knowledge` | All members | Maintain Knowledge Bases, run the dual-mode retrieval workbench, and audit sync/quality |
-| Observability | `observability` | Members & Ops | Inspect Executions, OpenTelemetry traces, and token usage/cost |
-| Marketplace | `marketplace` | All members | Browse, install user-scoped extensions, and publish `MCP`, `Skill`, `Flow`, and `WorkNode` assets |
-| Connectors | `connectors` | All members | View enterprise connectors and authorize personal Git/IM/MCP tokens |
-| Team Settings | `settings?section=team-*` / `openapi-keys` | Workspace Admins | Govern workspace members, usage/cost, model quotas, sharing policies, and unified OpenAPI Keys |
-| Platform | `settings?section=platform-*` | Org Admins / Ops | Govern workspaces, sandbox clusters/images, AI Gateways, Assistant Runtime Settings, and enterprise IM |
+Expand the main navigation at the upper left. Choose a module, then use the adjacent sidebar to find projects, sessions, or tools. Open your avatar menu at the lower left for account settings. Available entries depend on your permissions and deployment.
+
+| Navigation | Console path | What you can do |
+| --- | --- | --- |
+| [Inbox](/docs/task-management) | `inbox` | Review approvals and follow pending tasks. |
+| [SkyBot](/docs/projects) | `chat` | Start a chat or resume a project session. |
+| [SkyBot → Tasks](/docs/tasks) | `tasks` | Track engineering tasks and choose a flow template. |
+| [Employees](/docs/employees) | `my-ai?section=employees` | Set responsibilities, skills, and tools. |
+| [Managed Agents](/docs/autopilot) | `agents/managed` | Manage versions, sessions, and channels. |
+| [Automations](/docs/automations) | `agents/flows` | Build flows, run trials, and review traces. |
+| [Knowledge](/docs/knowledge) | `knowledge` | Find, organize, and publish team knowledge. |
+| [Capabilities](/docs/marketplace-connectors) | `marketplace?type=mcp` | Browse skills and MCP tools. |
+| [Environment → Cloud PC](/docs/dev-environments) | `development-environments` | Manage cloud computers and local connections. |
+| [Environment → Environments](/docs/autopilot) | `agents/environments` | Configure shared runtimes for agents. |
+| [Environment → Connectors](/docs/connectors) | `connectors` | Authorize services and check connections. |
+| [Administration → Observe](/docs/observability) | `observability` | Inspect runs, usage, and costs. |
+| [Administration → Team](/docs/administration) | `settings?section=team-overview` | Manage members and team access. |
+| [Administration → Platform](/docs/administration) | `settings?section=platform-home` | As a platform admin, configure enterprise identity and global settings. |
 
 ## Workspace Switching & User Preferences [#account-and-preferences]
 
 - **Switch Workspaces**: Use the workspace switcher to move across authorized Workspaces (your default workspace renders as `Default`)—Projects, Tasks, Knowledge Bases, and connectors automatically scope to the selected Workspace while Cloud Computer remains globally unique per user.
 - **Theme, Language & Conversation Detail Preferences**: Toggle Light, Dark, or System appearance, switch English/Chinese labels, and set conversation verbosity (`chatDetailMode`, defaulting to `verbose`) plus personal extension sync under `/account/preferences`.
 - **Account, 1:1 IM Sign-In Linking & Credentials**: Open `/account/profile#login-methods` to link your 1:1 Enterprise IM identity (Feishu, Lark, Slack, WeCom, DingTalk), manage passwords, or jump straight to personal model and Git tokens.
-- **Interactive User Guide**: Launch the built-in interactive User Guide from the top bar for step-by-step onboarding across workspace modules.
+- **Interactive User Guide**: Launch the built-in interactive User Guide from the console for step-by-step onboarding across workspace modules.

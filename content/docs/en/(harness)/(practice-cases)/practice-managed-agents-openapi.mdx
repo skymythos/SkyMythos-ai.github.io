@@ -7,7 +7,7 @@ When internal portals, support consoles, or custom applications need programmati
 
 ## Choosing the Right Endpoint [#choosing-protocol]
 
-Once `OpenAPI` intake is enabled in Step 3 of the Managed Agent wizard, one published agent can serve callers through three endpoints (see [Managed Agents](/docs/autopilot)):
+Open **Overview → Channels → OpenAPI** on the agent detail page and select **Configure**. Once enabled and published, the agent can serve callers through three endpoints (see [Managed Agents](/docs/autopilot)):
 
 | Protocol Option | Endpoint Path | Best For |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Once `OpenAPI` intake is enabled in Step 3 of the Managed Agent wizard, one publ
   <Step>
     ### 1. Issue Least-Privilege OpenAPI Keys per Environment
 
-    Open **Workspace Settings → OpenAPI Keys** (see [OpenAPI Keys](/docs/openapi-keys)) and create separate keys for staging and production services:
+    Open **Team → OpenAPI Keys** (see [OpenAPI Keys](/docs/openapi-keys)) and create separate keys for staging and production services:
     - Grant only the Autopilot session and read scopes required by the caller—never share full workspace admin keys across external integrations;
     - Inject keys strictly from backend services or API gateways; never bundle keys into browser client code;
     - Name keys after the calling service (for example, `prod-ticket-portal`) for fast revocation and auditability.
@@ -31,9 +31,10 @@ Once `OpenAPI` intake is enabled in Step 3 of the Managed Agent wizard, one publ
       alt="Workspace OpenAPI Keys console showing permission scopes, active status, and key creation controls"
       caption="OpenAPI Keys: issue isolated, scope-limited keys per environment and calling application"
       annotations={[
-        { step: "1", title: "Scoped Permissions", description: "Restrict each key strictly to the endpoints and resources the application needs." },
-        { step: "2", title: "Independent Revocation", description: "Rotate or revoke one service key without disrupting other callers." },
-      ]}
+    { step: "1", title: "Team → OpenAPI Keys", description: "Open key management from Team navigation." },
+    { step: "2", title: "Create an OpenAPI key", description: "Choose the required permission scopes and resources." },
+    { step: "3", title: "Key inventory", description: "Review scopes, status, usage and expiry." },
+  ]}
     />
   </Step>
   <Step>
@@ -53,19 +54,19 @@ Once `OpenAPI` intake is enabled in Step 3 of the Managed Agent wizard, one publ
   <Step>
     ### 4. Monitor Spend & Latency in Autopilot Usage
 
-    After launch, open **`Autopilot → Observe → Usage`** (`cowork/dashboard`) and switch to the **`Managed Agents`** view:
+    After launch, open **`Managed Agents → Observe → Usage`** (`cowork/dashboard`) and switch to the **`Managed Agents`** view:
     - Track total tokens, estimated model spend, and pending approvals across `24h`, `7d`, and `30d` windows per agent;
     - Click any entry in **High-Usage Sessions** to open `Session detail` and drill into its OpenTelemetry **Trace waterfall**, checking whether long turns came from unpruned context or repeated MCP tool calls, then click back to Usage with filters intact.
 
     <DocScreenshot
       name="autopilot-usage"
       alt="Autopilot Unified Usage Dashboard showing Managed Agents tab, KPI strip, High-Usage Sessions, and Agent breakdown"
-      caption="Autopilot → Usage: track OpenAPI token consumption, estimated spend, and outlier sessions by Managed Agent"
+      caption="Managed Agents → Usage: track OpenAPI token consumption, estimated spend, and outlier sessions by Managed Agent"
       annotations={[
-        { step: "1", title: "Managed Agents Segment", description: "Isolate Managed Agent traffic from scheduled Automations over 24h, 7d, or 30d." },
-        { step: "2", title: "Unified KPI Metrics", description: "Watch total tokens, estimated spend, active sessions, and waiting-approval counts." },
-        { step: "3", title: "Drill Down to Session & Trace", description: "Inspect individual callerId runs and OpenTelemetry Trace spans directly from the table." },
-      ]}
+    { step: "1", title: "Workload and time filters", description: "Choose all Autopilot, Managed Agents or Automations and a time range." },
+    { step: "2", title: "Unified usage metrics", description: "Review total tokens, estimated cost, sessions and runs." },
+    { step: "3", title: "High-usage sessions and agents", description: "Inspect session and Agent usage and open details or Trace." },
+  ]}
     />
   </Step>
 </Steps>
@@ -73,6 +74,6 @@ Once `OpenAPI` intake is enabled in Step 3 of the Managed Agent wizard, one publ
 ## Production Integration Checklist [#production-checklist]
 
 - [ ] **Secret hygiene**: Each service uses its own server-side OpenAPI Key stored outside client bundles.
-- [ ] **Isolation verified**: Sending the same prompt under two different `callerId`s creates two separate sessions inside `Autopilot → Sessions`.
+- [ ] **Isolation verified**: Sending the same prompt under two different `callerId`s creates two separate sessions inside `Managed Agents → Sessions`.
 - [ ] **Pinned release**: Production traffic points to a `pinned` release version while prompt/MCP changes test against staging first.
 - [ ] **Trace correlation**: Your caller logs persist the returned `sessionId` and `traceId` for fast lookup inside `Session detail`.

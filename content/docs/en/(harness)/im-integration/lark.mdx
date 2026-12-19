@@ -14,7 +14,7 @@ description: Configure Lark International (larksuite.com) custom apps, OAuth cal
 - **Enterprise SSO**: Sign in to SkyMythos with Lark accounts and configure bound-only or `Public Workspace` auto-provisioning rules.
 - **Shared Platform Bot**: Receives DMs, group `@` mentions, and interactive card triggers (`card.action.trigger`) over Lark's persistent WebSocket connection—no public inbound message webhook required.
 - **Explicit Docx Knowledge Sync**: Workspace Admins import specified Lark Docx URLs into Knowledge Bases without crawling entire drives.
-- **Official Lark CLI & Managed Agent Bots**: Supports personal OAuth grants for Lark CLI as well as dedicated Lark bots bound under **Autopilot → Managed Agents → Hosting & channels**.
+- **Official Lark CLI & Managed Agent Bots**: Supports personal OAuth grants for Lark CLI as well as dedicated Lark bots bound under **Managed Agents → Overview → Channels → Configure**.
 
 ## Step 1: Create a Custom App in Lark Developer Console [#create-lark-custom-app]
 
@@ -33,7 +33,7 @@ description: Configure Lark International (larksuite.com) custom apps, OAuth cal
 
 ## Step 2: Configure Credentials, Tenant Check & Single Callback [#configure-credentials-and-oauth]
 
-1. Sign in as `Organization Admin` and navigate to **Settings → Enterprise IM → Lark** (`settings/enterprise-im/lark`).
+1. Sign in as `Organization Admin` and navigate to **Platform → Enterprise identity → Lark** (`settings/enterprise-im/lark`).
 2. Enter `App ID` and `App Secret`, then click **Verify Credentials** to confirm SkyMythos resolves your Lark tenant key automatically.
 3. In Lark Developer Console under **Security Settings → Redirect URLs**, register the single OAuth callback URL:
 
@@ -47,7 +47,7 @@ https://<your-domain>/auth/enterprise/lark/callback
 
 <DocScreenshot
   name="im-lark-settings"
-  alt="SkyMythos Settings Enterprise IM Lark detail page showing app credentials, /auth/enterprise/lark/callback URL, and capability switches"
+  alt="SkyMythos Platform Enterprise identity Lark detail page showing app credentials, /auth/enterprise/lark/callback URL, and capability switches"
   caption="Lark International settings: verify tenant identity, register /auth/enterprise/lark/callback, and enable capabilities"
   annotations={[
     { step: "1", title: "Lark App Credentials", description: "Enter the Lark Custom App ID and write-only App Secret, then verify tenant identity." },
@@ -87,15 +87,15 @@ https://<your-domain>/auth/enterprise/lark/callback
   alt="SkyMythos Connectors page showing personal OAuth authorization controls for Lark"
   caption="Members authorize their personal Lark accounts under Connectors for Docx imports and official Lark CLI actions"
   annotations={[
-    { step: "1", title: "Authorization Status Tabs", description: "Quickly inspect Ready, Needs Setup, or Pending personal authorizations." },
-    { step: "2", title: "Browse Marketplace MCPs", description: "Explore companion MCP servers in Marketplace." },
-    { step: "3", title: "Git, Enterprise & Personal Tokens", description: "Manage or revoke your personal Lark OAuth grant at any time." },
+    { step: "1", title: "Authorization filters", description: "Filter connections by availability or configuration status." },
+    { step: "2", title: "Browse Marketplace", description: "Open Marketplace to install MCP capabilities." },
+    { step: "3", title: "Connections and personal grants", description: "Review and manage model, code hosting and enterprise content connections." },
   ]}
 />
 
 ## Step 5 (Optional): Bind an Independent Lark Bot to a Managed Agent [#bind-managed-agent-im]
 
-- **Bind a Managed Agent Bot**: To give a Managed Agent its own Lark bot identity, open **Autopilot → Managed Agents** (`agents/managed`) → select the agent → **Hosting & channels → Lark**, enter a dedicated Lark Custom App `App ID` and `App Secret`, click **Verify & bind channel**, and enable the channel (with follow-latest or pinned release tracking).
+- **Bind a Managed Agent Bot**: To give a Managed Agent its own Lark bot identity, open **Managed Agents** (`agents/managed`) → select the agent → **Overview → Channels → Lark → Configure**, enter a dedicated Lark Custom App `App ID` and `App Secret`, click **Verify & bind channel**, and enable the channel (with follow-latest or pinned release tracking).
 - **Troubleshooting**:
   - **Tenant verification fails**: Check that credentials come from `open.larksuite.com` rather than `open.feishu.cn`.
   - **Interactive cards do not respond**: Verify `card.action.trigger` is subscribed under persistent connection callbacks and `cardkit:card:write` is approved.

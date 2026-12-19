@@ -55,6 +55,10 @@ description: 在控制台创建 Composition 合成模型与 Auto 自动选路模
   </Step>
 </Steps>
 
+验证 Composition 请求时，打开执行详情，先对比并行候选模型的耗时和费用，再查看合成阶段与整次请求的费用合计。
+
+<ProductScreenshot name="lyra-orchestration-detail" alt="Lyra 执行记录详情" />
+
 ## 支持能力与明确边界 [#capabilities-and-limits]
 
 - **三协议文本生成**：`/v1/chat/completions`、`/v1/responses` 与 `/v1/messages` 均支持 JSON 同步返回与 SSE 流式文本生成。

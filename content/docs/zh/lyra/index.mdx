@@ -1,13 +1,32 @@
 ---
-title: AI-Gateway 与 Lyra 简介
-description: 开源（AGPL-3.0-only）Rust 推理网关、Lyra 多模型编排引擎与 Go 控制面（内嵌 React 控制台），统一代理 OpenAI、Anthropic、Gemini 与 Decisions 流量并实时完成同步用量结算。
+title: AI-Gateway 使用指南
+description: 将应用接入统一网关，用 Lyra 编排多个模型，核对每次请求的用量与费用。
 ---
 
-**AI-Gateway** 将高并发 **Rust 推理网关（`gateway/`）**、**Lyra 多模型编排引擎（`crates/lyra-engine/`）** 与内嵌 React 管理控制台的 **Go 控制面（`control-plane/`）** 整合于同一个开源仓库，采用 **AGPL-3.0-only** 开源许可。
+首次接入时，先启动网关并发起一次 API 调用。需要了解模型路由和 Lyra 的工作方式，可以阅读 [AI-Gateway 白皮书](/zh/ai-gateway/whitepaper)。
 
-<Callout type="info" title="16 页 Lyra Gateway 产品白皮书（SkyMythos.ai 维护）">
-  需要从业务价值、产品架构、Lyra 智能编排、实时预算风控与企业落地场景全景阅读？请[打开 16 页 Lyra Gateway 产品白皮书（PDF 阅读器）](/zh/ai-gateway/whitepaper)；完整开源代码托管于 GitHub（AGPL-3.0-only）。
-</Callout>
+## 建议阅读顺序 [#recommended-reading]
+
+<Cards>
+  <Card title="快速上手与接口调用" href="/zh/docs/lyra/quick-start">
+    用 Compose 启动五服务栈，完成首次管理员初始化、添加供应商与首次 curl 调用。
+  </Card>
+  <Card title="版本化模型发现（ai-gateway.v1）" href="/zh/docs/lyra/model-catalog">
+    了解 GET /v1/models 契约、跨协议转译、Decision 投影与分时/缓存写入计费。
+  </Card>
+  <Card title="Lyra 多模型编排引擎" href="/zh/docs/lyra/lyra-models">
+    配置 Composition 合成模型与 Auto 自动路由模型，掌握结算边界与报告回放。
+  </Card>
+  <Card title="控制台、预算与同步结算" href="/zh/docs/lyra/console-and-billing">
+    深入了解采购余额账本、64 MiB/流式尾部同步结算保障与日月账单 API。
+  </Card>
+  <Card title="平台集成与 Harness 接入" href="/zh/docs/lyra/platform-integration">
+    配置 OIDC SSO 与幂等成员/凭据自动分配，并接入 SkyMythos Harness 与 apigo.ai。
+  </Card>
+  <Card title="Docker 与 Kubernetes 部署" href="/zh/docs/lyra/deployment">
+    覆盖 Compose HTTPS、不可变镜像发布、数据库 003–012 升级与独立 Helm Chart。
+  </Card>
+</Cards>
 
 <LyraGatewayArchitectureDiagram />
 
@@ -32,26 +51,3 @@ PostgreSQL 主库由 Go 控制面独占读写；Rust 网关与 Lyra Engine 不�
 | **多模型合成与路由** | 需在业务代码里手写多路并发、重试与结果聚合 | 控制台可视化配置 `lyra/<slug>` Composition 与 Auto 模型，无需改业务代码 |
 | **预算与结算准确性** | 异步日志容易丢数，超出预算难以及时拦截 | 供应余额正数门控 + 成员/Key 美元上限 + 同步结算确认，不落账不返回成功 |
 | **企业身份与平台对接** | 需自建用户体系与 Key 分发工具 | 原生 OIDC（PKCE S256）+ 幂等 `/api/v1/integrations/*` 自动分配，可直接接入 SkyMythos Harness |
-
-## 建议阅读顺序 [#recommended-reading]
-
-<Cards>
-  <Card title="1. 快速上手与接口调用" href="/zh/docs/lyra/quick-start">
-    用 Compose 启动五服务栈，完成首次管理员初始化、添加供应商与首次 curl 调用。
-  </Card>
-  <Card title="2. 版本化模型发现（ai-gateway.v1）" href="/zh/docs/lyra/model-catalog">
-    了解 GET /v1/models 契约、跨协议转译、Decision 投影与分时/缓存写入计费。
-  </Card>
-  <Card title="3. Lyra 多模型编排引擎" href="/zh/docs/lyra/lyra-models">
-    配置 Composition 合成模型与 Auto 自动路由模型，掌握结算边界与报告回放。
-  </Card>
-  <Card title="4. 控制台、预算与同步结算" href="/zh/docs/lyra/console-and-billing">
-    深入了解采购余额账本、64 MiB/流式尾部同步结算保障与日月账单 API。
-  </Card>
-  <Card title="5. 平台集成与 Harness 接入" href="/zh/docs/lyra/platform-integration">
-    配置 OIDC SSO 与幂等成员/凭据自动分配，并接入 SkyMythos Harness 与 apigo.ai。
-  </Card>
-  <Card title="6. Docker 与 Kubernetes 部署" href="/zh/docs/lyra/deployment">
-    覆盖 Compose HTTPS、不可变镜像发布、数据库 003–012 升级与独立 Helm Chart。
-  </Card>
-</Cards>

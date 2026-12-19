@@ -23,9 +23,9 @@ Open **AI Employees** (`my-ai?section=employees`) from the primary rail to brows
   alt="AI Employees workbench showing hired specialist list, Start Collaboration button, and structured Role Prompt/Skills editor"
   caption="Key configuration and collaboration controls in the AI Employees workbench"
   annotations={[
-    { step: "1", title: "Hired Employees & Create", description: "Switch between SkyBot and specialist AI Employees, or create a new definition." },
-    { step: "2", title: "Start Collaboration & Actions", description: "Open SkyBot pre-loaded with this employee's prompt and approved capabilities." },
-    { step: "3", title: "Role Prompt & Capabilities", description: "Maintain structured instructions, bound Skills, and compatible model settings." },
+    { step: "1", title: "Hired employees and create", description: "Browse employees or create one." },
+    { step: "2", title: "Start collaboration and actions", description: "Start work with the selected employee or open its actions." },
+    { step: "3", title: "Role prompt and capabilities", description: "Edit the Prompt, Skills and model; connect systems, train and validate from the same page." },
   ]}
 />
 
@@ -33,37 +33,15 @@ Open **AI Employees** (`my-ai?section=employees`) from the primary rail to brows
   Submitting a valid Name, Prompt, and available Model saves the employee immediately—there is no separate "publish employee" step required. Seeing a shared employee in the directory does not automatically grant access to its external tool credentials; runtime checks still enforce the caller's permissions.
 </Callout>
 
-## Two Ways to Create an AI Employee [#two-ways-to-create-an-employee]
+## Create an Employee [#two-ways-to-create-an-employee]
 
-<Tabs items={["Define Directly", "Draft from Experience"]}>
-  <Tab value="Define Directly">
-    Best when role responsibilities and workflows are already clear:
+Select **Create Employee** to draft with the assistant or configure the employee manually. The manual wizard has three steps:
 
-    1. Select **Define Directly** on the creation page.
-    2. Enter the Name, Visibility, and Description, then author structured instructions in the Prompt field.
-    3. Verify the default or chosen Model and attach only the Knowledge Bases and tools required for the job.
-    4. Click **Create Employee** and verify the saved detail view.
+1. **Teach**: Enter the name, responsibility and instructions, then select Skills and a model. Name, instructions and model are required.
+2. **Connect systems**: Select MCP capabilities as needed and check tool permissions.
+3. **Trial**: Optionally run a trial and review its output, then finish creation. A trial is not required to create the employee.
 
-    Use this template as a starting point for structured role prompts:
-
-    ```text
-    Role: You are the Customer Feedback Triage Assistant for Product and Engineering.
-    Inputs: Accept raw feedback logs and release notes; never fabricate unverified facts.
-    Method: Group issues by domain, then query the "Product Specs" knowledge base to verify intended design.
-    Output: Produce a Markdown list with exact source citations and suggested validation checks.
-    Boundaries: Draft recommendations only; request human confirmation before replying externally or reprioritizing tickets.
-    ```
-  </Tab>
-  <Tab value="Draft from Experience">
-    Best when a SkyBot session or project already succeeded and you want to turn that method into a reusable role:
-
-    1. Switch to **Learn from Work Experience** and describe the intended responsibility goal.
-    2. Inspect available experience entries—including title, source employee, version, content, and eligibility status (ineligible, pending, or excluded items show explicit reasons).
-    3. Select valid entries and click **Analyze Selected Experience**, then review the suggested name, prompt, and cited sources.
-    4. Click **Use Proposal & Edit Employee** to populate the main form (replacing existing text fields prompts for confirmation while keeping your chosen model, avatar, capabilities, and visibility).
-    5. Complete model/tool selection and submit to create.
-  </Tab>
-</Tabs>
+Describe the role, inputs, steps, deliverable format and human approval boundaries in the instructions. After creation, adjust the configuration and train it from the employee detail page.
 
 ## Training Existing Employees & Boundaries [#train-existing-employees-and-boundaries]
 

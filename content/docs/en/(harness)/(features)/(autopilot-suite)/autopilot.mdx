@@ -3,9 +3,9 @@ title: Managed Agents
 description: Build, publish, and host 7x24 Managed Agents in Autopilot with stateful multi-turn Sessions, MCP Allow/Ask/Deny tool gates, enterprise IM runtimes, and compatible OpenAPI intake.
 ---
 
-**Autopilot** unifies **7×24 Managed Agents**, **stateful multi-turn Sessions**, **event-driven Automations**, and **unified token/cost telemetry** under one primary navigation module with shared governed runtime environments.
+**Autopilot** unifies **7×24 Managed Agents**, **stateful multi-turn Sessions**, **event-driven Automations**, and **unified token/cost telemetry** across related work surfaces with shared governed runtime environments.
 
-Open **Autopilot** (`agents/managed`) from the top bar to access four structured sidebar groups:
+Open **Managed Agents** (`agents/managed`) or **Automations** from the primary navigation to access four shared sidebar groups:
 
 | Sidebar Group | Pages & Routes | Core Responsibility |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ Open **Autopilot** (`agents/managed`) from the top bar to access four structured
 <DocScreenshot
   name="autopilot-managed-agents"
   alt="Autopilot Managed Agents console showing four-group sidebar, New Managed Agent button, 7d Sessions and Token usage columns, and OpenAPI/IM channels"
-  caption="Autopilot → Managed Agents console: manage published services, 7d sessions, token spend, and intake channels"
+  caption="Managed Agents console: manage published services, 7d sessions, token spend, and intake channels"
   annotations={[
-    { step: "1", title: "Autopilot 4-Group Sidebar", description: "Separates Managed Agents & Sessions, Automation Flows & Traces, Observe Usage, and Shared resources." },
-    { step: "2", title: "New Managed Agent", description: "Starts the two-stage flow: AI-assisted drafting with Platform Assistant or direct 3-step form authoring." },
-    { step: "3", title: "Managed Agents, 7d Sessions & Usage", description: "Displays authorship source, published vs. draft versions, channels, 7d session counts, and token usage." },
+    { step: "1", title: "Managed Agents and sessions", description: "Open Managed Agents or Sessions from the contextual navigation." },
+    { step: "2", title: "New Managed Agent", description: "Start configuring a Managed Agent." },
+    { step: "3", title: "Agents, sessions and usage", description: "Review versions, channels, seven-day sessions and token usage." },
   ]}
 />
 
@@ -33,10 +33,18 @@ Selecting **New Managed Agent** (`agents/managed/new`) launches the two-stage cr
 2. **Stage 2 (3-Step Editor)**:
    - **Step 1 · Define Agent**: Set display name, routing `Slug`, authorship source (**Direct definition** or **Bind existing Employee role**), default model, responsibility, system instructions, and Skills.
    - **Step 2 · Connect Systems & MCP Gates**: Attach Marketplace MCP servers with **Workspace** or **OBO (On-Behalf-Of)** credential modes and per-tool **`Allow` / `Ask` / `Deny`** gate policies. Calls marked `Ask` suspend cleanly until human approval.
-   - **Step 3 · Hosting & Channels**: Enable OpenAPI and compatible endpoints, bind independent enterprise IM bots across all five platforms, select a shared environment pinned to an explicit `runtimeImageId`, and configure session memory isolation.
+   - **Step 3 · Hosting & Channels**. Select an environment and runtime image (`runtimeImageId`), set memory isolation, and configure OpenAPI or available IM channels as needed.
 
-<Callout type="info" title="Draft vs. Published Version Isolation">
-  Saving updates the draft `revision`; clicking **Save & Publish** creates an immutable published version. IM and external channels can either follow the latest published version or stay pinned to a specific release number so draft edits never leak into live traffic.
+## Manage an existing agent [#manage-existing-agents]
+
+Open a **Managed Agent** from the list. The detail page has three tabs.
+
+- Under **Overview → Channels**, choose **Configure** next to OpenAPI or an IM platform. An agent can connect to multiple IM platforms. Binding, unbinding, and channel switches take effect immediately. See the [IM integration guide](/docs/im-integration) for platform prerequisites.
+- In **Configuration**, update responsibilities, instructions, the model, or MCP tool permissions. Save a draft and review the changes before publishing.
+- In **Version history**, review published releases and check which version a channel should use.
+
+<Callout type="info" title="Review version settings before publishing">
+  Version settings are saved in the draft. **Save & Publish** creates a new release. Channels following the latest release use the new version, while pinned channels continue to use their selected version.
 </Callout>
 
 ## Stateful Sessions & Pinned Runtime Images [#stateful-sessions-and-image-pinning]

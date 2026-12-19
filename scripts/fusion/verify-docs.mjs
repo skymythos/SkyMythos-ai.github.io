@@ -26,7 +26,11 @@ async function shot(name) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
-      [...document.images].map((image) => image.decode().catch(() => {})),
+      [...document.images].filter((image) => image.getClientRects().length)
+        .map((image) => {
+          image.loading = "eager";
+          return image.decode();
+        }),
     );
   });
   await page.screenshot({
@@ -117,7 +121,7 @@ try {
   assert(issueHref?.startsWith("https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new?"));
   const issueParams = new URL(issueHref).searchParams;
   assert.equal(issueParams.get("template"), "docs_feedback.md");
-  assert(issueParams.get("title")?.includes("SkyMythos 简介"));
+  assert(issueParams.get("title")?.includes("Harness 使用指南"));
   assert(issueHref.includes("https%3A%2F%2Fskymythos.ai%2Fzh%2Fdocs%2F"));
   assert(issueParams.get("body")?.includes("建议补充示例参数说明"));
   await issueLink.evaluate((anchor) => {
@@ -169,7 +173,7 @@ try {
   const selectionParams = new URL(selectionHref).searchParams;
   assert.equal(selectionParams.get("template"), "docs_feedback.md");
   assert(selectionParams.get("title")?.includes("[Docs Comment]"));
-  assert(selectionParams.get("title")?.includes("SkyMythos 简介"));
+  assert(selectionParams.get("title")?.includes("Harness 使用指南"));
   assert(selectionParams.get("title")?.includes("核心能力"));
   const selectionBody = selectionParams.get("body") || "";
   assert(selectionBody.includes("https://skymythos.ai/zh/docs/#core-capabilities"));
@@ -232,6 +236,46 @@ try {
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   report.keyboardSearch = true;
 
+  report.productGuides = [];
+  for (const prefix of ["/zh", ""]) {
+    await page.goto(`${origin}${prefix}/docs`, { waitUntil: "networkidle" });
+    const tabs = page.locator("#nd-docs-layout > div > a");
+    for (const [name, path, start] of [
+      ["Harness", "", "getting-started"],
+      ["AI-Gateway", "/lyra", "quick-start"],
+      ["Solir", "/solir", "quick-start"],
+    ]) {
+      const home = `${prefix}/docs${path}`;
+      const tab = tabs.filter({ hasText: new RegExp(`^${name}$`) });
+      if (path) await tab.click();
+      await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === home);
+      const overview = page.locator(".docsOverview");
+      await overview.getByRole("heading", { level: 1, name: new RegExp(name) }).waitFor();
+      const enlarge = overview.getByRole("button", { name: /^(放大查看|Enlarge)/ });
+      await enlarge.focus();
+      await page.keyboard.press("Enter");
+      await overview.locator("dialog[open]").waitFor();
+      await page.keyboard.press("Escape");
+      await overview.locator("dialog[open]").waitFor({ state: "hidden" });
+      assert(await enlarge.evaluate((button) => button === document.activeElement));
+      const quickstart = overview.getByRole("link", { name: /^(快速入门|Quickstart)$/ });
+      assert.equal((await quickstart.getAttribute("href")).replace(/\/$/, ""), `${home}/${start}`);
+      if (name === "Solir") {
+        await overview.locator('button[aria-controls="solir-download"]').click();
+        const dialog = page.locator("#solir-download[open]");
+        await dialog.locator("label").filter({ hasText: "macOS" }).click();
+        assert.equal(await dialog.locator('a[href$=".dmg"]').count(), 2);
+        await dialog.locator("label").filter({ hasText: "Windows" }).click();
+        await dialog.locator("button:disabled").waitFor();
+        await page.keyboard.press("Escape");
+        await quickstart.click();
+        await page.locator(".docsArticleHeading h1").waitFor();
+        await page.locator('#nd-page button[aria-controls="solir-download"]').waitFor();
+      }
+      report.productGuides.push(home);
+    }
+  }
+
   for (const width of [320, 390, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(`${baseURL}/docs/getting-started`, {
@@ -269,6 +313,17 @@ try {
   await page.keyboard.press("Escape");
   await drawer.waitFor({ state: "hidden" });
   report.mobileEscape = true;
+  await page.goto(`${baseURL}/docs/workspace-guide`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /^放大查看/ }).first().click();
+  const imageViewer = page.locator("#nd-page dialog[open]");
+  const viewport = imageViewer.locator("[data-zoomed]");
+  assert(await viewport.evaluate((area) => area.scrollWidth > area.clientWidth && area.scrollLeft > 0));
+  await imageViewer.getByRole("button", { name: "查看全图" }).click();
+  assert(await viewport.evaluate((area) => area.scrollWidth === area.clientWidth));
+  await imageViewer.getByRole("button", { name: "放大图片" }).click();
+  await imageViewer.getByRole("button", { name: "关闭大图" }).click();
+  await imageViewer.waitFor({ state: "hidden" });
+  report.mobileImageViewer = true;
   assert.deepEqual(report.errors, []);
   fs.writeFileSync(
     "docs/research/fusion/docs-framework-verification.json",
@@ -276,5 +331,6 @@ try {
   );
   console.log(JSON.stringify(report, null, 2));
 } finally {
+  await context.close();
   await browser.close();
 }

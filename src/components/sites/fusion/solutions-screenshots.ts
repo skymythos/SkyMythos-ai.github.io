@@ -243,13 +243,13 @@ function buildPresetScreen(
         ? [
             {
               step: "1",
-              title: "顶部模块与空间切换栏",
-              detail: "顶部一键切换 SkyBot / Employees / Autopilot / Knowledge / Marketplace 与右上角当前工作空间。",
+              title: "工作空间与主导航",
+              detail: "在左侧查看当前工作空间，并切换 SkyBot、数字员工、自动化、知识库和能力市场。",
             },
             {
               step: "2",
               title: "左侧会话与 Projects 项目目录",
-              detail: "展开或点「Projects (+)」建岗位共享项目（如招聘批次、季度盘点），保留持久化文件上下文。",
+              detail: "展开或点「Projects」建岗位共享项目（如招聘批次、季度盘点），保留持久化文件上下文。",
             },
             {
               step: "3",
@@ -265,12 +265,12 @@ function buildPresetScreen(
         : [
             {
               step: "1",
-              title: "Top Module & Workspace Bar",
-              detail: "Switch between SkyBot, Employees, Autopilot, Knowledge, Marketplace, and active Workspace scope.",
+              title: "Workspace & Main Navigation",
+              detail: "Use the left navigation to view the active workspace and open SkyBot, Employees, Automation, Knowledge, or Marketplace.",
             },
             {
               step: "2",
-              title: "Conversations & Projects (+) Rail",
+              title: "Conversations & Projects Rail",
               detail: "Create persistent Projects (such as a hiring batch or quarterly close) to share context and files.",
             },
             {
@@ -287,41 +287,41 @@ function buildPresetScreen(
     },
     "automations-flows": {
       alt: zh
-        ? "SkyMythos 控制台 Autopilot（Automations）定时与事件触发流程界面标注图"
-        : "SkyMythos Console Autopilot scheduled and event-driven workflow view",
+        ? "SkyMythos 控制台自动化（Automations）定时与事件触发流程界面标注图"
+        : "SkyMythos Console Automation scheduled and event-driven workflow view",
       callouts: zh
         ? [
             {
               step: "1",
-              title: "Autopilot 四组协同左侧导航",
+              title: "自动化与运行轨迹导航",
               detail: "统一切换 Managed Agents / Sessions、Automation（Automations / 轨迹）、统一用量与共享沙箱环境。",
             },
             {
               step: "2",
-              title: "点击「+ 新建流程」",
+              title: "点击「新建流程」",
               detail: "配置周期调度（Cron）或 Webhook 触发条件，绑定已训练好的数字员工及输入模板。",
             },
             {
               step: "3",
-              title: "先在「原位试运行工作台」测试再启用调度",
-              detail: "使用脱敏 CSV 验证输出结构与异常标红准确无误后，再开启周期运行，写入仍需人工确认。",
+              title: "定时与事件触发流程列表",
+              detail: "查看流程的运行状态、启动方式、最近运行和成功率。",
             },
           ]
         : [
             {
               step: "1",
-              title: "Autopilot 4-Group Navigation",
+              title: "Automation & Traces Navigation",
               detail: "Switch across Managed Agents & Sessions, Automation Flows & Traces, Observe Usage, and Shared resources.",
             },
             {
               step: "2",
-              title: "Click + New Flow",
+              title: "Click New Flow",
               detail: "Attach your trained AI Employee to a cron schedule or webhook event with explicit prompt templates.",
             },
             {
               step: "3",
-              title: "Validate Inline Before Scheduling",
-              detail: "Verify anomaly flagging via the Inline Trial Workbench on sanitized data before enabling scheduled runs.",
+              title: "Scheduled & Event-Triggered Flows",
+              detail: "Review each flow’s status, trigger, latest run, and success rate.",
             },
           ],
     },
@@ -384,7 +384,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "待办分类精准筛选",
-              detail: "左侧按「待我处理 / 待回答 / 待授权 / 待验收 / 异常接管」隔离所有需人工介入事项。",
+              detail: "左侧按「待我处理 / 待回答 / 待授权 / 待验收 / 我在跟进」隔离所有需人工介入事项。",
             },
             {
               step: "2",
@@ -401,7 +401,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Actionable Category Filters",
-              detail: "Filter items awaiting your answers, external action authorizations, and delivery sign-offs.",
+              detail: "Filter items awaiting your answers, authorizations, and delivery sign-offs, or view Following.",
             },
             {
               step: "2",
@@ -417,18 +417,18 @@ function buildPresetScreen(
     },
     "tasks-list": {
       alt: zh
-        ? "SkyMythos 控制台 SkyBot 切换至任务列表与 + 新建任务界面标注图"
-        : "SkyMythos Console Tasks list and + New Task engineering delivery view",
+        ? "SkyMythos 控制台 SkyBot 切换至任务列表与 新建任务界面标注图"
+        : "SkyMythos Console Tasks list and New Task engineering delivery view",
       callouts: zh
         ? [
             {
               step: "1",
-              title: "SkyBot 左侧切换「任务」",
-              detail: "从 SkyBot 左侧栏「对话 | 任务」开关切至工程任务视图与 Task Flow 编排。",
+              title: "SkyBot 任务入口",
+              detail: "从 SkyBot 左侧栏选择「任务」，查看任务列表和流程模板。",
             },
             {
               step: "2",
-              title: "点击右上角「+ 新建任务」",
+              title: "点击右上角「新建任务」",
               detail: "绑定仓库、基线分支（如 dev / main）、Task Flow 模板与任务需求说明。",
             },
             {
@@ -440,12 +440,12 @@ function buildPresetScreen(
         : [
             {
               step: "1",
-              title: "Switch SkyBot Sidebar to Tasks",
-              detail: "Use the Conversations | Tasks toggle in SkyBot to switch into structured engineering tasks.",
+              title: "Open Tasks in SkyBot",
+              detail: "Select Tasks in the SkyBot sidebar to view tasks and flow templates.",
             },
             {
               step: "2",
-              title: "Click + New Task",
+              title: "Click New Task",
               detail: "Bind target repository, base branch (dev/main), Task Flow template, and TaskSpec requirements.",
             },
             {
@@ -544,12 +544,12 @@ function buildPresetScreen(
             {
               step: "1",
               title: "个人云电脑状态与资源趋势",
-              detail: "确认个人云电脑运行态、CPU/内存趋势与共享 NFS 云盘存储就绪。",
+              detail: "查看个人云电脑的运行状态、CPU、内存与持久化云盘。",
             },
             {
               step: "2",
-              title: "发起会话、VS Code 与 WebTerminal",
-              detail: "唤醒休眠实例或一键切换至本机连接器协同桌面 VS Code 与调试终端。",
+              title: "发起会话与 WebTerminal",
+              detail: "从云电脑发起会话或打开 WebTerminal。",
             },
             {
               step: "3",
@@ -561,12 +561,12 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Cloud Computer & Resource Trends",
-              detail: "Verify instance wake state, CPU/memory trends, and persistent NFS/PVC storage.",
+              detail: "Review instance status, CPU and memory trends, and persistent disk usage.",
             },
             {
               step: "2",
               title: "Start Session & WebTerminal",
-              detail: "Wake hibernated instances, launch WebTerminal, or pair Local Connector VS Code.",
+              detail: "Start a session in this environment or open WebTerminal.",
             },
             {
               step: "3",
@@ -588,13 +588,13 @@ function buildPresetScreen(
             },
             {
               step: "2",
-              title: "空间标识与策略配置",
-              detail: "维护各职能空间名称、审批策略基线（智能审批 / 严格授权）与可见边界。",
+              title: "工作空间名称与基本信息",
+              detail: "在基本信息表单中维护工作空间名称与描述。",
             },
             {
               step: "3",
-              title: "保存生效与审计留痕",
-              detail: "高危成员权限回收、Token 停用等变更保留可审计记录。",
+              title: "保存工作空间设置",
+              detail: "点击「保存设置」应用基本信息更改。",
             },
           ]
         : [
@@ -605,13 +605,13 @@ function buildPresetScreen(
             },
             {
               step: "2",
-              title: "Workspace Identity & Policies",
-              detail: "Configure isolated department workspaces and default human-approval baselines.",
+              title: "Workspace Name & Details",
+              detail: "Edit the workspace name and description in the basic information form.",
             },
             {
               step: "3",
-              title: "Save Policies Safely",
-              detail: "Preserve audited administrative changes; high-risk seat revocation stays manual.",
+              title: "Save Workspace Settings",
+              detail: "Click Save Settings to apply changes to the workspace details.",
             },
           ],
     },
@@ -643,13 +643,13 @@ export function getRoleStepScreens(
     if (stepIndex === 0) {
       return [
         buildPresetScreen("eng-step1-conn", zh ? "连接个人 Git" : "Bind Git Token", "connectors-auth", locale, {
-          moduleBadge: zh ? "工作空间设置 → 连接器（Connectors）" : "Settings → Connectors",
+          moduleBadge: zh ? "环境 → 连接器（Connectors）" : "Environment → Connectors",
           caption: zh
             ? "在连接器页面绑定本人 Git OAuth / PAT，并用本人权限访问授权代码库。"
             : "Authorize personal Git tokens in Connectors so tasks run under your repository permissions.",
         }),
         buildPresetScreen("eng-step1-kb", zh ? "发布工程规范库" : "Publish Eng KB", "knowledge-base", locale, {
-          moduleBadge: zh ? "顶部导航：Knowledge → 新建知识库" : "Top bar: Knowledge → New KB",
+          moduleBadge: zh ? "左侧导航：Knowledge → 新建知识库" : "Left navigation: Knowledge → New KB",
           caption: zh
             ? "将错误码规范、架构 ADR 与安全基线发布到工程知识库并完成检索验证。"
             : "Publish API error conventions, ADRs, and security rules in Knowledge for cited code review.",
@@ -659,13 +659,13 @@ export function getRoleStepScreens(
     if (stepIndex === 1) {
       return [
         buildPresetScreen("eng-step2-flow", zh ? "编排 Task Flow" : "Configure Flow", "task-flow-editor", locale, {
-          moduleBadge: zh ? "顶部导航：SkyBot → 任务 → Task Flow" : "Top bar: SkyBot → Tasks → Task Flow",
+          moduleBadge: zh ? "左侧导航：SkyBot → 任务 → Task Flow" : "Left navigation: SkyBot → Tasks → Task Flow",
           caption: zh
             ? "选用或新建标准研发 Flow（需求理解 → 实现 → Unit Gate 门禁），固定全队交付基线。"
             : "Select or author a Task Flow (Understand → Implement → Unit Gate) to standardize delivery.",
         }),
         buildPresetScreen("eng-step2-mkt", zh ? "编写审查 Skill" : "Author Review Skill", "marketplace-assets", locale, {
-          moduleBadge: zh ? "顶部导航：Marketplace → Skill → + 新建 Skill" : "Top bar: Marketplace → Skill → + New Skill",
+          moduleBadge: zh ? "左侧导航：Marketplace → Skill → + 新建 Skill" : "Left navigation: Marketplace → Skill → + New Skill",
           caption: zh
             ? "把安全边界、空值检查与架构约束写进 Skill，供研发任务和复查助手稳定引用。"
             : "Package security and review rules as versioned Skills inside Marketplace.",
@@ -675,10 +675,10 @@ export function getRoleStepScreens(
     if (stepIndex === 2) {
       return [
         buildPresetScreen("eng-step3-task", zh ? "发起研发任务" : "Launch New Task", "tasks-list", locale, {
-          moduleBadge: zh ? "顶部导航：SkyBot → 左侧「任务」→ + 新建任务" : "Top bar: SkyBot → Tasks → + New Task",
+          moduleBadge: zh ? "左侧导航：SkyBot → 左侧「任务」→ 新建任务" : "Left navigation: SkyBot → Tasks → New Task",
           caption: zh
-            ? "无需先建数字员工：直接在 SkyBot「任务」视图点「+ 新建任务」，绑定仓库、基线分支与 Flow。"
-            : "No employee needed upfront: switch SkyBot to Tasks, click + New Task, and bind repo + branch + Flow.",
+            ? "无需先建数字员工：直接在 SkyBot「任务」视图点「新建任务」，绑定仓库、基线分支与 Flow。"
+            : "No employee needed upfront: switch SkyBot to Tasks, click New Task, and bind repo + branch + Flow.",
         }),
         buildPresetScreen("eng-step3-dev", zh ? "个人云电脑与隔离沙箱" : "Cloud Computer & Sandbox", "dev-machine", locale, {
           moduleBadge: zh ? "云电脑（Cloud Computer）· 本机连接器" : "Cloud Computer & Local Connector",
@@ -690,7 +690,7 @@ export function getRoleStepScreens(
     }
     return [
       buildPresetScreen("eng-step4-inbox", zh ? "验收门禁与合并" : "Review & Merge", "inbox-management", locale, {
-        moduleBadge: zh ? "顶部导航：InBox → 待验收" : "Top bar: InBox → Pending Review",
+        moduleBadge: zh ? "左侧导航：InBox → 待验收" : "Left navigation: InBox → Pending Review",
         caption: zh
           ? "核对 Unit Gate 退出码与完整 Git Diff；生产合并与发布由工程师最终审阅签发。"
           : "Inspect Unit Gate exit codes and full Git Diff in InBox before engineers manually merge PRs.",
@@ -712,7 +712,7 @@ export function getRoleStepScreens(
     if (stepIndex === 1) {
       return [
         buildPresetScreen("it-step2-conn", zh ? "企业连接器鉴权" : "Enterprise Connectors", "connectors-auth", locale, {
-          moduleBadge: zh ? "工作空间设置 → Connectors & 个人凭据" : "Settings → Connectors",
+          moduleBadge: zh ? "环境 → Connectors & 个人凭据" : "Environment → Connectors",
           caption: zh
             ? "统一接入飞书/Lark、Git 与统一网关，按登录成员各自完成授权隔离，绝不混用凭据。"
             : "Enable Git and Lark/Feishu connectors while enforcing per-user credential isolation.",
@@ -728,7 +728,7 @@ export function getRoleStepScreens(
             : "Create a read-only IT Audit Advisor in the Admin Workspace, forbidding automated account removal.",
         }),
         buildPresetScreen("it-step3-mkt", zh ? "管控公共能力市场" : "Govern Marketplace", "marketplace-assets", locale, {
-          moduleBadge: zh ? "顶部导航：Marketplace → 工作区 / 公开资产" : "Top bar: Marketplace",
+          moduleBadge: zh ? "左侧导航：Marketplace → 工作区 / 公开资产" : "Left navigation: Marketplace",
           caption: zh
             ? "审核团队发布的 MCP 与 Skill 可见范围，保障内部系统仅按最小权限开放。"
             : "Audit Workspace vs. Public visibility for organization MCP integrations and Skills.",
@@ -737,7 +737,7 @@ export function getRoleStepScreens(
     }
     return [
       buildPresetScreen("it-step4-inbox", zh ? "手工批准高危变更" : "Manual High-Risk Sign-Off", "inbox-management", locale, {
-        moduleBadge: zh ? "顶部导航：InBox → 待授权" : "Top bar: InBox → Authorizations",
+        moduleBadge: zh ? "左侧导航：InBox → 待授权" : "Left navigation: InBox → Authorizations",
         caption: zh
           ? "离职账号冻结、席位回收与外部写操作均停在 InBox，由管理员复核后手工执行。"
           : "All offboarding revocations, seat removals, and write operations halt for explicit admin action.",
@@ -762,8 +762,8 @@ export function getRoleStepScreens(
     return [
       buildPresetScreen(`${role}-step1-kb`, zh ? "新建并发布知识库" : "Create & Publish KB", "knowledge-base", locale, {
         moduleBadge: zh
-          ? `右上角切至「${rMeta.zhWs}」→ 顶部导航「Knowledge」→ 新建知识库`
-          : `Switch to ${rMeta.enWs} → Top bar: Knowledge → New Knowledge Base`,
+          ? `左侧选择工作空间「${rMeta.zhWs}」→ 知识库 → 新建知识库`
+          : `Select ${rMeta.enWs} in the left navigation → Knowledge → New Knowledge Base`,
         caption: zh
           ? `在「${rMeta.zhWs}」按权限范围上传岗位制度、模板或同步授权飞书文档，点「发布新版本」并运行检索验证。`
           : `Inside ${rMeta.enWs}, create scoped Knowledge Bases, publish active revisions, and verify retrieval hits.`,
@@ -796,13 +796,13 @@ export function getRoleStepScreens(
     if (role === "operations") {
       return [
         buildPresetScreen("ops-step3-auto", zh ? "在 Autopilot 周期跑批" : "Schedule in Autopilot", "automations-flows", locale, {
-          moduleBadge: zh ? "顶部导航「Autopilot」→ Automations → + 新建流程" : "Top bar: Autopilot → Automations → + New Flow",
+          moduleBadge: zh ? "左侧导航「自动化」→ Automations → 新建流程" : "Left navigation: Automation → Automations → New Flow",
           caption: zh
             ? "绑定已建好的工单归因员工，先用脱敏 CSV 在原位试运行验证标签命中，再开启每周定时汇总。"
-            : "Attach your trained triage employee in Autopilot → Automations, run inline trials on sample CSVs, then schedule digests.",
+            : "Attach your trained triage employee in Automation → Automations, run inline trials on sample CSVs, then schedule digests.",
         }),
         buildPresetScreen("ops-step3-skybot", zh ? "在 SkyBot 新建项目排查" : "Inspect CSV in SkyBot", "console-overview", locale, {
-          moduleBadge: zh ? "顶部导航「SkyBot」→ Projects (+) → 对话调用" : "Top bar: SkyBot → Projects (+)",
+          moduleBadge: zh ? "左侧导航「SkyBot」→ Projects → 对话调用" : "Left navigation: SkyBot → Projects",
           caption: zh
             ? "在 SkyBot 建「客户原声」项目目录上传本周脱敏工单 CSV，直接提问并在原对话追问下钻。"
             : "Open a persistent SkyBot Project, attach sanitized ticket CSVs, and drill into root causes in-thread.",
@@ -812,13 +812,13 @@ export function getRoleStepScreens(
     if (role === "product") {
       return [
         buildPresetScreen("prod-step3-skybot", zh ? "在 SkyBot 新建版本项目" : "Summon in SkyBot Project", "console-overview", locale, {
-          moduleBadge: zh ? "顶部导航「SkyBot」→ 左侧 Projects (+) → 上传 PRD" : "Top bar: SkyBot → Projects (+) → Upload PRD",
+          moduleBadge: zh ? "左侧导航「SkyBot」→ 左侧 Projects → 上传 PRD" : "Left navigation: SkyBot → Projects → Upload PRD",
           caption: zh
             ? "在 SkyBot 建版本 Project 上传需求初稿，对话召唤「产品方案预检助手」对照规范查遗漏。"
             : "Create a release Project in SkyBot, upload draft PRDs, and run your Product Spec Reviewer.",
         }),
         buildPresetScreen("prod-step3-task", zh ? "定稿直转研发 Tasks" : "Hand Off to Tasks", "tasks-list", locale, {
-          moduleBadge: zh ? "顶部导航「SkyBot」→ 左侧「任务」→ + 新建任务" : "Top bar: SkyBot → Tasks → + New Task",
+          moduleBadge: zh ? "左侧导航「SkyBot」→ 左侧「任务」→ 新建任务" : "Left navigation: SkyBot → Tasks → New Task",
           caption: zh
             ? "评审定稿后，直接在「任务」视图创建 TaskSpec 研发任务并绑定标准 Flow 交付分支。"
             : "Once signed off, convert specs directly into structured Tasks bound to engineering Flow templates.",
@@ -828,16 +828,16 @@ export function getRoleStepScreens(
     return [
       buildPresetScreen(`${role}-step3-collab`, zh ? "员工页点「开始协作」" : "Click Start Collaborating", "employees-config", locale, {
         moduleBadge: zh
-          ? "顶部导航「Employees」→ 选中员工 → 右上角「开始协作」"
-          : "Top bar: Employees → Select Specialist → Start collaborating",
+          ? "左侧导航「Employees」→ 选中员工 → 右上角「开始协作」"
+          : "Left navigation: Employees → Select Specialist → Start collaborating",
         caption: zh
           ? "在「已雇佣」找到创建好的数字员工，点击右上角「开始协作」立即携带规则进入工作会话；或切到「3 训练」沉淀改进。"
           : "Select your hired specialist and click Start collaborating to open a pre-configured session, or click Train later.",
       }),
       buildPresetScreen(`${role}-step3-skybot`, zh ? "或进 SkyBot 项目批量处理" : "Or Run in SkyBot Project", "console-overview", locale, {
         moduleBadge: zh
-          ? "顶部导航「SkyBot」→ Projects (+) / 对话框 + 上传材料"
-          : "Top bar: SkyBot → Projects (+) & Goal Composer",
+          ? "左侧导航「SkyBot」→ Projects / 对话框 + 上传材料"
+          : "Left navigation: SkyBot → Projects & Goal Composer",
         caption: zh
           ? "需要持续挂载多份材料（如招标包、简历批次或对账表）时，在 SkyBot 新建 Project 上传文件并发送四要素指令。"
           : "For multi-file batches, create a persistent SkyBot Project, upload sanitized files, and run your 4-part prompt.",
@@ -846,11 +846,11 @@ export function getRoleStepScreens(
         ? [
             buildPresetScreen(`${role}-step3-auto`, zh ? "定期报表切 Autopilot" : "Monthly Autopilot Flows", "automations-flows", locale, {
               moduleBadge: zh
-                ? "顶部导航「Autopilot」→ Automations → + 新建流程"
-                : "Top bar: Autopilot → Automations → + New Flow",
+                ? "左侧导航「自动化」→ Automations → 新建流程"
+                : "Left navigation: Automation → Automations → New Flow",
               caption: zh
-                ? "月度算薪核对或周期财务核查可直接接入 Autopilot → Automations，先跑原位试运行核对差异。"
-                : "Wire monthly payroll audits or reconciliation checks into Autopilot → Automations and validate inline first.",
+                ? "月度算薪核对或周期财务核查可直接接入 自动化 → Automations，先跑原位试运行核对差异。"
+                : "Wire monthly payroll audits or reconciliation checks into Automation → Automations and validate inline first.",
             }),
           ]
         : []),
@@ -859,7 +859,7 @@ export function getRoleStepScreens(
 
   return [
     buildPresetScreen(`${role}-step4-inbox`, zh ? "InBox 审批与原文溯源" : "Review in InBox", "inbox-management", locale, {
-      moduleBadge: zh ? "顶部导航「InBox」→ 待我处理 / 待授权 / 待验收" : "Top bar: InBox → Pending Review",
+      moduleBadge: zh ? "左侧导航「InBox」→ 待我处理 / 待授权 / 待验收" : "Left navigation: InBox → Pending Review",
       caption: zh
         ? "所有外部写操作、关键答复确认与定时产物都会汇入 InBox；先核对知识引用版本原文再由业务负责人签批。"
         : "Action proposals, clarification questions, and workflow deliverables queue in InBox for cited human sign-off.",
@@ -911,7 +911,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "先把岗位职责、必选硬性门槛与加分项表发布到 Knowledge，避免筛选标准口径漂移。" : "Publish official JD and scoring rubrics in Knowledge so screening thresholds stay consistent.",
       }),
       buildPresetScreen("sc-create", zh ? "② SkyBot 建项目（可按需建专员）" : "2. Create SkyBot Hiring Project", "console-overview", locale, {
-        moduleBadge: zh ? "SkyBot → 左侧 Projects (+) 新建招聘批次 → + 上传简历包" : "SkyBot → Projects (+) → Upload Batch",
+        moduleBadge: zh ? "SkyBot → 左侧 Projects 新建招聘批次 → + 上传简历包" : "SkyBot → Projects → Upload Batch",
         caption: zh ? "单批初筛无需先建员工，直接在 SkyBot 新建「Q4 研发招聘」Project 上传脱敏简历即可；长期复用再点「+ 创建员工」固化评分规范。" : "One-off batches run directly inside a SkyBot Project; create a reusable Screening Specialist for recurring hiring.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 对照原简历复核淘汰与保留项" : "3. Audit Ranked Candidate Table", "employees-config", locale, {
@@ -943,7 +943,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "在「1 教它做事」勾选刚建好的算薪 Skill 与薪酬规则库，明确只生成标红异常表、不直接打款。" : "Bind the Payroll Skill and rules in Step 1 Teach it, strictly prohibiting automated payout triggers.",
       }),
       buildPresetScreen("sc-use", zh ? "③ Autopilot 原位试运行并放行" : "3. Inline Trial in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "Autopilot → Automations → + 新建流程 → 原位试运行 → InBox 复核" : "Autopilot → Automations → + New Flow → Inline Trial",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行 → InBox 复核" : "Automation → Automations → New Flow → Inline Trial",
         caption: zh ? "用脱敏示例 CSV 跑通「原位试运行」，确认差异定位准确后用于发薪前终核，财务人工放行发薪。" : "Verify inline trial flagging on sanitized CSVs before final payroll runs and Finance disbursement sign-off.",
       }),
     ],
@@ -971,7 +971,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "配置差异分层规则（待调账 / 待确认 / 正常跨期），严禁跳过复核直入总账。" : "Define variance classification rules and forbid unreviewed ERP journal entries.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 开始协作或在 Autopilot 核对" : "3. Collaborate or Automate in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "Employees「开始协作」｜ Autopilot → Automations「+ 新建流程」" : "Start collaborating ｜ Autopilot → Automations",
+        moduleBadge: zh ? "Employees「开始协作」｜ 自动化 → Automations「新建流程」" : "Start collaborating ｜ Automation → Automations",
         caption: zh ? "上传渠道流水与 ERP 台账生成差异台账后，由总账会计人工复核入账。" : "Generate mismatch logs for Controller inspection before manual ERP posting.",
       }),
     ],
@@ -991,7 +991,7 @@ export function getScenarioVisualScreens(
     ],
     "budget-variance": [
       buildPresetScreen("sc-prep", zh ? "① 在 SkyBot 建立 FP&A 分析项目" : "1. Create FP&A SkyBot Project", "console-overview", locale, {
-        moduleBadge: zh ? "SkyBot → 左侧 Projects (+)「预算复盘」→ + 上传 CSV" : "SkyBot → Projects (+) → Upload Variance CSV",
+        moduleBadge: zh ? "SkyBot → 左侧 Projects「预算复盘」→ + 上传 CSV" : "SkyBot → Projects → Upload Variance CSV",
         caption: zh ? "在 SkyBot 新建「预算执行复盘」Project 并上传脱敏月度对比表，保留历次归因上下文。" : "Upload monthly budget vs. actual CSVs inside a persistent FP&A SkyBot Project.",
       }),
       buildPresetScreen("sc-create", zh ? "② 沉淀为可复用 FP&A 分析专员" : "2. Create FP&A Analyst Employee", "employee-create-mode", locale, {
@@ -999,7 +999,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "首月对话跑通口径后，再在 Employees 固化为专员或通过「3 训练」把管理层关心维度沉淀进 Prompt。" : "Validate your variance format in SkyBot first, then lock recurring rules into an AI Employee.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 接入 Autopilot 月度定时复盘" : "3. Schedule Monthly Review Brief", "automations-flows", locale, {
-        moduleBadge: zh ? "Autopilot → Automations → + 新建流程 → 原位试运行" : "Autopilot → Automations → + New Flow",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行" : "Automation → Automations → New Flow",
         caption: zh ? "定期生成带口径注释的预实对比摘要；经营调整决策与预算重分配由管理层拍板。" : "Produce structured monthly variance memos; leadership signs off budget reallocations.",
       }),
     ],
@@ -1019,7 +1019,7 @@ export function getScenarioVisualScreens(
     ],
     "account-brief": [
       buildPresetScreen("sc-prep", zh ? "① SkyBot 新建重点客户 Project" : "1. Create Account SkyBot Project", "console-overview", locale, {
-        moduleBadge: zh ? "SkyBot → Projects (+)（客户名称）→ 挂载行业与打单资料" : "SkyBot → Account Project → Attach Notes",
+        moduleBadge: zh ? "SkyBot → Projects（客户名称）→ 挂载行业与打单资料" : "SkyBot → Account Project → Attach Notes",
         caption: zh ? "在客户 Project 内沉淀会议纪要与公开资料，避免团队多人多轮重复贴上下文。" : "Store sanitized call notes and industry context inside one shared Account SkyBot Project.",
       }),
       buildPresetScreen("sc-create", zh ? "② 按需创建客户研究助手" : "2. Optional: Account Researcher", "employee-create-mode", locale, {
@@ -1055,7 +1055,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "在「1 教它做事」固定每周 Top N 问题聚类结构并要求每类带真实工单号样本。" : "Require every cluster to carry representative ticket IDs so ops leads can spot-check.",
       }),
       buildPresetScreen("sc-use", zh ? "③ Autopilot 每周试运行与核验" : "3. Weekly Run in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "Autopilot → Automations → + 新建流程｜InBox 核验简报" : "Autopilot → Automations → + New Flow",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程｜InBox 核验简报" : "Automation → Automations → New Flow",
         caption: zh ? "试运行抽检工单编号无误后开启每周调度；产品排期与公告发布由运营团队人工批准。" : "Spot-check sample ticket IDs from inline trials before scheduling weekly digests.",
       }),
     ],
@@ -1075,12 +1075,12 @@ export function getScenarioVisualScreens(
     ],
     "req-to-change": [
       buildPresetScreen("sc-prep", zh ? "① 连接 Git 与发布仓库工程 Skill" : "1. Connect Git & Publish Repo Skill", "connectors-auth", locale, {
-        moduleBadge: zh ? "工作空间设置 → Connectors（绑定 Git）+ Marketplace（Skill）" : "Settings → Connectors (Git) + Marketplace",
+        moduleBadge: zh ? "环境 → Connectors（绑定 Git）+ Marketplace（Skill）" : "Environment → Connectors (Git) + Marketplace",
         caption: zh ? "先在连接器授权本人 Git 凭据，并在能力市场发布仓库测试/单测规范 Skill。" : "Authorize your personal Git token in Connectors and publish deterministic repo Skills in Marketplace.",
       }),
-      buildPresetScreen("sc-create", zh ? "② 无需先建员工，直建研发任务" : "2. Skip Employee → + New Task", "tasks-list", locale, {
-        moduleBadge: zh ? "SkyBot → 左侧切换「任务」→ 右上角「+ 新建任务」" : "SkyBot → Tasks → + New Task",
-        caption: zh ? "标准工程流水线可直接切至「任务」点「+ 新建任务」，绑定仓库、基线分支与 Task Flow。" : "Switch SkyBot to Tasks and click + New Task to bind repo, base branch, and a Flow template.",
+      buildPresetScreen("sc-create", zh ? "② 无需先建员工，直建研发任务" : "2. Skip Employee → New Task", "tasks-list", locale, {
+        moduleBadge: zh ? "SkyBot → 左侧选择「任务」→ 右上角「新建任务」" : "SkyBot → Tasks → New Task",
+        caption: zh ? "标准工程流水线可直接切至「任务」点「新建任务」，绑定仓库、基线分支与 Task Flow。" : "Switch SkyBot to Tasks and click New Task to bind repo, base branch, and a Flow template.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 审阅门禁日志与 Diff 后手动合并" : "3. Inspect Unit Gate & Merge PR", "inbox-management", locale, {
         moduleBadge: zh ? "任务详情 / InBox 待验收（Unit Gate 日志 + Git Diff）" : "Task Detail / InBox Review",

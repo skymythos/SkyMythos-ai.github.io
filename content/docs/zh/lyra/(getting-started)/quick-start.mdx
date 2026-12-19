@@ -32,6 +32,10 @@ description: 两条命令启动 AI-Gateway 五服务栈，完成一次性管理�
     ### 完成一次性管理员初始化
 
     打开控制台 `http://127.0.0.1:18888`。系统**不预置默认密码**：当数据库中尚无管理员时，登录页会呈现一次性的初始化卡片（不可跳过或关闭），创建完成后即可登录控制台。
+
+    登录后打开总览，稍后可在这里核对首次请求的用量和费用。
+
+    <ProductScreenshot name="console-overview" alt="控制台总览" />
   </Step>
   <Step>
     ### 添加供应商并登记采购额度
@@ -39,6 +43,10 @@ description: 两条命令启动 AI-Gateway 五服务栈，完成一次性管理�
     进入供应商管理，从预置模板（OpenAI、Anthropic、Gemini、DeepSeek、Kimi、GLM、StepFun、SiliconFlow、OpenRouter 或自定义兼容地址）创建供应商并粘贴上游 API Key：
     - 支持上游余额查询接口的模板会显示刷新按钮，可读取上游余额并同步到登记值。
     - **选路前提**：供应商须处于启用状态、配置有效凭据，且**登记的采购余额大于零**，其报价才会参与选路。
+
+    导入模型前，确认供应商已启用，并核对采购余额。
+
+    <ProductScreenshot name="providers-ledger" alt="供应商与采购余额" />
   </Step>
   <Step>
     ### 导入模型并绑定报价

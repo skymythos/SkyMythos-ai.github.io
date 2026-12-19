@@ -20,14 +20,14 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
   <Step>
     ### Save & Activate DingTalk
 
-    Sign in as `Organization Admin`, open **Settings → Enterprise IM → DingTalk** (`settings/enterprise-im/dingtalk`), click **Save**, and then click **Set as organization IM channel**.
+    Sign in as `Organization Admin`, open **Platform → Enterprise identity → DingTalk** (`settings/enterprise-im/dingtalk`), click **Save**, and then click **Set as organization IM channel**.
   </Step>
 </Steps>
 
 <DocScreenshot
   name="im-dingtalk-settings"
-  alt="SkyMythos Settings Enterprise IM DingTalk detail view showing IM-only scope notice and active IM channel status"
-  caption="Enable DingTalk under Settings → Enterprise IM → DingTalk before binding robot credentials on Managed Agents"
+  alt="SkyMythos Platform Enterprise identity DingTalk detail view showing IM-only scope notice and active IM channel status"
+  caption="Enable DingTalk under Platform → Enterprise identity → DingTalk before binding robot credentials on Managed Agents"
   annotations={[
     { step: "1", title: "DingTalk Organization Channel", description: "Selects DingTalk as the active organization IM collaboration channel." },
     { step: "2", title: "IM-Only Scope Notice", description: "Explains that DingTalk does not provide SSO; robot credentials live on each Managed Agent." },
@@ -41,13 +41,13 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
 2. Add the **Robot** capability under **Add Features**, enable it, and note the generated `Robot Code`.
 3. **Required Setting**: Under the robot's **Message Receiving Mode**, select **Stream Mode** (do not leave HTTP mode selected), save, and publish an app release covering target departments and users.
 
-## Step 3: Bind the DingTalk Robot to a Managed Agent [#bind-dingtalk-managed-agent]
+## Bind the DingTalk Robot to a Managed Agent [#bind-dingtalk-managed-agent]
 
 <Steps>
   <Step>
-    ### Open Managed Agent Hosting & Enter Credentials
+    ### Open Channel Configuration & Enter Credentials
 
-    Open **Autopilot → Managed Agents** (`agents/managed`) → select a saved Managed Agent → open Step 3 **Hosting & channels → DingTalk**. Enter the bot name, `AppKey`, `AppSecret`, and `RobotCode`.
+    Open **Managed Agents** (`agents/managed`) → select a saved Managed Agent → open **Overview → Channels → DingTalk → Configure**. Enter the bot name, `AppKey`, `AppSecret`, and `RobotCode`.
   </Step>
   <Step>
     ### Validate & Connect via `autopilotim` Stream Worker
@@ -58,12 +58,12 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
 
 <DocScreenshot
   name="im-dingtalk-managed-agent"
-  alt="SkyMythos Managed Agent Hosting & channels DingTalk view showing channel selector, AppKey, AppSecret, and RobotCode inputs, and bind button"
-  caption="Bind a Stream-mode DingTalk robot on the Managed Agent Hosting & channels step using AppKey, AppSecret, and RobotCode"
+  alt="DingTalk channel configuration"
+  caption="Configure a DingTalk Stream bot from the agent overview"
   annotations={[
-    { step: "1", title: "Select DingTalk in Deploy Step", description: "Choose DingTalk from the multi-channel intake selector on your Managed Agent." },
-    { step: "2", title: "AppKey, AppSecret & RobotCode", description: "Provide all three fields from your DingTalk internal app and robot configuration." },
-    { step: "3", title: "Validate & Enable Stream Mode", description: "Encrypts credentials and starts the Stream worker with robotCode ownership verification." },
+    { step: "1", title: "DingTalk channel configuration", description: "Open Configure for DingTalk under the agent overview’s Channels." },
+    { step: "2", title: "DingTalk app credentials", description: "Enter App Key, App Secret and Robot Code; check the bot name and version mode." },
+    { step: "3", title: "Verify and bind", description: "Submit credentials for verification; binding and channel toggles take effect immediately." },
   ]}
 />
 

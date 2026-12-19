@@ -1,6 +1,6 @@
 ---
 title: Sessions & Usage
-description: Operate multi-turn stateful cloud sessions in Autopilot → Sessions and the Unified Usage Dashboard, including warm/cold resume, inline MCP Ask tool approvals, and Trace waterfalls.
+description: Operate multi-turn stateful cloud sessions in Managed Agents → Sessions and the Unified Usage Dashboard, including warm/cold resume, inline MCP Ask tool approvals, and Trace waterfalls.
 ---
 
 Inside **Autopilot**, every live **Managed Agent** can serve hundreds of concurrent, multi-turn stateful conversations across callers and channels—modeled as **Managed Agent Sessions (`DomainSession`)**. SkyMythos unifies each session's durable state snapshot, event timeline, MCP approval gates (`waitRevision`), token metrics, and OpenTelemetry `Trace` inside a single closed loop.
@@ -13,12 +13,12 @@ Unlike one-off stateless script executions, a Managed Agent Session preserves mu
 | --- | --- | --- |
 | `OpenAPI` | Native Session API / OpenAI Agents / Anthropic Compat endpoints | Created and driven under scoped OpenAPI Keys with multi-turn event intake |
 | `IM Bot (im:<provider>)` | Feishu, Lark, Slack, WeCom, and DingTalk channels | Isolates history per caller via `keepPerUserHistory` and 1:1 IM identity links |
-| `Console` | **Start session** dialog inside `Autopilot → Sessions` | Tests published agent versions against explicit runtime environments directly in UI |
+| `Console` | **Start session** dialog inside `Managed Agents → Sessions` | Tests published agent versions against explicit runtime environments directly in UI |
 | `Sandbox` | Delegated sessions invoked inside sandboxed execution flows | Shares managed environment pinning and end-to-end observability |
 
 ## Session Lifecycle & State Machine [#session-lifecycle-and-states]
 
-Open **`Autopilot → Managed Agents → Sessions`** (`agents/sessions`) to filter sessions across active, pending-approval, sleeping, and terminal states:
+Open **`Managed Agents → Sessions`** (`agents/sessions`) to filter sessions across active, pending-approval, sleeping, and terminal states:
 
 | State | Meaning & Resume Behavior | Recommended Operator Action |
 | --- | --- | --- |
@@ -33,17 +33,17 @@ Open **`Autopilot → Managed Agents → Sessions`** (`agents/sessions`) to filt
 <DocScreenshot
   name="autopilot-sessions"
   alt="Autopilot Sessions console showing Autopilot navigation, Start session trigger, status/agent filters, and stateful sessions table with Trace links"
-  caption="Autopilot → Sessions: filter and inspect multi-turn stateful sessions across IM, OpenAPI, and Console channels"
+  caption="Managed Agents → Sessions: filter and inspect multi-turn stateful sessions across IM, OpenAPI, and Console channels"
   annotations={[
-    { step: "1", title: "Autopilot → Sessions Nav", description: "Switch directly to workspace-wide stateful sessions under Managed Agents." },
-    { step: "2", title: "Start Session & Status Filters", description: "Filter by status (Waiting approval, Idle warm, Succeeded) or agent, or start a live test session." },
-    { step: "3", title: "Sessions, Channels, Env & Trace", description: "Inspect intake channel, pinned environment/image, turns, tokens, and jump straight to Trace." },
+    { step: "1", title: "Managed Agents → Sessions", description: "Open the workspace session list from Managed Agents." },
+    { step: "2", title: "Start session and filters", description: "Filter by status or Agent, or start a test session." },
+    { step: "3", title: "Sessions and Trace", description: "Inspect status, turns, tokens and Trace links." },
   ]}
 />
 
 ## Session Detail, Inline Tool Approvals & Trace Waterfall [#session-detail-approvals-and-trace]
 
-Select any row to open **`Autopilot → Sessions → Session detail`** (`agents/sessions/:sessionId`):
+Select any row to open **`Managed Agents → Sessions → Session detail`** (`agents/sessions/:sessionId`):
 
 - **KPI Strip & Metadata Binding**: View total tokens (input, output, cache reads/writes), turns, active elapsed duration, model, plus pinned `environmentId`, `imageDigest`, `managedRunId`, `traceId`, and `waitRevision`.
 - **Inline MCP `Ask` Approval Panel**: Whenever a tool call matches an `Ask` gate policy, the session suspends cleanly without wasting sandbox compute and surfaces an approval panel displaying the tool name, approval ID, and arguments. Decisions validate `expectedWaitRevision` and resume downstream execution right after clicking **Approve** or **Deny**.
@@ -57,15 +57,15 @@ Select any row to open **`Autopilot → Sessions → Session detail`** (`agents/
   alt="Managed Agent Session detail showing KPI metrics, metadata bindings, Pending MCP Tool Approval Gate panel, and Conversation/Trace/Raw tabs"
   caption="Session detail: audit metadata bindings, resolve MCP Ask tool approvals, and switch into Trace waterfall"
   annotations={[
-    { step: "1", title: "Session Metadata & Trace Binding", description: "Trace caller ID, bound environment/image digest, Managed Run ID, Trace ID, and Wait revision." },
-    { step: "2", title: "Pending MCP Tool Approval Gate", description: "Approve or deny Ask-gated tool calls with Wait revision protection to resume paused sessions." },
-    { step: "3", title: "Conversation, Trace Waterfall & Raw Tabs", description: "Switch across tool timelines, OTel Trace waterfalls, or raw JSON payloads and send follow-up turns." },
+    { step: "1", title: "Session and runtime", description: "Review the Agent version, channel, environment and Trace identifiers." },
+    { step: "2", title: "Pending MCP tool approval", description: "Review the tool and arguments before approving or denying." },
+    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, Trace waterfall and raw JSON." },
   ]}
 />
 
 ## Unified Autopilot Usage Dashboard (`cowork/dashboard`) [#unified-autopilot-usage]
 
-Open **`Autopilot → Observe → Usage`** (`cowork/dashboard`) for unified token, cost, and run health across **Managed Agents** and **Automations**:
+Open **`Managed Agents → Observe → Usage`** (`cowork/dashboard`) for unified token, cost, and run health across **Managed Agents** and **Automations**:
 
 1. **Workload & Time-Window Filters**: Switch across **`All Autopilot`**, **`Managed Agents`**, and **`Automations`**, filtering by target agent, model, and period (`24h`, `7d`, `30d`).
 2. **Unified KPI Strip**: Track total tokens, estimated model cost, Managed Sessions count (with pending approval / active counts), and Automation run totals and success rate.
@@ -74,11 +74,11 @@ Open **`Autopilot → Observe → Usage`** (`cowork/dashboard`) for unified toke
 <DocScreenshot
   name="autopilot-usage"
   alt="Unified Autopilot Usage Dashboard showing All Autopilot/Managed Agents/Automations tabs, Unified KPI strip, High-Usage Sessions table, and Agent breakdown"
-  caption="Autopilot → Usage (`cowork/dashboard`): unified tokens, cost, high-usage Sessions, and Automation trends"
+  caption="Managed Agents → Usage (`cowork/dashboard`): unified tokens, cost, high-usage Sessions, and Automation trends"
   annotations={[
-    { step: "1", title: "Autopilot Workload & Time Filters", description: "Switch across All Autopilot, Managed Agents, and Automations with agent and 24h/7d/30d filters." },
-    { step: "2", title: "Unified Autopilot KPI Strip", description: "Aggregates total tokens, estimated model spend, Managed Sessions, and Automation runs." },
-    { step: "3", title: "High-Usage Sessions & Agent Breakdown", description: "Drill straight into Session detail or Trace, or focus the dashboard on a single Managed Agent." },
+    { step: "1", title: "Workload and time filters", description: "Choose all Autopilot, Managed Agents or Automations and a time range." },
+    { step: "2", title: "Unified usage metrics", description: "Review total tokens, estimated cost, sessions and runs." },
+    { step: "3", title: "High-usage sessions and agents", description: "Inspect session and Agent usage and open details or Trace." },
   ]}
 />
 

@@ -35,7 +35,7 @@ description: Configure a Feishu custom enterprise app, single OAuth callback, We
 
 ## Step 2: Enter Credentials & Register One OAuth Callback [#configure-credentials-and-oauth]
 
-1. Sign in as `Organization Admin` and open **Settings → Enterprise IM → Feishu** (`settings/enterprise-im/feishu`).
+1. Sign in as `Organization Admin` and open **Platform → Enterprise identity → Feishu** (`settings/enterprise-im/feishu`).
 2. Enter `App ID` and `App Secret` (`App Secret` is write-only after saving; leaving it blank retains the stored secret), and verify the read-only **Public Base URL** matches your browser origin.
 3. Click **Verify Credentials** so SkyMythos validates the app and automatically resolves your enterprise `Tenant Key`.
 4. Copy the single OAuth Redirect URL shown on the page and add it under **Security Settings → Redirect URLs** in the Feishu developer console (shared by SSO login and personal grants via single-use OAuth state tokens):
@@ -46,7 +46,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 
 <DocScreenshot
   name="im-feishu-settings"
-  alt="SkyMythos Settings Enterprise IM Feishu detail view showing credential verification, OAuth callback URL, and capability toggles"
+  alt="SkyMythos Platform Enterprise identity Feishu detail view showing credential verification, OAuth callback URL, and capability toggles"
   caption="Feishu detail configuration: verify app credentials, copy the single OAuth callback URL, and toggle capabilities"
   annotations={[
     { step: "1", title: "Credentials & Tenant Check", description: "Enter App ID / App Secret and click Verify Credentials to auto-identify the Feishu tenant key." },
@@ -89,9 +89,9 @@ https://<your-domain>/auth/enterprise/feishu/callback
   alt="SkyMythos Connectors page showing member personal OAuth authorization controls for enterprise connectors"
   caption="Once Personal document authorization is enabled, members complete their own Feishu OAuth grant under Connectors"
   annotations={[
-    { step: "1", title: "Authorization Status Tabs", description: "Filter personal connectors across All, Ready, Needs Setup, and Pending." },
-    { step: "2", title: "Browse Marketplace MCPs", description: "Jump to Marketplace to discover workspace or public MCP tool servers." },
-    { step: "3", title: "Git, Enterprise & Personal Tokens", description: "Click Manage on the Feishu enterprise connector to complete or revoke personal OAuth." },
+    { step: "1", title: "Authorization filters", description: "Filter connections by availability or configuration status." },
+    { step: "2", title: "Browse Marketplace", description: "Open Marketplace to install MCP capabilities." },
+    { step: "3", title: "Connections and personal grants", description: "Review and manage model, code hosting and enterprise content connections." },
   ]}
 />
 
@@ -100,7 +100,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 To let a Managed Agent (including one bound to an existing Employee role) join chats with its own Feishu bot identity:
 
 1. Create a separate Feishu custom app for that agent, enable Bot + persistent connection events, and publish it.
-2. In SkyMythos, open **Autopilot → Managed Agents** (`agents/managed`), select the target agent, and open Step 3 **Hosting & channels → Feishu**.
+2. In SkyMythos, open **Managed Agents** (`agents/managed`), select the target agent, and open **Overview → Channels → Feishu → Configure**.
 3. Enter the bot name, `App ID`, and `App Secret`, choose whether IM tracks the latest published version or a pinned release, click **Verify & bind channel**, and toggle the bot on so teammates can `@mention` it in Feishu chats.
 
 <Callout type="info" title="Platform Bot & Web Collaboration Boundaries">

@@ -526,7 +526,7 @@ export function SiteFooter() {
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
           <a
-            href="https://github.com/SkyMythos-ai/skybot"
+            href="https://github.com/skymythos/Solir"
             target="_blank"
             rel="noopener noreferrer"
           >

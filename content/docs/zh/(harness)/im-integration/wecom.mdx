@@ -1,6 +1,6 @@
 ---
 title: 企业微信（WeCom）接入指南
-description: 启用企业微信为组织 IM 渠道，并在 Autopilot Managed Agent 部署页绑定智能机器人 API WebSocket 长连接，完成群 @ 与私聊协同。
+description: 启用企业微信为组织 IM 渠道，并在 Autopilot Managed Agent 详情页绑定智能机器人 API WebSocket 长连接，完成群 @ 与私聊协同。
 ---
 
 SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接（WebSocket）**接入**企业微信（WeCom）**，让团队成员直接在企业微信单聊或群聊中 `@托管智能体` 发起会话、处理审批并接收结构化结果。
@@ -20,7 +20,7 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
   <Step>
     ### 选择企业微信并设为组织 IM 渠道
 
-    以 `Organization Admin` 身份进入 Web Console 的 **设置 → 企业 IM → 企业微信**（`settings/enterprise-im/wecom`）。
+    以 `Organization Admin` 身份进入 Web Console 的 **平台 → 企业身份 → 企业微信**（`settings/enterprise-im/wecom`）。
   </Step>
   <Step>
     ### 保存并确认切换
@@ -31,11 +31,11 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 
 <DocScreenshot
   name="im-wecom-settings"
-  alt="SkyMythos 设置 → 企业 IM → 企业微信详情页：展示仅 IM 渠道说明与当前组织 IM 渠道状态"
-  caption="在「设置 → 企业 IM → 企业微信」启用组织 IM 渠道；各托管智能体的机器人凭据在 Managed Agent 部署页单独配置"
+  alt="SkyMythos 平台 → 企业身份 → 企业微信详情页：展示仅 IM 渠道说明与当前组织 IM 渠道状态"
+  caption="在「平台 → 企业身份 → 企业微信」启用组织 IM 渠道；各托管智能体的机器人凭据在 Managed Agent 详情页单独配置"
   annotations={[
     { step: "1", title: "企业微信组织 IM 渠道", description: "在组织级确定当前生效的 IM 渠道为企业微信（WeCom）。" },
-    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "明确说明该渠道不验证企业登录归属，机器人凭据在 Managed Agent 部署步骤独立填写。" },
+    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "明确说明该渠道不验证企业登录归属，机器人凭据在 Managed Agent 通道配置独立填写。" },
     { step: "3", title: "当前组织 IM 渠道状态", description: "保存并确认后显示已激活状态，随后即可在 Managed Agent 绑定智能机器人。" },
   ]}
 />
@@ -46,13 +46,13 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 2. 在机器人详情页获取并妥善保存 `Bot ID` 与 `Secret`。
 3. **单连接抢占注意**：企业微信对同一个智能机器人同时只保留一条有效 WebSocket 订阅，**新建立的连接会直接替换该机器人已有的旧连接**。请勿在开发机、测试环境与生产集群同时启动同一 `Bot ID` 的进程。
 
-## 第三步：在 Managed Agent 部署页绑定企业微信智能机器人 [#bind-wecom-managed-agent]
+## 绑定企业微信智能机器人 [#bind-wecom-managed-agent]
 
 <Steps>
   <Step>
-    ### 进入 Managed Agent 托管与接入并填写凭据
+    ### 进入 Managed Agent 通道配置并填写凭据
 
-    打开 **Autopilot → Managed Agents**（`agents/managed`）→ 选择目标智能体（需先保存草稿生成 Agent ID）→ 切换至步骤 3 **托管与接入 → 企业微信**。填写机器人名称、IM 生效版本模式以及企业微信智能机器人的 `Bot ID` 与 `Secret`。
+    打开 **Managed Agents**（`agents/managed`）→ 选择目标智能体（需先保存草稿生成 Agent ID）→ 打开 **概览 → 接入通道 → 企业微信 → 配置**。填写机器人名称、IM 生效版本模式以及企业微信智能机器人的 `Bot ID` 与 `Secret`。
   </Step>
   <Step>
     ### 校验凭据并由 `autopilotim` 运行时接管
@@ -63,12 +63,12 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 
 <DocScreenshot
   name="im-wecom-managed-agent"
-  alt="SkyMythos Managed Agent 托管与接入企业微信界面：展示左侧渠道切换、Bot ID 与 Secret 输入框、版本策略及校验并绑定通道按钮"
-  caption="在 Managed Agent「托管与接入 → 企业微信」填写 Bot ID 与 Secret，校验加密托管后由正式 Worker 建连"
+  alt="企业微信通道配置弹窗"
+  caption="在智能体概览中配置企业微信智能机器人"
   annotations={[
-    { step: "1", title: "在「部署与接入」选择企业微信", description: "在 Managed Agent 对外服务入口左侧选择企业微信通道。" },
-    { step: "2", title: "Bot ID · Secret 与版本跟踪策略", description: "填写智能机器人 API 凭据，并选择始终跟随最新发布版本或固定版本。" },
-    { step: "3", title: "提交凭据校验并由 Worker 建连", description: "点击校验并绑定通道后加密落库，由正式 Worker 建立唯一 WebSocket 长连接。" },
+    { step: "1", title: "企业微信渠道配置", description: "在概览的接入通道中选择企业微信的配置入口。" },
+    { step: "2", title: "名称、版本模式与凭据", description: "填写机器人名称、Bot ID 与 Secret；版本模式保存到智能体草稿。" },
+    { step: "3", title: "校验并绑定通道", description: "提交凭据进行校验；绑定和通道开关操作立即生效。" },
   ]}
 />
 

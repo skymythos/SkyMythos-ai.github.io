@@ -3,11 +3,11 @@
   "collapsible": true,
   "defaultOpen": true,
   "pages": [
+    "getting-started",
     "scenarios",
     "create-task",
-    "task-management",
     "conversation",
-    "results",
-    "getting-started"
+    "task-management",
+    "results"
   ]
 }

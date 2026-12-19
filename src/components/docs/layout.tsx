@@ -54,7 +54,7 @@ export function LocalizedDocumentationLayout({
         <DocsLayout
           tree={getDocsSource(locale).pageTree}
           nav={{ title: zh ? "产品文档" : "Documentation", url: href("/docs") }}
-          tabMode="auto"
+          tabMode="top"
           themeSwitch={{ enabled: false }}
           sidebar={{
             collapsible: false,

@@ -7,7 +7,7 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
 
 ## 协议入口选型 [#choosing-protocol]
 
-在向导第 3 步开启 `OpenAPI` 接入后，同一个发布版 Managed Agent 可同时通过三条接口路线被外部系统调用（详见 [Managed Agents 托管智能体](/zh/docs/autopilot)）：
+在代理详情的**概览 → 接入通道 → OpenAPI** 中点击**配置**，启用并发布后，同一个发布版 Managed Agent 可同时通过三条接口路线被外部系统调用（详见 [Managed Agents 托管智能体](/zh/docs/autopilot)）：
 
 | 接口方案 | 请求端点 | 适用场景与权衡 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
   <Step>
     ### 1. 按系统隔离签发最小权限 OpenAPI 密钥
 
-    进入 **团队管理 → OpenAPI 密钥**（参考 [OpenAPI 密钥](/zh/docs/openapi-keys)），为“测试环境”和“生产环境”各自创建独立的 OpenAPI Key：
+    进入 **团队 → OpenAPI 密钥**（参考 [OpenAPI 密钥](/zh/docs/openapi-keys)），为“测试环境”和“生产环境”各自创建独立的 OpenAPI Key：
     - 仅勾选调用 Autopilot 会话与读取结果所需的最小权限域，避免长期使用全权工作区管理员密钥；
     - 通过后端服务或网关注入请求头，严禁将密钥硬编码进浏览器前端代码；
     - 为密钥设置可审计的命名（如 `prod-ticket-triage-gateway`）与轮换记录。
@@ -31,9 +31,10 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
       alt="团队设置下的统一 OpenAPI 密钥管理面板，展示权限域、状态与创建入口"
       caption="在 OpenAPI 密钥面板为每个外部系统签发独立 Key 与最小权限域"
       annotations={[
-        { step: "1", title: "工作区权限域约束", description: "按集成系统分别签发密钥并限制作用域与停用状态。" },
-        { step: "2", title: "创建与吊销闭环", description: "发现异常调用或人员/系统变更时可即时吊销单一密钥，不影响其他接入。" },
-      ]}
+    { step: "1", title: "团队 → OpenAPI 密钥", description: "在团队导航中进入密钥管理。" },
+    { step: "2", title: "新建密钥", description: "按需要的权限域与资源创建密钥。" },
+    { step: "3", title: "密钥台账", description: "查看密钥权限、状态、使用与到期信息。" },
+  ]}
     />
   </Step>
   <Step>
@@ -53,19 +54,19 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
   <Step>
     ### 4. 在 Autopilot 用量看板做分 Agent 成本治理与排障
 
-    集成上线后，定期在 **`Autopilot → 观测 → 用量`**（`cowork/dashboard`）切换 **`Managed Agents`** 视角核查运行表现：
+    集成上线后，定期在 **`托管代理 → 观测 → 用量`**（`cowork/dashboard`）切换 **`Managed Agents`** 视角核查运行表现：
     - 对比各 `Slug` 在 `24h` / `7d` / `30d` 内的总 Tokens、估算模型成本及待审批积压情况；
     - 对耗时异常或 Token 陡增的调用，从“高消耗 Sessions”列表一键下钻至 `Session 详情` 与 `Trace 瀑布图`，确认究竟是长上下文未收口还是某个 MCP 工具触发了多次重试，排查完点击“返回用量”继续查看趋势。
 
     <DocScreenshot
       name="autopilot-usage"
       alt="Autopilot 统一用量工作台展示 Managed Agents 视角下的 Token 汇总、高消耗 Sessions 与 Agent 分布表"
-      caption="Autopilot → 用量：按 Managed Agent 跟踪 OpenAPI 接入的总 Tokens、估算成本与高消耗会话"
+      caption="托管代理 → 用量：按 Managed Agent 跟踪 OpenAPI 接入的总 Tokens、估算成本与高消耗会话"
       annotations={[
-        { step: "1", title: "切换 Managed Agents 视角", description: "单独观测外部 OpenAPI 与 IM 托管智能体的用量与时间窗变化。" },
-        { step: "2", title: "统一 KPI 与成本估算", description: "核对总 Tokens、缓存命中率相关的模型估算支出与待审批分布。" },
-        { step: "3", title: "下钻高消耗会话", description: "点击任意 Session ID 查看调用方 `callerId`、工具入参与 OTel Trace 瀑布图。" },
-      ]}
+    { step: "1", title: "工作负载与时间筛选", description: "切换全部 Autopilot、Managed Agents 或 Automations，并选择时间范围。" },
+    { step: "2", title: "统一用量指标", description: "查看总 Tokens、估算成本、Sessions 与运行数。" },
+    { step: "3", title: "高消耗会话与智能体分布", description: "查看会话明细和 Agent 用量并下钻详情或 Trace。" },
+  ]}
     />
   </Step>
 </Steps>

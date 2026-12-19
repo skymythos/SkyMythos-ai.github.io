@@ -1,19 +1,18 @@
 {
   "title": "Harness",
-  "description": "Enterprise Agent Platform",
+  "description": "AI employees and team workflows",
   "icon": "Layers",
   "root": true,
   "pages": [
     "index",
-    "architecture",
     "(getting-started)",
-    "---Guides---",
     "(features)",
     "im-integration",
     "(practice-cases)",
     "(tips-and-skills)",
     "(faq-troubleshooting)",
     "---Reference---",
+    "architecture",
     "(enterprise-reference)"
   ]
 }

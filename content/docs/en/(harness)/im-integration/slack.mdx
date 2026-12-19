@@ -3,13 +3,13 @@ title: Slack Integration Guide
 description: Configure Slack Enterprise SSO, single OAuth callback, and Workspace ID matching, plus independent Events API bots for Autopilot Managed Agents.
 ---
 
-SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organization SSO & Personal OAuth Grants** (`Settings → Enterprise IM → Slack`) and **Independent Managed Agent Slack Bots** configured under **Autopilot → Managed Agents** via the Slack HTTP Events API.
+SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organization SSO & Personal OAuth Grants** (`Platform → Enterprise identity → Slack`) and **Independent Managed Agent Slack Bots** configured under **Managed Agents** via the Slack HTTP Events API.
 
 ## Architecture & Prerequisites [#overview]
 
 - **Organization SSO & Personal Grants**: Authenticates workspace members via `Client ID`, `Client Secret`, and a mandatory `Slack Workspace ID`, sharing one OAuth redirect URL (`/auth/enterprise/slack/callback`).
-- **Independent Managed Agent Bots**: Slack is not used as a single shared Platform Bot; instead, each Managed Agent can bind its own Slack App (`App ID`, `xoxb-` Bot Token, and `Signing Secret`) under **Autopilot → Managed Agents → Hosting & channels → Slack** to join channels, capture files, keep thread context, and stream progress updates.
-- **Reachable Callback Endpoint**: Managed Agent Slack channels receive events via the HTTP Events API. After binding, copy the generated **Event callback URL** (`/api/v1/autopilot/im/slack/events/{connectionId}`) from the Hosting panel into Slack's **Event Subscriptions → Request URL**.
+- **Independent Managed Agent Bots**: Slack is not used as a single shared Platform Bot; instead, each Managed Agent can bind its own Slack App (`App ID`, `xoxb-` Bot Token, and `Signing Secret`) under **Managed Agents → Overview → Channels → Slack → Configure** to join channels, capture files, keep thread context, and stream progress updates.
+- **Reachable Callback Endpoint**: Managed Agent Slack channels receive events via the HTTP Events API. After binding, copy the generated **Event callback URL** (`/api/v1/autopilot/im/slack/events/{connectionId}`) from the channel configuration dialog into Slack's **Event Subscriptions → Request URL**.
 
 ## Part 1: Configure Enterprise SSO & Personal Grants [#configure-enterprise-sso-and-grants]
 
@@ -31,13 +31,13 @@ SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organ
   <Step>
     ### Save & Enable in SkyMythos
 
-    Open **Settings → Enterprise IM → Slack** (`settings/enterprise-im/slack`), fill in `Client ID`, write-only `Client Secret`, and `Slack Workspace ID`, toggle **Enterprise Login** and **Personal document authorization** as needed, and click **Save** (or **Set as active identity provider**).
+    Open **Platform → Enterprise identity → Slack** (`settings/enterprise-im/slack`), fill in `Client ID`, write-only `Client Secret`, and `Slack Workspace ID`, toggle **Enterprise Login** and **Personal document authorization** as needed, and click **Save** (or **Set as active identity provider**).
   </Step>
 </Steps>
 
 <DocScreenshot
   name="im-slack-settings"
-  alt="SkyMythos Settings Enterprise IM Slack detail page showing Client ID, Client Secret, Slack Workspace ID, and OAuth callback URL"
+  alt="SkyMythos Platform Enterprise identity Slack detail page showing Client ID, Client Secret, Slack Workspace ID, and OAuth callback URL"
   caption="Slack organization settings: verify Slack Workspace ID matching and copy the single OAuth redirect URL"
   annotations={[
     { step: "1", title: "Client Keys & Workspace ID", description: "Enter Client ID, write-only Client Secret, and the exact Slack Workspace ID (e.g. T08SKYMYTHOS)." },
@@ -66,18 +66,18 @@ Once Slack is configured at the organization level, bind dedicated Slack bots to
   <Step>
     ### Bind Credentials & Copy the Events Callback URL
 
-    Open **Autopilot → Managed Agents** → select your saved Managed Agent → open Step 3 **Hosting & channels → Slack**. Enter the bot name, `App ID` (`A...`), `Bot Token` (`xoxb-...`), and `Signing Secret`, then click **Verify & bind channel**. Once bound, copy the displayed **Event callback URL** into your Slack App's **Event Subscriptions → Request URL**.
+    Open **Managed Agents** → select your saved Managed Agent → open **Overview → Channels → Slack → Configure**. Enter the bot name, `App ID` (`A...`), `Bot Token` (`xoxb-...`), and `Signing Secret`, then click **Verify & bind channel**. Once bound, copy the displayed **Event callback URL** into your Slack App's **Event Subscriptions → Request URL**.
   </Step>
 </Steps>
 
 <DocScreenshot
   name="im-slack-managed-agent"
-  alt="SkyMythos Managed Agent Hosting & channels Slack view showing channel selector, enable toggle, Event callback URL copy row, and App ID, Bot Token, and Signing Secret inputs"
-  caption="Bind an independent Slack App on the Managed Agent Hosting & channels step and copy the generated Events callback URL"
+  alt="Slack channel configuration"
+  caption="Configure a Slack bot and copy its Events callback from the agent overview"
   annotations={[
-    { step: "1", title: "Channel Selector (Slack)", description: "Bind OpenAPI and multiple enterprise IM platforms simultaneously on a single Managed Agent." },
-    { step: "2", title: "Enable Toggle & Events Webhook URL", description: "Toggle the Slack channel on/off and copy the connection-specific HTTP Events callback URL." },
-    { step: "3", title: "App ID, Bot Token & Signing Secret", description: "Accepts xoxb- Bot Tokens and Signing Secrets; encrypts secrets at rest and displays only a masked App ID." },
+    { step: "1", title: "Slack channel configuration", description: "Open Configure for Slack under the agent overview’s Channels." },
+    { step: "2", title: "Channel toggle and callback", description: "Toggles and unbinding take effect immediately; copy the Events URL to Slack Event Subscriptions." },
+    { step: "3", title: "Slack app credentials", description: "Enter the App ID, Bot Token and Signing Secret, then verify and bind the channel." },
   ]}
 />
 

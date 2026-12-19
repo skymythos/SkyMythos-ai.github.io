@@ -5,6 +5,11 @@ description: "Deep dive into GET /v1/models (catalog_version: ai-gateway.v1), ex
 
 `GET /v1/models` accepts **personal or project model API keys** (integration tokens and OIDC tokens cannot call this endpoint). It returns only models that the key is authorized to access and that have at least one active route. **An empty catalog is a valid configured state** (for instance, before the first provider is configured).
 
+
+The model list shows protocols, context and pricing, with filters.
+
+<ProductScreenshot name="model-catalog-v1" alt="Model catalog and protocol filters" />
+
 ## `ai-gateway.v1` Response Contract [#catalog-contract]
 
 The OpenAI-compatible list response attaches `catalog_version: "ai-gateway.v1"` on the root object so consumers can parse extended metadata at any self-hosted URL without recognizing public hostnames. If the version field is missing or unsupported, fall back to an ID-only model list.

@@ -3,9 +3,9 @@ title: Managed Agents 托管智能体
 description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agents，管理有状态多轮 Sessions、MCP 工具门禁（Allow/Ask/Deny）、企业 IM 运行时与兼容 OpenAPI 接入。
 ---
 
-**Autopilot** 将企业级 **7×24 云端托管智能体服务（Managed Agents）**、**有状态多轮会话（Sessions）** 与 **自动化编排（Automations）** 收敛在统一一级导航中，并配合统一用量看板与共享沙箱环境资源。
+**Autopilot** 将企业级 **7×24 云端托管智能体服务（Managed Agents）**、**有状态多轮会话（Sessions）** 与 **自动化编排（Automations）** 提供为相互关联的工作面，并配合统一用量看板与共享沙箱环境资源。
 
-进入一级导航 **Autopilot**（`agents/managed`），左侧导航分为四大分组：
+从一级栏进入 **托管代理**（`agents/managed`）或 **自动化**（`agents/flows`）；二级导航共享以下四个分组：
 
 | 分组名称 | 包含页面与路由 | 核心职责 |
 | --- | --- | --- |
@@ -17,11 +17,11 @@ description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agen
 <DocScreenshot
   name="autopilot-managed-agents"
   alt="Autopilot Managed Agents 控制台：展示四组左侧导航、新建 Managed Agent 入口及服务列表（含发布版本、7 天会话数、Token 用量与 OpenAPI/IM 渠道）"
-  caption="Autopilot → Managed Agents 控制台：统一管理云端托管智能体、发布版本、7 天会话活跃度与多渠道接入"
+  caption="Managed Agents 控制台：统一管理云端托管智能体、发布版本、7 天会话活跃度与多渠道接入"
   annotations={[
-    { step: "1", title: "Autopilot 四组导航", description: "清晰划分为 Managed Agents（智能体与 Sessions）、Automation（流程与轨迹）、观测（统一用量）与共享资源。" },
-    { step: "2", title: "新建 Managed Agent", description: "支持两阶段创建：先由 Platform Assistant 对话起草，或直接进入三步表单配置。" },
-    { step: "3", title: "托管智能体、7 天会话与 Token 用量", description: "直观查看版本状态、运行环境、OpenAPI/IM 渠道以及近 7 天 Sessions 活跃数与 Token 消耗。" },
+    { step: "1", title: "托管代理与会话", description: "从二级栏进入 Managed Agents 或 Sessions。" },
+    { step: "2", title: "新建 Managed Agent 入口", description: "点击新建 Managed Agent 开始配置。" },
+    { step: "3", title: "托管智能体、会话与用量", description: "查看版本、通道、近 7 天会话数及 Token 用量。" },
   ]}
 />
 
@@ -33,10 +33,18 @@ description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agen
 2. **阶段二（三步配置向导）**：
    - **步骤 1 · 定义智能体（Define）**：填写显示名称、唯一路由 `Slug`、来源模式（**独立定义**或**绑定已有 Employee 角色**）、默认模型、职责说明、系统指令与关联 Skills。
    - **步骤 2 · 接入系统与 MCP 门禁（MCP）**：挂载 Marketplace MCP 服务，为每个 MCP 单独设置**工作区共享凭据**或 **OBO 个人委托凭据（On-Behalf-Of）**，并配置工具级 `Allow` / `Ask` / `Deny` 门禁策略——被标为 `Ask` 的高敏工具调用会在会话中挂起并等待人工确认。
-   - **步骤 3 · 托管与接入（Deploy & Channels）**：配置 OpenAPI 接入与兼容协议端点、绑定 5 大企业 IM 渠道机器人、选择显式固定运行时镜像（`runtimeImageId`）的运行环境，以及设置会话记忆隔离策略。
+   - **步骤 3 · 托管与接入**。在这里选择运行环境和固定的镜像版本（`runtimeImageId`），设置会话记忆策略，并按需配置 OpenAPI 和可用的企业 IM 通道。
 
-<Callout type="info" title="草稿保存与版本发布隔离">
-  保存配置仅更新当前草稿并递增 `revision`；点击**保存并发布**才会生成不可变发布版本号。已发布服务可按“始终跟随最新发布版本”或“固定到指定版本号”对外提供服务，避免编辑草稿误影响生产通道。
+## 管理已有代理 [#manage-existing-agents]
+
+从**托管代理 → Managed Agents** 打开目标代理。详情页提供三个页签。
+
+- 在**概览**的**接入通道**中找到 OpenAPI 或目标 IM 平台，点击**配置**。同一个代理可以绑定多个 IM 平台，绑定、解绑和通道开关立即生效。各平台的准备步骤见[企业 IM 接入总览](/zh/docs/im-integration)。
+- 在**智能体配置**中调整职责、指令、模型和 MCP 工具权限。保存草稿后，检查改动，再按需发布。
+- 在**版本历史**中核对已发布版本，确认接入通道使用的版本。
+
+<Callout type="info" title="发布前检查版本设置">
+  版本设置随草稿保存。点击**保存并发布**后生成新版本。选择“始终跟随最新发布版本”的通道会使用新版本，固定版本的通道继续使用指定版本。
 </Callout>
 
 ## 有状态 Sessions 与运行环境镜像锁定 [#stateful-sessions-and-image-pinning]
@@ -44,7 +52,7 @@ description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agen
 - **DomainSession 生命周期**：每个外部调用、IM 对话或控制台测试会话均映射为独立的 `DomainSession`（支持 `idle_warm` 热恢复、`idle_cold` 冷唤醒快照及 MCP `Ask` 工具审批等待挂起），并可在 [Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)（`agents/sessions` 与 `cowork/dashboard`）查看事件流、审批放行与 Trace 瀑布图。
 - **记忆隔离策略**：默认启用按调用方隔离的用户历史（`keepPerUserHistory`），并可按需开关“提炼跨会话共享洞察”（`extractSharedInsights`）。
 - **显式运行时镜像绑定**：工作区环境（`agents/environments`）支持直接绑定平台登记的 `runtimeImageId`，控制面严禁静默回退到未声明的默认模板，确保每次托管会话运行在可验证的镜像版本上。
-- **周期与事件编排补充**：若任务属于固定 Cron 调度、Webhook 或连接器事件触发的确定性步骤流，请在 Autopilot 下方切换至 [Autopilot 自动化编排（Flows & Runs）](/zh/docs/automations)。
+- **周期与事件编排补充**：若任务属于固定 Cron 调度、Webhook 或连接器事件触发的确定性步骤流，请从一级栏切换至 [Autopilot 自动化编排（Flows & Runs）](/zh/docs/automations)。
 
 ## OpenAPI 与兼容协议接入 [#openapi-and-compat-apis]
 

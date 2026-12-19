@@ -5,6 +5,11 @@ description: "深入了解 GET /v1/models（catalog_version: ai-gateway.v1）元
 
 `GET /v1/models` 接受**个人或项目模型 API Key**（集成管理 Token 与 OIDC Token 不能用于此接口）。响应仅返回该 Key 获准访问且当前存在受支持路由的模型，**空目录也是合法配置状态**（例如尚未配置首个可用供应商时）。
 
+
+模型列表展示支持的协议、上下文和价格，可按条件筛选。
+
+<ProductScreenshot name="model-catalog-v1" alt="模型目录和协议筛选" />
+
 ## `ai-gateway.v1` 响应契约 [#catalog-contract]
 
 兼容 OpenAI 的模型列表响应会在根对象附加显式版本标记 `catalog_version: "ai-gateway.v1"`。消费方凭该版本标记即可在任意自部署地址解析扩展元数据，无需硬编码公网域名。如果未收到该版本或版本不受支持，应按仅含 `id` 的基础目录处理。

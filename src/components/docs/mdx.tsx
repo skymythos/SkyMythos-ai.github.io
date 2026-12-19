@@ -4,10 +4,13 @@ import { Callout } from "fumadocs-ui/components/callout";
 import { Card, Cards } from "fumadocs-ui/components/card";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import type { ComponentProps } from "react";
+import { SolirDownloadButton, SolirDownloadDialog } from "@/components/sites/fusion/solir-download";
 import type { MDXComponents } from "mdx/types";
 import type { Locale } from "@/lib/i18n";
 import {
   DocScreenshot,
+  ProductScreenshot,
   type DocScreenshotProps,
 } from "./doc-screenshot";
 import {
@@ -38,6 +41,15 @@ export function getMDXComponents(
     Steps,
     Tab,
     Tabs,
+    SolirDownload: () => (
+      <div className="not-prose">
+        <SolirDownloadButton locale={locale} />
+        <SolirDownloadDialog locale={locale} />
+      </div>
+    ),
+    ProductScreenshot: (props: Omit<ComponentProps<typeof ProductScreenshot>, "locale">) => (
+      <ProductScreenshot locale={locale} {...props} />
+    ),
     DocScreenshot: (props: Omit<DocScreenshotProps, "locale">) => (
       <DocScreenshot locale={locale} {...props} />
     ),

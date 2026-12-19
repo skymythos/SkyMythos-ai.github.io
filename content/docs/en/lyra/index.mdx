@@ -1,13 +1,32 @@
 ---
-title: AI-Gateway & Lyra Overview
-description: Open-source (AGPL-3.0-only) Rust inference gateway, Lyra multi-model orchestration engine, and Go control plane with embedded React console for unified protocol routing and synchronous usage settlement.
+title: AI-Gateway guide
+description: Connect your app, orchestrate models with Lyra, and check usage and cost for each request.
 ---
 
-**AI-Gateway** brings a high-concurrency **Rust inference gateway (`gateway/`)**, the **Lyra multi-model orchestration engine (`crates/lyra-engine/`)**, and a **Go control plane (`control-plane/`)** with an embedded React admin console together in a single **AGPL-3.0-only** open-source repository.
+Start the gateway and send your first API request. The [AI-Gateway whitepaper](/ai-gateway/whitepaper) explains how routing and Lyra orchestration work.
 
-<Callout type="info" title="16-Page Lyra Gateway Product Whitepaper (Maintained by SkyMythos.ai)">
-  Looking for an editorial walk-through of Lyra Gateway's multi-model product value, Lyra orchestration, real-time USD budget guardrails, enterprise SSO federation, and playbooks? [Open the 16-Page Lyra Gateway Product Whitepaper (PDF Reader)](/ai-gateway/whitepaper).
-</Callout>
+## Recommended Reading Order [#recommended-reading]
+
+<Cards>
+  <Card title="Quick Start & API Requests" href="/docs/lyra/quick-start">
+    Start the 5-service Compose stack, initialize the first admin, add a provider, and run your first curl call.
+  </Card>
+  <Card title="Versioned Model Catalog (ai-gateway.v1)" href="/docs/lyra/model-catalog">
+    Inspect the GET /v1/models contract, cross-protocol streaming, Decisions projection, and TTL cache-write tiers.
+  </Card>
+  <Card title="Lyra Orchestration Engine" href="/docs/lyra/lyra-models">
+    Configure Composition and Auto models, review limits, and understand lyra-data outbox replay.
+  </Card>
+  <Card title="Console, Budgets & Sync Settlement" href="/docs/lyra/console-and-billing">
+    Learn procurement credit ledgers, 64 MiB / streaming tail-hold settlement, and billing API records.
+  </Card>
+  <Card title="Platform Integration & Harness" href="/docs/lyra/platform-integration">
+    Configure OIDC SSO and idempotent provisioning, or connect SkyMythos Harness and apigo.ai.
+  </Card>
+  <Card title="Docker & Kubernetes Deployment" href="/docs/lyra/deployment">
+    Cover Compose HTTPS, immutable image digests, 003–012 migrations, and the standalone Helm chart.
+  </Card>
+</Cards>
 
 <LyraGatewayArchitectureDiagram />
 
@@ -32,26 +51,3 @@ PostgreSQL belongs exclusively to the Go control plane. The Rust gateway and Lyr
 | **Composition & Auto Routing** | Hand-rolled concurrent fan-out, retries, and synthesis in app code | Visual `lyra/<slug>` Composition & Auto models configured in the console with zero app rewrites |
 | **Budget & Settlement Accuracy** | Async logs lose events; spend caps trigger too late | Positive supplier credit gate + member/key USD spend caps + synchronous settlement confirmation |
 | **Identity & Platform Integration** | Custom auth and key-provisioning glue per service | Native OIDC (PKCE S256) + idempotent `/api/v1/integrations/*` ready for SkyMythos Harness |
-
-## Recommended Reading Order [#recommended-reading]
-
-<Cards>
-  <Card title="1. Quick Start & API Requests" href="/docs/lyra/quick-start">
-    Start the 5-service Compose stack, initialize the first admin, add a provider, and run your first curl call.
-  </Card>
-  <Card title="2. Versioned Model Catalog (ai-gateway.v1)" href="/docs/lyra/model-catalog">
-    Inspect the GET /v1/models contract, cross-protocol streaming, Decisions projection, and TTL cache-write tiers.
-  </Card>
-  <Card title="3. Lyra Orchestration Engine" href="/docs/lyra/lyra-models">
-    Configure Composition and Auto models, review limits, and understand lyra-data outbox replay.
-  </Card>
-  <Card title="4. Console, Budgets & Sync Settlement" href="/docs/lyra/console-and-billing">
-    Learn procurement credit ledgers, 64 MiB / streaming tail-hold settlement, and billing API records.
-  </Card>
-  <Card title="5. Platform Integration & Harness" href="/docs/lyra/platform-integration">
-    Configure OIDC SSO and idempotent provisioning, or connect SkyMythos Harness and apigo.ai.
-  </Card>
-  <Card title="6. Docker & Kubernetes Deployment" href="/docs/lyra/deployment">
-    Cover Compose HTTPS, immutable image digests, 003–012 migrations, and the standalone Helm chart.
-  </Card>
-</Cards>

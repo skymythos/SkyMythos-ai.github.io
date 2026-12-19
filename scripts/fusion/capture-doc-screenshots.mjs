@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 只读托管 ../fusion-harness/components/console/web/dist，
- * 为产品文档采集 15 组中英双语真实产品功能截图，并按真实 DOM 几何坐标叠加高亮框、编号圆标与文字标注。
+ * 为产品文档采集 18 组中英双语真实产品功能截图，并按真实 DOM 几何坐标叠加高亮框、编号圆标与文字标注。
  */
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -865,6 +865,7 @@ function buildFixtures(locale) {
     repositories: [],
     revision: 3,
     publishedRevision: 3,
+    authoringVersion: 2,
     executionClass: "job",
     activation: "event",
     paused: false,
@@ -1651,6 +1652,11 @@ async function startStaticServer(rootDir) {
   const indexHtml = await readFile(path.join(rootDir, "index.html"));
   const server = createServer(async (req, res) => {
     const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
+    if (reqUrl.pathname === "/api/v1/console/state-events") {
+      res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+      res.write('id: state-1\nevent: state.ready\ndata: {"eventId":"state-1","type":"state.ready","resourceId":"","revision":"1","payload":{"versions":{},"modes":{},"topics":[]}}\n\n');
+      return;
+    }
     const relPath = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, "");
     const candidate = path.resolve(rootDir, relPath);
     const inside = candidate === rootDir || candidate.startsWith(`${rootDir}${path.sep}`);
@@ -1676,7 +1682,7 @@ async function annotateAndCapture(page, specs, outPath) {
     if (box && box.width > 4 && box.height > 4) {
       resolved.push({ step: spec.step, label: spec.label, placement: spec.placement || "auto", box });
     } else {
-      console.warn(`  [warn] annotation ${spec.step} (${spec.label}) missing box on ${outPath}`);
+      throw new Error(`Missing annotation ${spec.step} (${spec.label}) missing box on ${outPath}`);
     }
   }
 
@@ -1747,7 +1753,9 @@ async function annotateAndCapture(page, specs, outPath) {
       const badgeH = 26;
 
       const candidates = [];
-      if (item.placement === "bottom") {
+      if (h > H * 0.95 && w < W * 0.2) {
+        candidates.push({ x: x + 10, y: H - 128 });
+      } else if (item.placement === "bottom") {
         candidates.push({ x, y: y + h + 8 });
       } else if (item.placement === "top") {
         candidates.push({ x, y: y - badgeH - 8 });
@@ -1872,11 +1880,12 @@ try {
     const zh = locale === "zh";
     const fx = buildFixtures(locale);
     const context = await browser.newContext({
-      viewport: { width: 1440, height: 860 },
+      viewport: { width: 1620, height: 960 },
       deviceScaleFactor: 1.5,
     });
     await context.addInitScript((lang) => {
       window.localStorage.setItem("fusion-theme", "light");
+      window.localStorage.setItem("fusion-shell-rail-expanded", "1");
       window.localStorage.setItem("fusion-language", lang);
     }, zh ? "zh-CN" : "en");
 
@@ -1911,11 +1920,7 @@ try {
       const req = route.request();
       const url = new URL(req.url());
       if (url.pathname === "/api/v1/console/state-events") {
-        return route.fulfill({
-          status: 200,
-          headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
-          body: 'id: state-1\nevent: state.ready\ndata: {"eventId":"state-1","type":"state.ready","resourceId":"","revision":"1","payload":{"versions":{},"modes":{}}}\n\n',
-        });
+        return route.continue();
       }
       if (url.pathname === "/api/v1/chat/events") {
         return route.fulfill({
@@ -1938,8 +1943,9 @@ try {
 
     async function go(routePath) {
       await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
-      await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
-      await page.waitForTimeout(700);
+      await page.locator('[data-slot="primary-rail"][data-expanded="true"]').waitFor();
+      await page.locator("main").waitFor();
+      await page.waitForTimeout(1050);
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
@@ -1952,15 +1958,15 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "顶部模块与空间切换栏" : "Top Modules & Workspace Bar",
+            label: zh ? "工作空间与主导航" : "Workspace & main navigation",
             placement: "bottom",
-            measure: (p) => boxOf(p.locator("header").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="primary-rail"]')),
           },
           {
             step: "2",
             label: zh ? "左侧会话与项目导航" : "Conversations & Projects Rail",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "3",
@@ -1987,7 +1993,7 @@ try {
             step: "1",
             label: zh ? "待办分类筛选（待处理/待回答/待授权）" : "Inbox Category Filters",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2009,9 +2015,9 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "任务列表与 Task Flow 切换" : "Tasks & Task Flow Nav",
+            label: zh ? "SkyBot 任务入口" : "Tasks in SkyBot",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2066,7 +2072,7 @@ try {
             step: "1",
             label: zh ? "已雇佣数字员工与创建入口" : "Hired Employees & Create",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2090,7 +2096,7 @@ try {
             step: "1",
             label: zh ? "知识范围与同步/质量分析导航" : "Scopes, Sync & Quality Nav",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2117,7 +2123,7 @@ try {
             step: "1",
             label: zh ? "四大资产分类（MCP/Skill/Flow/Node）" : "4 Asset Types (MCP/Skill/Flow/Node)",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2133,7 +2139,7 @@ try {
           },
           {
             step: "4",
-            label: zh ? "资产卡片与版本可见范围" : "Asset Card & Visibility Scope",
+            label: zh ? "资产卡片与可见范围" : "Asset Card & Visibility Scope",
             placement: "bottom",
             measure: (p) => boxOf(p.locator("main .t-card, main [class*='card']").first()),
           },
@@ -2153,7 +2159,7 @@ try {
             step: "2",
             label: zh ? "前往能力市场关联 MCP" : "Browse Marketplace MCPs",
             placement: "left",
-            measure: (p) => boxOf(p.locator("main").getByRole("link", { name: /Marketplace|能力市场/i }).first()),
+            measure: (p) => boxOf(p.locator("main").getByRole("link", { name: /Marketplace|Browse Capabilities|能力市场/i }).first()),
           },
           {
             step: "3",
@@ -2172,9 +2178,9 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "Autopilot 四组导航（Managed / Automation / 观测 / 共享资源）" : "Autopilot 4-Group Sidebar",
+            label: zh ? "自动化与运行轨迹" : "Automation & traces",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2256,9 +2262,9 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "Autopilot 四组导航（Managed Agents / Automation / 观测 / 共享资源）" : "Autopilot 4-Group Sidebar",
+            label: zh ? "托管代理与会话" : "Managed Agents & sessions",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2280,9 +2286,9 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "Autopilot → Sessions 有状态会话入口" : "Autopilot → Sessions Nav",
+            label: zh ? "托管代理 → Sessions" : "Managed Agents → Sessions",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2302,18 +2308,19 @@ try {
         name: "autopilot-session-detail",
         route: `/w/${WORKSPACE_ID}/agents/sessions/sess-ops-01`,
         beforeAnnotate: async (p) => {
-          const approveBtn = p.locator("main").getByRole("button", { name: /批准放行|Approve/i }).first();
-          if (await approveBtn.count()) {
-            await approveBtn.scrollIntoViewIfNeeded();
-            await p.waitForTimeout(300);
-          }
+          await p.locator('main [data-slot="page-section"]').first().evaluate((section) => {
+            section.scrollIntoView({ block: "start", behavior: "instant" });
+          });
         },
         annotations: [
           {
             step: "1",
-            label: zh ? "会话指标与绑定信息（Tokens / Trace ID / 镜像）" : "Session Metadata & Trace Binding",
+            label: zh ? "会话与运行环境" : "Session Metadata & Trace Binding",
             placement: "bottom",
-            measure: (p) => boxOf(p.locator("main section").first()),
+            measure: (p) => unionBoxes([
+              p.locator('main [data-slot="page-field"]').first(),
+              p.locator('main [data-slot="page-field"]').filter({ hasText: "Trace ID" }),
+            ]),
           },
           {
             step: "2",
@@ -2360,18 +2367,21 @@ try {
         name: "automation-trial-workbench",
         route: `/w/${WORKSPACE_ID}/agents/flows/auto-weekly-digest`,
         beforeAnnotate: async (p) => {
+          await p.getByText(/直接写指令|Write instructions directly/i).first().click();
           const trialBtn = p.locator("main").getByRole("button", { name: /^试运行$|^Test run$|^Test Run$/i }).first();
           if (await trialBtn.count()) {
             await trialBtn.click();
             await p.waitForTimeout(300);
-            const inputEl = p.locator('[data-slot="inline-trial-workbench"] input').first();
+            const inputEl = p.locator('[data-slot="inline-trial-workbench"] textarea').first();
             if (await inputEl.count()) {
               await inputEl.fill(zh ? "企业客户群" : "Enterprise Channels");
             }
-            const startBtn = p.locator('[data-slot="inline-trial-workbench"]').getByRole("button", { name: /开始试运行|Start trial|Start test/i }).first();
+            const startBtn = p.locator('[data-slot="inline-trial-workbench"]').getByRole("button", { name: /开始执行|开始试运行|Start trial|Start test/i }).first();
             if (await startBtn.count()) {
               await startBtn.click();
-              await p.waitForTimeout(700);
+              const output = p.locator('[data-slot="inline-trial-workbench"] [role="tabpanel"]:visible');
+              await output.waitFor();
+              await output.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
             }
           }
         },
@@ -2384,9 +2394,15 @@ try {
           },
           {
             step: "2",
-            label: zh ? "原位试运行工作台（入参与实时结果）" : "Inline Trial Workbench (Inputs & Output)",
+            label: zh ? "确认入参并试运行" : "Inputs & test run",
             placement: "top-center",
-            measure: (p) => boxOf(p.locator('[data-slot="inline-trial-workbench"]').first()),
+            measure: (p) => boxOf(p.locator('[data-slot="inline-trial-workbench"] > div').first()),
+          },
+          {
+            step: "3",
+            label: zh ? "试运行结果与指令调优" : "Test output & prompt refinement",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator('[data-slot="inline-trial-workbench"] [role="tabpanel"]:visible')),
           },
         ],
       },
@@ -2398,7 +2414,7 @@ try {
             step: "1",
             label: zh ? "团队 → OpenAPI 密钥管理导航" : "Team → OpenAPI Keys Nav",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2422,7 +2438,7 @@ try {
             step: "1",
             label: zh ? "成员、用量、成本、配额与 OpenAPI 密钥导航" : "Members, Usage, Cost, Quotas & OpenAPI Keys",
             placement: "right",
-            measure: (p) => boxOf(p.locator("aside").first()),
+            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
           },
           {
             step: "2",
@@ -2449,7 +2465,8 @@ try {
       await annotateAndCapture(page, t.annotations, outPath);
       const bannerText = await page.locator("body").innerText().catch(() => "");
       const hasErr = /无法读取|加载失败|暂不可用|无法载入|状态未知|同步协议已更新|当前页面暂时无法显示|版本\/分页字段无效|could not be loaded|Failed to load|unavailable|Unable to load|Status unavailable|could not be displayed|synchronization protocol|pagination field is invalid/i.test(bannerText);
-      console.log(`  captured ${locale}/${t.name}.png (errBanner=${hasErr})`);
+      if (hasErr) throw new Error(`Unexpected error banner in ${locale}/${t.name}`);
+      console.log(`  captured ${locale}/${t.name}.png`);
     }
     if (unhandled.size) {
       console.log(`  unhandled API routes (${locale}):`, [...unhandled].join(", "));

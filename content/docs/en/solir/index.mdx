@@ -1,13 +1,32 @@
 ---
-title: Solir Overview
-description: Open-source (Apache-2.0) multi-Agent CLI Agent Development Environment (ADE) unifying Claude Code, Codex, Gemini CLI, and Grok with OS-native sandboxes, PQC P2P sync, and zero-SQLite causal storage.
+title: Solir guide
+description: Manage Codex and Claude Code sessions on your Mac and track project tasks and approvals.
 ---
 
-**Solir** (`solird` daemon, `slr` CLI, client kernel `@solir/stave`) is an open-source (**Apache-2.0**), local-first multi-agent workbench and Agent Development Environment (ADE). It unifies **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** inside a zero-HTTP-port binary control plane, OS-native sandboxes, and post-quantum dual-signed approvals across **macOS (Tier 1 flagship), Windows, Linux, iOS, and Android**.
+Choose the Apple Silicon or Intel installer for macOS. For other platforms, see build instructions in the [Solir repository](https://github.com/skymythos/Solir).
 
-<Callout type="info" title="Open-Source Repository & License">
-  Full source code, automated architectural invariant gates (`INV-01` – `INV-13`), TLA+ formal specifications, and client build scripts are hosted on GitHub at [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot) under the **Apache-2.0** license.
-</Callout>
+## Recommended Reading Order [#recommended-reading]
+
+<Cards>
+  <Card title="Quick Start & Build" href="/docs/solir/quick-start">
+    Choose a macOS installer and get started, or explore source builds.
+  </Card>
+  <Card title="Multi-CLI Workspace & Tasks" href="/docs/solir/workspace-and-clis">
+    Learn opt-in discovery, agent-compat.json, .solir/tasks.json, and 0-re-render block streaming.
+  </Card>
+  <Card title="Native Clients, P2P & IM" href="/docs/solir/clients-and-p2p">
+    Review the 18 NativeModules primitives, iroh PQC P2P sync, and enterprise IM adapters.
+  </Card>
+  <Card title="OS Sandbox & Dual-Signed Approvals" href="/docs/solir/sandbox-and-approvals">
+    Inspect the 3-layer SandboxRoot, ProtectedPaths locks, NetworkProxy pauses, and INV-09 signing.
+  </Card>
+  <Card title="Architecture & Clef Protocol" href="/docs/solir/architecture">
+    Explore the Stave × Clef blueprint, 5-byte binary framing, zero-port handshake, and zero-SQLite storage.
+  </Card>
+  <Card title="Invariants & Enterprise Upgrade" href="/docs/solir/invariants-and-gates">
+    Inspect INV-01 – INV-13 gates, TLA+ formal checks, and skybot.bundle/v1 migration to Harness.
+  </Card>
+</Cards>
 
 <SolirArchitectureDiagram />
 
@@ -46,26 +65,3 @@ Solir pairs a focused reading canvas with unmistakable visual separation for sec
 - **Light Mode (Warm Paper + Ink Black)**: `#F7F3EC` paper canvas, `#EFE9DF` oat-beige surfaces, `#FBF8F3` elevated cards, and `#161513` deep ink brand accent.
 - **Dark Mode (Achromatic Graphite)**: `#131314` neutral carbon canvas, `#1B1B1D` elevated cards, `#F2F2F3` off-white text, and `#F4F4F5` monochrome accent with zero color cast.
 - **Three Material Layers**: **Layer 0** opaque solid canvas for reading and code; **Layer 1** native macOS 26/27 Liquid Glass for floating navigation chrome (0 KB dev WebGL2 code in production); **Layer 2** high-contrast opaque `SecuritySurface` for `INV-09` approvals.
-
-## Recommended Reading Order [#recommended-reading]
-
-<Cards>
-  <Card title="1. Architecture & Clef Protocol" href="/docs/solir/architecture">
-    Explore the Stave × Clef blueprint, 5-byte binary framing, zero-port handshake, and zero-SQLite storage.
-  </Card>
-  <Card title="2. Quick Start & Build" href="/docs/solir/quick-start">
-    Prepare Go, Node.js, and Rust toolchains and launch macOS Liquid Glass, Tauri 2, or dev preview.
-  </Card>
-  <Card title="3. Multi-CLI Workspace & Tasks" href="/docs/solir/workspace-and-clis">
-    Learn opt-in discovery, agent-compat.json, .solir/tasks.json, and 0-re-render block streaming.
-  </Card>
-  <Card title="4. OS Sandbox & Dual-Signed Approvals" href="/docs/solir/sandbox-and-approvals">
-    Inspect the 3-layer SandboxRoot, ProtectedPaths locks, NetworkProxy pauses, and INV-09 signing.
-  </Card>
-  <Card title="5. Native Clients, P2P & IM" href="/docs/solir/clients-and-p2p">
-    Review the 18 NativeModules primitives, iroh PQC P2P sync, and enterprise IM adapters.
-  </Card>
-  <Card title="6. Invariants & Enterprise Upgrade" href="/docs/solir/invariants-and-gates">
-    Inspect INV-01 – INV-13 gates, TLA+ formal checks, and skybot.bundle/v1 migration to Harness.
-  </Card>
-</Cards>

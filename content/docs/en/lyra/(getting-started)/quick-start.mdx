@@ -30,6 +30,10 @@ Start a local **AI-Gateway** instance in minutes and verify inference across Ope
     ### Complete one-time administrator initialization
 
     Open `http://127.0.0.1:18888`. **There are no default credentials**: when no administrator exists yet, the sign-in screen shows a mandatory one-time initialization card that cannot be skipped or dismissed.
+
+    Open the overview after signing in. Return here after your first request to check usage and spend.
+
+    <ProductScreenshot name="console-overview" alt="Console overview" />
   </Step>
   <Step>
     ### Add a provider and record procurement credit
@@ -37,6 +41,10 @@ Start a local **AI-Gateway** instance in minutes and verify inference across Ope
     Open **Providers**, choose a built-in preset (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, GLM, StepFun, SiliconFlow, OpenRouter, or custom base URL), and paste your upstream API key:
     - Presets exposing upstream balance APIs show a refresh button to sync current balance.
     - **Routing requirement**: Only enabled providers with valid credentials and a **positive recorded procurement credit** participate in routing.
+
+    Before importing models, confirm that the provider is enabled and has a positive balance.
+
+    <ProductScreenshot name="providers-ledger" alt="Providers and procurement balances" />
   </Step>
   <Step>
     ### Import models and bind offers

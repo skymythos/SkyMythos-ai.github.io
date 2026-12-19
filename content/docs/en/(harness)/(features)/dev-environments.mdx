@@ -9,9 +9,9 @@ To support continuous engineering, controlled collaboration with local desktop t
 
 | Environment Type | Console Path | Ownership Boundary | Persistence & Integration Guarantee |
 | --- | --- | --- | --- |
-| Cloud Computer | `Cloud Computer → Cloud Sandbox` (`development-environments`) | Globally unique per `User` across workspaces | Persistent PVC & shared NFS cloud drive (`/workspace`, `/home/fusion`) surviving hibernation, cold-wake, tier changes, and pod rebuilds |
-| Local Connector | `Cloud Computer → Local Connector` (`development-environments?tab=connector`) | Paired with the user's own macOS or Windows tray app | Bridges explicitly consented local folders, desktop VS Code / `code-server`, background browser tabs, and guarded desktop GUI actions with full job auditing |
-| Group Sandboxes | `Cloud Computer → Group Sandboxes` (`group-chats`) | Shared environment bound to collaborative or IM group threads | Lifecycle scoped to group collaboration sessions |
+| Cloud Computer | `Cloud PC → My Cloud Computer` (`development-environments`) | Globally unique per `User` across workspaces | Persistent PVC & shared NFS cloud drive (`/workspace`, `/home/fusion`) surviving hibernation, cold-wake, tier changes, and pod rebuilds |
+| Local Connector | `Cloud PC → My Cloud Computer → Local connection` (`development-environments?tab=connector`) | Paired with the user's own macOS or Windows tray app | Bridges explicitly consented local folders, desktop VS Code / `code-server`, background browser tabs, and guarded desktop GUI actions with full job auditing |
+| Group Sandboxes | `Cloud PC → Group Sandbox` (`group-chats`) | Shared environment bound to collaborative or IM group threads | Lifecycle scoped to group collaboration sessions |
 | Task Sandbox | Provisioned automatically by `Tasks` | One isolated sandbox pod per Task, separate from Cloud Computer | Holds runtime stage journals and artifacts; durable code outputs hand over via Git diffs and deliverables |
 
 ## Core Mechanics of Cloud Computer [#personal-dev-machine-mechanics]
@@ -25,15 +25,15 @@ To support continuous engineering, controlled collaboration with local desktop t
   alt="Frameless Cloud Computer view highlighting CPU/memory telemetry, shared NFS storage, WebTerminal launcher, and Managed Services Health table"
   caption="Cloud Computer overview showing PVC-backed storage, telemetry trends, and live Managed Services health checks"
   annotations={[
-    { step: "1", title: "Cloud Computer Status & Storage", description: "Displays globally unique machine state, wake lifecycle, CPU/RAM trends, and shared NFS / `/workspace` usage." },
-    { step: "2", title: "Start Session & WebTerminal", description: "Launch a governed browser terminal routed safely through the Sandbox Gateway." },
-    { step: "3", title: "Managed Services Health Table", description: "Monitors protocol-level health (`Workspace API`, `Web Terminal`) with live check timestamps." },
+    { step: "1", title: "Cloud Computer and telemetry", description: "Review status, resources and persistent storage." },
+    { step: "2", title: "Start session and WebTerminal", description: "Start a session or open WebTerminal." },
+    { step: "3", title: "Managed services health", description: "Review Workspace API and Web Terminal health." },
   ]}
 />
 
 ## Local Connector & Desktop Integration [#local-connector]
 
-Many real-world engineering and office workflows require reading local repositories, opening desktop IDEs, or driving authenticated local browsers and desktop software safely. Switch to **`Cloud Computer → Local Connector`** (`development-environments?tab=connector`) to manage your desktop bridge:
+Many real-world engineering and office workflows require reading local repositories, opening desktop IDEs, or driving authenticated local browsers and desktop software safely. Switch to **`Cloud PC → My Cloud Computer → Local connection`** (`development-environments?tab=connector`) to manage your desktop bridge:
 
 - **macOS Menu Bar & Windows Win32 Tray Apps**: Lightweight native companion apps with real-time presence and **multi-cluster switching** across SkyMythos control planes.
 - **Native Folder Picker & Local Command Output**: Grant folder access strictly through your OS native picker (no full-disk scanning) and inspect local command streams directly in Console.
@@ -43,12 +43,12 @@ Many real-world engineering and office workflows require reading local repositor
 
 <DocScreenshot
   name="local-connector"
-  alt="Local Connector tab in Cloud Computer showing macOS/Windows desktop client pairing, multi-cluster switch, native folder grants, 1-click VS Code, and Durable Job Ledger"
-  caption="Local Connector (`?tab=connector`): pair macOS/Windows tray apps, grant folders, launch VS Code, and audit local jobs"
+  alt="Local connection: client status and authorized project directories"
+  caption="Local connection: client status and authorized project directories"
   annotations={[
-    { step: "1", title: "Desktop Client & Cluster Switcher", description: "Verify macOS menu bar or Windows tray connectivity, download installers, and switch target control-plane clusters." },
-    { step: "2", title: "Folder Grants & 1-Click VS Code / code-server", description: "Pick local directories via the OS folder dialog and launch desktop VS Code or browser `code-server` in one click." },
-    { step: "3", title: "Capability Controls & Durable Job Ledger", description: "Manage local shell, background browser tab, and desktop CUA redlines backed by an auditable job ledger." },
+    { step: "1", title: "Cloud Computer, Local Connector and extensions", description: "Switch between overview, local connection and Skill / MCP." },
+    { step: "2", title: "Desktop client status", description: "Review the paired client and its online status." },
+    { step: "3", title: "Authorized local directories", description: "Add, review or remove synchronized project directories." },
   ]}
 />
 
@@ -62,12 +62,12 @@ Many real-world engineering and office workflows require reading local repositor
   <Step>
     ### Wake Cloud Computer or Pair Local Connector
 
-    Open **Cloud Computer**, wake the cloud instance if idle/hibernated, or open the **Local Connector** tab to verify desktop client health. Once managed services report `healthy`, launch Web Terminal, VS Code, or bind the environment in SkyBot and Autopilot.
+    Open **Cloud PC → My Cloud Computer**, wake the cloud instance if idle/hibernated, or open the **Local connection** tab to verify desktop client health. Once managed services report `healthy`, launch Web Terminal, VS Code, or bind the environment in SkyBot and Autopilot.
   </Step>
   <Step>
     ### Check Upgrade Notices
 
-    When platform ops release a new runtime image, an upgrade banner appears in notifications and the Cloud Computer page. Existing machines **are never forcibly restarted or swapped mid-session** when ops update platform templates.
+    When platform ops release a new runtime image, check the Cloud Computer page for an available upgrade plan. Existing machines **are never forcibly restarted or swapped mid-session** when ops update platform templates.
   </Step>
   <Step>
     ### Apply Upgrades on Your Schedule

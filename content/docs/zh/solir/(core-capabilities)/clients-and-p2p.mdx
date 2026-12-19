@@ -3,6 +3,9 @@ title: 多端原生壳、后量子 P2P 与安全更新
 description: 了解 Stave NativeComponentRegistry、18 个零业务设备原语（INV-03）、macOS Liquid Glass 与全铺安全区、iroh 后量子端到端加密直连及双签名 TUF 更新。
 ---
 
+当前提供 macOS 的 Apple Silicon 与 Intel DMG；其他平台暂无现成下载包。以下多端内容描述源码和架构，请以各平台实际构建与可用性为准。
+
+
 Solir 采用“1 套核心、4 个原生壳”的跨端工程设计，避免在不同平台上重复编写业务逻辑或状态机：客户端画布由共享的 `@solir/stave` + React 19 驱动，而原生桌面与移动端外壳只负责系统外观、安全存储与硬件生物识别。
 
 ## Stave `NativeComponentRegistry` 与全铺安全区 [#native-registry]

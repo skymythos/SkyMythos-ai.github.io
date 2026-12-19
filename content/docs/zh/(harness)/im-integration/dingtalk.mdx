@@ -1,6 +1,6 @@
 ---
 title: 钉钉（DingTalk）接入指南
-description: 启用钉钉为组织 IM 渠道，并在 Autopilot Managed Agent 部署页通过企业内部应用 Stream 模式绑定独立机器人。
+description: 启用钉钉为组织 IM 渠道，并在 Autopilot Managed Agent 详情页通过企业内部应用 Stream 模式绑定独立机器人。
 ---
 
 SkyMythos 通过**组织 IM 渠道 + Managed Agent Stream 模式连接**接入**钉钉（DingTalk）**。Control Plane 的 `autopilotim` 运行时通过钉钉 Stream 长连接主动订阅 `/v1.0/im/bot/messages/get`，无需在企业防火墙外暴露公网消息接收地址。
@@ -20,18 +20,18 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent Stream 模式连接**接入**
   <Step>
     ### 选择钉钉并保存激活
 
-    以 `Organization Admin` 身份进入 Web Console **设置 → 企业 IM → 钉钉**（`settings/enterprise-im/dingtalk`），先点击**保存配置**，再点击**设为组织 IM 渠道**（若存在其他已激活渠道，系统将提示确认切换影响）。
+    以 `Organization Admin` 身份进入 Web Console **平台 → 企业身份 → 钉钉**（`settings/enterprise-im/dingtalk`），先点击**保存配置**，再点击**设为组织 IM 渠道**（若存在其他已激活渠道，系统将提示确认切换影响）。
   </Step>
 </Steps>
 
 <DocScreenshot
   name="im-dingtalk-settings"
-  alt="SkyMythos 设置 → 企业 IM → 钉钉详情页：展示钉钉组织 IM 渠道说明与当前组织 IM 渠道状态"
-  caption="在「设置 → 企业 IM → 钉钉」开启组织级钉钉 IM 渠道，随后到 Managed Agent 部署页绑定机器人凭据"
+  alt="SkyMythos 平台 → 企业身份 → 钉钉详情页：展示钉钉组织 IM 渠道说明与当前组织 IM 渠道状态"
+  caption="在「平台 → 企业身份 → 钉钉」开启组织级钉钉 IM 渠道，随后到 Managed Agent 详情页绑定机器人凭据"
   annotations={[
     { step: "1", title: "钉钉组织 IM 渠道", description: "在组织设置中选择钉钉作为当前生效的 IM 协作渠道。" },
-    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "说明该渠道不承担企业统一登录与租户校验，机器人凭据在 Managed Agent 部署步骤独立填写。" },
-    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并激活后，托管智能体即可在部署阶段绑定钉钉 Stream 机器人。" },
+    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "说明该渠道不承担企业统一登录与租户校验，机器人凭据在 Managed Agent 通道配置独立填写。" },
+    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并激活后，托管智能体即可在详情页绑定钉钉 Stream 机器人。" },
   ]}
 />
 
@@ -42,13 +42,13 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent Stream 模式连接**接入**
 3. **关键设置**：在机器人「消息接收模式」中务必选择 **Stream 模式**（切勿保留 HTTP 模式），保存配置并发布应用版本。
 4. 确认所需权限已开通且应用可用范围覆盖目标协作部门与群成员。
 
-## 第三步：在 Managed Agent 部署页绑定钉钉机器人 [#bind-dingtalk-managed-agent]
+## 绑定钉钉机器人 [#bind-dingtalk-managed-agent]
 
 <Steps>
   <Step>
-    ### 进入 Managed Agent 托管与接入并填写三项凭据
+    ### 进入 Managed Agent 通道配置并填写三项凭据
 
-    在 SkyMythos 进入 **Autopilot → Managed Agents**（`agents/managed`）→ 选择目标智能体（先保存草稿生成 Agent ID）→ 切换至步骤 3 **托管与接入 → 钉钉**，依次填入机器人名称、`AppKey`、`AppSecret` 与 `RobotCode`。
+    在 SkyMythos 进入 **Managed Agents**（`agents/managed`）→ 选择目标智能体（先保存草稿生成 Agent ID）→ 打开 **概览 → 接入通道 → 钉钉 → 配置**，依次填入机器人名称、`AppKey`、`AppSecret` 与 `RobotCode`。
   </Step>
   <Step>
     ### 完成校验加密托管与 Stream 长连接接管
@@ -59,12 +59,12 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent Stream 模式连接**接入**
 
 <DocScreenshot
   name="im-dingtalk-managed-agent"
-  alt="SkyMythos Managed Agent 托管与接入钉钉面板：展示左侧渠道选择、AppKey/AppSecret/RobotCode 输入区与校验绑定按钮"
-  caption="在 Managed Agent「托管与接入 → 钉钉」填写 AppKey、AppSecret 与 RobotCode，绑定后由 Stream Worker 核验建连"
+  alt="钉钉通道配置弹窗"
+  caption="在智能体概览中配置钉钉 Stream 机器人"
   annotations={[
-    { step: "1", title: "在「部署与接入」选择钉钉", description: "在 Managed Agent 对外服务入口左侧选择钉钉通道。" },
-    { step: "2", title: "AppKey · AppSecret · RobotCode", description: "完整填入企业内部应用凭据与机器人 Robot Code，缺一不可。" },
-    { step: "3", title: "提交凭据校验并启用 Stream 连接", description: "完成校验并绑定通道后，由唯一正式 Worker 订阅 Stream 通道并核验机器人身份。" },
+    { step: "1", title: "钉钉渠道配置", description: "在概览的接入通道中选择钉钉的配置入口。" },
+    { step: "2", title: "钉钉应用凭据", description: "填写 App Key、App Secret 和 Robot Code，并核对机器人名称及版本模式。" },
+    { step: "3", title: "校验并绑定通道", description: "提交凭据进行校验；绑定和通道开关操作立即生效。" },
   ]}
 />
 

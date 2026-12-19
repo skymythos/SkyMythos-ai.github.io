@@ -111,7 +111,7 @@ export function getSiteNavigation(locale: Locale, solutions: RoleSolution[]) {
       ],
       shortcuts: [
         { ...docs, path: "/docs/solir" },
-        { path: "https://github.com/SkyMythos-ai/skybot", title: "GitHub" },
+        { path: "https://github.com/skymythos/Solir", title: "GitHub" },
       ],
     },
   ];

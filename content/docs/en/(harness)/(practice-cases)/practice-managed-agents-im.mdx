@@ -3,7 +3,7 @@ title: "Case 8: Running a 7×24 Enterprise IM Ops Agent"
 description: Deploy a 7×24 Managed Agent for Feishu, Lark, Slack, WeCom, or DingTalk in Autopilot—pin runtimeImageId, set Allow/Ask/Deny MCP gates with OBO credentials, manage release versions, and handle approvals in Sessions.
 ---
 
-When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingTalk that retains multi-turn context and calls approved tools safely—such as first-line IT support, ticket triage, or release checks—use **Autopilot → Managed Agents** rather than ad-hoc chats or scheduled cron jobs.
+When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingTalk that retains multi-turn context and calls approved tools safely—such as first-line IT support, ticket triage, or release checks—use **Managed Agents** rather than ad-hoc chats or scheduled cron jobs.
 
 ## Choosing Managed Agents vs. Automation Flows [#when-to-use]
 
@@ -19,14 +19,14 @@ When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingT
   <Step>
     ### 1. Pick Authorship Mode: Direct vs. Bound Employee
 
-    Open **`Autopilot → Managed Agents`** (`agents/managed`) and click **New Managed Agent**:
+    Open **`Managed Agents`** (`agents/managed`) and click **New Managed Agent**:
     - **Direct definition**: Best for focused service desks with compact instructions (for example, ticket triage and FAQ lookup).
     - **Bind existing Employee role**: Reuse an existing [AI Employee](/docs/employees) when responsibilities, restricted knowledge bases, and Skills are already maintained there, avoiding duplicate configuration.
   </Step>
   <Step>
     ### 2. Pin an Explicit Runtime Image (`runtimeImageId`)
 
-    Open **`Autopilot → Shared Resources → Environments`** (`agents/environments`) and select or create an environment explicitly pinned to a registered **`runtimeImageId`**. Explicit pinning ensures production agent sessions never fall back silently to an unverified base image.
+    Open **`Managed Agents → Shared Resources → Environments`** (`agents/environments`) and select or create an environment explicitly pinned to a registered **`runtimeImageId`**. Explicit pinning ensures production agent sessions never fall back silently to an unverified base image.
   </Step>
   <Step>
     ### 3. Tier MCP Tool Gates (`Allow` / `Ask` / `Deny`) and Credentials
@@ -41,7 +41,7 @@ When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingT
   <Step>
     ### 4. Publish Immutable Versions & Bind IM Channels
 
-    In Step 3, enable the target enterprise IM platform (each Managed Agent binds cleanly to its IM runtime; see [Enterprise IM Integration Overview](/docs/im-integration) for app credentials and callbacks):
+    In the selected agent’s **Overview → Channels**, choose **Configure** for each desired platform. One Managed Agent can bind multiple IM platforms. Binding, unbinding, and channel toggles take effect immediately; version settings are saved to the draft (see [Enterprise IM Integration Overview](/docs/im-integration)):
     - Iterate in draft mode (updating `revision` without touching live traffic);
     - Click **Save & Publish** to stamp an immutable release version;
     - Keep internal pilot channels on `follow_latest` and switch organization-wide production bots to `pinned` release versions so edits go through staging checks first.
@@ -50,20 +50,20 @@ When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingT
 
 <DocScreenshot
   name="autopilot-managed-agents"
-  alt="Autopilot Managed Agents console showing published versions, intake channels, 7d Sessions, and Token usage"
-  caption="Autopilot → Managed Agents: manage release version policies, 7d active sessions, token spend, and IM/OpenAPI channels"
+  alt="Autopilot Managed Agents console showing published versions, Channels, 7d Sessions, and Token usage"
+  caption="Managed Agents: manage release version policies, 7d active sessions, token spend, and IM/OpenAPI channels"
   annotations={[
-    { step: "1", title: "Autopilot 4-Group Sidebar", description: "Move between Managed Agents, Sessions, Automation Flows, and Usage telemetry." },
-    { step: "2", title: "New Managed Agent Flow", description: "Draft with Platform Assistant or step directly into the 3-step editor." },
-    { step: "3", title: "Versions, Channels & 7d Sessions", description: "Verify source mode, pinned environment, bound IM/OpenAPI channels, and 7d traffic." },
+    { step: "1", title: "Managed Agents and sessions", description: "Open Managed Agents or Sessions from the contextual navigation." },
+    { step: "2", title: "New Managed Agent", description: "Start configuring a Managed Agent." },
+    { step: "3", title: "Agents, sessions and usage", description: "Review versions, channels, seven-day sessions and token usage." },
   ]}
 />
 
 ## Runtime Operations: Warm/Cold Resume & Inline Approvals [#runtime-ops-and-approvals]
 
-Before enabling a production IM group—and during day-to-day operations—manage live traffic inside **`Autopilot → Managed Agents → Sessions`** (`agents/sessions`):
+Before enabling a production IM group—and during day-to-day operations—manage live traffic inside **`Managed Agents → Sessions`** (`agents/sessions`):
 
-1. **Dry-run with Console Test Sessions first**: Click **Start session** in `Autopilot → Sessions` to test multi-turn prompts and confirm that `Ask`-gated tools pause cleanly under the exact production `runtimeImageId`.
+1. **Dry-run with Console Test Sessions first**: Click **Start session** in `Managed Agents → Sessions` to test multi-turn prompts and confirm that `Ask`-gated tools pause cleanly under the exact production `runtimeImageId`.
 2. **Understand `idle_warm` and `idle_cold` resume**:
    - During active conversations, sessions stay `idle_warm` so follow-up IM turns resume quickly;
    - After an idle window, compute is released and state persists as an `idle_cold` snapshot; days later, a follow-up question from the same caller restores the snapshot and continues.
@@ -74,9 +74,9 @@ Before enabling a production IM group—and during day-to-day operations—manag
   alt="Managed Agent Session detail showing Pending MCP Tool Approval Gate, metadata bindings, and Trace link"
   caption="Session detail: inspect arguments and Approve or Deny MCP Ask gates, then switch into Trace waterfall"
   annotations={[
-    { step: "1", title: "Metadata, Image Digest & Wait Revision", description: "Audit caller identity link, pinned environment image, Managed Run ID, and Wait revision." },
-    { step: "2", title: "Pending MCP Tool Approval Gate", description: "Compute stays released while waiting; Approve or Deny resumes the paused turn safely." },
-    { step: "3", title: "Conversation, Trace Waterfall & Raw JSON", description: "Switch across tool timelines, OpenTelemetry traces, and verbatim payloads." },
+    { step: "1", title: "Session and runtime", description: "Review the Agent version, channel, environment and Trace identifiers." },
+    { step: "2", title: "Pending MCP tool approval", description: "Review the tool and arguments before approving or denying." },
+    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, Trace waterfall and raw JSON." },
   ]}
 />
 

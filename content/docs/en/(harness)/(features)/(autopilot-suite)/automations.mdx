@@ -1,9 +1,9 @@
 ---
 title: Scheduled & Event Flows
-description: Package recurring work inside Autopilot → Automation into versioned workflows and independent Run records with inline trials, schedules, webhooks, and connector events.
+description: Package recurring work inside Automations into versioned workflows and independent Run records with inline trials, schedules, webhooks, and connector events.
 ---
 
-**Autopilot → Automations** (`agents/flows`) is the scheduled and event-driven workflow surface inside **Autopilot**—ideal for weekly feedback digests, scheduled audit summaries, or webhook-driven triage. SkyMythos separates the **Automation Definition** (rules and steps) from each **Automation Run** (a single triggered execution with its own inputs, logs, and outputs).
+**Automations** (`agents/flows`) is the scheduled and event-driven workflow surface inside **Autopilot**—ideal for weekly feedback digests, scheduled audit summaries, or webhook-driven triage. SkyMythos separates the **Automation Definition** (rules and steps) from each **Automation Run** (a single triggered execution with its own inputs, logs, and outputs).
 
 <Callout type="info" title="Boundaries Across Managed Agents, Sessions & Engineering Tasks">
   Autopilot Automations (`agents/flows`) handle scheduled, webhook, and event-triggered workflows. For always-on 7×24 IM channel bots, OpenAPI agents, and multi-turn stateful sessions, see [Autopilot & Managed Agents](/docs/autopilot) and [Managed Agent Sessions & Unified Usage](/docs/managed-sessions); for deterministic code delivery, use Engineering Tasks (`tasks` / `flows`). Start new workflows with the inline trial workbench before enabling unattended triggers.
@@ -11,25 +11,25 @@ description: Package recurring work inside Autopilot → Automation into version
 
 ## Configuring Workflow Tasks & Environments [#configure-tasks-and-the-environment]
 
-Open **Autopilot → Automation → Automations** (`agents/flows`) and click **New Flow**. You can author in **Single-Agent** or **Multi-Agent** mode (start with a single agent unless clear multi-step delegation is needed):
+Open **Automations** in the primary rail, then select **Automations** (`agents/flows`) and click **New flow**. You can author in **Single-Agent** or **Multi-Agent** mode (start with a single agent unless clear multi-step delegation is needed):
 
 | Configuration Field | Purpose & Authoring Notes |
 | --- | --- |
 | Workflow Name | Clearly describes the recurring business objective for operators |
 | Task Instructions | Specify expected inputs, method steps, output structure, and when to pause for human confirmation |
-| Agent & Capabilities | Choose the AI employee and required Skills/MCP tools |
-| Runtime Environment, Image Pinning & Vars | Pick a shared environment under `Autopilot → Shared resources → Environments` (pinning an explicit `runtimeImageId` when required) and environment variables |
+| Agent & Capabilities | Choose an existing Managed Agent, or select Write instructions directly and create and bind an executor; configure Skills/MCP tools as needed |
+| Runtime Environment, Image Pinning & Vars | Pick a shared environment under `Managed Agents → Shared resources → Environments` (pinning an explicit `runtimeImageId` when required) and environment variables |
 | Trigger Mode | Manual run, Cron schedule, Webhook endpoint, or active connector event |
 | Result Destination | Choose an approved delivery target if needed, or leave results stored solely on the Run |
 
 <DocScreenshot
   name="automations-flows"
   alt="Autopilot workspace showing Managed Agents, Automation Flows/Traces, Observe Usage, Shared resources, and New Flow trigger"
-  caption="Autopilot → Automation workbench: manage scheduled and webhook workflows independently from individual Runs"
+  caption="Automations workbench: manage scheduled and webhook workflows independently from individual Runs"
   annotations={[
-    { step: "1", title: "Autopilot 4-Group Sidebar", description: "Switch across Managed Agents & Sessions, Automation (Flows, Traces), Observe (Usage), and Shared resources." },
-    { step: "2", title: "New Automation Flow", description: "Author single-agent or multi-agent recurring workflows and validate via the inline trial workbench." },
-    { step: "3", title: "Scheduled & Event Workflow List", description: "Monitor enabled status, trigger mode, image-pinned environment bindings, and one-click manual runs." },
+    { step: "1", title: "Automation and traces", description: "Open Automations or traces from the contextual navigation." },
+    { step: "2", title: "New Automation Flow", description: "Create a flow in the editor." },
+    { step: "3", title: "Scheduled and event workflows", description: "Review status, trigger, recent runs and cost." },
   ]}
 />
 
@@ -45,12 +45,12 @@ The Flow editor embeds an **Inline Trial Workbench** directly beneath the prompt
 
 <DocScreenshot
   name="automation-trial-workbench"
-  alt="Inline Automation Trial Workbench beneath the Flow canvas showing single-step/full-flow toggle, upstream output mock input, and AI Tune bar"
-  caption="Inline Trial Workbench inside the Flow editor with step isolation, mocked upstream payloads, and AI Tune"
+  alt="Single-agent instructions, test inputs, and output refinement"
+  caption="Single-agent instructions, test inputs, and output refinement"
   annotations={[
-    { step: "1", title: "Flow Canvas & Step Focus", description: "Select an individual step or the entire workflow graph without navigating away from the editor." },
-    { step: "2", title: "Step Trial & Upstream Output Mock", description: "Supply form/JSON inputs or inject mocked upstream step outputs to isolate node behavior." },
-    { step: "3", title: "AI Tune Bar & Live Trial Output", description: "Review trial traces, timing, and outputs, then invoke AI Tune to refine instructions inline." },
+    { step: "1", title: "Single-agent instruction editor", description: "Write or refine the single-agent Prompt." },
+    { step: "2", title: "Inputs and test run", description: "Review or change inputs and start the test run." },
+    { step: "3", title: "Test output and prompt refinement", description: "Inspect the result, node process and sent instructions, then refine with AI if needed." },
   ]}
 />
 
@@ -58,7 +58,7 @@ The Flow editor embeds an **Inline Trial Workbench** directly beneath the prompt
 
 Editing drafts and runnable workflow revisions are managed separately:
 
-1. **Save-to-Activate**: Once task instructions, environment, and capabilities pass validation, click **Save**. The server verifies permissions and updates the runnable configuration (no separate "Publish" step is required). Saving an edit to a paused workflow does not automatically resume its triggers.
+1. **Save draft or apply**: Select **Save draft** to keep edits. Once configuration and permissions are ready, select **Save and apply** to make the revision live. Saving an edit to a paused workflow does not automatically resume its triggers.
 2. **Test Run**: Validate drafts or updated configs via the Inline Trial Workbench using form or JSON inputs. Test runs still validate required inputs, runtime environments, and caller permissions.
 
 <Callout type="warn" title="Test Runs Can Still Invoke Real Tools">
@@ -81,7 +81,7 @@ Editing drafts and runnable workflow revisions are managed separately:
 
 ## Inspecting Runs & Handling Exceptions [#read-individual-runs]
 
-Open individual records under **Runs** (`agents/runs`) to inspect inputs, step outputs, waiting approvals, and errors:
+Open individual records under **Automations → Traces** (`agents/runs`) to inspect inputs, step outputs, waiting approvals, and errors:
 
 - **Waiting for Confirmation & Durable Suspend (`RunJournal v2`)**: Resolve pending approval prompts, OAuth waits, or multi-hour scheduled pauses inside the Run detail view; `RunJournal v2` and wall-clock scheduling preserve workflow state cleanly across sandbox sleep or pod restarts before resuming downstream steps.
 - **Rerun & Cancellation**: Clicking **Rerun** after a failure or cancellation launches a **new Run** using the original inputs without overwriting old evidence. Requesting cancellation on a live Run does not automatically roll back completed external tool calls, and differs from pausing the workflow trigger.

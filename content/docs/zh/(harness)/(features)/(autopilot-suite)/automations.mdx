@@ -1,9 +1,9 @@
 ---
 title: 定时与事件编排
-description: 在 Autopilot → Automation 中将重复性工作组织为可保存的流程定义与独立 Run 实例，配置多步骤依赖、内联试运行校验与定时/Webhook/连接器触发规则。
+description: 在 Automations 中将重复性工作组织为可保存的流程定义与独立 Run 实例，配置多步骤依赖、内联试运行校验与定时/Webhook/连接器触发规则。
 ---
 
-**Autopilot → Automations**（`agents/flows`）是 **Autopilot** 平台下专注于**周期性或事件驱动流程编排**的工作面（如每日反馈汇总、定时巡检简报、Webhook 触发预处理等）。平台严格区分**自动化流程定义（Definition）**与每次触发产生的**实际运行实例（Run）**——前者描述规则与方法，后者记录当次输入、执行步骤与真实输出。
+**Automations**（`agents/flows`）是 **Autopilot** 平台下专注于**周期性或事件驱动流程编排**的工作面（如每日反馈汇总、定时巡检简报、Webhook 触发预处理等）。平台严格区分**自动化流程定义（Definition）**与每次触发产生的**实际运行实例（Run）**——前者描述规则与方法，后者记录当次输入、执行步骤与真实输出。
 
 <Callout type="info" title="与 Managed Agents Sessions、研发 Tasks Flow 的边界">
   Autopilot 内的 **Automations**（`agents/flows`）主打定时/Webhook/连接器驱动的流程编排；需要 7×24 对话式多轮服务、企业 IM 频道交互与会话 Trace 追踪的场景请使用 **Managed Agents & Sessions**（`agents/managed` / `agents/sessions`，见[Autopilot 与托管智能体](/zh/docs/autopilot)与[Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)）；研发代码门禁交付则由研发任务（`tasks` / `flows`）承担。首次接入某类重复任务，建议先在编辑器底部的内联试运行工作台验证产出，确认稳定后再开启定时或外部事件触发。
@@ -11,25 +11,25 @@ description: 在 Autopilot → Automation 中将重复性工作组织为可保�
 
 ## 配置流程任务与运行环境 [#configure-tasks-and-the-environment]
 
-进入一级导航 **Autopilot → Automation → Automations**（`agents/flows`），点击“新建流程”。编辑器支持**单 Agent** 与**多 Agent** 两种编排模式（第一次建议优先使用单 Agent，避免为了形式增加多余空步骤）：
+进入一级导航 **自动化**，在二级栏选择 **Automations**（`agents/flows`），点击“新建流程”。编辑器支持**单 Agent** 与**多 Agent** 两种编排模式（第一次建议优先使用单 Agent，避免为了形式增加多余空步骤）：
 
 | 配置项目 | 填写要求与协同逻辑 |
 | --- | --- |
 | 流程名称 | 让操作者一眼识别该自动化所承担的业务目的 |
 | 任务指令 | 写清接收什么输入参数、按何种步骤处理、输出结构及何时必须等待人确认 |
-| Agent 与扩展能力 | 选择胜任该任务的数字员工及所需 Skill / MCP 能力 |
-| 运行环境、镜像与变量 | 在 `Autopilot → 共享资源 → 环境`（`agents/environments`）选择运行环境（支持显式锁定 `runtimeImageId` 镜像模板）与受控环境变量引用；多 Agent 流程未覆盖的步骤继承默认环境 |
+| Agent 与扩展能力 | 选择已有 Managed Agent，或选择「直接写指令」并创建绑定执行器，再按需配置 Skill / MCP 能力 |
+| 运行环境、镜像与变量 | 在 `托管代理 → 共享资源 → 环境`（`agents/environments`）选择运行环境（支持显式锁定 `runtimeImageId` 镜像模板）与受控环境变量引用；多 Agent 流程未覆盖的步骤继承默认环境 |
 | 触发方式 | 支持手动运行、Cron 定时调度、Webhook 回调或当前可用连接器事件 |
 | 结果去向 | 按需选择已授权的结果发送目标，也可仅保留在 Run 产物中不对外推送 |
 
 <DocScreenshot
   name="automations-flows"
   alt="Autopilot 自动化工作台：左侧 Managed Agents / Automation / 观测 / 共享资源四组导航、新建自动化流程与定时/事件流程列表"
-  caption="Autopilot → Automation 流程定义与运行状态总览标注"
+  caption="Automations 流程定义与运行状态总览标注"
   annotations={[
-    { step: "1", title: "Autopilot 四组协同导航", description: "统一切换 Managed Agents / Sessions、Automation（Automations / 轨迹）、观测（用量）与共享资源。" },
-    { step: "2", title: "新建自动化流程", description: "点击“+ 新建流程”配置单 Agent 或多 Agent 步骤、触发器与内联试运行验证。" },
-    { step: "3", title: "定时与事件触发流程列表", description: "集中监控运行启用状态、触发方式、镜像锁定的环境绑定与立即运行入口。" },
+    { step: "1", title: "自动化与运行轨迹", description: "在二级栏进入 Automations 或查看轨迹。" },
+    { step: "2", title: "新建自动化流程", description: "点击新建流程进入编辑器。" },
+    { step: "3", title: "定时与事件触发流程列表", description: "查看运行状态、触发方式、最近运行和费用。" },
   ]}
 />
 
@@ -45,12 +45,12 @@ description: 在 Autopilot → Automation 中将重复性工作组织为可保�
 
 <DocScreenshot
   name="automation-trial-workbench"
-  alt="Autopilot Flow 内联试运行工作台：Flow 编辑器、单步或全流程试运行开关、上游输出注入与 AI Tune 栏"
-  caption="Flow 编辑器内置的内联试运行工作台：边改边测、上游 Mock 注入与 AI Tune 协同"
+  alt="单 Agent 流程指令、试运行入参与结果调优"
+  caption="单 Agent 流程指令、试运行入参与结果调优"
   annotations={[
-    { step: "1", title: "流程画布与节点选中", description: "在编排画布中选中单个 Agent 节点或整条流程，无需切换页面即可进入调试。" },
-    { step: "2", title: "单步试运行与上游输出注入", description: "填入表单或 JSON 参数，也可直接 Mock 前置步骤输出，隔离验证当前节点。" },
-    { step: "3", title: "AI Tune 调优与实时日志", description: "对照当次轨迹、产物输出与耗时指标，唤起 AI Tune 快速修订指令或参数。" },
+    { step: "1", title: "单 Agent 指令编辑区", description: "在 Prompt 中编写或润色单 Agent 流程指令。" },
+    { step: "2", title: "确认入参并试运行", description: "检查或修改入参后点击试运行。" },
+    { step: "3", title: "试运行结果与指令调优", description: "查看结果、节点过程与实际发送指令，按需让 AI 协助改写。" },
   ]}
 />
 
@@ -58,7 +58,7 @@ description: 在 Autopilot → Automation 中将重复性工作组织为可保�
 
 SkyMythos 对编辑中的草稿和可运行配置进行分离管理：
 
-1. **保存即生效**：完整填写任务、环境与能力配置后点击“保存”，前端校验必填条件，服务端继续核验当前执行授权，形成可运行版本（当前界面无需再找一个独立“发布”按钮）。若原配置处于暂停状态，保存修改不会自动代为恢复触发。
+1. **保存草稿与生效**：选择「保存草稿」保留编辑内容；确认配置与授权后选择「保存并生效」，使配置成为当前生效版本。若原配置处于暂停状态，保存修改不会自动代为恢复触发。
 2. **试运行（Test Run）**：在未形成正式版本前或更新草稿后，可使用内联试运行工作台准备输入参数进行验证。试运行仍会严格校验当次草稿、必填输入、运行环境与授权条件。
 
 <Callout type="warn" title="试运行并非无副作用沙盘">
@@ -81,7 +81,7 @@ SkyMythos 对编辑中的草稿和可运行配置进行分离管理：
 
 ## 追踪每次 Run 与异常处理 [#read-individual-runs]
 
-在 `运行历史`（`agents/runs`）中打开单次记录，逐项检查实际传入参数、各步骤耗时、工具记录、最终输出与等待确认项：
+在 `自动化 → 轨迹`（`agents/runs`）中打开单次记录，逐项检查实际传入参数、各步骤耗时、工具记录、最终输出与等待确认项：
 
 - **等待人工决策与持久挂起（RunJournal v2）**：优先在当前 Run 详情中处理暂停确认、外部 OAuth 授权或跨小时级延时等待；新版 `RunJournal v2` 与壁钟调度能力支持任务在 Pod 休眠/重启期间零丢失恢复，确认后流程沿断点继续推进。
 - **失败重试与取消**：失败或取消后点击“重新运行”，会基于原输入发起一条**全新的 Run**，保留旧记录供追溯；运行中请求取消只表示发送了停止信号，已经执行的外部工具动作无法自动撤回，也不同于暂停整个流程触发器。

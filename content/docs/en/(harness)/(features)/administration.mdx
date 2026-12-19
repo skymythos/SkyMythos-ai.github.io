@@ -16,12 +16,12 @@ SkyMythos divides governance into **Workspace Team Settings** and **Organization
 | Workspace | `Member` / `Viewer` | `Member` builds and runs projects, tasks, knowledge, and assets; `Viewer` holds read access | Bound by individual resource grants and private credential isolation |
 
 <Callout type="info" title="Account Disable vs. Permanent Deletion">
-  All directory members represent real human accounts (legacy machine/service accounts are excluded). **Disabling** preserves memberships and can be reversed; **deleting** revokes all login and membership grants while keeping an immutable tombstone with timestamp and operator. Re-registering with a freed email creates a fresh UUID without transferring historical permissions or private data.
+  The directory may include service identities; check the identity type and permissions before making changes. **Disabling** preserves memberships and can be reversed; **deleting** revokes all login and membership grants while keeping an immutable tombstone with timestamp and operator. Re-registering with a freed email creates a fresh UUID without transferring historical permissions or private data.
 </Callout>
 
 ## Team Settings: Workspace Governance [#workspace-team-settings]
 
-Workspace Admins open **Team Settings** (`settings?section=team-overview`) from the primary rail to manage day-to-day collaboration:
+Workspace Admins open **Team** from the primary rail to manage day-to-day collaboration:
 
 - **Member Management**: Assign `Admin`, `Member`, or `Viewer` roles inside the workspace. Removing a member from a workspace only revokes that workspace's membership without affecting their organization account.
 - **Usage & Cost Attribution**: Inspect per-member activity, token volume, and known model spend (`team-members` / `team-cost`).
@@ -33,15 +33,15 @@ Workspace Admins open **Team Settings** (`settings?section=team-overview`) from 
   alt="Workspace Team Settings page showing members/usage/cost/quotas sidebar and workspace identity settings form"
   caption="Workspace Team Settings: govern members, token usage, cost breakdowns, model quotas, and policies"
   annotations={[
-    { step: "1", title: "Members, Usage, Cost & Quotas", description: "Navigate across member permissions, usage, cost attribution, model quotas, shared tokens, and policies." },
-    { step: "2", title: "Workspace Identity & Settings Form", description: "Maintain the active workspace name and collaboration description." },
-    { step: "3", title: "Save Workspace Settings", description: "Commit workspace changes under Workspace Admin permissions and revision checks." },
+    { step: "1", title: "Team navigation", description: "Open members, usage, cost, quotas and OpenAPI Keys." },
+    { step: "2", title: "Workspace identity", description: "Edit the workspace name and description." },
+    { step: "3", title: "Save settings", description: "Save workspace details." },
   ]}
 />
 
 ## Platform Settings: Infrastructure & Enterprise Integrations [#organization-platform-settings]
 
-Org Admins and Operations engineers manage deployment-wide services under **Platform Settings** (`settings?section=platform-home`):
+Org Admins and Operations engineers manage deployment-wide services under **Platform**:
 
 <Tabs items={["Sandbox Runtimes & Clusters", "Models & Memory Engine", "Enterprise IM & Connectors"]}>
   <Tab value="Sandbox Runtimes & Clusters">
@@ -58,7 +58,7 @@ Org Admins and Operations engineers manage deployment-wide services under **Plat
   </Tab>
   <Tab value="Enterprise IM & Connectors">
     Under **Organization Integrations** and **Connector Providers**, Org Admins manage SSO and external doc providers:
-    - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Settings → Enterprise IM`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while channel bots are deployed under **Autopilot → Managed Agents → Deploy & Channels** with multi-replica lease supervision (`autopilotim`), and users link 1:1 IM identities via `/account/profile#login-methods`. See [Enterprise IM Integration Overview](/docs/im-integration).
+    - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Platform → Enterprise identity`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while channel bots are deployed under **Managed Agents → Overview → Channels → Configure** with multi-replica lease supervision (`autopilotim`), and users link 1:1 IM identities via `/account/profile#login-methods`. See [Enterprise IM Integration Overview](/docs/im-integration).
     - **Auto-Provisioning Policy**: When enabled, new logins auto-create a `Member` solely in `Public Workspace`. When disabled, an explicit `IdentityLink` must exist beforehand—accounts never auto-merge by email.
     - **Official Lark/Feishu CLI Grants**: Member OAuth requests user-scoped permissions defined by the enterprise app; SkyMythos records only the actual scopes returned by the provider.
   </Tab>

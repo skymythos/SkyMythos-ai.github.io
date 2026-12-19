@@ -1,9 +1,24 @@
 ---
 title: 快速安装与启动
-description: 准备 Go、Node.js、pnpm 与 Rust 工具链，从源码编译 Solir 控制面与原生客户端，并在 macOS Liquid Glass、Tauri 2 或开发预览模式下启动。
+description: 为 Apple Silicon 或 Intel Mac 安装 Solir，打开项目并运行首个任务。也可从源码构建客户端。
 ---
 
-本指南帮助你在本地从源码构建并运行 **Solir**（`solird`、`slr`、`skybot` 与多端原生壳）。源码仓库位于 [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)。
+<Steps>
+  <Step>
+    ### 下载并安装 macOS 版本 [#install-macos]
+
+    根据 Mac 芯片选择 Apple Silicon 或 Intel DMG，打开下载的映像并安装 Solir。下载弹窗会显示版本及其是否为预发布；如提供校验清单，可选择核对下载文件。
+
+    <SolirDownload />
+  </Step>
+  <Step>
+    ### 打开工作区 [#open-workspace]
+
+    启动 Solir，打开项目并按提示配置 Agent CLI；在任务看板中创建任务、查看运行进度和结果。详见[工作区与 CLI](/zh/docs/solir/workspace-and-clis)。
+  </Step>
+</Steps>
+
+以下是从[源码仓库](https://github.com/skymythos/Solir)构建的参考步骤。
 
 ## 环境准备 [#prerequisites]
 
@@ -19,8 +34,8 @@ description: 准备 Go、Node.js、pnpm 与 Rust 工具链，从源码编译 Sol
     ### 克隆仓库并安装前端工作区依赖
 
     ```bash
-    git clone https://github.com/SkyMythos-ai/skybot.git
-    cd skybot
+    git clone https://github.com/skymythos/Solir.git
+    cd Solir
     pnpm install
     ```
   </Step>

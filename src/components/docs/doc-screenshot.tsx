@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
+import { ScreenshotZoom } from "./screenshot-zoom";
 import styles from "./doc-screenshot.module.css";
 
 export type ScreenshotAnnotationItem = {
@@ -16,9 +17,35 @@ export type DocScreenshotProps = {
   annotations?: ScreenshotAnnotationItem[];
 };
 
-/**
- * Render an annotated SkyMythos Web Console screenshot with a responsive numbered callout legend.
- */
+type ProductScreen = "project-window" | "session-window" | "console-overview" |
+  "providers-ledger" | "model-catalog-v1" | "api-keys-quotas" | "billing-audit-health" |
+  "lyra-orchestration-detail";
+
+export function ProductScreenshot({ locale, name, alt }: {
+  locale: Locale;
+  name: ProductScreen;
+  alt: string;
+}) {
+  const solir = name === "project-window" || name === "session-window";
+  const path = `/sites/fusion/${solir ? "home/solir" : "lyra-whitepaper"}/${locale}/${name}`;
+  return (
+    <figure className={`${styles.wrapper} not-prose`}>
+      <ScreenshotZoom locale={locale} label={alt}>
+        <Image src={`${path}.png`} alt={alt} width={1440} height={900} unoptimized
+          className={solir ? `${styles.image} ${styles.lightImage}` : styles.image} />
+        {solir && (
+          <Image src={`${path}-dark.webp`} alt={alt} width={1440} height={900} unoptimized
+            className={`${styles.image} ${styles.darkImage}`} />
+        )}
+      </ScreenshotZoom>
+      <figcaption className={styles.productCaption}>
+        {alt}
+        <span>{locale === "zh" ? "示例数据" : "Sample data"}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function DocScreenshot({
   locale,
   name,
@@ -27,21 +54,22 @@ export function DocScreenshot({
   annotations,
 }: DocScreenshotProps) {
   const src = `/sites/fusion/docs/${locale}/${name}.png`;
+  const tall = ["im-feishu-settings", "im-lark-settings", "im-slack-settings"].includes(name);
+  const im = name.startsWith("im-") || name === "account-im-linking";
   const hasLegend = Boolean(caption || (annotations && annotations.length > 0));
 
   return (
-    <figure className={styles.wrapper} data-slot="doc-screenshot">
-      <div className={styles.frame}>
+    <figure className={`${styles.wrapper} not-prose`} data-slot="doc-screenshot">
+      <ScreenshotZoom locale={locale} label={alt}>
         <Image
           src={src}
           alt={alt}
-          width={1440}
-          height={860}
-          loading="eager"
+          width={1620}
+          height={tall ? 1400 : im ? 1100 : 960}
           unoptimized
           className={styles.image}
         />
-      </div>
+      </ScreenshotZoom>
       {hasLegend ? (
         <figcaption className={styles.legend}>
           {caption ? <p className={styles.caption}>{caption}</p> : null}

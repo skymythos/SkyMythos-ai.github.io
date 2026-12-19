@@ -1,15 +1,13 @@
 {
   "title": "Solir",
-  "description": "Open-Source Multi-Agent CLI ADE",
+  "description": "Local agent workspace and device sync",
   "icon": "Terminal",
   "root": true,
   "pages": [
     "index",
-    "architecture",
     "(getting-started)",
-    "---Core Capabilities---",
     "(core-capabilities)",
-    "---Reference & FAQ---",
+    "architecture",
     "(reference)"
   ]
 }

@@ -26,6 +26,7 @@
   --fd-banner-height: 68px;
   padding-top: var(--fd-banner-height);
   font-family: "PingFang SC", "Microsoft YaHei", var(--font-inter), sans-serif;
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
 /* 在文档页复用全站统一顶栏：z-index 介于侧栏/子导航与弹层抽屉/搜索弹窗之间。 */
@@ -50,13 +51,130 @@
   flex-shrink: 0;
 }
 .fusionDocs #nd-docs-layout {
-  --fd-layout-width: 1536px;
+  --fd-layout-width: 1488px;
+}
+.fusionDocs #nd-sidebar {
+  border-color: var(--f-line-soft);
+  background: var(--f-bg);
+}
+.fusionDocs #nd-sidebar > div:first-child {
+  padding-top: 24px;
+  padding-bottom: 12px;
+}
+.fusionDocs :is(#nd-sidebar, #nd-sidebar-mobile) :is(button, a) {
+  border-radius: 4px;
+}
+.fusionDocs :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+  font-weight: 550;
+}
+.fusionDocs #nd-toc {
+  padding-top: 72px;
 }
 .fusionDocs #nd-page {
-  padding-top: 32px;
+  max-width: 960px;
+  padding-block: 32px 64px;
+  container: article / inline-size;
 }
-.fusionDocs .prose {
-  line-height: 1.9;
+.fusionDocs :is(.docsOverview, .docsArticleHeading) {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--f-line-soft);
+  margin-bottom: 12px;
+}
+.fusionDocs :is(.docsOverview, .docsArticleHeading) h1 {
+  margin: 0;
+  font-size: clamp(28px, 4.2cqi, 38px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.fusionDocs :is(.docsOverview, .docsArticleHeading) h1 + p {
+  margin: 12px 0 0;
+  color: var(--f-muted);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.docsOverview {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+}
+.docsIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--f-muted);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.docsIdentity:hover {
+  color: var(--f-accent);
+}
+.docsActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.docsActions > :is(a, button) {
+  padding: 9px 14px;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.docsOverview :focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 3px;
+}
+@container article (min-width: 690px) {
+  .fusionDocs .docsOverview {
+    grid-template-columns: minmax(286px, .82fr) minmax(0, 1.18fr);
+    gap: clamp(24px, 4cqi, 44px);
+    padding-block: 12px 42px;
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 1280px) {
+  .fusionDocs #nd-docs-layout {
+    --fd-toc-width: 224px;
+  }
+}
+.fusionDocs [data-doc-selection-root] {
+  color: var(--f-text);
+  font-size: 15.5px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.fusionDocs .prose :where(h2, h3)[id] {
+  letter-spacing: -.02em;
+  line-height: 1.4;
+  scroll-margin-top: 80px;
+}
+.fusionDocs .prose h2[id] {
+  font-size: clamp(22px, 3cqi, 27px);
+  font-weight: 600;
+}
+.fusionDocs .prose [data-card="true"] {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--f-line);
+  border-radius: 0;
+  padding: 18px 8px 12px 0;
+}
+.fusionDocs .prose [data-card="true"] h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.fusionDocs .prose a[data-card="true"]:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
 }
 .fusionDocs pre,
 .fusionDocs code {
@@ -70,7 +188,13 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.fusionDocs .prose th,
+.fusionDocs .prose td {
+  padding: 12px 16px;
+  vertical-align: top;
+}
 .fusionDocs .prose th {
+  background: var(--f-raised);
   font-weight: 600;
   color: var(--f-text);
   white-space: nowrap;

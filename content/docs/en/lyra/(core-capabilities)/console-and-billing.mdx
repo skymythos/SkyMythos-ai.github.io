@@ -14,6 +14,10 @@ When no administrator exists, the sign-in page shows a mandatory one-time setup 
 | **Admin** | Manages members, fixed personal/project API keys, provider accounts and procurement credits, logical models, offers, Lyra models, platform-wide logs, audit entries, health, and billing records. |
 | **Member** | Uses fixed personal key (`sk-apg-...`), inspects own request logs, usage, and billing records, chats in the console, and updates own password and profile. |
 
+Before calling the gateway, check the status and spend limit of the key you plan to use.
+
+<ProductScreenshot name="api-keys-quotas" alt="API keys and spend limits" />
+
 <Callout type="info" title="Explicitly Excluded Commercial Features">
   Provider procurement credits track **administrator upstream operating funds**—they are not customer wallets or payment flows. The console includes no public registration, invite codes, top-ups, payments, subscriptions, invoices, customer balances, notification workers, or retention-policy UI.
 </Callout>
@@ -25,6 +29,10 @@ To prevent lost billing events common in async log pipelines, `tclaw-gateway` co
 - **Non-Streaming Responses**: Buffers the payload in memory (up to **`64 MiB`**) and waits for `/inner/api/v1/gateway/usage/report` to record `usage_records` before releasing the HTTP 200 body.
 - **Streaming Responses (SSE)**: Forwards tokens immediately as chunks arrive, holds the **final tail frame** upon stream completion, and reports usage synchronously (`10s` budget, up to `3` bounded-backoff retries) before closing the stream.
 - **Hard Gates**: All usage binds to `user_id` and API key inside `usage_records`, enforced against **USD spend caps** and **positive provider procurement balances**.
+
+After the request completes, compare request counts, token usage, and settled amounts in usage billing.
+
+<ProductScreenshot name="billing-audit-health" alt="Usage billing and settlement status" />
 
 ## Billing Records API (`GET /api/v1/billing/records`) [#billing-api]
 

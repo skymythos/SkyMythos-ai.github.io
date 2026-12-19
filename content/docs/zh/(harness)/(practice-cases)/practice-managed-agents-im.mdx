@@ -3,7 +3,7 @@ title: 案例 8：用 Managed Agents 搭建企业 IM 值守助手
 description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信或钉钉的 7×24 Managed Agent 值守助手：绑定固定运行镜像、配置 MCP Allow/Ask/Deny 门禁与 OBO 凭据、控制发布版本并在 Sessions 处理人工审批。
 ---
 
-当团队需要在飞书、Lark、Slack、企业微信或钉钉群/私聊里提供长期在线、具备工具执行与多轮上下文记忆的智能体服务（如 IT 一线答疑、工单分诊、发布巡检助手）时，应选择 **Autopilot → Managed Agents**，而不是一次性对话或固定定时任务。
+当团队需要在飞书、Lark、Slack、企业微信或钉钉群/私聊里提供长期在线、具备工具执行与多轮上下文记忆的智能体服务（如 IT 一线答疑、工单分诊、发布巡检助手）时，应选择 **Managed Agents**，而不是一次性对话或固定定时任务。
 
 ## 适用场景与选型原则 [#when-to-use]
 
@@ -19,14 +19,14 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
   <Step>
     ### 1. 选择来源模式：独立定义 vs 绑定数字员工
 
-    进入 **`Autopilot → Managed Agents`**（`agents/managed`）点击**新建 Managed Agent**：
+    进入 **`Managed Agents`**（`agents/managed`）点击**新建 Managed Agent**：
     - **独立定义（Direct）**：适合职责边界单一、指令紧凑的一线值守助手（例如“值班工单分诊与 FAQ 检索”）。
     - **绑定已有数字员工（Employee）**：如果团队已经在[数字员工](/zh/docs/employees)沉淀了完整的岗位职责、受权知识库和 Skills，直接绑定即可复用既有配置，避免两处重复维护。
   </Step>
   <Step>
     ### 2. 为生产服务显式绑定共享环境镜像（`runtimeImageId`）
 
-    进入 **`Autopilot → 共享资源 → 环境`**（`agents/environments`），为该值守助手选择或创建专用运行环境，并显式固定平台登记的 **`runtimeImageId`**（例如包含团队常用 CLI 与安全工具的基线镜像）。不要依赖未声明镜像的模糊模板，防止底层运行环境在无感知时发生变化。
+    进入 **`托管代理 → 共享资源 → 环境`**（`agents/environments`），为该值守助手选择或创建专用运行环境，并显式固定平台登记的 **`runtimeImageId`**（例如包含团队常用 CLI 与安全工具的基线镜像）。不要依赖未声明镜像的模糊模板，防止底层运行环境在无感知时发生变化。
   </Step>
   <Step>
     ### 3. 分层配置 MCP 工具门禁（`Allow` / `Ask` / `Deny`）与凭据模式
@@ -41,7 +41,7 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
   <Step>
     ### 4. 控制版本发布并在对应 IM 渠道上线
 
-    在向导第 3 步开启所需企业 IM 渠道并完成对应平台应用绑定（每个 Managed Agent 独立绑定 1 个 IM 渠道；详细凭据填写步骤见[企业 IM 接入总览](/zh/docs/im-integration)）：
+    在目标智能体的 **概览 → 接入通道** 中，为所需平台点击**配置**并绑定应用；同一个 Managed Agent 可以绑定多个 IM 平台。绑定、解绑和通道开关立即生效，版本设置保存到草稿（详见[企业 IM 接入总览](/zh/docs/im-integration)）：
     - 编辑调试期间先保存草稿（递增 `revision`），不影响在线版本；
     - 通过验证后点击**保存并发布**生成不可变版本号；
     - 面向内部试点的群聊可选“始终跟随最新发布版本（`follow_latest`）”，面向全员或核心生产群建议选择“固定指定版本号（`pinned`）”，等灰度验证完成再切换版本。
@@ -51,17 +51,17 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
 <DocScreenshot
   name="autopilot-managed-agents"
   alt="Autopilot Managed Agents 列表展示发布版本、绑定渠道、7 天会话数与 Token 用量"
-  caption="在 Autopilot → Managed Agents 管理版本策略（follow_latest / pinned）、IM 渠道状态与 7 天活跃会话"
+  caption="在 Managed Agents 管理版本策略（follow_latest / pinned）、IM 渠道状态与 7 天活跃会话"
   annotations={[
-    { step: "1", title: "Autopilot 左侧分组导航", description: "快速在 Managed Agents、Sessions、自动化与统一用量之间切换。" },
-    { step: "2", title: "新建与两阶段起草", description: "支持对话起草草案，或直接进入三步配置向导完成 MCP 与渠道绑定。" },
-    { step: "3", title: "发布版本与 7 天会话活跃度", description: "核对来源模式、绑定环境、IM/OpenAPI 渠道与近 7 天用量趋势。" },
+    { step: "1", title: "托管代理与会话", description: "从二级栏进入 Managed Agents 或 Sessions。" },
+    { step: "2", title: "新建 Managed Agent 入口", description: "点击新建 Managed Agent 开始配置。" },
+    { step: "3", title: "托管智能体、会话与用量", description: "查看版本、通道、近 7 天会话数及 Token 用量。" },
   ]}
 />
 
 ## 运行时运维：休眠恢复、控制台测试与 `Ask` 审批 [#runtime-ops-and-approvals]
 
-上线前及日常值守期间，运营与平台管理员重点围绕 **`Autopilot → Managed Agents → Sessions`**（`agents/sessions`）开展工作：
+上线前及日常值守期间，运营与平台管理员重点围绕 **`Managed Agents → Sessions`**（`agents/sessions`）开展工作：
 
 1. **先用控制台测试会话预演**：在上线到正式企业 IM 群之前，点击 **发起测试会话** 验证相同 `runtimeImageId` 与 MCP 规则下的多轮回答，以及触发 `Ask` 工具时是否正确挂起。
 2. **理解热休眠与冷唤醒**：
@@ -74,9 +74,9 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
   alt="Managed Agent Session 详情页展示待审批 MCP 工具门禁放行/拒绝操作与 Trace 绑定信息"
   caption="在 Session 详情页审阅参数并放行/拒绝 MCP Ask 工具调用，支持查看 Trace 瀑布图与续发对话"
   annotations={[
-    { step: "1", title: "元数据、镜像摘要与 Wait Revision", description: "定位发起人 IdentityLink、环境/镜像版本、Managed Run ID 与当前 Wait Revision。" },
-    { step: "2", title: "MCP Ask 审批门禁", description: "等待期间已释放算力；点击批准放行或拒绝调用后按断点安全恢复。" },
-    { step: "3", title: "三标签页排查视图", description: "切换对话与工具、Trace 瀑布图与原始 JSON 核对上下文与工具入参。" },
+    { step: "1", title: "会话与运行环境", description: "查看 Agent 版本、接入通道、环境与 Trace 标识。" },
+    { step: "2", title: "MCP Ask 工具审批", description: "核对待审批工具及参数后选择放行或拒绝。" },
+    { step: "3", title: "会话与排查视图", description: "在对话与工具、Trace 瀑布图和原始 JSON 间切换。" },
   ]}
 />
 

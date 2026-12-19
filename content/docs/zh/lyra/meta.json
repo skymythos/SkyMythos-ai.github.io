@@ -1,14 +1,12 @@
 {
-  "title": "Lyra",
-  "description": "开源 AI-Gateway 与模型路由",
+  "title": "AI-Gateway",
+  "description": "模型接入、Lyra 编排与用量管理",
   "icon": "Network",
   "root": true,
   "pages": [
     "index",
     "(getting-started)",
-    "---核心能力---",
     "(core-capabilities)",
-    "---部署与运维---",
     "(operations)"
   ]
 }

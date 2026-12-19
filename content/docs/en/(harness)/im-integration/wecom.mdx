@@ -20,7 +20,7 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
   <Step>
     ### Select WeCom in Settings
 
-    Sign in as `Organization Admin` and open **Settings → Enterprise IM → WeCom** (`settings/enterprise-im/wecom`).
+    Sign in as `Organization Admin` and open **Platform → Enterprise identity → WeCom** (`settings/enterprise-im/wecom`).
   </Step>
   <Step>
     ### Save & Set as Organization IM Channel
@@ -31,8 +31,8 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 
 <DocScreenshot
   name="im-wecom-settings"
-  alt="SkyMythos Settings Enterprise IM WeCom detail view showing IM-only scope notice and active IM channel status"
-  caption="Enable WeCom under Settings → Enterprise IM → WeCom; individual Smart Bot credentials are bound on each Managed Agent"
+  alt="SkyMythos Platform Enterprise identity WeCom detail view showing IM-only scope notice and active IM channel status"
+  caption="Enable WeCom under Platform → Enterprise identity → WeCom; individual Smart Bot credentials are bound on each Managed Agent"
   annotations={[
     { step: "1", title: "WeCom Organization Channel", description: "Selects WeCom as the active organization IM collaboration channel." },
     { step: "2", title: "IM-Only Scope Notice", description: "Clarifies that enterprise SSO is not enabled on WeCom and bot secrets live on each Managed Agent." },
@@ -46,13 +46,13 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 2. Copy the generated `Bot ID` and `Secret`, and assign visibility to the target employees or departments.
 3. **Single-Connection Replacement Rule**: WeCom allows only one active WebSocket subscription per Smart Bot—**a new connection immediately replaces the bot's existing connection**. Never run the same `Bot ID` across staging and production clusters simultaneously.
 
-## Step 3: Bind the WeCom Smart Bot to a Managed Agent [#bind-wecom-managed-agent]
+## Bind the WeCom Smart Bot to a Managed Agent [#bind-wecom-managed-agent]
 
 <Steps>
   <Step>
-    ### Open Managed Agent Hosting & Enter Credentials
+    ### Open Channel Configuration & Enter Credentials
 
-    Open **Autopilot → Managed Agents** (`agents/managed`) → select a saved Managed Agent → open Step 3 **Hosting & channels → WeCom**. Enter the bot name, IM version strategy, `Bot ID`, and `Secret`.
+    Open **Managed Agents** (`agents/managed`) → select a saved Managed Agent → open **Overview → Channels → WeCom → Configure**. Enter the bot name, IM version strategy, `Bot ID`, and `Secret`.
   </Step>
   <Step>
     ### Validate & Connect via `autopilotim`
@@ -63,12 +63,12 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 
 <DocScreenshot
   name="im-wecom-managed-agent"
-  alt="SkyMythos Managed Agent Hosting & channels WeCom view showing channel selector, Bot ID, Secret fields, version strategy, and bind button"
-  caption="Bind a WeCom Smart Bot on the Managed Agent Hosting & channels step using Bot ID and Secret"
+  alt="WeCom channel configuration"
+  caption="Configure a WeCom Smart Bot from the agent overview"
   annotations={[
-    { step: "1", title: "Select WeCom in Deploy Step", description: "Choose WeCom from the multi-channel intake selector on your Managed Agent." },
-    { step: "2", title: "Bot ID, Secret & Version Policy", description: "Enter API-mode Smart Bot credentials and choose latest-version or pinned-release behavior." },
-    { step: "3", title: "Validate & Connect via Worker", description: "Encrypts credentials at rest and connects via the lease-supervised autopilotim worker." },
+    { step: "1", title: "WeCom channel configuration", description: "Open Configure for WeCom under the agent overview’s Channels." },
+    { step: "2", title: "Name, version mode and credentials", description: "Enter the bot name, Bot ID and Secret; version settings are saved to the agent draft." },
+    { step: "3", title: "Verify and bind", description: "Submit credentials for verification; binding and channel toggles take effect immediately." },
   ]}
 />
 

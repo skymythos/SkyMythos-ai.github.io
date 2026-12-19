@@ -4,20 +4,20 @@
   "defaultOpen": false,
   "pages": [
     "workspace-guide",
-    "platform-assistant",
     "projects",
-    "dev-environments",
     "(engineering-suite)",
     "employees",
-    "marketplace-connectors",
-    "connectors",
+    "(autopilot-suite)",
     "(knowledge-suite)",
     "memory",
-    "(autopilot-suite)",
+    "marketplace-connectors",
+    "dev-environments",
     "security-sandbox",
+    "connectors",
     "models-tools",
     "observability",
     "openapi-keys",
-    "administration"
+    "administration",
+    "platform-assistant"
   ]
 }

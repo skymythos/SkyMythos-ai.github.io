@@ -9,9 +9,9 @@ description: 使用绑定独立持久卷的个人云电脑（Cloud Computer）�
 
 | 环境类型 | 导航入口 | 归属边界 | 数据持久化与协同语义 |
 | --- | --- | --- | --- |
-| 个人云电脑（Cloud Computer） | `云电脑 → 云端沙箱`（`development-environments`） | 按 `User` 全局唯一，跨工作空间共享同一台个人云电脑 | 绑定独立持久化云盘与共享 NFS（`/workspace` 与 `/home/fusion`），支持闲置休眠、按需唤醒、伴随配额规格切换与 Pod 重建数据保留 |
-| 本机连接器（Local Connector） | `云电脑 → 本机连接器`（`development-environments?tab=connector`） | 绑定至当前登录成员自己的 macOS / Windows 桌面客户端 | 在可控授权目录、桌面 VS Code / `code-server`、本机浏览器后台标签页与桌面 GUI 操作之间建立可审计双向通道 |
-| 群聊协作沙箱（Group Sandboxes） | `云电脑 → 群聊沙箱`（`group-chats`） | 围绕特定多人或企业 IM 群组协作场景创建的共享环境 | 按群组会话生命周期治理，供群内成员协同排查或执行共同任务 |
+| 个人云电脑（Cloud Computer） | `云电脑 → 我的云电脑`（`development-environments`） | 按 `User` 全局唯一，跨工作空间共享同一台个人云电脑 | 绑定独立持久化云盘与共享 NFS（`/workspace` 与 `/home/fusion`），支持闲置休眠、按需唤醒、伴随配额规格切换与 Pod 重建数据保留 |
+| 本机连接器（Local Connector） | `云电脑 → 我的云电脑 → 本机连接`（`development-environments?tab=connector`） | 绑定至当前登录成员自己的 macOS / Windows 桌面客户端 | 在可控授权目录、桌面 VS Code / `code-server`、本机浏览器后台标签页与桌面 GUI 操作之间建立可审计双向通道 |
+| 群聊协作沙箱（Group Sandboxes） | `云电脑 → Group Sandbox`（`group-chats`） | 围绕特定多人或企业 IM 群组协作场景创建的共享环境 | 按群组会话生命周期治理，供群内成员协同排查或执行共同任务 |
 | 研发任务沙箱（Task Sandbox） | 由 `Tasks` 自动调度（无需人工预先建机） | 一 Task 一隔离沙箱 Pod，与个人云电脑互相独立 | 执行期保存节点日志与运行期 Artifact，代码成果通过 Git 变更与产物交付 |
 
 ## 个人云电脑的核心机制 [#personal-dev-machine-mechanics]
@@ -25,15 +25,15 @@ description: 使用绑定独立持久卷的个人云电脑（Cloud Computer）�
   alt="个人云电脑（Cloud Computer）无框控制台：CPU/内存趋势、共享云盘、WebTerminal 入口与平台托管服务健康状态标注"
   caption="个人云电脑（Cloud Computer）概览：确认运行时规格、独立持久卷（PVC）、资源遥测与托管服务健康状态"
   annotations={[
-    { step: "1", title: "云电脑运行态与持久云盘", description: "展示全局唯一的个人云电脑运行态、休眠/唤醒阶段、vCPU/内存趋势与 `/workspace` 持久盘用量。" },
-    { step: "2", title: "发起会话与受控 WebTerminal", description: "通过受治理的 Sandbox Gateway 浏览器终端入口接入，不暴露未授权宿主机端口。" },
-    { step: "3", title: "托管服务协议健康状态表", description: "独立检测 `Workspace API` 与 `Web Terminal` 协议健康状态与最近检查时间戳。" },
+    { step: "1", title: "个人云电脑与规格指标", description: "查看云电脑状态、规格、持久云盘及资源监控。" },
+    { step: "2", title: "发起会话与 WebTerminal", description: "从云电脑开始会话或打开 WebTerminal。" },
+    { step: "3", title: "托管服务健康状态", description: "查看 Workspace API 与 Web Terminal 服务健康情况。" },
   ]}
 />
 
 ## 本机连接器（Local Connector）与桌面协同 [#local-connector]
 
-除云端容器外，大量真实研发与办公流程需要读取本机仓库目录、拉起本地 IDE，或在受控前提下操控已登录的本地浏览器与桌面应用。切换到 **`云电脑 → 本机连接器`**（`development-environments?tab=connector`）即可统一接入并审计本机能力：
+除云端容器外，大量真实研发与办公流程需要读取本机仓库目录、拉起本地 IDE，或在受控前提下操控已登录的本地浏览器与桌面应用。切换到 **`云电脑 → 我的云电脑 → 本机连接`**（`development-environments?tab=connector`）即可统一接入并审计本机能力：
 
 - **macOS 菜单栏与 Windows Win32 托盘端**：提供原生常驻托盘/菜单栏应用，支持**多集群环境切换**与连接状态实时上报。
 - **原生目录选择器与本地终端输出**：在客户端以原生文件夹选择框精确授予目录访问范围（不越界扫描全盘），并在工作台查看本地受控命令执行输出。
@@ -43,12 +43,12 @@ description: 使用绑定独立持久卷的个人云电脑（Cloud Computer）�
 
 <DocScreenshot
   name="local-connector"
-  alt="云电脑本机连接器页面：macOS/Windows 桌面客户端连接状态、授权目录选择、一键打开 VS Code 与持久作业账本标注"
-  caption="本机连接器（Local Connector）：连接本地桌面工具链、VS Code、本机浏览器与受审计作业账本"
+  alt="本机连接：查看客户端在线状态与已授权工程目录"
+  caption="本机连接：查看客户端在线状态与已授权工程目录"
   annotations={[
-    { step: "1", title: "桌面客户端连接与多集群切换", description: "查看 macOS 菜单栏 / Windows 托盘应用在线状态，一键下载安装或切换接入的目标控制面集群。" },
-    { step: "2", title: "授权目录与一键 VS Code / code-server", description: "通过原生目录选择器限定可访问文件夹，一键启动桌面 VS Code 或网页端 code-server。" },
-    { step: "3", title: "能力开关、应用红线与作业账本", description: "控制本机命令、浏览器标签页与桌面 CUA 权限边界，并在持久作业账本追溯每条本地动作。" },
+    { step: "1", title: "云电脑、本机连接与扩展页签", description: "切换实例概览、本机连接及 Skill / MCP。" },
+    { step: "2", title: "桌面客户端在线状态", description: "查看已配对客户端及连接状态。" },
+    { step: "3", title: "已授权本机目录", description: "添加、查看或移除已授权同步的工程目录。" },
   ]}
 />
 
@@ -62,12 +62,12 @@ description: 使用绑定独立持久卷的个人云电脑（Cloud Computer）�
   <Step>
     ### 启动云电脑或连接本机客户端
 
-    进入 `云电脑` 页面，查看云端机器状态或切换至 `本机连接器` 检查桌面客户端在线情况；处于休眠或停机状态时可直接唤醒，待托管服务显示 `healthy` 后即可开启 Web Terminal、VS Code 或在 SkyBot / Autopilot 中绑定环境。
+    进入 `云电脑` 页面，查看云端机器状态或进入 `我的云电脑 → 本机连接` 检查桌面客户端在线情况；处于休眠或停机状态时可直接唤醒，待托管服务显示 `healthy` 后即可开启 Web Terminal、VS Code 或在 SkyBot / Autopilot 中绑定环境。
   </Step>
   <Step>
     ### 关注环境升级通知
 
-    当平台管理员发布了新版运行时模板或工具链镜像时，顶栏通知区与云电脑页面会提示可用升级计划（Upgrade Plan）。既有运行中的云电脑**不会在管理员更新配置瞬间被强行踢下线或自动换版**。
+    当平台管理员发布了新版运行时模板或工具链镜像时，可在云电脑页面查看可用升级计划（Upgrade Plan）。既有运行中的云电脑**不会在管理员更新配置瞬间被强行踢下线或自动换版**。
   </Step>
   <Step>
     ### 在合适时机执行安全升级

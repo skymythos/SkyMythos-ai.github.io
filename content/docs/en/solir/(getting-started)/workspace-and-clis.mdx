@@ -5,6 +5,18 @@ description: Learn how Solir coordinates Claude Code, OpenAI Codex, Gemini CLI, 
 
 Solir lets developers coordinate multiple specialized Agent CLIs inside one coherent workspace while eliminating dotfile pollution, UI lag during high-speed token streams, and fragmented task state across parallel runs.
 
+## Work in a project [#project-workspace]
+
+The left navigation provides access to new chats, automations, agents and plugins, along with projects and their sessions. Select a project to see its workspace; use the composer below to select a project, branch and agent and enter a goal.
+
+<ProductScreenshot name="project-window" alt="Solir project workspace with sidebar and composer" />
+
+Open a session under the project to read the conversation and agent responses, then continue from the composer. The tabs at the top switch between open sessions and the task overview.
+
+<ProductScreenshot name="session-window" alt="Question and agent response in a Solir session" />
+
+In the task overview, review items needing action, running, ready for review, and completed. Open a task to return to its work; available statuses and actions depend on the current workspace.
+
 ## Multi-CLI Orchestration & Ephemeral Isolation [#cli-isolation]
 
 Solir wraps **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** behind three isolation guarantees:

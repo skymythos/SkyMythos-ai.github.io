@@ -1,15 +1,13 @@
 {
   "title": "Solir",
-  "description": "开源多 Agent CLI 本地工作台",
+  "description": "本地 Agent 工作台与多端协作",
   "icon": "Terminal",
   "root": true,
   "pages": [
     "index",
-    "architecture",
     "(getting-started)",
-    "---核心能力---",
     "(core-capabilities)",
-    "---工程与参考---",
+    "architecture",
     "(reference)"
   ]
 }

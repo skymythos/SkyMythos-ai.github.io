@@ -5,6 +5,18 @@ description: 了解 Solir 如何协同调度 Claude Code、OpenAI Codex、Gemini
 
 Solir 的核心设计目标之一，是让开发者在一个有序的工作台中同时使用多款专业 Agent CLI，同时彻底消除“多工具混跑改乱本机配置”“流式输出卡顿”和“多 Agent 协作缺乏共享状态”三类常见痛点。
 
+## 在项目中工作 [#project-workspace]
+
+左侧导航提供新建对话、自动化、员工和插件入口，并列出项目及其会话。选择项目后，中央显示当前项目，底部输入区可选择项目、分支和 Agent，并输入工作目标。
+
+<ProductScreenshot name="project-window" alt="Solir 项目工作区、侧边栏和输入区" />
+
+打开项目下的会话，可在中央阅读对话及 Agent 的回复，并在底部继续输入。顶部标签可在已打开的会话和任务总览之间切换。
+
+<ProductScreenshot name="session-window" alt="Solir 会话中的提问和 Agent 回复" />
+
+在任务总览中，查看需要处理、进行中、待验收和已完成等状态；打开任务可进入对应工作。任务卡上的状态与操作以当前工作区实际显示为准。
+
 ## 支持的 Agent CLI 与零入侵隔离 [#cli-isolation]
 
 Solir 统一封装 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**，并在运行前完成三项隔离动作：

@@ -35,7 +35,7 @@ description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调
 
 ## 第二步：在 SkyMythos 填写凭据并登记唯一 OAuth 回调 [#configure-credentials-and-oauth]
 
-1. 以 `Organization Admin` 身份进入 Web Console 的 **设置 → 企业 IM → 飞书**（`settings/enterprise-im/feishu`）。
+1. 以 `Organization Admin` 身份进入 Web Console 的 **平台 → 企业身份 → 飞书**（`settings/enterprise-im/feishu`）。
 2. 在「连接自建企业应用」卡片填入 `App ID` 与 `App Secret`（`App Secret` 保存后只写不回显，留空保存将保留原密钥），核对只读的「平台对外访问地址」（`Public Base URL`）与浏览器访问域名一致。
 3. 点击**校验凭据**，服务端将自动核验飞书应用凭据并回填企业租户名称与 `Tenant Key`。
 4. 复制页面中展示的唯一 OAuth 重定向回调地址，粘贴到飞书开放平台「安全设置 → 重定向 URL」中（统一登录与成员个人连接授权共用此地址，服务端通过一次性 OAuth State 区分流程）：
@@ -46,7 +46,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 
 <DocScreenshot
   name="im-feishu-settings"
-  alt="SkyMythos 设置 → 企业 IM → 飞书详情页：包含应用凭据校验、企业租户自动识别、唯一 OAuth 回调地址与能力开关"
+  alt="SkyMythos 平台 → 企业身份 → 飞书详情页：包含应用凭据校验、企业租户自动识别、唯一 OAuth 回调地址与能力开关"
   caption="飞书详情配置页：一次性完成应用凭据核验、OAuth 回调复制与四大能力开关"
   annotations={[
     { step: "1", title: "应用凭据与租户自动识别", description: "填写 App ID / App Secret 后点击校验凭据，自动识别并展示飞书企业租户 Key。" },
@@ -89,9 +89,9 @@ https://<your-domain>/auth/enterprise/feishu/callback
   alt="SkyMythos 连接器管理界面：成员查看飞书企业连接并触发个人 OAuth 授权"
   caption="管理员开启「个人内容授权」后，成员在一级导航「连接器」完成本人飞书 OAuth 授权"
   annotations={[
-    { step: "1", title: "授权状态筛选页签", description: "成员可按全部、可使用、待配置筛选需要绑定的个人授权项。" },
-    { step: "2", title: "前往能力市场关联 MCP", description: "按需跳转能力市场查看可配套使用的外部工具服务。" },
-    { step: "3", title: "企业连接个人授权管理", description: "点击飞书企业连接右侧「管理」，通过 OAuth 完成本人文档与 CLI 授权或随时撤销。" },
+    { step: "1", title: "授权状态筛选", description: "按全部、可使用、待配置或状态待确认查看连接。" },
+    { step: "2", title: "浏览能力市场", description: "前往能力市场安装需要的 MCP。" },
+    { step: "3", title: "连接与个人授权", description: "查看模型、代码托管和企业内容连接的状态并管理授权。" },
   ]}
 />
 
@@ -100,7 +100,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 如果希望某个托管智能体（也可在创建 Managed Agent 时直接关联已有 Employee 角色定义）以**独立机器人身份**入群或响应私聊：
 
 1. 在飞书开放平台为该智能体另建一个独立的企业自建应用，开启机器人能力与长连接事件订阅并发布。
-2. 在 SkyMythos 进入 **Autopilot → Managed Agents**（`agents/managed`），打开目标 Managed Agent，切换至步骤 3 **托管与接入 → 飞书**。
+2. 在 SkyMythos 进入 **Managed Agents**（`agents/managed`），打开目标 Managed Agent，打开 **概览 → 接入通道 → 飞书 → 配置**。
 3. 填入该独立飞书应用的机器人名称、`App ID` 与 `App Secret`，选择生效版本模式（始终跟随最新发布版本或固定版本），点击**校验并绑定通道**并开启启用开关即可在飞书群聊 `@该智能体` 对话。
 
 <Callout type="info" title="平台 Bot、群聊协作与 Web 端协同边界">

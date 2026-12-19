@@ -1,13 +1,32 @@
 ---
-title: Solir 简介
-description: 开源（Apache-2.0）多 Agent CLI 本地工作台与开发环境（ADE），在一个统一原生工作台内驱动 Claude Code、Codex、Gemini CLI 与 Grok，具备 OS 双边界沙箱、后量子加密 P2P 与零 SQLite 因果存储。
+title: Solir 使用指南
+description: 在 Mac 上管理 Codex 和 Claude Code 会话，跟踪项目任务与审批。
 ---
 
-**Solir**（`solird` 守护进程、`slr` CLI、客户端内核 `@solir/stave`）是开源（**Apache-2.0**）的本地优先多 Agent 工作台与开发环境（ADE）。它将 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok** 统一收口于同一原生工作区，以零 HTTP 端口的二进制控制面、OS 原生沙箱与后量子双签审批，驱动 **macOS（Tier 1 旗舰）、Windows、Linux、iOS 与 Android** 原生客户端。
+macOS 安装包提供 Apple Silicon 和 Intel 两个版本。其他平台暂未提供安装包，构建说明见 [Solir 源码仓库](https://github.com/skymythos/Solir)。
 
-<Callout type="info" title="开源代码仓库与协议">
-  Solir 完整源码、自动化架构门禁（`INV-01` – `INV-13`）、TLA+ 形式化规约与各端构建脚本托管于 GitHub：[SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)，采用 **Apache-2.0** 开源许可。
-</Callout>
+## 建议阅读顺序 [#recommended-reading]
+
+<Cards>
+  <Card title="快速安装与启动" href="/zh/docs/solir/quick-start">
+    安装 macOS 客户端或从源码构建。
+  </Card>
+  <Card title="多 CLI 工作区与任务板" href="/zh/docs/solir/workspace-and-clis">
+    了解 Opt-In 工具发现、agent-compat.json、Git 任务板与 0 重绘流式块渲染。
+  </Card>
+  <Card title="多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
+    查看 18 个 NativeModules 设备原语、iroh 后量子 P2P 同步与四大办公 IM 适配器。
+  </Card>
+  <Card title="OS 沙箱与双签审批" href="/zh/docs/solir/sandbox-and-approvals">
+    掌握三层 SandboxRoot、ProtectedPaths 红线、NetworkProxy 拦截与 INV-09 签名机制。
+  </Card>
+  <Card title="系统架构与 Clef 协议" href="/zh/docs/solir/architecture">
+    深入理解 Stave × Clef 双层架构、5 字节二进制帧、零端口握手与零 SQLite 存储布局。
+  </Card>
+  <Card title="架构不变量与企业版升级" href="/zh/docs/solir/invariants-and-gates">
+    查看 INV-01 – INV-13 自动化门禁、TLA+ 验证，以及通过 skybot.bundle/v1 升级 Harness。
+  </Card>
+</Cards>
 
 <SolirArchitectureDiagram />
 
@@ -46,26 +65,3 @@ Solir 客户端（`@solir/stave` + React 19）采用双主题、三层材质体�
 - **浅色主题（暖米纸 + 墨黑）**：`#F7F3EC` 暖纸底色、`#EFE9DF` 燕麦表面、`#FBF8F3` 抬升卡片与 `#161513` 深墨品牌强调色。
 - **深色主题（无偏色石墨）**：`#131314` 中性碳黑画布、`#1B1B1D` 抬升卡片、`#F2F2F3` 柔和白字与 `#F4F4F5` 单色主强调，零色偏、零环境光晕污染。
 - **三层材质隔离**：**Layer 0** 纯色不透明主工作区保证长文本与代码阅读清晰度；**Layer 1** 在 macOS 26/27 上由原生 Liquid Glass 承载悬浮侧栏与顶部胶囊（生产包中 Dev WebGL2 预览代码为 0 KB）；**Layer 2** 使用高对比度不透明 `SecuritySurface` 呈现 `INV-09` 审批弹窗。
-
-## 建议阅读顺序 [#recommended-reading]
-
-<Cards>
-  <Card title="1. 系统架构与 Clef 协议" href="/zh/docs/solir/architecture">
-    深入理解 Stave × Clef 双层架构、5 字节二进制帧、零端口握手与零 SQLite 存储布局。
-  </Card>
-  <Card title="2. 快速安装与启动" href="/zh/docs/solir/quick-start">
-    准备 Go / Node / Rust 工具链，在 macOS Liquid Glass、Tauri 2 或本地预览中启动 Solir。
-  </Card>
-  <Card title="3. 多 CLI 工作区与任务板" href="/zh/docs/solir/workspace-and-clis">
-    了解 Opt-In 工具发现、agent-compat.json、Git 任务板与 0 重绘流式块渲染。
-  </Card>
-  <Card title="4. OS 沙箱与双签审批" href="/zh/docs/solir/sandbox-and-approvals">
-    掌握三层 SandboxRoot、ProtectedPaths 红线、NetworkProxy 拦截与 INV-09 签名机制。
-  </Card>
-  <Card title="5. 多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
-    查看 18 个 NativeModules 设备原语、iroh 后量子 P2P 同步与四大办公 IM 适配器。
-  </Card>
-  <Card title="6. 架构不变量与企业版升级" href="/zh/docs/solir/invariants-and-gates">
-    查看 INV-01 – INV-13 自动化门禁、TLA+ 验证，以及通过 skybot.bundle/v1 升级 Harness。
-  </Card>
-</Cards>

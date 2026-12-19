@@ -3,9 +3,11 @@ title: Enterprise IM Integration Overview
 description: Connect Feishu, Lark International, Slack, WeCom, and DingTalk in SkyMythos with clear boundaries for SSO, 1:1 account linking, Platform Bots, and Managed Agent IM Runtimes.
 ---
 
-SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization Admins manage channel settings centrally under **Settings → Enterprise IM** (`settings?section=platform-im`), while independent IM bots are bound under **Autopilot → Managed Agents → Hosting & Channels** (`agents/managed`) and supervised by the `autopilotim` runtime.
+SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization Admins manage channel settings centrally under **Platform → Enterprise identity** (`settings?section=platform-im`), while independent IM bots are bound under **Managed Agents → Overview → Channels → Configure** (`agents/managed`) and supervised by the `autopilotim` runtime.
 
 <IMIntegrationDiagram />
+
+One Managed Agent can configure multiple IM platforms. Binding, unbinding, and channel toggles take effect immediately; IM version settings are saved to the agent draft and follow its publication flow. Check organization identity-source activation separately from an individual agent’s channel configuration.
 
 ## Five-Channel Capability Matrix [#channel-capability-matrix]
 
@@ -21,8 +23,8 @@ Each IM platform supports a distinct combination of Enterprise SSO, shared Platf
 
 <DocScreenshot
   name="im-channels-overview"
-  alt="SkyMythos Settings Enterprise IM catalog showing Lark, Feishu, Slack, WeCom, and DingTalk with active identity status"
-  caption="Manage all five enterprise IM channels from Settings → Enterprise IM (settings?section=platform-im)"
+  alt="SkyMythos Platform Enterprise identity catalog showing Lark, Feishu, Slack, WeCom, and DingTalk with active identity status"
+  caption="Manage all five enterprise IM channels from Platform → Enterprise identity (settings?section=platform-im)"
   annotations={[
     { step: "1", title: "5 Enterprise IM Channels", description: "Lists Lark, Feishu, Slack, WeCom, and DingTalk with capability summaries." },
     { step: "2", title: "Active Org Identity Provider", description: "Highlights the single active identity provider or IM channel and Platform Bot status." },
