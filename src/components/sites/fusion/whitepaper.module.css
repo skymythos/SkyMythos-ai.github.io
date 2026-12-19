@@ -83,7 +83,7 @@
   background: var(--f-line);
 }
 
-@media (max-width: 540px) {
+@media screen and (max-width: 540px) {
   .floatingUtility {
     padding-inline: 12px;
     gap: 4px;
@@ -1070,7 +1070,7 @@
 }
 
 /* Mobile Responsive (< 860px) */
-@media (max-width: 860px) {
+@media screen and (max-width: 860px) {
   .publicationRoot {
     padding: 72px 10px 40px;
   }
@@ -1127,8 +1127,9 @@
   }
 
   .publicationRoot {
-    background: #ffffff !important;
-    padding: 0 !important;
+    background: #ffffff;
+    padding: 0;
+    print-color-adjust: exact;
   }
 
   .floatingUtility,
@@ -1142,11 +1143,13 @@
   }
 
   .sheet {
-    width: 100% !important;
-    min-height: 0 !important;
-    padding: 0 0 10mm !important;
-    margin: 0 !important;
-    box-shadow: none !important;
+    width: 100%;
+    min-height: 276mm;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    box-shadow: none;
+    break-inside: avoid;
     break-after: page;
     page-break-after: always;
   }
@@ -1154,5 +1157,115 @@
   .sheet:last-child {
     break-after: auto;
     page-break-after: auto;
+  }
+
+  .lyraTheme .sheetInterior::before {
+    font-size: 48px;
+  }
+
+  .runningHeader {
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+  }
+
+  .sheetFooter,
+  .footnoteArea {
+    margin-top: 10px;
+    padding-top: 6px;
+  }
+
+  .sheetBody {
+    zoom: 0.84;
+  }
+
+  .sheetBody:has(.screenshotFrame) {
+    zoom: 0.88;
+  }
+
+  .sheetBody:has(.diagramBox, .pocGrid) {
+    zoom: 0.76;
+  }
+
+  .secHeading {
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+  }
+
+  .secHeadingSpaced {
+    margin-top: 12px;
+  }
+
+  .prose,
+  .proseBoldLead {
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .pubTable {
+    line-height: 1.28;
+  }
+
+  .pubTable tbody td,
+  .pubTable thead th {
+    padding: 4px 6px;
+  }
+
+  .specGrid,
+  .triadGrid,
+  .pubTableWrap,
+  .figureCard,
+  .formulaBox,
+  .mechanismPairGrid,
+  .principlesList {
+    margin: 6px 0;
+    gap: 6px;
+  }
+
+  .editorialBox,
+  .formulaBox,
+  .principlesList li {
+    padding: 6px 8px;
+  }
+
+  .editorialBox p,
+  .principlesList p,
+  .caseSection,
+  .caseDilemmas,
+  .caseContractBox,
+  .pocCard p {
+    line-height: 1.28;
+  }
+
+  .diagramBox {
+    zoom: 0.85;
+    padding: 4px;
+  }
+
+  .diagramBox > * {
+    padding: 5px !important;
+  }
+
+  .screenshotFrame {
+    max-width: 640px;
+    margin: auto;
+  }
+
+  .caseCard {
+    padding: 10px 12px;
+  }
+
+  .caseStack {
+    gap: 8px;
+  }
+
+  .caseCardHead {
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+  }
+
+  .caseSection,
+  .caseContractBox,
+  .caseDilemmas {
+    margin-top: 4px;
   }
 }

@@ -153,6 +153,7 @@ function ConsoleFigureSection({
             src={`/sites/fusion/lyra-whitepaper/${locale}/${block.figureFile}`}
             width={1440}
             height={900}
+            loading="eager"
             alt={block.figureAlt}
             unoptimized
           />
@@ -266,7 +267,7 @@ export function LyraWhitepaperPage({ locale = "en" }: { locale?: Locale }) {
         </button>
       </nav>
 
-      <main id="main-content" className={styles.paperStream}>
+      <main id="main-content" className={styles.paperStream} data-whitepaper="">
         {/* PAGE 01: COVER */}
         <article id="page-1" className={`${styles.sheet} ${styles.coverSheet}`}>
           <div className={styles.coverMain}>

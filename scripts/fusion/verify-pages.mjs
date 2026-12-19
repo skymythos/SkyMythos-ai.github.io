@@ -51,6 +51,25 @@ page.on("request", (request) => {
   if (request.method() === "POST") report.posts.push(request.url());
 });
 
+async function verifyWhitepaper(pathname) {
+  const response = await page.goto(baseURL + pathname, { waitUntil: "load" });
+  assert.equal(response.status(), 200, pathname);
+  const sheets = page.locator("main[data-whitepaper] > article");
+  const count = await sheets.count();
+  assert(count > 1, pathname);
+  const footers = await sheets.locator("footer span:last-child").allTextContents();
+  for (let index = 1; index < count; index++) {
+    assert.equal(footers[index], `${String(index + 1).padStart(2, "0")} / ${count}`, pathname);
+  }
+  const figures = page.locator('main figure img[src*="whitepaper/"]');
+  assert.equal(await figures.count(), 6, pathname);
+  assert(await figures.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0)),
+    `${pathname} 从封面打印时有截图未加载`);
+  const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
+  const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
+  assert.equal(pages.length, count, `${pathname} PDF 实际页数与页脚不一致`);
+}
+
 try {
   for (const forbidden of ["reference", "api/poc", "sites/linear"]) {
     await assert.rejects(access(path.join(root, forbidden)));
@@ -68,6 +87,9 @@ try {
   for (const locale of ["en", "zh"]) {
     const html = await readFile(path.join(root, locale === "zh" ? "zh" : "", "docs/getting-started/index.html"), "utf8");
     assert(html.includes(`src="${screenRoot}/docs/${locale}/inbox-management.png"`), `${locale} 入门指南未引用带版本的收件箱截图`);
+    const prefix = locale === "zh" ? "/zh" : "";
+    await verifyWhitepaper(`${prefix}/whitepaper/`);
+    await verifyWhitepaper(`${prefix}/ai-gateway/whitepaper/`);
   }
   await verifyBilingual(page, baseURL, report);
   assert.deepEqual(report.posts, []);

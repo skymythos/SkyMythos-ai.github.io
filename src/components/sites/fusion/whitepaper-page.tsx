@@ -179,6 +179,7 @@ function ModuleShowcase({
             src={`${harnessScreenRoot}/whitepaper/${locale}/${mod.figureFile}`}
             width={1440}
             height={900}
+            loading="eager"
             alt={mod.figureAlt}
             unoptimized
           />
@@ -300,7 +301,7 @@ export function WhitepaperPage({ locale = "en" }: { locale?: Locale }) {
         </button>
       </nav>
 
-      <main id="main-content" className={styles.paperStream}>
+      <main id="main-content" className={styles.paperStream} data-whitepaper="">
         {/* PAGE 01: COVER */}
         <article id="page-1" className={`${styles.sheet} ${styles.coverSheet}`}>
           <div className={styles.coverMain}>

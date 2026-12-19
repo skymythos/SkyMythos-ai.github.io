@@ -1877,6 +1877,34 @@ async function boxOf(locator) {
   return locator.first().boundingBox().catch(() => null);
 }
 
+async function fitTaskListColumns(page) {
+  const table = page.locator("main table").first();
+  await table.locator("tbody tr td:last-child button").first().waitFor();
+  await table.evaluate((element) => {
+    const rows = Array.from(element.tBodies[0].rows);
+    const headers = element.tHead.rows[0].cells;
+    for (const index of [0, headers.length - 1]) {
+      const required = Math.max(...rows.map((row) => {
+        const cell = row.cells[index];
+        const content = cell.firstElementChild;
+        const style = getComputedStyle(cell);
+        return content.scrollWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      }));
+      if (required > headers[index].clientWidth) headers[index].style.width = `${required + 2}px`;
+    }
+    const right = Math.min(element.parentElement.getBoundingClientRect().right, window.innerWidth);
+    for (const row of rows) {
+      const cell = row.cells[headers.length - 1];
+      const actions = cell.querySelectorAll("a, button");
+      if (actions.length < 3 || [...actions].some((action) =>
+        action.getBoundingClientRect().right > Math.min(right, cell.getBoundingClientRect().right)
+      )) {
+        throw new Error("任务列表操作未完整显示");
+      }
+    }
+  });
+}
+
 export async function captureConsole(render, {
   viewport = { width: 1620, height: 960 },
   deviceScaleFactor = 1.5,
@@ -2038,6 +2066,7 @@ if (import.meta.main) {
       {
         name: "tasks-list",
         route: `/w/${WORKSPACE_ID}/tasks`,
+        beforeAnnotate: fitTaskListColumns,
         annotations: [
           {
             step: "1",

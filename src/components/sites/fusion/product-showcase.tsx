@@ -16,7 +16,6 @@ import {
   Archive,
   ArrowRight,
   BookOpen,
-  Bot,
   CalendarClock,
   Check,
   ChevronDown,
@@ -242,14 +241,45 @@ function BrandMark() {
   );
 }
 
-function SkyBotMark() {
+type AvatarPreset = "agent" | "sphere-cyan" | "cube-violet";
+
+function AvatarMark({ preset, className = "" }: { preset: AvatarPreset; className?: string }) {
+  const isAgent = preset === "agent";
   return (
-    <svg className={styles.skyBotMark} width={15} height={15} viewBox="-120 -120 240 240" aria-hidden="true">
-      <circle cx="0" cy="0" r="102" />
-      <rect x="-34" y="-32" width="22" height="56" rx="11" />
-      <rect x="12" y="-32" width="22" height="56" rx="11" />
+    <svg
+      className={`${styles.avatarMark} ${className}`}
+      viewBox={isAgent ? "-120 -120 240 240" : "-115 -115 230 230"}
+      data-avatar-identity={isAgent ? "agent" : "employee"}
+      data-avatar-preset={isAgent ? undefined : preset}
+      aria-hidden="true"
+    >
+      {isAgent ? (
+        <>
+          <circle cx={0} cy={0} r={102} fill="#000000" />
+          <g fill="#ffffff">
+            <rect x={-34} y={-32} width={22} height={56} rx={11} />
+            <rect x={12} y={-32} width={22} height={56} rx={11} />
+          </g>
+        </>
+      ) : (
+        <>
+          {preset === "sphere-cyan" ? (
+            <circle cx={0} cy={0} r={92} fill="#53b9c5" />
+          ) : (
+            <rect x={-86} y={-86} width={172} height={172} rx={44} fill="#a58be0" />
+          )}
+          <g fill="#20252d">
+            <rect x={-32} y={-16} width={20} height={36} rx={10} />
+            <rect x={12} y={-16} width={20} height={36} rx={10} />
+          </g>
+        </>
+      )}
     </svg>
   );
+}
+
+function SkyBotMark() {
+  return <AvatarMark preset="agent" className={styles.skyBotMark} />;
 }
 
 function TabList<T extends string>({
@@ -693,7 +723,7 @@ export function ProductShowcase() {
               <div className={styles.executionSummary}>
                 <div className={styles.assistantHeading}>
                   <span className={styles.botAvatar}>
-                    <Bot size={17} />
+                    <AvatarMark preset="agent" />
                   </span>
                   <strong>{scene === "automation" ? "Managed Agent" : "SkyBot"}</strong>
                   <span>{t("执行记录示例")}</span>
@@ -767,7 +797,7 @@ export function ProductShowcase() {
             <span className={styles.sidebarLabel}>{t(scene === "automation" ? "执行的托管代理" : "协作的数字员工")}</span>
             <div className={styles.employeeContext}>
               <span className={styles.botAvatar}>
-                <Sparkles size={18} />
+                <AvatarMark preset={scene === "automation" ? "agent" : scene === "project" ? "sphere-cyan" : "cube-violet"} />
               </span>
               <div>
                 <strong>{data.employee}</strong>
@@ -1023,7 +1053,7 @@ export function EmployeeVisual() {
         <div className={styles.employeeProposal}>
           <div className={styles.proposalTop}>
             <span className={styles.employeeAvatar}>
-              <Bot size={30} />
+              <AvatarMark preset={source === "feedback" ? "sphere-cyan" : "cube-violet"} />
             </span>
             <span className={styles.pendingState}>
               <i />
