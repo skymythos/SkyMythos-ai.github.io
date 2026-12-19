@@ -101,26 +101,6 @@
   font-weight: 400;
 }
 
-.gatewayScene {
-  --scene-canvas: #fff;
-  --scene-panel: #fbfbfc;
-  --scene-text: #1b273b;
-  --scene-muted: #61708a;
-  --scene-line: #e4e8ef;
-  width: 100%;
-  aspect-ratio: 8 / 5;
-  min-height: 246px;
-  container-type: size;
-}
-
-:global(html[data-theme="dark"]) .gatewayScene {
-  --scene-canvas: #191e26;
-  --scene-panel: #161b23;
-  --scene-text: #e1e8f3;
-  --scene-muted: #a2afc1;
-  --scene-line: #343c47;
-}
-
 .productVisual img {
   display: block;
   width: 100%;

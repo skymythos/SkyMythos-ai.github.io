@@ -620,8 +620,8 @@ export const enWhitepaperData: WhitepaperPublicationData = {
           "Slash & Mention Composition: Invoke published Skills, authorized MCP connectors, or specialized AI Employees inline without copy-pasting boilerplate.",
           "Live Transparent Right Rail: Watch real-time tool trajectories, Knowledge citations, artifact tree diffs, and pending human confirmations side by side.",
         ],
-        figureCaption: "Figure 7 — SkyBot Project Workspace Console (Reconstructed Demo Data: Shared Project Tree, AGENTS.md & Operator OIDC Context)",
-        figureAlt: "SkyMythos Harness SkyBot Project Workspace Interface",
+        figureCaption: "Figure 7 — SkyBot project workspace with a rollout checklist, policy references and files for handoff (sample data)",
+        figureAlt: "SkyBot conversation with a checklist and citations beside the list of project files",
         figureFile: "skybot-project-workspace.png",
         specCards: [
           {
@@ -652,8 +652,8 @@ export const enWhitepaperData: WhitepaperPublicationData = {
         ],
         bullets: [],
         diagramCaption: "Figure 8 — SkyMythos Tasks & Flows Multi-Stage Execution Pipeline & Gate Progression",
-        figureCaption: "Figure 9 — Tasks & Flows DAG Execution View (Reconstructed Demo Data: Stage Artifacts, Unit Gate Exit 0 & Diff Summary)",
-        figureAlt: "SkyMythos Harness Tasks & Flows Execution DAG View",
+        figureCaption: "Figure 9 — Engineering workflow with dependencies between analysis, implementation and unit tests (sample data)",
+        figureAlt: "Workflow canvas with the Understand node selected and its settings on the right",
         figureFile: "tasks-execution-dag.png",
         specCards: [
           {
@@ -686,8 +686,8 @@ export const enWhitepaperData: WhitepaperPublicationData = {
           "Four Trigger Modes: Manual launch, Cron schedules (e.g., daily ops briefings), signed Webhook endpoints, and external Connector events.",
           "autopilotim Runtime Supervision: Dedicated runtime monitors Managed Agent IM connectivity, token spend waterfalls, and instant escalation cards.",
         ],
-        figureCaption: "Figure 10 — Autopilot Managed Agent & Tiered MCP Approval Console (Reconstructed Demo Data: Trigger Rules, Ask Pauses & RunJournal v2)",
-        figureAlt: "SkyMythos Harness Autopilot Managed Agent and MCP Approval View",
+        figureCaption: "Figure 10 — Managed agent session with an MCP tool call awaiting approval (sample data)",
+        figureAlt: "Session details with parameters and approval controls for sentry.issue.resolve",
         figureFile: "autopilot-mcp-approval.png",
         specCards: [
           {
@@ -720,8 +720,8 @@ export const enWhitepaperData: WhitepaperPublicationData = {
           "Two Creation Workflows: Author structured definitions from scratch or distill reusable drafts automatically from high-performing historical sessions.",
           "Zero-Leak Asset Sharing: Catalog visibility grants discovery—never borrowed credentials; runtime always validates the caller's own connector authorization.",
         ],
-        figureCaption: "Figure 11 — AI Employees Configuration & Evidence-Backed Skill Evolution (Reconstructed Demo Data: Prompt Diff Review & Human Confirmation)",
-        figureAlt: "SkyMythos Harness AI Employees Skill Evolution Review View",
+        figureCaption: "Figure 11 — Employee training with source materials, coaching feedback and a proposed change to responsibilities (sample data)",
+        figureAlt: "Training view for the Customer Feedback Analyst with a suggested change awaiting review",
         figureFile: "employees-skill-upgrade.png",
         specCards: [
           {
@@ -748,12 +748,12 @@ export const enWhitepaperData: WhitepaperPublicationData = {
         subtitle: "Draft-to-Release Lifecycle · Hybrid Vector + Knowledge Graph · Exact-Version Citation · Memory Separation",
         paragraphs: [
           "Dumping raw chat logs and unreviewed drafts into one flat vector bucket breaks enterprise trust. Harness Knowledge separates Personal, Workspace, Shared, and Public Release scopes behind a strict Draft -> Single-Doc Published Release -> Indexed pipeline (Figure 12), guaranteeing stale or unapproved drafts never enter live answers.",
-          "LightRAG fuses dense vector search with structured entity-relationship graphs so every claim carries clickable footnote badges (Figure 13) opening the exact published source revision side by side for instant zero-hallucination verification.",
+          "LightRAG indexes passages and connects related entities across sections. Direct chunk retrieval ranks passages by relevance. In the network egress example in Figure 13, a reviewer can check the document revision and open the original text to confirm where the policy applies.",
         ],
         bullets: [],
         diagramCaption: "Figure 12 — LightRAG Enterprise Knowledge Lifecycle & Same-Version Source Provenance",
-        figureCaption: "Figure 13 — Enterprise Knowledge Graph Retrieval & Exact-Version Source Inspection (Reconstructed Demo Data: Citations & Graph Links)",
-        figureAlt: "SkyMythos Harness LightRAG Knowledge Graph and Source Citation View",
+        figureCaption: "Figure 13 — Knowledge search results with relevance scores, document revisions and links to the original text (sample data)",
+        figureAlt: "Ranked passages about network egress with source versions and links",
         figureFile: "knowledge-lightrag-citation.png",
         specCards: [
           {
@@ -786,8 +786,8 @@ export const enWhitepaperData: WhitepaperPublicationData = {
           "Missing Connector Fail-Closed Guidance: When a shared Skill requires an unconnected tool, Harness halts cleanly and prompts the operator to authorize their own account rather than borrowing someone else's token.",
           "Instant Revocation Cut-Off: Revoking a personal credential or connector immediately blocks all subsequent outbound proxy requests with full audit logging.",
         ],
-        figureCaption: "Figure 14 — Vault Outbound Credential Proxy & Cross-Workspace InBox Queue (Reconstructed Demo Data: allowedHosts Checks & ActionProposals)",
-        figureAlt: "SkyMythos Harness Vault Credential Isolation and InBox Governance View",
+        figureCaption: "Figure 14 — Inbox with open questions and deliverables awaiting review (sample data)",
+        figureAlt: "Pending questions and acceptance reviews in the Harness inbox",
         figureFile: "vault-inbox-governance.png",
         specCards: [
           {

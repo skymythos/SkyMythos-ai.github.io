@@ -210,13 +210,13 @@ export const zhLyraWhitepaperData: LyraWhitepaperData = {
     },
     sec4Title: "1.4 统一管理控制台总览与团队五步启用闭环",
     sec4Intro:
-      "Lyra Gateway 自带轻量直观的简体中文/英文双语可视化控制台（支持亮色、暗色与跟随系统主题）。新安装不预置任何弱口令，通过清晰的五步引导即可让团队进入生产协作：① 完成一次性管理员安全创建；② 选择主流供应商模板并登记采购资金；③ 一键拉取并上架可用模型；④ 为团队成员或项目分发受控密钥；⑤ 在总览面板实时洞察全站请求走势、模型占比与成员归因（如图 1）：",
+      "Lyra Gateway 自带轻量直观的简体中文/英文双语可视化控制台（支持亮色、暗色与跟随系统主题）。新安装不预置任何弱口令，通过清晰的五步引导即可让团队进入生产协作：① 完成一次性管理员安全创建；② 选择主流供应商模板并登记采购资金；③ 一键拉取并上架可用模型；④ 为团队成员或项目分发受控密钥；⑤ 在总览面板查看请求走势、模型占比与成员开销（如图 1）：",
     overviewFigure: {
-      title: "控制台运行总览：全站消费归因、24 小时调用态势与部门分布",
+      title: "控制台运行总览：消费、密钥与请求趋势",
       paragraphs: [],
       figureFile: "console-overview.png",
       figureAlt: "Lyra Gateway 控制台总览界面（基于企业运营示例数据）",
-      figureCaption: "图 1 — Lyra Gateway 控制台总览视图（企业示例数据：本月同步结算总额、24 小时流量走势与模型/项目支出占比）",
+      figureCaption: "图 1 — 控制台总览（示例数据：本月消费、API 密钥及近 24 小时请求趋势）",
       specCards: [
         {
           title: "一站式轻量交付，零额外前端运维",
@@ -333,7 +333,7 @@ export const zhLyraWhitepaperData: LyraWhitepaperData = {
       paragraphs: [],
       figureFile: "providers-ledger.png",
       figureAlt: "Lyra Gateway 供应商管理与采购资金界面",
-      figureCaption: "图 3 — 供应商管理界面（企业示例数据：多协议族能力标签、导入报价统计、实时正余额台账与开关控制）",
+      figureCaption: "图 3 — 供应商管理（示例数据：协议、模型数量、余额与启用状态）",
       specCards: [
         {
           title: "采购资金账本 ≠ 客户钱包",
@@ -444,11 +444,11 @@ export const zhLyraWhitepaperData: LyraWhitepaperData = {
     sec4Intro:
       "成员进入控制台「模型列表」后，无需到处询问技术支持，自己就能按采购厂商、文本/图像/音频/视频多模态支持、上下文长度与协议接口快速筛选可用资产并一眼看清费率（如图 4）：",
     catalogFigure: {
-      title: "模型资产目录（多维过滤 × 原研厂商归属 × 透明分档费率）",
+      title: "模型资产目录（多维过滤、供应商与价格）",
       paragraphs: [],
       figureFile: "model-catalog-v1.png",
       figureAlt: "Lyra Gateway 模型资产目录与价格展示界面",
-      figureCaption: "图 4 — 模型资产目录界面（企业示例数据：多维筛选面板、owned_by 原研厂商标识、支持协议胶囊与分档缓存价格表）",
+      figureCaption: "图 4 — 模型列表（示例数据：多维筛选、供应商与模型价格）",
       specCards: [],
     },
     page7Footnotes: [
@@ -531,13 +531,13 @@ export const zhLyraWhitepaperData: LyraWhitepaperData = {
     ],
     sec4Title: "4.4 Lyra 执行详情与全过程审计回放视图",
     sec4Intro:
-      "每次 Lyra 编排运行结束后，授权成员均可回顾本人发出的每次编排选用了哪个模型、各个阶段分别耗时多少、消耗了多少 Token 与精准美元金额；管理员更可纵览全平台执行记录以持续调优策略（如图 6）：",
+      "每次 Lyra 编排运行结束后，授权成员可查看模型、模式、状态、开始和结束时间、Token 用量与已结算费用；管理员还可查看全平台执行记录（如图 6）：",
     lyraFigure: {
-      title: "Lyra 执行详情页（候选并发步瀑布流、关联结算明细与零二次计费确认）",
+      title: "Lyra 执行详情（状态、Token 与结算费用）",
       paragraphs: [],
       figureFile: "lyra-orchestration-detail.png",
       figureAlt: "Lyra Gateway 编排执行详情与实结明细界面",
-      figureCaption: "图 6 — Lyra 执行详情视图（企业示例数据：lyra/code-review-pro rev #14 四阶段耗时与关联实结美元明细）",
+      figureCaption: "图 6 — Lyra 执行详情（示例数据：lyra/code-review-pro 的状态、Token 与费用）",
       specCards: [],
     },
   },
@@ -579,18 +579,18 @@ export const zhLyraWhitepaperData: LyraWhitepaperData = {
       paragraphs: [],
       figureFile: "api-keys-quotas.png",
       figureAlt: "Lyra Gateway API 密钥管理与消费上限界面",
-      figureCaption: "图 7 — API 密钥治理视图（企业示例数据：sk-lyra-... 固定前缀、SSO 成员关联及日/月美元硬上限控制）",
+      figureCaption: "图 7 — API 密钥管理（示例数据：密钥状态与日、7 日和 30 日消费上限）",
       specCards: [],
     },
     sec3Title: "5.3 面向 FinOps 的日/月周期账单与权限隔离",
     sec3Intro:
       "在「消费账单」界面或标准账单数据接口中，系统按企业选定的 IANA 时区（如 Asia/Shanghai）按日或按月精确聚合请求次数、输入/输出 Token 与十进制美元总额。管理员可纵览全组织汇总对账；普通成员则严格仅能查阅本人账单，杜绝跨同事窥探隐私（如图 8）：",
     billingFigure: {
-      title: "消费账单与同步风控监控（按平台时区精准对账与实时拦截状态）",
+      title: "消费账单（按平台时区汇总）",
       paragraphs: [],
       figureFile: "billing-audit-health.png",
-      figureAlt: "Lyra Gateway 消费账单与结算健康监控视图",
-      figureCaption: "图 8 — 消费账单与风控状态视图（企业示例数据：Asia/Shanghai 按日精准聚合对账与 100% 同步确认监控）",
+      figureAlt: "Lyra Gateway 消费账单视图",
+      figureCaption: "图 8 — 消费账单（示例数据：Asia/Shanghai 时区的请求、Token 与消费金额）",
       specCards: [],
     },
     sec4Title: "5.4 企业单点登录（SSO）及与 Harness / Solir 无缝协同",

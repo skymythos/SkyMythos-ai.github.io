@@ -164,11 +164,9 @@ async function checkWidth(page, path, width) {
   });
   if (problems.length) issues.push([path, width, problems]);
   if (path.endsWith("/ai-gateway")) {
-    const figure = page.locator("main figure").first();
-    const cost = figure.getByText("$0.041820", { exact: true });
-    const box = await figure.boundingBox();
-    const amount = await cost.boundingBox();
-    if (!amount || amount.y + amount.height > box.y + box.height) issues.push([path, width, "费用合计被截断"]);
+    const screenshot = page.locator("main figure img:visible").first();
+    const box = await screenshot.boundingBox();
+    if (!box || Math.abs(box.width / box.height - 1.6) > 0.02) issues.push([path, width, "执行详情截图比例异常"]);
   }
 }
 
@@ -197,8 +195,11 @@ try {
       if (route.startsWith("product/")) {
         const image = page.locator('main a[href$=".png"] img').first();
         await image.evaluate(node => node.decode());
+        assert(await image.evaluate(img => img.currentSrc === img.closest("a").href));
+        if (route === "product/automations") assert.match(await image.getAttribute("src"), /\/automations\.png$/);
+        if (route === "product/environments") assert.match(await image.getAttribute("src"), /\/cloud-pc\.png$/);
       }
-      if (["solir", "harness", "product/skybot"].includes(route)) {
+      if (["solir", "harness", "ai-gateway", "product/skybot"].includes(route)) {
         const images = page.locator(route === "product/skybot" ? "main a[target=_blank] img" : "main figure img");
         const visible = images.filter({ visible: true }).first();
         await visible.evaluate(node => node.decode());
@@ -206,6 +207,9 @@ try {
         await page.getByRole("button", { name: /切换到深色主题|Switch to dark theme/ }).click();
         await visible.evaluate(node => node.decode());
         assert.match(await visible.getAttribute("src"), /-dark\.webp$/);
+        if (route === "product/skybot") {
+          assert(await visible.evaluate(img => img.currentSrc === img.closest("a").href));
+        }
         if (route === "solir") {
           await verifyDocsNavigation(page, prefix);
           await verifySolirDownload(page, prefix === "/zh/");
@@ -217,8 +221,20 @@ try {
       if (route.endsWith("whitepaper")) {
         const print = page.getByRole("button", { name: /PDF/ }).first();
         await print.waitFor();
+        const directory = route === "whitepaper" ? "whitepaper" : "lyra-whitepaper";
+        const locale = prefix === "/zh/" ? "zh" : "en";
+        const figures = page.locator(`main figure img[src^="/sites/fusion/${directory}/${locale}/"]`);
+        assert.equal(await figures.count(), 6);
+        const sources = await figures.evaluateAll(nodes => Promise.all(nodes.map(async img => {
+          img.loading = "eager";
+          await img.decode();
+          if (img.naturalWidth !== 2880 || img.naturalHeight !== 1800 || !img.alt) throw Error(img.src);
+          return img.currentSrc;
+        })));
+        assert.equal(new Set(sources).size, 6);
         await page.emulateMedia({ media: "print" });
         assert(await print.isHidden());
+        assert.equal(await figures.filter({ visible: true }).count(), 6);
         await page.emulateMedia({ media: "screen" });
       }
       await page.mouse.move(5, 500);

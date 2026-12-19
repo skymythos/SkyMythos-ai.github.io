@@ -334,7 +334,7 @@ async function annotateAndCapture(page, specs, outPath) {
     if (box && box.width > 4 && box.height > 4) {
       resolved.push({ step: spec.step, label: spec.label, placement: spec.placement || "auto", box });
     } else {
-      console.warn(`  [warn] annotation ${spec.step} (${spec.label}) missing box on ${outPath}`);
+      throw new Error(`Missing annotation ${spec.step} (${spec.label}) on ${outPath}`);
     }
   }
 
@@ -502,12 +502,13 @@ async function unionBoxes(locators) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const loc of locators) {
     const b = await loc.boundingBox().catch(() => null);
-    if (b && b.width > 0 && b.height > 0) {
-      minX = Math.min(minX, b.x);
-      minY = Math.min(minY, b.y);
-      maxX = Math.max(maxX, b.x + b.width);
-      maxY = Math.max(maxY, b.y + b.height);
+    if (!b || b.width <= 0 || b.height <= 0) {
+      throw new Error(`Missing or hidden annotation target: ${loc}`);
     }
+    minX = Math.min(minX, b.x);
+    minY = Math.min(minY, b.y);
+    maxX = Math.max(maxX, b.x + b.width);
+    maxY = Math.max(maxY, b.y + b.height);
   }
   if (!Number.isFinite(minX)) return null;
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
@@ -534,11 +535,16 @@ try {
       deviceScaleFactor: 1.5,
     });
     await context.addInitScript((lang) => {
+      window.localStorage.setItem("fusion-shell-rail-expanded", "1");
       window.localStorage.setItem("fusion-theme", "light");
       window.localStorage.setItem("fusion-language", lang);
     }, zh ? "zh-CN" : "en");
 
     const page = await context.newPage();
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl ? route.continue() : route.abort();
+    });
 
     await page.route("**/auth/enterprise/**", async (route) => {
       const url = new URL(route.request().url());
@@ -603,7 +609,7 @@ try {
           step: "3",
           label: zh ? "快捷模板一键带入创建" : "One-click starter suggestions",
           placement: "bottom",
-          measure: (p) => boxOf(p.locator('[aria-label*="快捷入口"], [aria-label*="Quick"]').first()),
+          measure: (p) => boxOf(p.locator('main [aria-label*="快捷入口"], main [aria-label*="Quick"]').first()),
         },
       ],
       path.join(outBase, locale, "employee-create-mode.png"),
@@ -669,16 +675,18 @@ try {
             unionBoxes([
               p.locator("#employee-teach-prompt"),
               p.locator('[data-slot="employee-teach-editor"] a[href*="marketplace"]').first(),
+              p.locator("main").getByRole("button", { name: /选择 Skills|Select Skills/i }).first(),
             ]),
         },
         {
           step: "4",
-          label: zh ? "选定模型后点「下一步，选择 MCP」与完成创建" : "Choose Model, click Next: choose MCP",
+          label: zh ? "选定模型并进入下一步，选择 MCP" : "Choose Model, click Next: choose MCP",
           placement: "left",
           measure: (p) =>
-            boxOf(
+            unionBoxes([
               p.locator("main").getByRole("button", { name: /下一步|Next: choose MCP/i }).first(),
-            ),
+              p.locator("main").getByRole("combobox").last(),
+            ]),
         },
       ],
       path.join(outBase, locale, "employee-create-form.png"),

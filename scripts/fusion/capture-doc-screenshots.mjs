@@ -16,7 +16,7 @@ const distDir = path.join(harnessRoot, "components/console/web/dist");
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
 const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "/Users/chuntao.liao/lemo-opuscar/node_modules/playwright-core/index.mjs"
+  process.env.PLAYWRIGHT_MODULE || "playwright"
 );
 
 const WORKSPACE_ID = "ws-enterprise-prod";
@@ -1869,88 +1869,104 @@ async function boxOf(locator) {
   return locator.first().boundingBox().catch(() => null);
 }
 
-const { server, baseUrl } = await startStaticServer(distDir);
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH,
-  headless: true,
-});
-
-try {
-  for (const locale of ["zh", "en"]) {
-    const zh = locale === "zh";
-    const fx = buildFixtures(locale);
-    const context = await browser.newContext({
-      viewport: { width: 1620, height: 960 },
-      deviceScaleFactor: 1.5,
-    });
-    await context.addInitScript((lang) => {
-      window.localStorage.setItem("fusion-theme", "light");
-      window.localStorage.setItem("fusion-shell-rail-expanded", "1");
-      window.localStorage.setItem("fusion-language", lang);
-    }, zh ? "zh-CN" : "en");
-
-    const page = await context.newPage();
-    const unhandled = new Set();
-
-    await page.route("**/auth/enterprise/**", async (route) => {
-      const url = new URL(route.request().url());
-      if (url.pathname.endsWith("/organizations")) {
-        return route.fulfill({ json: { organizations: fx.identity.organizations } });
-      }
-      if (url.pathname.endsWith("/providers")) {
-        return route.fulfill({
-          json: {
-            providers: [
-              {
-                id: "lark",
-                name: zh ? "飞书 / Lark 企业连接" : "Lark / Feishu Enterprise",
-                active: true,
-                enabled: true,
-                contentGrantEnabled: true,
-                capabilities: { documents: true },
-              },
-            ],
-          },
-        });
-      }
-      return route.fulfill({ json: {} });
-    });
-
-    await page.route("**/api/v1/**", async (route) => {
-      const req = route.request();
-      const url = new URL(req.url());
-      if (url.pathname === "/api/v1/console/state-events") {
-        return route.continue();
-      }
-      if (url.pathname === "/api/v1/chat/events") {
-        return route.fulfill({
-          status: 200,
-          headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
-          body: 'id: chat-1\nevent: ready\ndata: {"cursor":2}\n\n',
-        });
-      }
-      if (url.pathname.startsWith("/api/v1/autopilot/sessions/") && url.pathname.endsWith("/stream")) {
-        return route.fulfill({
-          status: 200,
-          headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
-          body: `id: sess-snap-1\nevent: snapshot\ndata: ${JSON.stringify(fx.autopilotSessions[0])}\n\n`,
-        });
-      }
-      const res = resolveApi(url.pathname, url.searchParams, fx, locale);
-      if (!res.matched) unhandled.add(`${req.method()} ${url.pathname}`);
-      return route.fulfill({ json: res.body });
-    });
-
-    async function go(routePath) {
-      await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
-      await page.locator('[data-slot="primary-rail"][data-expanded="true"]').waitFor();
-      await page.locator("main").waitFor();
-      await page.waitForTimeout(1050);
-      await page.evaluate(async () => {
-        await document.fonts.ready;
+export async function captureConsole(render, {
+  viewport = { width: 1620, height: 960 },
+  deviceScaleFactor = 1.5,
+  theme = "light",
+} = {}) {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+  const { server, baseUrl } = await startStaticServer(distDir);
+  try {
+    for (const locale of ["zh", "en"]) {
+      const zh = locale === "zh";
+      const fx = buildFixtures(locale);
+      const context = await browser.newContext({
+        viewport,
+        deviceScaleFactor,
       });
-    }
+      await context.addInitScript(({ lang, theme }) => {
+        window.localStorage.setItem("fusion-theme", theme);
+        window.localStorage.setItem("fusion-shell-rail-expanded", "1");
+        window.localStorage.setItem("fusion-language", lang);
+      }, { lang: zh ? "zh-CN" : "en", theme });
 
+      const page = await context.newPage();
+      const unhandled = new Set();
+      await page.route("**/*", (route) => new URL(route.request().url()).origin === baseUrl ? route.continue() : route.abort());
+
+      await page.route("**/auth/enterprise/**", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.pathname.endsWith("/organizations")) {
+          return route.fulfill({ json: { organizations: fx.identity.organizations } });
+        }
+        if (url.pathname.endsWith("/providers")) {
+          return route.fulfill({
+            json: {
+              providers: [
+                {
+                  id: "lark",
+                  name: zh ? "飞书 / Lark 企业连接" : "Lark / Feishu Enterprise",
+                  active: true,
+                  enabled: true,
+                  contentGrantEnabled: true,
+                  capabilities: { documents: true },
+                },
+              ],
+            },
+          });
+        }
+        return route.fulfill({ json: {} });
+      });
+
+      await page.route("**/api/v1/**", async (route) => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.pathname === "/api/v1/console/state-events") {
+          return route.continue();
+        }
+        if (url.pathname === "/api/v1/chat/events") {
+          return route.fulfill({
+            status: 200,
+            headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+            body: 'id: chat-1\nevent: ready\ndata: {"cursor":2}\n\n',
+          });
+        }
+        if (url.pathname.startsWith("/api/v1/autopilot/sessions/") && url.pathname.endsWith("/stream")) {
+          return route.fulfill({
+            status: 200,
+            headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+            body: `id: sess-snap-1\nevent: snapshot\ndata: ${JSON.stringify(fx.autopilotSessions[0])}\n\n`,
+          });
+        }
+        const res = resolveApi(url.pathname, url.searchParams, fx, locale);
+        if (!res.matched) unhandled.add(`${req.method()} ${url.pathname}`);
+        return route.fulfill({ json: res.body });
+      });
+
+      async function go(routePath) {
+        await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
+        await page.locator('[data-slot="primary-rail"][data-expanded="true"]').waitFor();
+        await page.locator("main").waitFor();
+        await page.waitForTimeout(1050);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+        });
+      }
+
+      await render({ page, locale, zh, fx, go, workspaceId: WORKSPACE_ID });
+      if (unhandled.size) {
+        console.log(`  unhandled API routes (${locale}):`, [...unhandled].join(", "));
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+if (import.meta.main) {
+  await captureConsole(async ({ page, locale, zh, fx, go }) => {
     const targets = [
       {
         name: "console-overview",
@@ -2468,12 +2484,5 @@ try {
       if (hasErr) throw new Error(`Unexpected error banner in ${locale}/${t.name}`);
       console.log(`  captured ${locale}/${t.name}.png`);
     }
-    if (unhandled.size) {
-      console.log(`  unhandled API routes (${locale}):`, [...unhandled].join(", "));
-    }
-    await context.close();
-  }
-} finally {
-  await browser.close();
-  await new Promise((r) => server.close(r));
+  });
 }

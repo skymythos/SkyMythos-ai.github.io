@@ -620,8 +620,8 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           "多入口即时调用：可在工作台直接输入 / 引用已发布的 Skill、连接外部 MCP 工具或 @ 指定已雇佣的数字员工协作，不需重复粘贴长段背景说明。",
           "可观测过程实况：面板右侧同步展开工具调用轨迹、知识库召回条目、产物工作树预览与待人工审批项，做到“边做边看、随时纠偏”。",
         ],
-        figureCaption: "图 7 — SkyBot 项目工作台真实界面形态（重构示例数据：共享项目工作区、AGENTS.md 约束与操作者 OIDC 上下文透传）",
-        figureAlt: "SkyMythos Harness SkyBot 项目工作台控制台界面",
+        figureCaption: "图 7 — SkyBot 项目工作区。对照引用核查上线清单，在右侧查看交付文件（示例数据）",
+        figureAlt: "SkyBot 项目会话中的上线清单、条款引用和交付文件",
         figureFile: "skybot-project-workspace.png",
         specCards: [
           {
@@ -652,8 +652,8 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
         ],
         bullets: [],
         diagramCaption: "图 8 — SkyMythos Tasks & Flows 多阶段研发执行流水线与门禁流转",
-        figureCaption: "图 9 — Tasks & Flows 控制台执行 DAG 视图（重构示例数据：阶段产物校验、Unit Gate 退出码与变更摘要审查）",
-        figureAlt: "SkyMythos Harness Tasks & Flows 研发执行 DAG 视图",
+        figureCaption: "图 9 — 研发交付流程。画布展示需求理解、编码实现与单测门禁的依赖关系，右侧可配置节点（示例数据）",
+        figureAlt: "标准研发交付流程画布与需求理解节点的配置",
         figureFile: "tasks-execution-dag.png",
         specCards: [
           {
@@ -686,8 +686,8 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           "四类标准化触发器：全面支持手工触发、Cron 定时排程（如每日简报与异常巡检）、外部系统 Webhook 回调与连接器事件驱动。",
           "多端 IM 实时唤醒与监督：Managed Agent 可绑定独立企业机器人由 autopilotim 运行时托管监控，在群聊或私聊中实时同步运行进展与待审批卡片。",
         ],
-        figureCaption: "图 10 — Autopilot 托管智能体与 MCP 分级策略审批视图（重构示例数据：触发规则、Allow/Ask 拦截状态与断点续跑流水）",
-        figureAlt: "SkyMythos Harness Autopilot 托管智能体与 MCP 审批界面",
+        figureCaption: "图 10 — 托管智能体会话。在批准或拒绝 MCP 工具调用前，核对工具名称和请求参数（示例数据）",
+        figureAlt: "托管智能体会话中等待审批的 sentry.issue.resolve 工具调用",
         figureFile: "autopilot-mcp-approval.png",
         specCards: [
           {
@@ -720,8 +720,8 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           "双路径员工构建：既支持职责明确团队直接编写六要素配置表单，也支持从历史优质会话自动提炼草案并核对编辑，创建即刻在授权范围内可用。",
           "严格的资产与凭据解耦：员工在工作空间或组织公开范围共享后，目录可见不等于自动越权；调用外部连接器前强制校验当前操作人本人的授权状态。",
         ],
-        figureCaption: "图 11 — AI Employees 数字员工配置与经验进化审阅视图（重构示例数据：指令 Diff 比对、来源引用证据与显式确认入库）",
-        figureAlt: "SkyMythos Harness 数字员工技能进化审阅界面",
+        figureCaption: "图 11 — 数字员工训练。根据带教资料和反馈，审阅待确认的职责改进建议（示例数据）",
+        figureAlt: "客户反馈归因专员的训练资料、带教反馈和职责改进建议",
         figureFile: "employees-skill-upgrade.png",
         specCards: [
           {
@@ -748,12 +748,12 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
         subtitle: "草稿-发布双态机制 × 向量与知识图谱混合检索 × 同版本原文溯源 × Memory 严格隔离",
         paragraphs: [
           "企业引入 RAG 最常见的问题是“把半成品草稿与聊天垃圾全倒进一个向量库”，导致员工查制度时答非所问，甚至无法核实结论引自哪份文件的第几版。Harness Knowledge 采用严格的“个人 / 工作空间 / 共享 / 公开市场 Release”目录体系与“草稿 → 单篇发布（Published Release）→ 解析索引”生命周期（如图 12），确保任何未校对草稿永不污染在线问答。",
-          "在检索引擎层，LightRAG 同时构建文档片段向量索引与跨章节实体关系图谱；每一条生成结论均挂载可点击的引用角标（如图 13），点击即弹窗定位到当次命中的同一发布版本原文段落，实现高合规场景下的零幻觉核验。",
+          "LightRAG 为文档片段建立向量索引，并关联跨章节的实体关系。直接检索片段时，结果按相关度排序。以图 13 的网络出站策略为例，审核人可核对命中片段的文档版本，再打开原文确认适用范围。",
         ],
         bullets: [],
         diagramCaption: "图 12 — LightRAG 企业知识生命周期与同版本原文溯源管道",
-        figureCaption: "图 13 — Enterprise Knowledge 知识图谱检索与原文溯源弹窗视图（重构示例数据：发布版本快照、角标定位与实体图谱关系）",
-        figureAlt: "SkyMythos Harness LightRAG 知识图谱与同版本原文溯源界面",
+        figureCaption: "图 13 — 知识库直接片段检索。按相关度查看命中的段落，并核对文档版本和原文（示例数据）",
+        figureAlt: "网络出站策略的检索结果，包含相关度、版本和原文入口",
         figureFile: "knowledge-lightrag-citation.png",
         specCards: [
           {
@@ -786,8 +786,8 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           "缺失连接主动拦截引导：当选用的员工或 Flow 依赖某项 Connector Slot 但当前操作人尚未授权时，系统明确阻断并指引其完成本人 OAuth 绑定，绝不借用管理员或创建者密钥越权代跑。",
           "秒级撤销即时断流：成员在 Connectors 撤销某项个人授权或管理员下线接入点后，后续一切出站代理新请求即时失效并记录审计日志。",
         ],
-        figureCaption: "图 14 — Vault 凭据隔离与 InBox 跨空间审批治理界面（重构示例数据：allowedHosts 白名单截获、个人连接状态与 ActionProposal 集中审批）",
-        figureAlt: "SkyMythos Harness Vault 凭据隔离与 InBox 审批治理界面",
+        figureCaption: "图 14 — 收件箱。集中查看需要回答的问题与等待验收的交付项（示例数据）",
+        figureAlt: "收件箱中待回答的问题和待验收的交付项",
         figureFile: "vault-inbox-governance.png",
         specCards: [
           {

@@ -210,13 +210,13 @@ export const enLyraWhitepaperData: LyraWhitepaperData = {
     },
     sec4Title: "1.4 Unified Console Overview & Five-Step Team Onboarding",
     sec4Intro:
-      "Lyra Gateway includes an intuitive bilingual (EN/ZH) web console supporting Light, Dark, and System themes. With zero hard-coded default passwords, teams launch securely in five steps: (1) complete one-time unskippable admin setup; (2) add suppliers from built-in presets and log operational credits; (3) import desired models into the shared catalog; (4) issue personal or project sk-lyra-... keys; and (5) track 24h volume and spend attribution live (Figure 1):",
+      "Lyra Gateway includes an intuitive bilingual (EN/ZH) web console supporting Light, Dark, and System themes. With zero hard-coded default passwords, teams launch securely in five steps: (1) complete one-time unskippable admin setup; (2) add suppliers from built-in presets and log operational credits; (3) import desired models into the shared catalog; (4) issue personal or project sk-lyra-... keys; and (5) review request trends, model cost share, and member spend in the overview (Figure 1):",
     overviewFigure: {
-      title: "Console Overview: Settled Spend, 24h Request Volume & Attribution",
+      title: "Console Overview: Spend, Keys & Request Trends",
       paragraphs: [],
       figureFile: "console-overview.png",
       figureAlt: "Lyra Gateway Console Overview Dashboard with enterprise demo data",
-      figureCaption: "Figure 1 — Lyra Gateway Console Overview (Enterprise Demo Data: Monthly Settled Spend, 24h Traffic & Member/Project Split)",
+      figureCaption: "Figure 1 — Console overview (example data: monthly spend, API keys, and 24-hour request trend)",
       specCards: [
         {
           title: "Turnkey Single-Package Console",
@@ -333,7 +333,7 @@ export const enLyraWhitepaperData: LyraWhitepaperData = {
       paragraphs: [],
       figureFile: "providers-ledger.png",
       figureAlt: "Lyra Gateway Providers and Procurement Balance Management View",
-      figureCaption: "Figure 3 — Providers Console View (Enterprise Demo Data: Protocol-Family Badges, Active Offers & Positive USD Balances)",
+      figureCaption: "Figure 3 — Providers (example data: protocols, model counts, balances, and status)",
       specCards: [
         {
           title: "Operational Ledger ≠ Retail Wallet",
@@ -444,11 +444,11 @@ export const enLyraWhitepaperData: LyraWhitepaperData = {
     sec4Intro:
       "Inside Model List, members filter approved assets effortlessly by vendor, modality (text/image/audio/video), context capacity, and protocol capability alongside clear per-1M token pricing (Figure 4):",
     catalogFigure: {
-      title: "Model Catalog (Multi-Facet Filters × Manufacturer Provenance × Cache Tiers)",
+      title: "Model Catalog (Filters, Providers & Pricing)",
       paragraphs: [],
       figureFile: "model-catalog-v1.png",
       figureAlt: "Lyra Gateway Model Catalog Console with pricing and capability badges",
-      figureCaption: "Figure 4 — Model Catalog Console (Enterprise Demo Data: Faceted Search, owned_by Separation & Cache-Write Tier Rates)",
+      figureCaption: "Figure 4 — Model list (example data: filters, providers, and model prices)",
       specCards: [],
     },
     page7Footnotes: [
@@ -531,13 +531,13 @@ export const enLyraWhitepaperData: LyraWhitepaperData = {
     ],
     sec4Title: "4.4 Lyra Execution Detail & Full-Path Trace Replay Console",
     sec4Intro:
-      "Following any orchestrated turn, authorized members review exact models selected, per-stage latency, token counts, and linked settled spend—while admins inspect global run quality across teams (Figure 6):",
+      "After an orchestration, authorized members can review its model, mode, status, start and finish times, token counts, and settled cost; administrators can also inspect platform-wide executions (Figure 6):",
     lyraFigure: {
-      title: "Lyra Execution Detail (Candidate Waterfall, Linked Spend & Reconciled Trace)",
+      title: "Lyra Execution Detail (Status, Tokens & Settled Cost)",
       paragraphs: [],
       figureFile: "lyra-orchestration-detail.png",
       figureAlt: "Lyra Gateway Orchestration Execution Detail Console View",
-      figureCaption: "Figure 6 — Lyra Execution Detail View (Enterprise Demo Data: lyra/code-review-pro rev #14 Waterfall & Reconciled Cost)",
+      figureCaption: "Figure 6 — Lyra execution detail (example data: lyra/code-review-pro status, tokens, and cost)",
       specCards: [],
     },
   },
@@ -579,18 +579,18 @@ export const enLyraWhitepaperData: LyraWhitepaperData = {
       paragraphs: [],
       figureFile: "api-keys-quotas.png",
       figureAlt: "Lyra Gateway API Keys and Spend Caps Management Screen",
-      figureCaption: "Figure 7 — API Keys Governance View (Enterprise Demo Data: sk-lyra-... Keys, SSO Identities & Hard Spend Caps)",
+      figureCaption: "Figure 7 — API keys (example data: key status and daily, 7-day, and 30-day spend limits)",
       specCards: [],
     },
     sec3Title: "5.3 FinOps Day/Month Billing Reports & Role-Scoped Privacy",
     sec3Intro:
       "Inside Usage Billing—or via the paginated billing API—totals roll up by the enterprise's configured IANA timezone (e.g., Asia/Shanghai) on a daily or monthly basis with request counts, token totals, and exact decimal USD spend. Admins oversee company-wide spend while members see only their own records (Figure 8):",
     billingFigure: {
-      title: "Usage Billing & Risk Control Monitor (IANA Timezone Rollups & Live Guardrails)",
+      title: "Usage Billing (Platform Timezone Rollups)",
       paragraphs: [],
       figureFile: "billing-audit-health.png",
-      figureAlt: "Lyra Gateway Usage Billing and Settlement Status Console",
-      figureCaption: "Figure 8 — Usage Billing View (Enterprise Demo Data: Asia/Shanghai Daily Totals & 100% Sync Ack Status)",
+      figureAlt: "Lyra Gateway usage billing console",
+      figureCaption: "Figure 8 — Usage billing (example data: requests, tokens, and spend in Asia/Shanghai)",
       specCards: [],
     },
     sec4Title: "5.4 Enterprise SSO Federation & Seamless Harness / Solir Synergy",

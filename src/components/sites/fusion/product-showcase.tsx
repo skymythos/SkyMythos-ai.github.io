@@ -21,13 +21,17 @@ import {
   CircleCheck,
   ClipboardCheck,
   Clock3,
+  Cpu,
   FileCheck2,
   FileText,
   Folder,
   GitBranch,
-  Layers3,
+  Grid2X2,
   ListTodo,
   LoaderCircle,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRight,
   Pause,
   Play,
@@ -37,7 +41,10 @@ import {
   Sparkles,
   Users,
   Workflow,
+  Zap,
 } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
+import { localizeHref } from "@/lib/i18n";
 import styles from "./showcase.module.css";
 import { useShowcaseCopy, type ShowcaseTranslate } from "./showcase-copy";
 
@@ -154,6 +161,14 @@ function subscribePageVisibility(listener: () => void) {
 }
 function readPageVisibility() {
   return document.visibilityState !== "hidden";
+}
+function subscribeCompactViewport(listener: () => void) {
+  const media = window.matchMedia("(max-width: 1000px)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+function readCompactViewport() {
+  return window.matchMedia("(max-width: 1000px)").matches;
 }
 
 function useReveal() {
@@ -351,6 +366,7 @@ function Report({
 
 export function ProductShowcase() {
   const t = useShowcaseCopy();
+  const locale = useLocale();
   const scenarios = getScenarios(t);
   const scenarioTabs = getScenarioTabs(t);
   const phaseLabels = getPhaseLabels(t);
@@ -360,6 +376,7 @@ export function ProductShowcase() {
   });
   const [inView, setInView] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
+  const [navigationExpanded, setNavigationExpanded] = useState<boolean | null>(null);
   const [playback, setPlayback] = useState<"playing" | "paused" | "complete">("playing");
   const reducedMotion = useSyncExternalStore(
     subscribeMotionPreference,
@@ -371,10 +388,16 @@ export function ProductShowcase() {
     readPageVisibility,
     () => true,
   );
+  const compactViewport = useSyncExternalStore(
+    subscribeCompactViewport,
+    readCompactViewport,
+    () => false,
+  );
   const tabsId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const { scene } = frame;
+  const expanded = navigationExpanded ?? !compactViewport;
   const phase = reducedMotion ? 5 : frame.phase;
   const data = scenarios[scene];
   const playing =
@@ -413,6 +436,7 @@ export function ProductShowcase() {
     started.current = true;
     setFrame({ scene: next, phase: 5 });
     setPlayback("complete");
+    if (compactViewport) setNavigationExpanded(null);
   }
   function togglePlayback() {
     if (playback === "complete") {
@@ -439,6 +463,7 @@ export function ProductShowcase() {
         aria-label={t("SkyMythos 产品场景示意")}
         data-scene={scene}
         data-stage={phaseNames[phase]}
+        data-navigation-expanded={expanded}
         data-playback={
           reducedMotion
             ? "reduced"
@@ -457,118 +482,134 @@ export function ProductShowcase() {
             setFocusPaused(false);
         }}
       >
-        <header className={styles.shellHeader}>
-          <div className={styles.shellBrand}>
-            <BrandMark />
-            <span className={styles.wordmark}>
-              <Image
-                className={styles.markLight}
-                src="/sites/fusion/brand/logo-wordmark.svg"
-                width={106}
-                height={18}
-                alt="SkyMythos.ai"
-                loading="eager"
-                unoptimized
-              />
-              <Image
-                className={styles.markDark}
-                src="/sites/fusion/brand/logo-wordmark-dark.svg"
-                width={106}
-                height={18}
-                alt=""
-                loading="eager"
-                unoptimized
-              />
-            </span>
-          </div>
-          <nav className={styles.primaryNav} aria-label={t("产品演示导航")}>
-            <button
-              type="button"
-              className={scene === "project" ? styles.navActive : ""}
-              onClick={() => selectScene("project")}
-            >
-              <Bot size={15} />
-              SkyBot
-            </button>
-            <button
-              type="button"
-              className={scene === "task" ? styles.navActive : ""}
-              onClick={() => selectScene("task")}
-            >
-              <ListTodo size={15} />
-              {t("任务")}
-            </button>
-            <button
-              type="button"
-              className={scene === "automation" ? styles.navActive : ""}
-              onClick={() => selectScene("automation")}
-            >
-              <Workflow size={15} />
-              Autopilot
-            </button>
-            <a href="#employees">
-              <Users size={15} />
-              {t("数字员工")}
-            </a>
-            <a href="#knowledge">
-              <BookOpen size={15} />
-              {t("知识库")}
-            </a>
-          </nav>
-        </header>
         <div className={styles.shellBody}>
-          <aside className={styles.sidebar}>
+          <aside className={styles.primarySidebar}>
+            <header className={styles.shellHeader}>
+              <div className={styles.shellBrand}>
+                <BrandMark />
+                <span className={styles.wordmark}>
+                  <Image
+                    className={styles.markLight}
+                    src="/sites/fusion/brand/logo-wordmark.svg"
+                    width={106}
+                    height={18}
+                    alt="SkyMythos.ai"
+                    loading="eager"
+                    unoptimized
+                  />
+                  <Image
+                    className={styles.markDark}
+                    src="/sites/fusion/brand/logo-wordmark-dark.svg"
+                    width={106}
+                    height={18}
+                    alt=""
+                    loading="eager"
+                    unoptimized
+                  />
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.navCollapse}
+                onClick={() => setNavigationExpanded(!expanded)}
+                aria-label={expanded ? t("收起主导航") : t("展开主导航")}
+                aria-expanded={expanded}
+                aria-controls={`${tabsId}-primary-nav`}
+              >
+                {expanded ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+              </button>
+            </header>
             <div className={styles.workspace}>
               <span className={styles.workspaceMonogram}>S</span>
-              <span>
-                {t("产品团队")}<small>{t("示例工作空间")}</small>
+              <span className={styles.navText}>
+                {t("产品团队")}
               </span>
               <ChevronDown size={13} />
             </div>
-            <span className={styles.sidebarLabel}>{t("快速对话")}</span>
-            <span className={styles.sidebarItem}>
-              <Bot size={15} />
-              {t("日常工作交流")}
-            </span>
-            <span className={styles.sidebarLabel}>{t("项目")}</span>
-            <button
-              type="button"
-              className={`${styles.sidebarItem} ${scene === "project" ? styles.sidebarActive : ""}`}
-              onClick={() => selectScene("project")}
-            >
-              <Folder size={15} />
-              {t("客户反馈改进")}
-            </button>
-            <button
-              type="button"
-              className={`${styles.sidebarItem} ${scene === "task" ? styles.sidebarActive : ""}`}
-              onClick={() => selectScene("task")}
-            >
-              <Folder size={15} />
-              {t("产品接入体验")}
-            </button>
-            <span className={styles.sidebarLabel}>{t("工作入口")}</span>
-            <a className={styles.sidebarItem} href="#work">
-              <Layers3 size={15} />
-              {t("工作与交付")}
-            </a>
-            <a className={styles.sidebarItem} href="#employees">
-              <Users size={15} />
-              {t("数字员工")}
-            </a>
-            <a className={styles.sidebarItem} href="#knowledge">
-              <BookOpen size={15} />
-              {t("企业知识")}
-            </a>
-            <div className={styles.sidebarBottom}>
+            <nav id={`${tabsId}-primary-nav`} className={styles.primaryNav} aria-label={t("产品演示导航")}>
+              <button
+                type="button"
+                className={scene !== "automation" ? styles.navActive : ""}
+                aria-label="SkyBot"
+                aria-pressed={scene !== "automation"}
+                title="SkyBot"
+                onClick={() => selectScene("project")}
+              >
+                <Bot size={15} />
+                <span className={styles.navText}>SkyBot</span>
+              </button>
+              <a href={localizeHref("/product/employees", locale)} aria-label={t("数字员工")} title={t("数字员工")}>
+                <Users size={15} />
+                <span className={styles.navText}>{t("数字员工")}</span>
+              </a>
+              <button
+                type="button"
+                className={scene === "automation" ? styles.navActive : ""}
+                aria-label={t("托管代理")}
+                aria-pressed={scene === "automation"}
+                title={t("托管代理")}
+                onClick={() => selectScene("automation")}
+              >
+                <Cpu size={15} />
+                <span className={styles.navText}>{t("托管代理")}</span>
+              </button>
+              <a href={localizeHref("/docs/automations", locale)} aria-label={t("自动化")} title={t("自动化")}>
+                <Zap size={15} />
+                <span className={styles.navText}>{t("自动化")}</span>
+              </a>
+              <a href={localizeHref("/product/knowledge", locale)} aria-label={t("知识库")} title={t("知识库")}>
+                <BookOpen size={15} />
+                <span className={styles.navText}>{t("知识库")}</span>
+              </a>
+              <a href={localizeHref("/docs/marketplace-connectors", locale)} aria-label={t("能力市场")} title={t("能力市场")}>
+                <Grid2X2 size={15} />
+                <span className={styles.navText}>{t("能力市场")}</span>
+              </a>
+            </nav>
+            <div className={styles.primaryBottom}>
               <ShieldCheck size={14} />
-              <span>{t("工作保留上下文与来源")}</span>
+              <span className={styles.navText}>{t("示例工作空间")}</span>
             </div>
+          </aside>
+          <aside className={styles.sidebar} aria-label={t("场景工作导航")}>
+            <div className={styles.sidebarHeading}>{scene === "automation" ? t("托管代理") : "SkyBot"}</div>
+            {scene === "automation" ? (
+              <>
+                <span className={styles.sidebarLabel}>Managed Agents</span>
+                <span className={styles.sidebarItem}><Cpu size={15} />Managed Agents</span>
+                <span className={`${styles.sidebarItem} ${styles.sidebarActive}`}><MessageSquare size={15} />Sessions</span>
+              </>
+            ) : (
+              <>
+                <div className={styles.sidebarIntro}><Bot size={15} /><strong>SkyBot</strong></div>
+                <p className={styles.sidebarDescription}>{t("交代目标，协作完成工作")}</p>
+                <span className={styles.sidebarItem}><MessageSquare size={15} />{t("快速对话")}</span>
+                <button
+                  type="button"
+                  className={`${styles.sidebarItem} ${scene === "task" ? styles.sidebarActive : ""}`}
+                  aria-pressed={scene === "task"}
+                  onClick={() => selectScene("task")}
+                >
+                  <ListTodo size={15} />
+                  {t("任务")}
+                </button>
+                <span className={styles.sidebarLabel}>{t("项目")}</span>
+                <button
+                  type="button"
+                  className={`${styles.sidebarItem} ${scene === "project" ? styles.sidebarActive : ""}`}
+                  aria-pressed={scene === "project"}
+                  onClick={() => selectScene("project")}
+                >
+                  <Folder size={15} />
+                  {t("客户反馈改进")}
+                </button>
+              </>
+            )}
           </aside>
           <div className={styles.workspaceMain}>
             <div className={styles.workspaceBreadcrumb}>
               <Folder size={13} />
-              <span>{t("项目")}</span>
+              <span>{scene === "automation" ? t("托管代理") : scene === "task" ? t("任务") : t("项目")}</span>
               <ChevronRight size={12} />
               <strong>{data.title}</strong>
               <span className={styles.pendingState}>
@@ -599,7 +640,7 @@ export function ProductShowcase() {
                   <span className={styles.botAvatar}>
                     <Bot size={17} />
                   </span>
-                  <strong>SkyBot</strong>
+                  <strong>{scene === "automation" ? "Managed Agent" : "SkyBot"}</strong>
                   <span>{t("执行记录示例")}</span>
                 </div>
                 <div className={styles.miniTimeline}>
@@ -668,7 +709,7 @@ export function ProductShowcase() {
               <PanelRight size={14} />
               {t("工作上下文")}
             </div>
-            <span className={styles.sidebarLabel}>{t("协作的数字员工")}</span>
+            <span className={styles.sidebarLabel}>{t(scene === "automation" ? "执行的托管代理" : "协作的数字员工")}</span>
             <div className={styles.employeeContext}>
               <span className={styles.botAvatar}>
                 <Sparkles size={18} />
@@ -680,7 +721,7 @@ export function ProductShowcase() {
             </div>
             <span className={styles.sidebarLabel}>{t("使用的知识")}</span>
             {data.context.split(" · ").map((name) => (
-              <a className={styles.contextSource} key={name} href="#knowledge">
+              <a className={styles.contextSource} key={name} href={localizeHref("/product/knowledge", locale)}>
                 <FileText size={14} />
                 <span>{name}</span>
                 <ChevronRight size={12} />

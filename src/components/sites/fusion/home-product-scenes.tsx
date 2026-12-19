@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
+import { productScreen } from "./product-screens";
 import { GatewayPreview, gatewayCalls, gatewayTotal } from "./gateway-preview";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
 import styles from "./home-product-scenes.module.css";
@@ -22,10 +23,27 @@ type SceneProps = {
 
 type Text = (zh: string, en: string) => string;
 
-function productImage(locale: Locale, kind: Exclude<FlagshipSlug, "solir">) {
-  return kind === "harness"
-    ? `/sites/fusion/whitepaper/${locale}/skybot-project-workspace.png`
-    : `/sites/fusion/lyra-whitepaper/${locale}/lyra-orchestration-detail.png`;
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+const workspaceViews = ["request", "response", "delivery"];
+
+function WorkspacePreview({ phase, locale }: { phase: number; locale: Locale }) {
+  return workspaceViews.map((view, index) => {
+    const src = `/sites/fusion/home/harness/${locale}-${view}`;
+    return (
+      <span
+        key={view}
+        className={styles.workspace}
+        data-view={view}
+        data-active={index === Math.min(phase, workspaceViews.length - 1)}
+        style={{ "--light": `url("${src}.webp")`, "--dark": `url("${src}-dark.webp")` } as CSSProperties}
+      />
+    );
+  });
 }
 
 function CompactWorkspace({ phase, text }: { phase: number; text: Text }) {
@@ -53,17 +71,15 @@ type ScreenshotProps = { locale: Locale; text: Text } & (
 function Screenshot(props: ScreenshotProps) {
   const { locale, kind, text } = props;
   const [zoomed, setZoomed] = useState(false);
+  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
   const solir = kind === "solir";
-  const alt = solir
-    ? props.alt
-    : kind === "harness"
-      ? text("白皮书中的 SkyBot 项目工作区界面", "SkyBot project workspace from the whitepaper")
-      : text("白皮书中的 Lyra 编排执行详情界面", "Lyra orchestration execution details from the whitepaper");
+  const image = productScreen(kind, locale);
+  const alt = solir ? props.alt : image.label;
 
   return (
     <figure className={styles.figure}>
       <div className={styles.imageToolbar}>
-        <figcaption>{solir ? text("Orbit · 示例数据", "Orbit · Sample data") : text("白皮书原图", "Whitepaper screenshot")}</figcaption>
+        <figcaption>{solir ? text("Orbit · 示例数据", "Orbit · Sample data") : text("控制台界面 · 示例数据", "Console · Sample data")}</figcaption>
         <button type="button" onClick={() => setZoomed((value) => !value)} aria-pressed={zoomed}>
           {zoomed ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
           {zoomed ? text("适应窗口", "Fit to window") : text("放大查看", "Zoom in")}
@@ -71,9 +87,9 @@ function Screenshot(props: ScreenshotProps) {
       </div>
       <div className={styles.imageViewport} data-zoomed={zoomed} tabIndex={0} aria-label={text("可滚动的界面原图", "Scrollable screenshot")}>
         {solir ? (
-          <SolirFrame locale={locale} view={props.view} alt={alt} />
+          <SolirFrame locale={locale} view={props.view} dark={dark} alt={alt} />
         ) : (
-          <Image src={productImage(locale, kind)} width={2880} height={1800} unoptimized alt={alt} />
+          <Image src={dark ? image.dark : image.light} width={2880} height={1800} unoptimized alt={alt} />
         )}
       </div>
       {zoomed && <p className={styles.imageHint}>{text("滚动查看放大后的界面。", "Scroll to explore the enlarged image.")}</p>}
@@ -168,8 +184,7 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
             <GatewayPreview phase={phase} locale={locale} />
           ) : (
             <>
-              <span className={styles.workspace} data-view="workspace" />
-              <span className={styles.composer} />
+              <WorkspacePreview phase={phase} locale={locale} />
               <CompactWorkspace phase={phase} text={text} />
             </>
           )}

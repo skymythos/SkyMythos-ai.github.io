@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useSyncExternalStore, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import styles from "./solir-preview.module.css";
 
@@ -9,17 +9,11 @@ export type SolirView = typeof solirViews[number];
 type SolirFrameProps = {
   locale: Locale;
   view: SolirView;
+  dark: boolean;
   alt: string;
 };
 
-function subscribeTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  return () => observer.disconnect();
-}
-
-export function SolirFrame({ locale, view, alt }: SolirFrameProps) {
-  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
+export function SolirFrame({ locale, view, alt, dark }: SolirFrameProps) {
   const suffix = dark ? "-dark.webp" : ".png";
   const src = `/sites/fusion/home/solir/${locale}/${view}`;
   return (

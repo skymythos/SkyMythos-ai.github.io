@@ -119,7 +119,7 @@ export async function verifyBilingual(page, baseURL, report) {
       page.context().waitForEvent("page"),
       link.click({ button: "middle" }),
     ]);
-    await newTab.waitForLoadState("load");
+    await newTab.waitForURL(url => url.origin === baseURL && url.pathname.startsWith(locale === "en" ? "/zh/docs/" : "/docs/"));
     assert.equal(new URL(newTab.url()).hash, hash);
     await newTab.close();
     if (!await link.isVisible()) link = await languageLink(locale);

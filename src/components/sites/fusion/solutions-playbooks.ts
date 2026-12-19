@@ -108,7 +108,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "知识库 · Knowledge",
-        entryPath: "右上角切至 HR Workspace → 顶部导航「Knowledge」→ 新建知识库 → 保存草稿 → 发布新版本",
+        entryPath: "左侧切至 HR Workspace → 左侧导航「Knowledge」→ 新建知识库 → 保存草稿 → 发布新版本",
         title: "按权限范围发布制度与范本",
         description:
           "将《员工手册》《标准劳动合同范本》放入 HR 部门工作空间知识库；面向全员答疑的《入职指南》可发布为公开 Release。飞书文档可通过管理员输入明确 Docx URL 受控拉取。",
@@ -122,7 +122,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "数字员工 · AI Employees",
-        entryPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 3 验收）",
+        entryPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 3 验收）",
         title: "按场景创建专属数字员工",
         description:
           "一次性临时问答可直接进「SkyBot → + 新建会话」；只要是团队每周复用或涉及合规口径的工作，建议创建专属员工，把规则和最小知识库固化下来。",
@@ -136,10 +136,10 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot / Autopilot",
-        entryPath: "员工详情右上角「开始协作」 / 顶部导航「SkyBot → Projects (+)」 / 顶部导航「Autopilot → Automations → + 新建流程」",
+        entryPath: "员工详情右上角「开始协作」 / 左侧导航「SkyBot → Projects (+)」 / 左侧导航「Automations → + 新建流程」",
         title: "三种方式调用已建好的员工",
         description:
-          "起草单份文书从员工页点「开始协作」；批量简历初筛在 SkyBot 新建 Project 共享目录后召唤员工；月度算薪核对可在 Autopilot → Automations 绑定员工并用原位试运行校验。",
+          "起草单份文书从员工页点「开始协作」；批量简历初筛在 SkyBot 新建 Project 共享目录后召唤员工；月度算薪核对可在 Automations 绑定员工并用原位试运行校验。",
         checkPoints: [
           "发送「目标 + 资料 + 交付 + 边界」四要素指令并上传脱敏文件",
           "细节需微调时留在原对话直接追问，避免另开窗口丢上下文",
@@ -150,7 +150,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "收件箱验收 · Inbox & 经验沉淀",
-        entryPath: "顶部导航「InBox」→ 待处理审批 ｜ 员工详情「3 训练 → 根据反馈与经验改进」",
+        entryPath: "左侧导航「InBox」→ 待处理审批 ｜ 员工详情「3 训练 → 根据反馈与经验改进」",
         title: "核对出处原文、人工签批并训练优化",
         description:
           "在收件箱处理待回答问题与动作审批；在结果区点开引用片段核对同一版本原文。录用、Offer、用印与发薪仍由 HR 与财务人工终审。",
@@ -215,7 +215,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         badge: "平台能力",
         title: "数字员工构建与经验进化",
-        summary: "详解直接定义、从工作经验起草、训练员工差异审阅以及非权重微调的工程事实。",
+        summary: "了解助手起草、表单创建、训练建议审阅及其能力边界。",
         href: "/docs/employees",
       },
       {
@@ -240,7 +240,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "知识库 · Knowledge",
-        entryPath: "右上角切至财务 Workspace → 顶部导航「Knowledge」→ 新建知识库 → 发布新版本",
+        entryPath: "左侧切至财务 Workspace → 左侧导航「Knowledge」→ 新建知识库 → 发布新版本",
         title: "发布报销与核算口径制度",
         description:
           "上传《差旅与费用报销制度》《收入确认核算规范》，逐篇发布版本至「可检索」状态，确保每条稽核结论回跳原文条款。",
@@ -254,7 +254,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "数字员工 · AI Employees",
-        entryPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 完成创建）",
+        entryPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 完成创建）",
         title: "固化对账与票据初审数字员工",
         description:
           "创建「财务往来对账助手」或「费用合规初审助手」，在工作指令中强制要求先核对表头、保留原始账单行号且严禁自行补数。",
@@ -268,10 +268,10 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot / Autopilot",
-        entryPath: "员工详情右上角「开始协作」 / 顶部导航「Autopilot → Automations → + 新建流程 → 试运行」",
+        entryPath: "员工详情右上角「开始协作」 / 左侧导航「Automations → + 新建流程 → 试运行」",
         title: "上传脱敏表分步核对或配置试运行",
         description:
-          "临时对账点「开始协作」上传脱敏 CSV 并先确认字段含义；月度固定对账在 Autopilot → Automations 选择该员工，先用测试账表跑原位试运行。",
+          "临时对账点「开始协作」上传脱敏 CSV 并先确认字段含义；月度固定对账在 Automations 选择该员工，先用测试账表跑原位试运行。",
         checkPoints: [
           "第一轮仅让助手确认表头、日期范围与缺失列",
           "第二轮再输出按原因归组的差异索引表",
@@ -369,7 +369,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "知识库与飞书同步 · Knowledge",
-        entryPath: "顶部导航「Knowledge」→ 知识库同步（输入明确 Docx URL）→ 发布新版本",
+        entryPath: "左侧导航「Knowledge」→ 知识库同步（输入明确 Docx URL）→ 发布新版本",
         title: "同步官方白皮书与应答库",
         description:
           "将脱敏产品白皮书、标准招投标应答库发布为「可检索」知识库；若资料在飞书/Lark，由管理员通过明确 Docx URL 单篇同步。",
@@ -383,13 +383,13 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "数字员工 · AI Employees",
-        entryPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 / Assistant 对话创建",
+        entryPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 / Assistant 对话创建",
         title: "配置售前标书与背调专员",
         description:
           "创建「售前标书响应助手」与「大客户研究助手」，可见范围设为组织或销售工作空间共享，让售前与客户经理统一引用口径。",
         checkPoints: [
           "指令强制要求标注白皮书章节来源，未覆盖需求标记偏离",
-          "中标标书优秀应答可通过「从工作经验学习」反哺员工",
+          "中标标书优秀应答可通过「训练」反哺员工",
         ],
         docHref: "/docs/employees",
         docLabel: "数字员工配置指南",
@@ -397,7 +397,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot 项目 · Projects",
-        entryPath: "顶部导航「SkyBot → Projects (+)」→ 上传招标/客户资料 → 对话召唤数字员工",
+        entryPath: "左侧导航「SkyBot → Projects (+)」→ 上传招标/客户资料 → 对话召唤数字员工",
         title: "按重点客户/标段建立项目空间",
         description:
           "为重点商机建独立 Project，把招标文件、技术要求表和客户沟通纪要放入共享目录，在项目会话中召唤售前助手多轮拆解。",
@@ -446,7 +446,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
           "售前标书响应助手（逐条点对点应答 + 偏离项提示）",
           "飞书/Lark 单篇同步（保持产品白皮书与销售库同步）",
         ],
-        note: "将团队高分标书章节通过「从工作经验学习」沉淀成公共 Skill。",
+        note: "将团队高分标书章节通过「训练」沉淀成公共 Skill。",
         docHref: "/docs/practice-lark-knowledge",
         docLabel: "查看实践七：连接飞书知识",
       },
@@ -498,7 +498,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "隔离知识库 · Knowledge",
-        entryPath: "右上角切至法务 Workspace → 顶部导航「Knowledge」→ 新建知识库（工作区 scope）→ 发布新版本",
+        entryPath: "左侧切至法务 Workspace → 左侧导航「Knowledge」→ 新建知识库（工作区 scope）→ 发布新版本",
         title: "建立独立法务 Workspace 知识库",
         description:
           "将《企业标准合同范本库》《合同法律审查指引》发布至仅法务成员可见的 Workspace 知识库（严禁设为 Public），确认状态为「可检索」。",
@@ -512,7 +512,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "数字员工 · AI Employees",
-        entryPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 完成创建）",
+        entryPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（1 教它做事 → 2 接入系统 → 完成创建）",
         title: "配置遵循审查红线的预审助手",
         description:
           "创建「合同合规预审助手」，仅勾选法务工作空间知识库（不绑定任何对外发信或自动审批工具），规定输出必须定位原合同条款号与范本替代措辞。",
@@ -626,7 +626,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "知识库 · Knowledge",
-        entryPath: "顶部导航「Knowledge」→ 新建知识库 → 上传服务手册与品牌规范 → 发布新版本",
+        entryPath: "左侧导航「Knowledge」→ 新建知识库 → 上传服务手册与品牌规范 → 发布新版本",
         title: "发布品牌术语与产品服务手册",
         description:
           "将《品牌口径规范》《产品服务说明手册》发布至知识库并完成索引，确保多端内容改写与客诉归因始终对照官方术语。",
@@ -640,10 +640,10 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "SkyBot 项目 · Projects",
-        entryPath: "顶部导航「SkyBot → Projects (+)」→ 上传本周脱敏工单 CSV → 发送分析指令",
+        entryPath: "左侧导航「SkyBot → Projects (+)」→ 上传本周脱敏工单 CSV → 发送分析指令",
         title: "先在项目跑通分类并沉淀经验",
         description:
-          "建议先不急着写复杂员工：建「客户声音周度归因」Project 上传脱敏工单表跑通分类，满意后再用「从工作经验学习」一键起草数字员工。",
+          "建议先不急着写复杂员工：建「客户声音周度归因」Project 上传脱敏工单表跑通分类，满意后再用「训练」一键起草数字员工。",
         checkPoints: [
           "每周把新导出的脱敏工单放到同一个项目目录便于趋势对比",
           "强制要求每类问题附带真实工单编号与脱敏原话",
@@ -654,10 +654,10 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "Autopilot（Automations）",
-        entryPath: "顶部导航「Employees → 训练」 ｜ 顶部导航「Autopilot → Automations → + 新建流程 → 试运行」",
+        entryPath: "左侧导航「Employees → 训练」 ｜ 左侧导航「Automations → + 新建流程 → 试运行」",
         title: "固化为数字员工并开启周度定时",
         description:
-          "生成「客户声音分析助手」后，在 Autopilot → Automations 新建单 Agent 流程关联该员工与环境，先用样本 CSV 在原位试运行验证，再设 Cron（如每周一 09:00 Asia/Shanghai）。",
+          "生成「客户声音分析助手」后，在 Automations 新建单 Agent 流程关联该员工与环境，先用样本 CSV 在原位试运行验证，再设 Cron（如每周一 09:00 Asia/Shanghai）。",
         checkPoints: [
           "试运行不发末尾通知但会调外部工具，务必使用测试输入",
           "核对定时配置的频率、时刻与目标时区准确无误",
@@ -755,7 +755,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "知识库 · Knowledge",
-        entryPath: "顶部导航「Knowledge」→ 发布《权限设计规范》与《历史需求归档》→ 检索知识内容验证",
+        entryPath: "左侧导航「Knowledge」→ 发布《权限设计规范》与《历史需求归档》→ 检索知识内容验证",
         title: "沉淀产品权限规范与历史决策",
         description:
           "将《工作空间权限设计规范》《历史版本需求归档》发布至产品工作空间知识库，用检索测试验证能否召回关键规则。",
@@ -769,7 +769,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "数字员工 · AI Employees",
-        entryPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（产品方案预检助手）",
+        entryPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建（产品方案预检助手）",
         title: "配置方案预检与需求归因助手",
         description:
           "创建团队共享的「产品方案预检助手」，在指令中固化检查维度：角色权限、调岗归属、配额耗尽、空状态与降级恢复分支。",
@@ -783,7 +783,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot 项目 · Projects",
-        entryPath: "顶部导航「SkyBot → Projects (+)」→ 上传 PRD 初稿 → 对话选择「产品方案预检助手」",
+        entryPath: "左侧导航「SkyBot → Projects (+)」→ 上传 PRD 初稿 → 对话选择「产品方案预检助手」",
         title: "按版本迭代建项目推进 PRD 预检",
         description:
           "围绕当前版本新建 SkyBot Project，上传 PRD 初稿与客户访谈摘录，先出预检清单再就地追问补充验收标准与埋点建议。",
@@ -797,7 +797,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "跨团队交接 · Tasks & 人工拍板",
-        entryPath: "产品/研发评审定稿 → 顶部导航「SkyBot → 左侧切至任务 → + 新建任务」",
+        entryPath: "产品/研发评审定稿 → 左侧导航「SkyBot → 左侧切至任务 → + 新建任务」",
         title: "人审定方案后再转入研发交付",
         description:
           "产品经理与架构师审定最终需求边界，确认后的规格正文可直接作为研发 Tasks 输入；项目 Thread 与研发 Task 是独立对象，排期与取舍由产品负责人拍板。",
@@ -884,7 +884,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "连接器与知识库 · Connectors & KB",
-        entryPath: "工作空间设置「连接器（Connectors）」→ 绑定本人 Git Token ｜ 顶部「Knowledge」→ 发布规范",
+        entryPath: "左侧导航「环境 → 连接器」→ 绑定本人 Git Token ｜ 左侧导航「Knowledge」→ 发布规范",
         title: "绑定个人 Git 凭据并发布工程规范",
         description:
           "每位工程师在「连接器」完成本人 Git OAuth/Token 授权（共享 Flow 或 Skill 不会共享个人凭据），并将仓库架构规范、故障复盘发布为工程知识库。",
@@ -898,7 +898,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "Flows & 能力市场 · Marketplace",
-        entryPath: "顶部导航「Marketplace（Skill / Flow）」或「SkyBot → 左侧任务 → Task Flow」",
+        entryPath: "左侧导航「能力市场（Skill / Flow）」或「SkyBot → 左侧任务 → Task Flow」",
         title: "选用标准研发 Flow 与规范 Skill",
         description:
           "需求开发无需创建对话型「数字员工」，直接在「研发任务」选用团队 Flow（需求理解 → 编码实现 → 单测门禁 → 交付）；Task 启动时经 CapabilityLock 锁定 Skill 摘要。",
@@ -912,7 +912,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "研发任务 · Tasks & Sandbox",
-        entryPath: "顶部导航「SkyBot → 左侧切至任务」→ + 新建任务 → 绑定 Repository / dev 分支 / Flow",
+        entryPath: "左侧导航「SkyBot → 左侧切至任务」→ + 新建任务 → 绑定 Repository / dev 分支 / Flow",
         title: "提交 TaskSpec 在隔离沙箱推进",
         description:
           "选择目标仓库与非生产 Base branch（如 dev），填入含约束与验收标准的 TaskSpec 正文；控制面冻结规格并分配一任务一隔离 Sandbox 执行。",
@@ -1145,7 +1145,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge",
-        entryPath: "Switch to HR Workspace → Top bar: Knowledge → New Knowledge Base → Save Draft → Publish",
+        entryPath: "Switch to HR Workspace → Left navigation: Knowledge → New Knowledge Base → Save Draft → Publish",
         title: "Publish policies by permission scope",
         description:
           "Upload Employee Handbook and Standard Employment Contract templates inside an HR-restricted Workspace Knowledge Base; publish general New Hire Guides as Org-Public Releases if needed.",
@@ -1159,7 +1159,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "AI Employees",
-        entryPath: "Top bar: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Review)",
+        entryPath: "Left navigation: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Review)",
         title: "Create scoped HR specialists",
         description:
           "For one-off exploration you can start directly in SkyBot → New Chat; for repeatable team standards, create an AI Employee so prompts, model, and minimal Knowledge scope are saved once.",
@@ -1173,10 +1173,10 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot & Autopilot",
-        entryPath: "Employee Detail: Start collaborating / Top bar: SkyBot → Projects (+) / Autopilot → Automations → + New Flow",
+        entryPath: "Employee Detail: Start collaborating / Left navigation: SkyBot → Projects (+) / Automations → + New Flow",
         title: "Three ways to invoke your employee",
         description:
-          "Use Start collaborating for single compliance drafts; open a SkyBot Project with shared folders to summon the employee for recruiting packs; bind the employee in Autopilot → Automations and validate inline for payroll checks.",
+          "Use Start collaborating for single compliance drafts; open a SkyBot Project with shared folders to summon the employee for recruiting packs; bind the employee in Automations and validate inline for payroll checks.",
         checkPoints: [
           "Send the 4-part prompt (Goal, Materials, Deliverables, Boundaries) with sanitized files",
           "Refine details in the same thread instead of opening disconnected chats",
@@ -1187,7 +1187,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "Inbox & Experience",
-        entryPath: "Top bar: InBox → Pending Approvals ｜ Employee Detail: 3 Train → Refine from Feedback",
+        entryPath: "Left navigation: InBox → Pending Approvals ｜ Employee Detail: 3 Train → Refine from Feedback",
         title: "Verify citations, sign off & evolve",
         description:
           "Respond to pending questions or approvals in Inbox, open cited handbook passages directly, and keep offers, seals, and payroll disbursements strictly human-approved.",
@@ -1277,7 +1277,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge",
-        entryPath: "Switch to Finance Workspace → Top bar: Knowledge → New Knowledge Base → Publish",
+        entryPath: "Switch to Finance Workspace → Left navigation: Knowledge → New Knowledge Base → Publish",
         title: "Publish expense & revenue rules",
         description:
           "Publish Travel & Expense Policy and Revenue Recognition Rules in a Finance Workspace Knowledge Base until Indexed.",
@@ -1291,7 +1291,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "AI Employees",
-        entryPath: "Top bar: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Create)",
+        entryPath: "Left navigation: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Create)",
         title: "Configure reconciliation & audit roles",
         description:
           "Create Reconciliation Analyst and Expense Audit Assistants instructed to cite source row IDs and never estimate missing figures.",
@@ -1305,10 +1305,10 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot & Autopilot",
-        entryPath: "Employee Detail: Start collaborating / Top bar: Autopilot → Automations → + New Flow → Inline Trial",
+        entryPath: "Employee Detail: Start collaborating / Left navigation: Automations → + New Flow → Inline Trial",
         title: "Verify columns first, then run checks",
         description:
-          "Upload sanitized CSV ledgers via Start collaborating (verify column meanings first), or run recurring flows in Autopilot → Automations via inline trials.",
+          "Upload sanitized CSV ledgers via Start collaborating (verify column meanings first), or run recurring flows in Automations via inline trials.",
         checkPoints: [
           "Turn 1 confirms CSV headers, currency, and null cells",
           "Turn 2 outputs row-indexed mismatch groups",
@@ -1406,7 +1406,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge & Sync",
-        entryPath: "Top bar: Knowledge → Knowledge Sync (Docx URL) → Publish Release",
+        entryPath: "Left navigation: Knowledge → Knowledge Sync (Docx URL) → Publish Release",
         title: "Publish approved whitepapers & FAQs",
         description:
           "Publish sanitized product whitepapers and RFP answer banks to Knowledge, or import explicit Feishu/Lark Docx URLs as controlled revisions.",
@@ -1420,7 +1420,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "AI Employees",
-        entryPath: "Top bar: Employees → Sidebar: + Create employee → Form or Create with Assistant",
+        entryPath: "Left navigation: Employees → Sidebar: + Create employee → Form or Create with Assistant",
         title: "Configure RFP & account assistants",
         description:
           "Create Presales RFP and Account Research Assistants instructed to cite official docs and flag custom technical deviations separately.",
@@ -1434,7 +1434,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot Projects",
-        entryPath: "Top bar: SkyBot → Projects (+) → Upload RFP/Deal Files → Mention AI Employee",
+        entryPath: "Left navigation: SkyBot → Projects (+) → Upload RFP/Deal Files → Mention AI Employee",
         title: "Organize deals in shared Projects",
         description:
           "Create one SkyBot Project per major RFP or enterprise account to store requirement sheets, discovery notes and invoke your assistant across turns.",
@@ -1535,7 +1535,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge",
-        entryPath: "Switch to Legal Workspace → Top bar: Knowledge → New KB (Workspace scope) → Publish",
+        entryPath: "Switch to Legal Workspace → Left navigation: Knowledge → New KB (Workspace scope) → Publish",
         title: "Create an isolated Legal Knowledge Base",
         description:
           "Publish Standard Contract Templates and Legal Review Playbooks strictly inside a restricted Legal Workspace KB—never Org-public.",
@@ -1549,7 +1549,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "AI Employees",
-        entryPath: "Top bar: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Create)",
+        entryPath: "Left navigation: Employees → Sidebar: + Create employee → Create with form (Teach → Systems → Create)",
         title: "Bind a playbook-grounded reviewer",
         description:
           "Create a Contract Review Assistant scoped only to the Legal KB with zero outbound messaging connectors, enforcing clause citations and fallback wording.",
@@ -1663,7 +1663,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge",
-        entryPath: "Top bar: Knowledge → New Knowledge Base → Upload Service Guide → Publish",
+        entryPath: "Left navigation: Knowledge → New Knowledge Base → Upload Service Guide → Publish",
         title: "Publish brand voice & service guides",
         description:
           "Index your Brand Terminology Guide and Product Service Manual in Knowledge so campaign drafts and ticket triage follow official terms.",
@@ -1677,7 +1677,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "SkyBot Projects",
-        entryPath: "Top bar: SkyBot → Projects (+) → Upload Sanitized Weekly Ticket CSV",
+        entryPath: "Left navigation: SkyBot → Projects (+) → Upload Sanitized Weekly Ticket CSV",
         title: "Prove taxonomy in Projects first",
         description:
           "Start in a recurring Customer Voice Project without building an employee upfront; once taxonomy stabilizes, use Draft from Experience to turn it into an AI Employee.",
@@ -1691,10 +1691,10 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "Autopilot (Automations)",
-        entryPath: "Top bar: Employees (Train) ｜ Top bar: Autopilot → Automations → + New Flow → Inline Trial → Cron",
+        entryPath: "Left navigation: Employees (Train) ｜ Left navigation: Automations → + New Flow → Inline Trial → Cron",
         title: "Automate weekly digest drafts",
         description:
-          "Attach your Customer Insights Assistant in Autopilot → Automations, validate formatting via the Inline Trial Workbench, then enable a timezone-pinned weekly Cron.",
+          "Attach your Customer Insights Assistant in Automations, validate formatting via the Inline Trial Workbench, then enable a timezone-pinned weekly Cron.",
         checkPoints: [
           "Test Run suppresses end notifications but may still invoke bound tools",
           "Confirm schedule frequency and timezone (e.g. Asia/Shanghai)",
@@ -1738,7 +1738,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         items: [
           "SkyBot Project for multi-week feedback comparison",
           "Customer Insights Assistant enforcing ticket ID citations",
-          "Autopilot → Automations weekly schedule with explicit timezone & inline trial",
+          "Automations weekly schedule with explicit timezone & inline trial",
         ],
         note: "Verify Test Run output structure before enabling recurring Cron runs.",
         docHref: "/docs/practice-daily-briefing",
@@ -1792,7 +1792,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Knowledge",
-        entryPath: "Top bar: Knowledge → Publish Permission Specs & Past ADRs → Verify Retrieval",
+        entryPath: "Left navigation: Knowledge → Publish Permission Specs & Past ADRs → Verify Retrieval",
         title: "Publish permission specs & past ADRs",
         description:
           "Publish Workspace Permission Specs and Historical Feature Archives to Knowledge so every PRD check surfaces real legacy constraints.",
@@ -1806,7 +1806,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "AI Employees",
-        entryPath: "Top bar: Employees → + Create employee → Form (Product Spec Reviewer)",
+        entryPath: "Left navigation: Employees → + Create employee → Form (Product Spec Reviewer)",
         title: "Configure a Spec Pre-Check Assistant",
         description:
           "Create a shared Product Spec Reviewer instructed to audit role transfers, quota limits, empty states, permissions and billing conflicts.",
@@ -1820,7 +1820,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "SkyBot Projects",
-        entryPath: "Top bar: SkyBot → Projects (+) → Upload Draft PRD → Summon Spec Reviewer",
+        entryPath: "Left navigation: SkyBot → Projects (+) → Upload Draft PRD → Summon Spec Reviewer",
         title: "Iterate PRDs inside a release Project",
         description:
           "Open a release SkyBot Project, attach your draft PRD and interview notes, then refine missing acceptance criteria in-thread.",
@@ -1834,7 +1834,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "Human Decision & Tasks",
-        entryPath: "Review Sign-Off → Top bar: SkyBot → Tasks toggle → + New Task",
+        entryPath: "Review Sign-Off → Left navigation: SkyBot → Tasks → + New Task",
         title: "Finalize scope before Engineering Tasks",
         description:
           "PMs and tech leads decide scope trade-offs; approved specs then serve as clean inputs for Engineering Tasks (separate from Project threads).",
@@ -1921,7 +1921,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "01",
         surface: "Connectors & Knowledge",
-        entryPath: "Workspace Settings → Connectors (Personal Git) ｜ Top bar: Knowledge → Publish Repo Guides",
+        entryPath: "Left navigation: Environment → Connectors (Personal Git) ｜ Left navigation: Knowledge → Publish Repo Guides",
         title: "Connect personal Git & repo conventions",
         description:
           "Bind your personal Git token in Connectors (shared Flows/Skills never expose personal tokens) and publish architecture guides or postmortems.",
@@ -1935,7 +1935,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "02",
         surface: "Flows & Marketplace",
-        entryPath: "Top bar: Marketplace (Skill / Flow) or SkyBot → Tasks → Task Flow",
+        entryPath: "Left navigation: Capabilities (Skill / Flow) or SkyBot → Tasks → Task Flow",
         title: "Select Flow & lock Skills via CapabilityLock",
         description:
           "Use Engineering Flows + Skills directly instead of a chat AI Employee; Task startup freezes exact Skill and MCP digests via CapabilityLock.",
@@ -1949,7 +1949,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "03",
         surface: "Tasks & Sandbox",
-        entryPath: "Top bar: SkyBot → Tasks toggle → + New Task → Bind Repository / Base Branch / Flow",
+        entryPath: "Left navigation: SkyBot → Tasks → + New Task → Bind Repository / Base Branch / Flow",
         title: "Launch TaskSpec in an isolated Sandbox",
         description:
           "Pick the Repository, non-production Base branch (e.g., dev), and structured TaskSpec; track stage logs and Unit Gate output inside the per-task Sandbox.",
@@ -2192,13 +2192,13 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         "劳动文书每次都必须严格对齐现行《员工手册》与《标准劳动合同》，且不可误查非授权文档。建议在 HR 工作空间创建 1 名专用「HR 员工关系助手」，把制度检索范围与人工用印红线一次固化；若仅临时验证一次，也可先在「SkyBot → 新建对话」勾选 HR 知识库试跑。",
     },
     prerequisiteEntry: {
-      navPath: "右上角切至 HR Workspace → 顶部导航「Knowledge」→ 新建知识库",
+      navPath: "左侧切至 HR Workspace → 左侧导航「Knowledge」→ 新建知识库",
       details:
         "上传《员工手册》《标准劳动合同范本》并保持可见范围为「工作空间（Workspace）」，逐篇点击「保存草稿 → 发布新版本」，确认状态变为「可检索」后用「检索测试」抽查调岗条款。",
     },
     createGuide: {
       title: "怎么创建「HR 员工关系助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "HR 员工关系助手 · 设为「工作空间共享」（HR 团队共用）" },
         { label: "角色 Prompt（Role prompt）", value: "复制「提问与员工指令」页签中的 5 要素员工职责指令" },
@@ -2208,20 +2208,20 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     },
     usageGuide: {
       title: "员工创建后怎么使用与验收",
-      navPath: "顶部「Employees」→ 选中员工 → 点击右上角「开始协作」（自动进入带角色上下文的 SkyBot）",
+      navPath: "左侧导航「Employees」→ 选中员工 → 点击右上角「开始协作」（自动进入带角色上下文的 SkyBot）",
       steps: [
         "点击「开始协作」打开带该员工预设的 SkyBot 对话，上传脱敏后的《岗位协商调整沟通纪要》，粘贴四要素任务指令发送。",
         "若确认书某条款需拆分方案，直接在当前对话继续追问；涉及需要人补充背景时，可在「收件箱（Inbox）」统一响应。",
         "打开「交付产物」与引用来源，点回《员工手册》同一生效版本核对条款无误，再由 HR 负责人与法务线下审定用印；后续可用「训练员工定义」优化指令。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：顶部「Employees」选中该员工 → 右上角点击「开始协作」进入 SkyBot 对话框",
+    taskPromptEntryHint: "粘贴位置：左侧导航「Employees」选中该员工 → 右上角点击「开始协作」进入 SkyBot 对话框",
     taskPromptLabel: "四要素任务提问示例",
     taskPrompt: `目标：结合现行《员工手册》考勤与岗位调整规定及附件沟通纪要，起草一份《协商变更岗位确认书》初稿。
 资料：仅检索当前 HR 工作空间已发布的《员工手册》《标准劳动合同范本》与《人事办理流程规范》。
 交付：输出确认书初稿、逐条对照的制度章节引用表，以及需要 HR 提前核实的证明材料和员工签收时间节点清单。
 边界：仅产出供 HR 负责人和法务审阅的初稿，不代替正式用印、不自动发送给员工。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：仅限 HR 工作空间知识库 · 最小必要权限",
     configPrompt: `角色定位：你是企业 HR 部门的员工关系与用工合规助手。
@@ -2298,13 +2298,13 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         "离职核查既要按不同岗位（研发/销售/职能）匹配权限回收项，又要严格按公司年休假折算公式列明计算过程。建议创建 1 名「人事办理核查助手」，让各位 HRBP 用同一套口径生成核对单。",
     },
     prerequisiteEntry: {
-      navPath: "右上角切至 HR Workspace → 顶部导航「Knowledge」→ 新建并发布《离职制度》《年假规则》",
+      navPath: "左侧切至 HR Workspace → 左侧导航「Knowledge」→ 新建并发布《离职制度》《年假规则》",
       details:
         "将离职流程、权限回收与年休假折算口径发布至 HR 工作空间知识库并达到「可检索」状态；若制度存放在飞书，由管理员输入明确 Docx URL 单篇导入并发布。",
     },
     createGuide: {
       title: "怎么创建「人事办理核查助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "人事办理核查助手 · 设为「HR 工作空间共享」" },
         { label: "角色 Prompt（Role prompt）", value: "强制分岗位回收项与逐步展示年假折算公式（禁用心算省略）" },
@@ -2314,7 +2314,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     },
     usageGuide: {
       title: "员工创建后怎么使用与验收",
-      navPath: "顶部「Employees」→ 选中员工 → 点击右上角「开始协作」",
+      navPath: "左侧导航「Employees」→ 选中员工 → 点击右上角「开始协作」",
       steps: [
         "点击「开始协作」，上传脱敏员工离职信息单，发送四要素任务指令。",
         "在结果中逐行核对年假折算分子分母（已过自然日/365）及研发开发机/Git 权限清单，可在原对话追问补全责任部门列。",
@@ -2327,7 +2327,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
 资料：仅使用本工作空间已发布的《离职管理制度》《年休假折算规则》及附件员工入离职基础信息。
 交付：按「业务资料与代码权限回收」「年假与考勤核算明细（附计算过程）」「保密与竞业协议提示」三部分输出 Markdown 清单。
 边界：仅形成待 HRBP 与部门主管确认的核对单，不直接触发账号回收、离职证明开具或经济补偿决策。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：离职制度与年假规则知识库",
     configPrompt: `角色定位：你是 HR 共享服务与员工关系离职核查助手。
@@ -2397,13 +2397,13 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         "批量初筛同时需要「固定评估标准」和「多批次简历文件留存」。建议建 1 名「招聘筛选专员」固化“禁止臆测未写技能、必须标注空窗期”的规则，并在「SkyBot 项目」的共享工作目录中按岗位持续上传各批简历。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」发布 JD 与评分表 ｜ 顶部「SkyBot → Projects (+)」上传脱敏简历包",
+      navPath: "左侧导航「Knowledge」发布 JD 与评分表 ｜ 左侧导航「SkyBot → Projects (+)」上传脱敏简历包",
       details:
         "可将通用《岗位面试评估表》发布至招聘工作空间知识库；具体某岗位的 JD 与当周收到的脱敏简历文件直接放入该岗位的 SkyBot Project 共享目录中。",
     },
     createGuide: {
       title: "怎么创建「招聘筛选专员」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "招聘筛选专员 · 设为「工作空间共享」（HR 与用人主管可用）" },
         { label: "角色 Prompt（Role prompt）", value: "明确未提及项标「简历未提及」、自动标出 3 个月以上空窗期" },
@@ -2413,7 +2413,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     },
     usageGuide: {
       title: "员工创建后怎么在项目中使用",
-      navPath: "顶部导航「SkyBot」→ 左侧 Projects 打开招聘项目 → 发送目标指令（或召唤筛选专员）",
+      navPath: "左侧导航「SkyBot」→ 左侧 Projects 打开招聘项目 → 发送目标指令（或召唤筛选专员）",
       steps: [
         "进入该岗位的 SkyBot Project，把本周 15 份脱敏简历与岗位说明书放入项目工作目录。",
         "在项目主会话中选择「招聘筛选专员」，输入四要素任务指令，一次生成横向匹配矩阵与高匹配人选追问提纲。",
@@ -2426,7 +2426,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
 资料：仅使用项目目录下的简历文本与已发布的《高级供应链计划岗位说明书》《岗位面试评估表》，禁止臆测简历未写明的技能。
 交付：1）按「必备硬性条件 / 核心项目匹配 / 待核实风险点」输出横向对比表；2）为高匹配候选人各生成 3 条针对性一面追问问题。
 边界：排序仅作 HR 与用人主管初筛参考，最终约面名单与淘汰结论由用人主管及 HR 决定。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：岗位说明书与评分标准知识库 · 共享项目目录",
     configPrompt: `角色定位：你是企业招聘团队的简历初筛与面试准备助手。
@@ -2500,18 +2500,18 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
       status: "optional-project-first",
       badge: "先项目试跑，成熟再建员工",
       summary:
-        "如果仅汇总少量候选人评价，可直接在招聘「SkyBot 项目」上传记录生成简报；当各业务线都要按统一职级标准做 Calibration 汇总时，再通过「数字员工 → 从工作经验学习」沉淀成「招聘评估整理助手」。",
+        "如果仅汇总少量候选人评价，可直接在招聘「SkyBot 项目」上传记录生成简报；当各业务线都要按统一职级标准做 Calibration 汇总时，再通过「数字员工 → 训练」沉淀成「招聘评估整理助手」。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」发布《职级胜任力标准》｜ 顶部「SkyBot」打开同批次招聘项目",
+      navPath: "左侧导航「Knowledge」发布《职级胜任力标准》｜ 左侧导航「SkyBot」打开同批次招聘项目",
       details:
         "将公司 P5/P6/P7 职级胜任力基线发布在招聘知识库（可检索状态）；候选人各轮脱敏面评记录单放入对应招聘 Project。",
     },
     createGuide: {
       title: "怎么创建「招聘评估整理助手」",
-      navPath: "顶部导航「Employees → + 创建员工」→ 表单自己创建 / Assistant 对话创建（可选）",
+      navPath: "左侧导航「Employees → + 创建员工」→ 表单自己创建 / Assistant 对话创建（可选）",
       fields: [
-        { label: "方式选择", value: "在 SkyBot 跑通 1 份满意汇总后，点「从工作经验学习」自动生成草案" },
+        { label: "方式选择", value: "在 SkyBot 跑通 1 份满意汇总后，点「训练」自动生成草案" },
         { label: "名称与范围", value: "招聘评估整理助手 · 工作空间共享" },
         { label: "核心规则", value: "每条评价后强制标注轮次来源，禁止替面试官打录用结论" },
         { label: "能力挂载", value: "仅勾选《职级胜任力标准》知识库" },
@@ -2532,7 +2532,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
 资料：严格以附件三轮面试原始记录与知识库中的《P6 专业职级胜任力标准》为依据，保留每位面试官的原文判断。
 交付：输出「正面信号与顾虑对照」「胜任力维度匹配摘要」「背景调查与加面重点核实清单」。
 边界：不替面试官修改结论倾向，最终是否录用、定级及薪酬方案须经用人部门及薪酬负责人审批。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：职级胜任力标准知识库",
     configPrompt: `角色定位：你是招聘团队的多轮面试评估整理助手。
@@ -2594,22 +2594,22 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     executionSteps: [
       "在「能力市场」新建算薪核查 Skill（固化入离职折算、调薪分段与考勤扣款规则），并与《薪酬福利管理办法》一并关联给「薪酬核算核对助手」。",
       "按实践三建议先发一轮轻量验证指令，让助手先汇报脱敏考勤/异动 CSV 的表头字段理解与缺失值，再跑正式差异核对。",
-      "若需每月固定运行，先在 Autopilot → Automations 用脱敏样表执行原位试运行，确认输出无误后由薪酬主管与财务人工复核定稿并发薪。",
+      "若需每月固定运行，先在 Automations 用脱敏样表执行原位试运行，确认输出无误后由薪酬主管与财务人工复核定稿并发薪。",
     ],
     employeeDecision: {
       status: "recommended",
       badge: "建议建员工 + 算薪 Skill",
       summary:
-        "月度算薪核对规则固定且容错率极低。建议创建「薪酬核算核对助手」并在「能力市场」配 1 份算薪核查 Skill（固化“先对表头、严禁补数”的两步法），既可在日常对话单次核查，也能直接挂载到「Autopilot → Automations」每月定时生成复核底稿。",
+        "月度算薪核对规则固定且容错率极低。建议创建「薪酬核算核对助手」并在「能力市场」配 1 份算薪核查 Skill（固化“先对表头、严禁补数”的两步法），既可在日常对话单次核查，也能直接挂载到「Automations」每月定时生成复核底稿。",
     },
     prerequisiteEntry: {
-      navPath: "顶部「Knowledge」（发布薪酬制度）+ 顶部「Marketplace → 左侧 Skill → + 新建 Skill」",
+      navPath: "左侧导航「Knowledge」（发布薪酬制度）+ 左侧导航「能力市场 → 左侧 Skill → + 新建 Skill」",
       details:
         "在薪酬隔离工作空间发布《薪酬福利管理办法》；在「能力市场 → Skill」新建算薪规则包（可复用下方模板）并设为工作空间可见。",
     },
     createGuide: {
       title: "怎么创建「薪酬核算核对助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "薪酬核算核对助手 · 设为「薪酬/HR 工作空间共享」" },
         { label: "角色 Prompt（Role prompt）", value: "强制要求先核对表头与缺失字段，缺失值标「待补充」严禁平滑补数" },
@@ -2619,20 +2619,20 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     },
     usageGuide: {
       title: "怎么在对话或 Autopilot 中使用",
-      navPath: "员工详情「开始协作」（临时核对）｜ Autopilot → Automations（`agents/flows`）→ + 新建流程 → 试运行（每月定时）",
+      navPath: "员工详情「开始协作」（临时核对）｜ Automations（`agents/flows`）→ + 新建流程 → 试运行（每月定时）",
       steps: [
         "单次核对：点「开始协作」上传脱敏 CSV，先发追问让助手汇报前 5 行字段与空值，确认口径后再发全表核对指令。",
-        "每月定时：进入「Autopilot → Automations（agents/flows）→ + 新建流程」，绑定该助手与运行环境，先用脱敏样表在原位工作台跑「试运行」。",
+        "每月定时：进入「Automations（agents/flows）→ + 新建流程」，绑定该助手与运行环境，先用脱敏样表在原位工作台跑「试运行」。",
         "打开「Autopilot → 轨迹（agents/runs）」或对话产物核查逐笔折算公式，最终薪资定稿、个税与银行发放由薪酬主管和财务签批。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：员工「开始协作」对话或「Autopilot → Automations → 新建流程 → 任务指令」",
+    taskPromptEntryHint: "粘贴位置：员工「开始协作」对话或「Automations → 新建流程 → 任务指令」",
     taskPromptLabel: "四要素任务提问示例",
     taskPrompt: `目标：依据《薪酬福利管理办法》比对附件本月人事异动与考勤汇总 CSV，列出所有需要薪酬专员重点复核的变动差异与计算明细。
 资料：严格以附件 CSV 真实数字和 HR 知识库中已发布的《薪酬福利管理办法》为准，禁止估算或自行补齐缺失考勤字段。
 交付：输出「核对口径确认」「入离职/调薪折算逐笔核对表」「考勤异常与缺字段待人工核实清单」。
 边界：仅产出算薪复核底稿，严禁连接或修改财务发薪系统，最终薪资定稿、个税申报与银行发放由薪酬主管及财务签批。`,
-    configPromptEntryHint: "粘贴位置：顶部「Employees → + 创建员工 → 角色 Prompt」或「Marketplace → + 新建 Skill」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 角色 Prompt」或「能力市场 → + 新建 Skill」",
     configPromptLabel: "数字员工 / Skill 核查规则指令",
     configPromptScope: "建议搭配：薪酬知识库 + 只读表格分析环境",
     configPrompt: `角色定位：你是企业薪酬核算团队的月度算薪异动核对助手。
@@ -2672,7 +2672,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         fileName: "hr-monthly-payroll-check-sample.csv",
         format: "csv",
         usageHint:
-          "点击右上角「下载样板文件」，即可直接在 SkyBot 对话或 Autopilot → Automations 原位试运行中作为输入 CSV 上传验证。",
+          "点击右上角「下载样板文件」，即可直接在 SkyBot 对话或 Automations 原位试运行中作为输入 CSV 上传验证。",
         content: `employee_code,department,change_type,effective_date,scheduled_workdays,actual_paid_days,unpaid_leave_days,missed_punch_supplements,prev_gross_band,note
 EMP-1008,Supply Chain,None,2026-03-01,22,22,0,1,20000,"Normal attendance"
 EMP-1091,Engineering,New Hire,2026-03-16,22,12,0,0,0,"Onboarded mid-month; verify prorated base"
@@ -2699,13 +2699,13 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
         "新员工入职指引与通用福利答疑面向全公司所有成员。建议将通用制度发布为「公开市场发布（Public）」知识库，再创建 1 名可见范围为「组织公开（Public）」的「员工制度问答助手」，新员工即可直接召唤使用。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」→ 新建知识库（范围：公开）或知识库同步后发布新版本",
+      navPath: "左侧导航「Knowledge」→ 新建知识库（范围：公开）或知识库同步后发布新版本",
       details:
         "注意只把全员通用制度设为公开 Release（含薪酬、个案处罚的文档留在 HR 隔离库）；发布后先用「检索测试」验证第 2.3 条弹性考勤等核心条款是否命中。",
     },
     createGuide: {
       title: "怎么创建「员工制度问答助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "员工制度问答助手 · 设为「组织公开（Public）」（需管理权限）" },
         { label: "角色 Prompt（Role prompt）", value: "强制要求每条答复附带文件名称与章节号，禁止口头承诺例外审批" },
@@ -2728,7 +2728,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 资料：仅检索当前组织已公开发布的《新员工入职指南》与《行政与福利管理制度》，禁止引用个人经验猜测公司福利。
 交付：按「首周必办与系统开通」「弹性考勤与设备申领制度解答（每条附章节出处）」「需人工审批或例外转交 HRBP 的情形」三部分输出。
 边界：若遇到制度未覆盖的例外诉求，明确告知无法代为批准并指引联系对应部门 HRBP。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：组织公开《入职指南》与《行政福利制度》",
     configPrompt: `角色定位：你是面向全员与新员工的 HR 制度服务与入职引导助手。
@@ -2805,12 +2805,12 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
         "多渠道对账每月都要执行且对跨期、退货与折让归类口径要求严格。建议在财务工作空间创建「财务往来对账助手」，把两步核对原则与收入确认规范绑定在一起。",
     },
     prerequisiteEntry: {
-      navPath: "右上角切至财务 Workspace → 顶部导航「Knowledge」→ 新建并发布《收入确认核算规范》",
+      navPath: "左侧切至财务 Workspace → 左侧导航「Knowledge」→ 新建并发布《收入确认核算规范》",
       details: "发布核算规范至「可检索」状态；导出结算明细与出库台账时先移除敏感银行账号信息。",
     },
     createGuide: {
       title: "怎么创建「财务往来对账助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "财务往来对账助手 · 设为「财务工作空间共享」" },
         { label: "角色 Prompt（Role prompt）", value: "强制先核对表头、按订单号对齐并保留两侧原始行号" },
@@ -2819,7 +2819,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     },
     usageGuide: {
       title: "怎么调用并核查差异清单",
-      navPath: "员工详情「开始协作」或 Autopilot → Automations（agents/flows）→ + 新建流程 → 试运行",
+      navPath: "员工详情「开始协作」或 Automations（agents/flows）→ + 新建流程 → 试运行",
       steps: [
         "点「开始协作」同时上传两份脱敏 CSV，先让助手确认主键字段与日期边界。",
         "发送四要素指令生成核平统计与按原因分组的差异表（附 row_id 索引）。",
@@ -2832,7 +2832,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 资料：仅以附件两份 CSV 真实数字和财务知识库《收入确认核算规范》为准，禁止估算补齐缺失金额。
 交付：输出「自动核平汇总」「未核平差异明细表（附两表原始行号）」「按跨期/退货/促销折让分类的说明」。
 边界：仅产出对账核查底稿，不直接生成财务系统总账凭证或触发任何资金划转。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：财务隔离知识库",
     configPrompt: `角色定位：你是财务团队的多渠道往来对账助手。
@@ -2876,12 +2876,12 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
         "费用报销和付款初审是高频标准化动作。建议创建「费用合规初审助手」绑定《差旅与费用报销制度》与《采购合同台账》，避免审核人员每次重新输入城际住宿上限和合同比例规则。",
     },
     prerequisiteEntry: {
-      navPath: "右上角切至财务 Workspace → 顶部导航「Knowledge」→ 新建并发布报销制度与采购台账",
+      navPath: "左侧切至财务 Workspace → 左侧导航「Knowledge」→ 新建并发布报销制度与采购台账",
       details: "保持知识库仅在财务工作空间可见，确认状态为「可检索」。",
     },
     createGuide: {
       title: "怎么创建「费用合规初审助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与范围", value: "费用合规初审助手 · 财务工作空间共享" },
         { label: "能力挂载", value: "仅绑定《差旅与费用报销制度》与《采购合同付款台账》" },
@@ -2903,7 +2903,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 资料：仅使用已发布的报销制度、合同台账与附件脱敏单据列表。
 交付：逐单列出标准符合性结论、合同累计已付比例核对及缺失验收单/超标提示清单。
 边界：仅产出财务初审清单，超标豁免审批、付款放行与账务处理由财务审核岗人工决定。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：报销制度与采购合同知识库",
     configPrompt: `角色定位：你是财务部的费用报销与付款条款合规初审助手。
@@ -2943,15 +2943,15 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
       status: "optional-project-first",
       badge: "先项目试跑，成熟再建员工",
       summary:
-        "经营分析科目口径随季度调整较多。建议先建「SkyBot 项目」上传预算表与明细账验证结构，输出模板稳定后再通过「数字员工 → 从工作经验学习」沉淀成「经营分析整理助手」。",
+        "经营分析科目口径随季度调整较多。建议先建「SkyBot 项目」上传预算表与明细账验证结构，输出模板稳定后再通过「数字员工 → 训练」沉淀成「经营分析整理助手」。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「SkyBot → Projects (+)」新建项目「预算执行复盘」→ 上传脱敏明细表",
+      navPath: "左侧导航「SkyBot → Projects (+)」新建项目「预算执行复盘」→ 上传脱敏明细表",
       details: "如需统一跨期会计科目归类口径，可同时在财务知识库发布《经营指标统计口径说明》。",
     },
     createGuide: {
       title: "怎么沉淀「经营分析整理助手」",
-      navPath: "顶部导航「Employees → + 创建员工」或在 SkyBot 跑通后进员工「3 训练」沉淀",
+      navPath: "左侧导航「Employees → + 创建员工」或在 SkyBot 跑通后进员工「3 训练」沉淀",
       fields: [
         { label: "创建路径", value: "勾选已验通的项目经验条目 → 点击「分析所选经验」→ 生成方案" },
         { label: "关键规则", value: "必须列明执行率计算公式与大额立项编号，禁止推测原因" },
@@ -2959,7 +2959,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     },
     usageGuide: {
       title: "怎么使用与定稿",
-      navPath: "SkyBot 项目主会话（或 Autopilot → Automations 月末定时试运行）",
+      navPath: "SkyBot 项目主会话（或 Automations 月末定时试运行）",
       steps: [
         "上传当月脱敏预算对比 CSV，发送四要素指令生成执行率对比表与超支明细摘录。",
         "在原对话追问按金额排序并整理待业务部门解释的访谈问题清单。",
@@ -2972,7 +2972,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 资料：严格依据附件预算表与科目明细账真实数字，禁止推测未记录的业务原因。
 交付：输出各部门预算执行率对比表、Top 偏差科目关联支出摘录及待业务部门解释的问题清单。
 边界：仅作为管理层复盘底稿草案，预算调剂审批与正式报告发布由财务分析负责人确认。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：预算基线与会计科目口径说明",
     configPrompt: `角色定位：你是财务分析（FP&A）预算偏差整理助手。
@@ -3016,12 +3016,12 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
         "标书应答最忌讳夸大或脱离官方产品手册。建议全销售/售前团队共享 1 名「售前标书响应助手」（强制标注文档章节、未覆盖需求标偏离），同时按每个重点标段在「SkyBot」建独立 Project 存放招标书。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge → 知识库同步」（输入官方白皮书 Docx URL）→ 发布新版本",
+      navPath: "左侧导航「Knowledge → 知识库同步」（输入官方白皮书 Docx URL）→ 发布新版本",
       details: "由管理员同步最新脱敏白皮书与核准技术应答库至「可检索」状态；禁止把未公开研发路线图放到全员销售库。",
     },
     createGuide: {
       title: "怎么创建「售前标书响应助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "售前标书响应助手 · 销售/售前工作空间或组织公开共享" },
         { label: "能力挂载", value: "挂载《产品功能白皮书》与《标准招投标技术应答库》" },
@@ -3030,7 +3030,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
     },
     usageGuide: {
       title: "怎么在标书项目中使用与封标",
-      navPath: "顶部导航「SkyBot → Projects (+)」新建标书项目 → 召唤「售前标书响应助手」",
+      navPath: "左侧导航「SkyBot → Projects (+)」新建标书项目 → 召唤「售前标书响应助手」",
       steps: [
         "为当前标段建 SkyBot Project 并上传招标文件技术需求章节，在对话中选择「售前标书响应助手」。",
         "粘贴四要素指令生成评分拆解表与点对点应答初稿，再追问导出偏离评估表发给研发架构师。",
@@ -3043,7 +3043,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
 资料：仅引用已发布的《产品功能白皮书》与《标准招投标技术应答库》，禁止承诺文档未明确支持的功能。
 交付：输出「废标项与高分值项清单」「点对点技术应答表（含来源章节）」「需研发/法务额外确认的偏离项列表」。
 边界：仅作为售前应答初稿，定制开发承诺、商务报价与最终投标递交必须由售前及销售负责人评审签批。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：核准产品白皮书与招投标应答库",
     configPrompt: `角色定位：你是企业售前方案与标书响应助手。
@@ -3086,7 +3086,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
         "大客户跟进周期长、信息持续变化，核心载体是「SkyBot 项目（Projects）」。在项目里勾选行业方案库就能出拜访简报；如销售团队需要统一简报模板，可再建 1 名「大客户研究助手」。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「SkyBot → Projects (+)」新建客户项目 ｜ 顶部「Knowledge」发布行业方案库",
+      navPath: "左侧导航「SkyBot → Projects (+)」新建客户项目 ｜ 左侧导航「Knowledge」发布行业方案库",
       details: "把过往沟通纪要上传至客户项目目录，并勾选知识库中已发布的行业解决方案文档。",
     },
     createGuide: {
@@ -3112,7 +3112,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
 资料：仅依据附件沟通记录与核准行业解决方案库，未确认的客户预算与时间表标注为「待现场核实」。
 交付：输出「客户数字化现状与历史接触摘要」「3 个高相关切入场景」「高层拜访核心提问清单」。
 边界：仅作内部拜访准备参考，对外定制方案演示与商务条件由客户经理确认。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：行业解决方案知识库",
     configPrompt: `角色定位：你是大客户销售研究与拜访准备助手。
@@ -3157,12 +3157,12 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
         "合同预审必须严格依据法务自己的《审查指引》和标准范本，且绝不能与业务或外部发信打通。建议在法务隔离工作空间创建 1 名「合同合规预审助手」，专人专库使用。",
     },
     prerequisiteEntry: {
-      navPath: "右上角切至法务 Workspace → 顶部导航「Knowledge」→ 新建并发布指引与范本",
+      navPath: "左侧切至法务 Workspace → 左侧导航「Knowledge」→ 新建并发布指引与范本",
       details: "务必核对知识库可见范围为「工作空间（Workspace）」，严禁发布至组织公开市场。",
     },
     createGuide: {
       title: "怎么创建「合同合规预审助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "合同合规预审助手 · 仅「法务工作空间」可见" },
         { label: "能力挂载", value: "仅勾选《标准合同范本库》与《合同法律审查指引》" },
@@ -3184,7 +3184,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
 资料：仅检索法务 Workspace 内已发布的《企业标准合同范本库》与《合同法律审查指引》。
 交付：按「原条款编号与摘录」「命中指引红线说明（高/中风险）」「本司标准替换措辞建议」「需业务确认的前置验收条件」输出表格。
 边界：仅作法务初审参考，商业风险让步、最终法律意见出具与用印审批由法务顾问决定。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：仅限法务隔离知识库",
     configPrompt: `角色定位：你是企业法务团队的合同合规预审助手。
@@ -3235,24 +3235,24 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
     executionSteps: [
       "在工作空间知识库发布最新版《产品服务说明手册》与《品牌口径规范》。",
       "在 SkyBot 新建「客户声音周度归因」Project，上传脱敏工单 CSV 跑通分类与典型案例摘录。",
-      "将验证稳定的指令固化为「客户声音分析助手」，再按实践四接入 Autopilot → Automations 每周定时生成简报草稿。",
+      "将验证稳定的指令固化为「客户声音分析助手」，再按实践四接入 Automations 每周定时生成简报草稿。",
     ],
     employeeDecision: {
       status: "optional-project-first",
       badge: "先项目跑通，再固员工 + Autopilot",
       summary:
-        "第 1–2 周建议先在「SkyBot 项目」上传工单直接调试分类维度；分类稳定后，在「数字员工 → 从工作经验学习」生成「客户声音分析助手」，再把它挂进「Autopilot → Automations」实现每周自动出简报。",
+        "第 1–2 周建议先在「SkyBot 项目」上传工单直接调试分类维度；分类稳定后，在「数字员工 → 创建员工」配置「客户声音分析助手」，再把它挂进「Automations」实现每周自动出简报。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」发布手册 ｜ 顶部「SkyBot → Projects (+)」上传本周脱敏工单 CSV",
+      navPath: "左侧导航「Knowledge」发布手册 ｜ 左侧导航「SkyBot → Projects (+)」上传本周脱敏工单 CSV",
       details: "确保客户工单导出前已剔除手机号、邮箱等 PII；产品说明手册索引状态为「可检索」。",
     },
     createGuide: {
       title: "怎么创建「客户声音分析助手」并接 Autopilot",
-      navPath: "顶部导航「Employees → + 创建员工」｜ 顶部「Autopilot → Automations → + 新建流程 → 原位试运行」",
+      navPath: "左侧导航「Employees → + 创建员工」｜ 左侧导航「Automations → + 新建流程 → 原位试运行」",
       fields: [
         { label: "第一步（起草员工）", value: "从 SkyBot 成功项目记录分析生成「客户声音分析助手」" },
-        { label: "第二步（配流程）", value: "进入「Autopilot → Automations → + 新建流程」绑定该助手与运行环境" },
+        { label: "第二步（配流程）", value: "进入「Automations → + 新建流程」绑定该助手与运行环境" },
         { label: "第三步（试运行）", value: "先用样本 CSV 执行「试运行（Test Run）」再开 Cron" },
       ],
     },
@@ -3265,13 +3265,13 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
         "对外公告、改进排期与客诉赔付均由运营及产品负责人人工审定。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：SkyBot「客户声音归因」项目或「Autopilot → Automations → 新建流程 → 任务指令」",
+    taskPromptEntryHint: "粘贴位置：SkyBot「客户声音归因」项目或「Automations → 新建流程 → 任务指令」",
     taskPromptLabel: "四要素任务提问示例",
     taskPrompt: `目标：汇总附件本周脱敏客服工单，按账号开通、权限配置、账单开票等业务环节归类统计，形成周度客户体验归因简报。
 资料：严格依据附件工单原始记录与已发布的《产品服务说明手册》，禁止合并编造未出现的工单编号。
 交付：输出「各主题工单数量与占比」「前三类焦点问题的典型工单编号与客户原话摘录」「建议跨部门协同跟进清单」。
 边界：仅生成内部分析简报，改进排期与对外正式答复口径由运营及产品负责人确认。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：产品服务说明手册知识库",
     configPrompt: `角色定位：你是运营团队的客户声音归因与周报整理助手。
@@ -3316,12 +3316,12 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
         "每位产品经理在写 PRD 时都容易漏掉调岗、超限、空状态和降级等系统级约束。建议创建 1 名团队共享的「产品方案预检助手」固化检查维度，在各版本的「SkyBot 项目」里随时召唤预检。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」→ 新建并发布《权限设计规范》《历史需求归档》",
+      navPath: "左侧导航「Knowledge」→ 新建并发布《权限设计规范》《历史需求归档》",
       details: "将系统权限基线、计费约束与历史 ADR 发布为「可检索」，供预检助手检索比对。",
     },
     createGuide: {
       title: "怎么创建「产品方案预检助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "产品方案预检助手 · 产品/产研工作空间共享" },
         { label: "能力挂载", value: "挂载权限设计规范与历史需求归档知识库" },
@@ -3330,7 +3330,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
     },
     usageGuide: {
       title: "怎么在版本项目中预检与交接研发",
-      navPath: "顶部导航「SkyBot → Projects」打开版本项目 → 召唤「产品方案预检助手」",
+      navPath: "左侧导航「SkyBot → Projects」打开版本项目 → 召唤「产品方案预检助手」",
       steps: [
         "在当前版本 Project 中上传 PRD 初稿，输入四要素指令生成边界遗漏与冲突清单。",
         "在原对话追问补齐异常处理段落并合入 PRD 定稿。",
@@ -3343,7 +3343,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
 资料：仅对照已发布规范文档与附件 PRD 原文分析，不臆测未定义的计费策略。
 交付：输出「未覆盖异常分支清单」「与现行权限/计费规则的潜在冲突（附出处）」「建议评审前补齐的验收指标与埋点」。
 边界：仅作为评审前预检清单，业务规则定稿、优先级与研发排期由产品经理与研发负责人决定。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：系统权限规范与历史需求归档",
     configPrompt: `角色定位：你是产品团队的方案边界完整性预检助手。
@@ -3393,13 +3393,13 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
         "规范化的代码需求开发不需要去「数字员工」创建聊天角色。请直接走工程交付链路：「连接器绑定本人 Git Token → 在研发任务（Tasks）选用标准 Flow + 仓库规范 Skill → 隔离 Sandbox 自动执行并跑 Unit Gate 门禁」。",
     },
     prerequisiteEntry: {
-      navPath: "工作空间设置「Connectors」绑定 Git ｜ 顶部「Knowledge / Marketplace」发布规范 Skill",
+      navPath: "左侧导航「连接器」绑定 Git ｜ 左侧导航「Knowledge / 能力市场」发布规范 Skill",
       details:
         "先确认个人 Git 凭据有目标仓库读取权限；将工程规范 Skill 发布到工作空间能力市场（Task 启动时通过 CapabilityLock 锁定快照）。",
     },
     createGuide: {
       title: "怎么发起研发任务（替代创建数字员工）",
-      navPath: "顶部导航「SkyBot」→ 左侧栏切换「任务」→ 右上角点击「+ 新建任务」",
+      navPath: "左侧导航「SkyBot」→ 左侧栏切换「任务」→ 右上角点击「+ 新建任务」",
       fields: [
         { label: "Repository 与 Base branch", value: "选择已授权代码仓库与 dev 基线分支（避开生产分支）" },
         { label: "Flow 模板", value: "选用团队标准 4 阶段研发 Flow（理解 → 编码 → Unit Gate → 交付）" },
@@ -3415,14 +3415,14 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
         "全部检查实际退出码为 0 后，审阅逐文件 Git Diff 并打开 MR/PR 链接由工程师人工合入。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：顶部导航「SkyBot → 左侧切换任务 → + 新建任务 → 需求正文（TaskSpec）」",
+    taskPromptEntryHint: "粘贴位置：左侧导航「SkyBot → 左侧切换任务 → + 新建任务 → 需求正文（TaskSpec）」",
     taskPromptLabel: "研发任务需求正文（TaskSpec）",
     taskPrompt: `目标：为订单导出接口补充按部门筛选参数（departmentId）及空值校验，非法部门参数返回 400 及清晰错误码。
 约束：保持现有权限校验逻辑与默认无筛选时的响应字段结构完全不变，不修改无关模块。
 产物：隔离 Sandbox 内产出的逐文件代码变更 Diff、新增及现有单元测试运行记录（Unit Gate）与交付摘要。
 验收：非法/跨权部门筛选被拒绝并返回 400；有效部门筛选与全量回归单测真实运行通过（退出码 0）。
 后续：仅输出变更对比与交付摘要供工程师人工 Code Review，不自动合入主干或触发上线。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Marketplace → Skill → + 新建 Skill」（由 Task Flow 节点锁定）",
+    configPromptEntryHint: "粘贴位置：左侧导航「能力市场 → Skill → + 新建 Skill」（由 Task Flow 节点锁定）",
     configPromptLabel: "代码规范 Skill / WorkNode 约束指令",
     configPromptScope: "建议挂载：仓库架构规范 + Unit Gate 检查命令",
     configPrompt: `角色定位：你是遵循仓库工程规范的隔离沙箱研发交付节点。
@@ -3470,12 +3470,12 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
         "代码预审的权威在于仓库规范 Skill 与历史故障库。建议直接在「能力市场」发布防回归 Skill 并挂进 Flow 的审查 WorkNode，或在关联了代码库的「SkyBot 项目」中直接引用知识库与该 Skill 扫描 Diff。",
     },
     prerequisiteEntry: {
-      navPath: "顶部导航「Knowledge」（发布复盘库）+ 顶部「Marketplace → Skill → + 新建 Skill」",
+      navPath: "左侧导航「Knowledge」（发布复盘库）+ 左侧导航「能力市场 → Skill → + 新建 Skill」",
       details: "将团队评审红线保存为共享 Skill，并在知识库发布《后端服务评审规范》与《历史故障复盘库》。",
     },
     createGuide: {
       title: "怎么配置防回归预审 Skill",
-      navPath: "顶部导航「Marketplace → 左侧 Skill → + 新建 Skill」",
+      navPath: "左侧导航「能力市场 → 左侧 Skill → + 新建 Skill」",
       fields: [
         { label: "Skill 名称与范围", value: "后端接口变更防回归检查清单 · 设为「工作空间共享」" },
         { label: "核心检查项", value: "写接口幂等键、Context 超时传播、部分失败回滚与补偿" },
@@ -3497,7 +3497,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
 资料：仅依据本次 Diff 上下文、仓库《后端服务评审规范》与已发布的《历史故障复盘库》。
 交付：按影响程度排序的风险预审清单（附具体规范或复盘条目出处）及建议补充的回归测试用例。
 边界：预审清单仅作人工评审辅助参考，最终是否批准合入由模块维护者决定。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Marketplace → 左侧 Skill → + 新建 Skill」",
+    configPromptEntryHint: "粘贴位置：左侧导航「能力市场 → 左侧 Skill → + 新建 Skill」",
     configPromptLabel: "代码预审 Skill 指令模板",
     configPromptScope: "建议发布至：能力市场 Workspace Skill",
     configPrompt: `角色定位：你是工程团队的大型变更风险前置预审助手。
@@ -3547,7 +3547,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
     },
     createGuide: {
       title: "怎么创建「IT 权限与审计助手」",
-      navPath: "顶部导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
+      navPath: "左侧导航「Employees」→ 左侧栏「+ 创建员工」→ 表单自己创建 → 1 教它做事",
       fields: [
         { label: "名称与可见范围", value: "IT 权限与审计助手 · 仅「个人或管理员工作空间」可见" },
         { label: "能力与边界", value: "仅挂载企业安全规范，严禁绑定任何 SSO 或权限修改写工具" },
@@ -3568,7 +3568,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
 资料：仅依据附件月度成员异动导出、工作空间权限列表与《企业信息安全管理规范》。
 交付：输出「部门成员与角色变动核对表」「待收敛残留权限清单（含原工作空间名称）」「各部门模型用量与审批统计摘要」。
 边界：仅生成审计简报供安全复核，权限回收、账号冻结及安全策略变更必须由 IT 管理员人工执行。`,
-    configPromptEntryHint: "粘贴位置：顶部导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
+    configPromptEntryHint: "粘贴位置：左侧导航「Employees → + 创建员工 → 表单自己创建 → 1 教它做事 → 角色 Prompt」",
     configPromptLabel: "数字员工职责指令",
     configPromptScope: "建议挂载：仅限平台安全与 IT 管理员工作空间",
     configPrompt: `角色定位：你是企业 IT 与信息安全权限巡检助手。
@@ -3615,13 +3615,13 @@ const enScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         "Labor notices must align strictly with active handbook clauses and contract templates without mixing unauthorized files. Create one HR-scoped 'HR Compliance Assistant' so the policy scope and sign-off boundaries stay locked in; for a single one-off test, you can also start in SkyBot → New Chat with the HR KB attached.",
     },
     prerequisiteEntry: {
-      navPath: "Switch to HR Workspace → Top bar: Knowledge → New Knowledge Base",
+      navPath: "Switch to HR Workspace → Left navigation: Knowledge → New Knowledge Base",
       details:
         "Upload your Employee Handbook and Standard Contract Templates with Workspace visibility, click Save Draft → Publish Release per document until status reads Indexed, and verify clauses via Retrieval Test.",
     },
     createGuide: {
       title: "How to Create 'HR Compliance Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Create with form → Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Create with form → Teach it",
       fields: [
         { label: "Name & Visibility", value: "HR Compliance Assistant · Workspace-scoped (shared across HR)" },
         { label: "Role Prompt", value: "Paste the 5-part role prompt from the Example Prompts tab" },
@@ -3644,7 +3644,7 @@ const enScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
 Materials: Query only the published Employee Handbook, Standard Employment Contract, and HR SOP inside this HR Workspace.
 Deliverables: Output the draft notice, a clause-by-clause citation table, and a checklist of supporting records and employee sign-off dates HR must verify.
 Boundaries: Produce a draft for HR lead and Legal review only; never finalize seals or send directly to the employee.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Restricted HR Workspace KB only",
     configPrompt: `Role: You are the HR Employee Relations & Compliance Drafting Assistant.
@@ -3723,7 +3723,7 @@ When organizational adjustments or employee career transfers require changing th
     },
     createGuide: {
       title: "How to Create 'HR Operations Coordinator'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "HR Operations Coordinator · HR Workspace-scoped" },
         { label: "Prompt Rules", value: "Enforce role-specific access revocations and step-by-step leave math" },
@@ -3745,7 +3745,7 @@ When organizational adjustments or employee career transfers require changing th
 Materials: Use only the published Offboarding Policy, Leave Calculation Rules, and attached sanitized employee departure record.
 Deliverables: Output three sections: Asset & System Access Revocation Table, Prorated Leave Math Breakdown, and Confidentiality/Non-Compete Reminders.
 Boundaries: Draft checklist for HRBP and manager sign-off only; never trigger access revocation, severance terms, or release letters automatically.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Offboarding & Leave Policy KB",
     configPrompt: `Role: You are the HR Operations Offboarding Verification Assistant.
@@ -3821,7 +3821,7 @@ Boundaries: Non-compete activation, severance packages, and IT access freeze exe
     },
     createGuide: {
       title: "How to Create 'Talent Screening Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Talent Screening Assistant · Workspace-scoped" },
         { label: "Guardrail Rules", value: "Mark unstated JD traits 'Not stated in resume'; flag gaps > 3 months" },
@@ -3843,7 +3843,7 @@ Boundaries: Non-compete activation, severance packages, and IT access freeze exe
 Materials: Use only the uploaded candidate resumes, Role Job Description, and Interview Rubric; never infer unstated skills.
 Deliverables: 1) Side-by-side matrix (Must-Haves / Project Evidence / Timeline Gaps); 2) Three tailored round-one verification questions per strong match.
 Boundaries: Matching tables serve as screening references only; shortlists and hiring decisions belong strictly to hiring managers and recruiters.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Recruiting JD & Rubric KB",
     configPrompt: `Role: You are the Recruiting Screening & Interview Prep Assistant.
@@ -3920,7 +3920,7 @@ Boundaries: Never issue auto-rejections or send candidate emails.`,
     },
     createGuide: {
       title: "How to Create 'Interview Calibration Assistant'",
-      navPath: "Top bar: Employees → + Create employee → Create with form / Assistant (Optional)",
+      navPath: "Left navigation: Employees → + Create employee → Create with form / Assistant (Optional)",
       fields: [
         { label: "Recommended Path", value: "Run one clean synthesis in Projects, then click Learn from Work Experience" },
         { label: "Rule Focus", value: "Tag every signal with round source; never override interviewer ratings" },
@@ -3941,7 +3941,7 @@ Boundaries: Never issue auto-rejections or send candidate emails.`,
 Materials: Cite only the attached interviewer notes and published P6 Competency Guide, preserving each interviewer's exact judgment.
 Deliverables: Round-by-round signal comparison, competency alignment summary, and background-check / follow-up verification list.
 Boundaries: Do not alter or override interviewer ratings; hiring, leveling and offer approvals remain human.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Level Competency Guide KB",
     configPrompt: `Role: You are the Multi-Round Interview Calibration Assistant.
@@ -3990,7 +3990,7 @@ Boundaries: Hiring decisions, leveling, and compensation offers are human-approv
     executionSteps: [
       "Package proration, mid-month pay split, and attendance exception rules into a Marketplace Skill alongside your published Compensation Policy.",
       "Follow Practice 3's two-step habit: verify CSV column headers and nulls first, then run the full variance audit.",
-      "Validate recurring runs via Autopilot → Automations inline trial on sanitized sheets before scheduling; compensation and finance leads approve final payroll.",
+      "Validate recurring runs via Automations inline trial on sanitized sheets before scheduling; compensation and finance leads approve final payroll.",
     ],
     employeeDecision: {
       status: "recommended",
@@ -3999,13 +3999,13 @@ Boundaries: Hiring decisions, leveling, and compensation offers are human-approv
         "Monthly payroll checks follow strict recurring rules with zero tolerance for guessed numbers. Create a 'Payroll Verification Assistant' paired with a Marketplace Skill so it can be run ad-hoc or wired into monthly Autopilot Flows.",
     },
     prerequisiteEntry: {
-      navPath: "Sidebar: Knowledge (Compensation Policy) + Marketplace (marketplace?type=skill → New Skill)",
+      navPath: "Sidebar: Knowledge (Compensation Policy) + Capabilities (marketplace?type=skill → New Skill)",
       details:
         "Publish Compensation Policy in a restricted HR/Payroll Workspace KB and save the audit checklist as a Workspace Skill.",
     },
     createGuide: {
       title: "How to Create 'Payroll Verification Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Payroll Verification Assistant · HR/Payroll Workspace-scoped" },
         { label: "Capabilities", value: "Bind Compensation Policy KB + Payroll Audit Skill" },
@@ -4014,20 +4014,20 @@ Boundaries: Hiring decisions, leveling, and compensation offers are human-approv
     },
     usageGuide: {
       title: "How to Run Ad-Hoc or via Autopilot",
-      navPath: "Employee: Start collaborating ｜ Autopilot → Automations: + New Flow → Inline Trial",
+      navPath: "Employee: Start collaborating ｜ Automations: + New Flow → Inline Trial",
       steps: [
         "Ad-hoc: Click Start collaborating, attach the CSV, and run the 2-step header check before computing totals.",
-        "Recurring: Open Autopilot → Automations, attach this employee, validate via the Inline Trial Workbench on sanitized sheets, then set monthly Cron.",
+        "Recurring: Open Automations, attach this employee, validate via the Inline Trial Workbench on sanitized sheets, then set monthly Cron.",
         "Compensation and finance leads review flagged rows and approve tax filings and bank releases manually.",
       ],
     },
-    taskPromptEntryHint: "Paste into: Start collaborating chat or Autopilot → Automations → New Flow → Instructions",
+    taskPromptEntryHint: "Paste into: Start collaborating chat or Automations → New Flow → Instructions",
     taskPromptLabel: "Four-Part Task Prompt",
     taskPrompt: `Goal: Cross-check this month's roster changes and attendance summary CSV against our Compensation Policy and list every variance requiring payroll specialist review.
 Materials: Use only the exact numbers in the attached CSV and published Compensation Policy; never interpolate or fill missing attendance fields.
 Deliverables: Schema confirmation, itemized proration/pay-split audit table, and flagged attendance exceptions / missing-field list.
 Boundaries: Output a review workpaper only; never connect to payroll disbursement APIs or finalize tax/bank releases.`,
-    configPromptEntryHint: "Paste into: AI Employees → Prompt (or Marketplace → New Skill)",
+    configPromptEntryHint: "Paste into: AI Employees → Prompt (or Capabilities → New Skill)",
     configPromptLabel: "AI Employee / Skill Prompt",
     configPromptScope: "Recommended binding: Compensation Policy KB + Read-only sheet analysis",
     configPrompt: `Role: You are the Monthly Payroll Variance Verification Assistant.
@@ -4045,7 +4045,7 @@ Boundaries: Final payroll sign-off, tax filing and bank release require human co
         title: "Monthly Payroll Audit Rules (Skill Sample)",
         fileName: "hr-payroll-audit-skill-sample.md",
         format: "markdown",
-        usageHint: "Save in Marketplace → New Skill for your HR Workspace.",
+        usageHint: "Save in Capabilities → New Skill for your HR Workspace.",
         content: `# Monthly Payroll Variance Audit Rules (Skill Sample)
 
 1. **Two-Step Guard**: Confirm scheduled pay-day denominator (e.g., 21.75 or actual business days) and list null fields before computing totals.
@@ -4059,7 +4059,7 @@ Boundaries: Final payroll sign-off, tax filing and bank release require human co
         title: "Monthly Roster & Attendance Export (Downloadable)",
         fileName: "hr-monthly-payroll-check-sample.csv",
         format: "csv",
-        usageHint: "Download and upload directly into SkyBot or an Autopilot → Automations inline trial.",
+        usageHint: "Download and upload directly into SkyBot or an Automations inline trial.",
         content: `employee_code,department,change_type,effective_date,scheduled_workdays,actual_paid_days,unpaid_leave_days,missed_punch_supplements,prev_gross_band,note
 EMP-1008,Supply Chain,None,2026-03-01,22,22,0,1,20000,"Normal attendance"
 EMP-1091,Engineering,New Hire,2026-03-16,22,12,0,0,0,"Onboarded mid-month; verify prorated base"
@@ -4092,7 +4092,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     },
     createGuide: {
       title: "How to Create 'Employee Policy Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Employee Policy Assistant · Organization-public (admin-approved)" },
         { label: "Capabilities", value: "Bind only Org-Public Onboarding & Benefits Knowledge Releases" },
@@ -4114,7 +4114,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 Materials: Query only our published New Hire Onboarding Guide and Workplace & Benefits Policy; never promise unlisted perks.
 Deliverables: First-week action checklist, cited Q&A with exact section numbers, and HRBP escalation steps for exceptions.
 Boundaries: Escalate any out-of-policy request directly to the department HRBP; never approve exceptions automatically.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Org-Public Onboarding & Policy KB",
     configPrompt: `Role: You are the Employee Service & Onboarding Policy Assistant.
@@ -4181,12 +4181,12 @@ Boundaries: Remote-work exceptions, special leave, and non-standard hardware app
         "Month-end reconciliation runs every close with strict cutoff, return, and rebate rules. Create a Finance-scoped 'Reconciliation Analyst Assistant' to standardize two-step header checks and row-indexed outputs.",
     },
     prerequisiteEntry: {
-      navPath: "Switch to Finance Workspace → Top bar: Knowledge → Publish Revenue Policy",
+      navPath: "Switch to Finance Workspace → Left navigation: Knowledge → Publish Revenue Policy",
       details: "Ensure Revenue Policy is Indexed; strip bank credentials before uploading sample CSVs.",
     },
     createGuide: {
       title: "How to Create 'Reconciliation Analyst Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Reconciliation Analyst Assistant · Finance Workspace-scoped" },
         { label: "Capabilities", value: "Bind Finance Revenue Policy KB only; no ERP write connectors" },
@@ -4194,7 +4194,7 @@ Boundaries: Remote-work exceptions, special leave, and non-standard hardware app
     },
     usageGuide: {
       title: "How to Run & Reconcile",
-      navPath: "Employees: Start collaborating (or Autopilot → Automations → + New Flow → Inline Trial)",
+      navPath: "Employees: Start collaborating (or Automations → + New Flow → Inline Trial)",
       steps: [
         "Click Start collaborating, upload both sanitized CSVs, and verify Order ID keys first.",
         "Run the 4-part prompt to group discrepancies with exact row_id indices.",
@@ -4207,7 +4207,7 @@ Boundaries: Remote-work exceptions, special leave, and non-standard hardware app
 Materials: Use only exact figures from both CSVs and the published Revenue Policy; never estimate missing amounts.
 Deliverables: Matched totals, row-indexed mismatch schedule, and root-cause grouping (cutoffs, returns, rebates).
 Boundaries: Output a review schedule only; never post journal entries or trigger disbursements.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Finance Workspace KB",
     configPrompt: `Role: You are the Finance Multi-Channel Reconciliation Assistant.
@@ -4250,12 +4250,12 @@ Boundaries: Adjustment entries and sign-off are executed strictly by finance sup
         "Voucher pre-audits repeat daily across travel caps and contract milestones. Create an 'Expense Audit Assistant' bound to your Expense Policy and Contract Ledger so reviewers apply uniform gates.",
     },
     prerequisiteEntry: {
-      navPath: "Switch to Finance Workspace → Top bar: Knowledge → Publish Expense & Contract KBs",
+      navPath: "Switch to Finance Workspace → Left navigation: Knowledge → Publish Expense & Contract KBs",
       details: "Verify Indexed status inside the restricted Finance Workspace.",
     },
     createGuide: {
       title: "How to Create 'Expense Audit Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Expense Audit Assistant · Finance Workspace-scoped" },
         { label: "Capabilities", value: "Bind Expense Policy & Contract Ledger KBs only" },
@@ -4276,7 +4276,7 @@ Boundaries: Adjustment entries and sign-off are executed strictly by finance sup
 Materials: Use only the published policy, contract ledger, and attached sanitized voucher summary.
 Deliverables: Itemized compliance check table, cumulative paid percentage check, and list of missing proofs or over-cap items.
 Boundaries: Pre-audit checklist only; exception waivers, payment release, and postings remain human.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Expense & Contract Ledger KB",
     configPrompt: `Role: You are the Finance Expense & Payment Pre-Audit Assistant.
@@ -4319,12 +4319,12 @@ Boundaries: Waivers and disbursements require human finance approval.`,
         "Account structures shift across quarters. Start in an FP&A SkyBot Project to validate variance table formatting, then click Draft from Experience to save a reusable 'FP&A Commentary Assistant'.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: SkyBot → Projects (+) ('Budget Variance') → Upload Sanitized CSV",
+      navPath: "Left navigation: SkyBot → Projects (+) ('Budget Variance') → Upload Sanitized CSV",
       details: "Optionally publish accounting classification rules in Finance Knowledge.",
     },
     createGuide: {
       title: "How to Promote an FP&A Assistant",
-      navPath: "Top bar: Employees → + Create employee (or Train from SkyBot History)",
+      navPath: "Left navigation: Employees → + Create employee (or Train from SkyBot History)",
       fields: [
         { label: "Creation Method", value: "Analyze validated Project sessions to generate the role draft" },
         { label: "Key Constraint", value: "Require explicit math and project IDs; forbid guessing causes" },
@@ -4332,7 +4332,7 @@ Boundaries: Waivers and disbursements require human finance approval.`,
     },
     usageGuide: {
       title: "How to Review Workpapers",
-      navPath: "SkyBot Project thread (or monthly Autopilot → Automations inline trial)",
+      navPath: "SkyBot Project thread (or monthly Automations inline trial)",
       steps: [
         "Upload monthly budget vs. actuals CSV and send the 4-part variance prompt.",
         "Follow up to rank overspend accounts and prepare department owner questions.",
@@ -4345,7 +4345,7 @@ Boundaries: Waivers and disbursements require human finance approval.`,
 Materials: Rely strictly on attached budget and trial balance figures; do not guess unstated business causes.
 Deliverables: Execution rate table, top variance drill-down with project IDs, and owner follow-up questions.
 Boundaries: Workpaper draft only; budget reallocations and final management reports require FP&A lead approval.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Budget Baseline & Chart of Accounts KB",
     configPrompt: `Role: You are the FP&A Budget Variance Assistant.
@@ -4389,12 +4389,12 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
         "RFP responses must never overpromise features. Create one shared 'Presales RFP Assistant' enforcing official whitepaper citations and gap flags, then invoke it inside a per-deal SkyBot Project.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: Knowledge → Knowledge Sync (Docx URL) → Publish Release",
+      navPath: "Left navigation: Knowledge → Knowledge Sync (Docx URL) → Publish Release",
       details: "Keep official whitepapers Indexed; exclude unannounced internal roadmaps.",
     },
     createGuide: {
       title: "How to Create 'Presales RFP Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Presales RFP Assistant · Sales Workspace or Org-Public" },
         { label: "Capabilities", value: "Bind Product Whitepaper & Approved RFP Bank KBs" },
@@ -4402,7 +4402,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
     },
     usageGuide: {
       title: "How to Run Per-Deal RFP Drafting",
-      navPath: "Top bar: SkyBot → Projects (+) ('RFP Name') → Summon Presales RFP Advisor",
+      navPath: "Left navigation: SkyBot → Projects (+) ('RFP Name') → Summon Presales RFP Advisor",
       steps: [
         "Upload the RFP technical section into the Project folder and select your assistant.",
         "Run the 4-part prompt, then follow up to package gaps for R&D feasibility review.",
@@ -4415,7 +4415,7 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
 Materials: Cite only our published Product Whitepaper and Approved RFP Answer Bank; never commit to undocumented features.
 Deliverables: Mandatory gate & scoring map, cited response matrix, and deviation list for Engineering/Legal review.
 Boundaries: Draft only; pricing, SLAs, and final bid submission require sales leadership approval.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Approved Whitepaper & RFP Bank",
     configPrompt: `Role: You are the Presales RFP Response Assistant.
@@ -4458,7 +4458,7 @@ Boundaries: Pricing and formal commitments remain human-approved.`,
         "Enterprise account context evolves over months—the primary home is a dedicated SkyBot Project. Attach approved industry playbooks right inside the Project, or add an 'Account Research Assistant' if you want standardized one-pagers.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: SkyBot → Projects (+) (Account Name) + Top bar: Knowledge",
+      navPath: "Left navigation: SkyBot → Projects (+) (Account Name) + Left navigation: Knowledge",
       details: "Store prior deal notes in the Project folder and bind approved industry playbooks.",
     },
     createGuide: {
@@ -4484,7 +4484,7 @@ Boundaries: Pricing and formal commitments remain human-approved.`,
 Materials: Use only attached deal logs and approved playbooks; mark unknown budgets or timelines as "To verify in meeting."
 Deliverables: Account summary, 3 high-fit use cases, and executive discovery questions.
 Boundaries: Internal prep only; external slides and commercial terms require AE sign-off.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Approved Industry Playbooks",
     configPrompt: `Role: You are the Enterprise Account Research Assistant.
@@ -4528,12 +4528,12 @@ Boundaries: Commercial terms stay with AEs and leadership.`,
         "Contract screening must rely strictly on Legal's own playbook and templates with zero outbound connectors. Create one Legal-Workspace-only 'Contract Review Assistant' so redlines stay private and consistent.",
     },
     prerequisiteEntry: {
-      navPath: "Switch to Legal Workspace → Top bar: Knowledge → Publish Templates & Playbook",
+      navPath: "Switch to Legal Workspace → Left navigation: Knowledge → Publish Templates & Playbook",
       details: "Verify Workspace-only visibility (never Public) and Indexed status.",
     },
     createGuide: {
       title: "How to Create 'Contract Review Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Contract Review Assistant · Legal Workspace-only" },
         { label: "Capabilities", value: "Bind Legal Templates & Playbook KBs only; zero outbound tools" },
@@ -4554,7 +4554,7 @@ Boundaries: Commercial terms stay with AEs and leadership.`,
 Materials: Query only the Standard Contract Templates and Legal Review Playbook inside this restricted Legal Workspace.
 Deliverables: Clause-by-clause redline table (counterparty clause ID, playbook rule, risk level, approved fallback text) and business-owner checks.
 Boundaries: Pre-screening reference only; risk waivers, legal opinions, and sealing stay with counsel.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Restricted Legal Workspace KB only",
     configPrompt: `Role: You are the In-House Legal Contract Pre-Screening Assistant.
@@ -4604,7 +4604,7 @@ Boundaries: Legal sign-off, waivers, and contract sealing belong strictly to cou
     executionSteps: [
       "Publish your Brand Terminology Guide and Product Service Guide in Knowledge.",
       "Upload sanitized weekly support tickets to a SkyBot Project to validate theme taxonomy and ticket-ID provenance.",
-      "Automate weekly digest drafts in Autopilot → Automations after inline trial verification; ops leads approve external updates.",
+      "Automate weekly digest drafts in Automations after inline trial verification; ops leads approve external updates.",
     ],
     employeeDecision: {
       status: "optional-project-first",
@@ -4613,15 +4613,15 @@ Boundaries: Legal sign-off, waivers, and contract sealing belong strictly to cou
         "Spend week 1–2 tuning ticket categories inside a SkyBot Project without creating an employee upfront; once taxonomy stabilizes, use Draft from Experience to build a 'Customer Insights Assistant' and attach it to weekly Autopilot Flows.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: Knowledge (Service Guide) + Top bar: SkyBot → Projects (+) (Weekly CSV)",
+      navPath: "Left navigation: Knowledge (Service Guide) + Left navigation: SkyBot → Projects (+) (Weekly CSV)",
       details: "Mask customer PII before uploading weekly ticket CSVs.",
     },
     createGuide: {
       title: "How to Promote & Schedule Weekly Briefings",
-      navPath: "Employees → + Create employee ｜ Autopilot → Automations → + New Flow → Inline Trial",
+      navPath: "Employees → + Create employee ｜ Automations → + New Flow → Inline Trial",
       fields: [
         { label: "Step 1 (Promote)", value: "Learn from validated Project runs → 'Customer Insights Assistant'" },
-        { label: "Step 2 (Automate)", value: "Autopilot → Automations → + New Flow → Inline Trial on sample CSV before Cron" },
+        { label: "Step 2 (Automate)", value: "Automations → + New Flow → Inline Trial on sample CSV before Cron" },
       ],
     },
     usageGuide: {
@@ -4632,13 +4632,13 @@ Boundaries: Legal sign-off, waivers, and contract sealing belong strictly to cou
         "Follow up in Projects for doc-gap fixes; ops/product leads approve external posts.",
       ],
     },
-    taskPromptEntryHint: "Paste into: SkyBot Customer Voice Project or Autopilot → Automations → Flow Instructions",
+    taskPromptEntryHint: "Paste into: SkyBot Customer Voice Project or Automations → Flow Instructions",
     taskPromptLabel: "Four-Part Task Prompt",
     taskPrompt: `Goal: Group this week's sanitized support tickets across onboarding, permissions, and billing into a weekly customer feedback attribution brief.
 Materials: Rely strictly on attached ticket records and published Product Service Guide; never invent ticket IDs.
 Deliverables: Theme distribution table, top 3 issues with verbatim quotes and ticket IDs, and cross-team follow-up items.
 Boundaries: Internal brief only; roadmap priorities and external communications require ops/product lead approval.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Product Service Guide KB",
     configPrompt: `Role: You are the Customer Voice Attribution Assistant.
@@ -4683,12 +4683,12 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
         "Every PM risks overlooking role transfers, quota limits, or downgrade edge cases. Create one shared 'Product Spec Reviewer' encoding your system check dimensions, then summon it inside each release's SkyBot Project.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: Knowledge → Publish Permission Specs & Historical ADRs",
+      navPath: "Left navigation: Knowledge → Publish Permission Specs & Historical ADRs",
       details: "Ensure Workspace Permission and Billing Specs are Indexed.",
     },
     createGuide: {
       title: "How to Create 'Product Spec Reviewer'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "Product Spec Reviewer · Product/R&D Workspace-scoped" },
         { label: "Capabilities", value: "Bind Permission Spec & Historical Archive KBs" },
@@ -4696,7 +4696,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
     },
     usageGuide: {
       title: "How to Pre-Check & Hand Off",
-      navPath: "Top bar: SkyBot → Release Project → Summon 'Product Spec Reviewer'",
+      navPath: "Left navigation: SkyBot → Release Project → Summon 'Product Spec Reviewer'",
       steps: [
         "Upload the draft PRD in the release Project and run the 4-part pre-check prompt.",
         "Refine missing edge-case paragraphs in-thread before engineering review.",
@@ -4709,7 +4709,7 @@ T-4031,Feishu Support,2026-03-26,Permissions,"Draft saved in KB is not returned 
 Materials: Reference only published permission specs, historical archives, and the attached PRD draft.
 Deliverables: Uncovered edge-case list, potential billing/permission conflicts with citations, and pre-kickoff acceptance criteria.
 Boundaries: Pre-review checklist only; scope trade-offs and release timing stay with product and engineering leads.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: System Permission & Billing Specs",
     configPrompt: `Role: You are the Product Spec Boundary & Edge-Case Reviewer.
@@ -4753,12 +4753,12 @@ Boundaries: PMs and tech leads own final business rules and roadmap scope.`,
         "Scoped code delivery runs through Engineering Tasks—not chat AI Employees. Bind your personal Git token in Connectors, choose a Flow + repo Skills, and launch a Task inside an isolated Sandbox.",
     },
     prerequisiteEntry: {
-      navPath: "Workspace Settings → Connectors (Git) + Top bar: Marketplace (Repo Skill)",
+      navPath: "Left navigation: Connectors (Git) + Left navigation: Capabilities (Repo Skill)",
       details: "Verify personal Git access to the target repo and publish repo conventions as a Workspace Skill.",
     },
     createGuide: {
       title: "How to Create an Engineering Task (Instead of an Employee)",
-      navPath: "Top bar: SkyBot → Tasks toggle → + New Task",
+      navPath: "Left navigation: SkyBot → Tasks → + New Task",
       fields: [
         { label: "Repository & Base branch", value: "Select authorized repo and non-production dev branch" },
         { label: "Flow Template", value: "Select 4-stage Flow (Understand → Code → Unit Gate → Deliver)" },
@@ -4774,14 +4774,14 @@ Boundaries: PMs and tech leads own final business rules and roadmap scope.`,
         "Once checks exit 0, inspect diffs file by file and merge manually in your Git host.",
       ],
     },
-    taskPromptEntryHint: "Paste into: Top bar: SkyBot → Tasks toggle → + New Task → TaskSpec",
+    taskPromptEntryHint: "Paste into: Left navigation: SkyBot → Tasks → + New Task → TaskSpec",
     taskPromptLabel: "Engineering TaskSpec",
     taskPrompt: `Goal: Add optional departmentId filtering and validation to the order export endpoint, returning HTTP 400 on invalid inputs.
 Constraints: Preserve existing permission guards and default response payload fields; do not alter unrelated modules.
 Deliverables: File-by-file Git diff inside the isolated sandbox, executed Unit Gate test logs (exit code 0), and delivery summary.
 Acceptance: Invalid or whitespace-only departmentId returns 400; unauthorized IDs return 403; full export test suite passes.
 Boundaries: Produce a reviewable PR draft only; never auto-merge branches or deploy to production.`,
-    configPromptEntryHint: "Paste into: Top bar: Marketplace → Skill → + New Skill (locked by Flow at Task launch)",
+    configPromptEntryHint: "Paste into: Left navigation: Capabilities → Skill → + New Skill (locked by Flow at Task launch)",
     configPromptLabel: "Engineering Flow / Skill Prompt",
     configPromptScope: "Recommended binding: Repo Architecture Guide + Unit Gate",
     configPrompt: `Role: You are an isolated sandbox engineering delivery node.
@@ -4826,12 +4826,12 @@ Boundaries: Never skip failing gates or auto-merge.`,
         "PR pre-screening works best via a versioned Marketplace Skill attached to a Flow review node or invoked inside a repo-linked SkyBot Project alongside your Incident Postmortem KB.",
     },
     prerequisiteEntry: {
-      navPath: "Top bar: Knowledge (Postmortems) + Top bar: Marketplace → Skill → + New Skill",
+      navPath: "Left navigation: Knowledge (Postmortems) + Left navigation: Capabilities → Skill → + New Skill",
       details: "Save your regression checklist as a Workspace Skill and keep postmortems Indexed.",
     },
     createGuide: {
       title: "How to Create the Pre-Review Skill",
-      navPath: "Top bar: Marketplace → Sidebar: Skill → + New Skill",
+      navPath: "Left navigation: Capabilities → Sidebar: Skill → + New Skill",
       fields: [
         { label: "Skill Scope", value: "Backend Regression Pre-Check · Engineering Workspace" },
         { label: "Snapshot Lock", value: "Locked via CapabilityLock when invoked by a Flow" },
@@ -4852,7 +4852,7 @@ Boundaries: Never skip failing gates or auto-merge.`,
 Materials: Inspect only the provided diff, Backend Review Guidelines, and published Incident Postmortem KB.
 Deliverables: Severity-ordered risk checklist citing exact guidelines/postmortems and recommended regression tests.
 Boundaries: Advisory review list only; final merge approval stays with module maintainers.`,
-    configPromptEntryHint: "Paste into: Top bar: Marketplace → Skill → + New Skill",
+    configPromptEntryHint: "Paste into: Left navigation: Capabilities → Skill → + New Skill",
     configPromptLabel: "Code Pre-Review Skill Prompt",
     configPromptScope: "Recommended binding: Marketplace Workspace Skill",
     configPrompt: `Role: You are the Engineering PR Pre-Review Assistant.
@@ -4869,7 +4869,7 @@ Boundaries: Never auto-approve PRs or modify protected branches.`,
         title: "Backend Regression Pre-Check Skill",
         fileName: "engineering-review-checklist-skill.md",
         format: "markdown",
-        usageHint: "Save in Marketplace → New Skill for engineering review nodes.",
+        usageHint: "Save in Capabilities → New Skill for engineering review nodes.",
         content: `# Backend Pre-Review Checklist (Skill Sample)
 
 1. **Idempotency**: Mutating payment/state endpoints must validate an idempotency key.
@@ -4897,12 +4897,12 @@ Boundaries: Never auto-approve PRs or modify protected branches.`,
         "Cross-checking monthly HR transfer logs against workspace permissions and Observability exports is easier with an Admin-only 'IT Governance Assistant' (Personal or Admin Workspace visibility only) with zero SSO write connectors.",
     },
     prerequisiteEntry: {
-      navPath: "Workspace Settings (Members & Quotas) + Observability (Export Audit Logs)",
+      navPath: "Team (Members & Quotas) + Observability (Export Audit Logs)",
       details: "Publish Enterprise Security Policy inside the Admin Workspace KB.",
     },
     createGuide: {
       title: "How to Create 'IT Governance Assistant'",
-      navPath: "Top bar: Employees → Sidebar: + Create employee → Form → 1 Teach it",
+      navPath: "Left navigation: Employees → Sidebar: + Create employee → Form → 1 Teach it",
       fields: [
         { label: "Name & Visibility", value: "IT Governance Assistant · Personal or Admin Workspace only" },
         { label: "Safety Boundary", value: "Read-only policy KB only; never attach SSO write tools" },
@@ -4910,7 +4910,7 @@ Boundaries: Never auto-approve PRs or modify protected branches.`,
     },
     usageGuide: {
       title: "How to Audit & Reclaim Seats",
-      navPath: "Employees: Start collaborating → Workspace Settings / Connectors (Manual Revocation)",
+      navPath: "Employees: Start collaborating → Team / Connectors (Manual Revocation)",
       steps: [
         "Click Start collaborating, upload transfer and permission CSVs, and run the 4-part prompt.",
         "Sort stale access to restricted HR/Legal KBs to the top.",
@@ -4923,7 +4923,7 @@ Boundaries: Never auto-approve PRs or modify protected branches.`,
 Materials: Rely solely on attached roster transfer exports, workspace permissions, and Enterprise Security Policy.
 Deliverables: Membership reconciliation table, prioritized stale-permission list, and department LLM usage & approval summary.
 Boundaries: Audit brief only; access revocations, account freezes, and policy edits are executed by IT administrators.`,
-    configPromptEntryHint: "Paste into: Top bar: Employees → + Create employee → Form → 1 Teach it → Role prompt",
+    configPromptEntryHint: "Paste into: Left navigation: Employees → + Create employee → Form → 1 Teach it → Role prompt",
     configPromptLabel: "AI Employee Role Prompt",
     configPromptScope: "Recommended binding: Platform Admin Workspace only",
     configPrompt: `Role: You are the IT Access Governance & Audit Assistant.

@@ -955,11 +955,11 @@
   border: 1px solid var(--f-line);
   box-shadow: 0 12px 44px #0b182d0d;
 }
-.featureScreen .screenDark,
-:global(html[data-theme="dark"]) .featureScreen .screenLight {
+.featureScreen.screenDark,
+:global(html[data-theme="dark"]) .featureScreen.screenLight {
   display: none;
 }
-:global(html[data-theme="dark"]) .featureScreen .screenDark {
+:global(html[data-theme="dark"]) .featureScreen.screenDark {
   display: block;
 }
 .featureScreen span {

@@ -84,7 +84,7 @@ function buildPresetScreen(
             {
               step: "3",
               title: "已发布知识库列表",
-              detail: "确认文档状态为已发布、已索引且版本号清晰，数字员工即可按权限范围引用。",
+              detail: "查看知识库名称、用途、范围和更新时间；进入详情确认发布与索引状态。",
             },
           ]
         : [
@@ -101,7 +101,7 @@ function buildPresetScreen(
             {
               step: "3",
               title: "Published Knowledge Bases",
-              detail: "Verify published revisions and indexed status before linking employees or prompts.",
+              detail: "Open a knowledge base to verify published revisions and indexing before use.",
             },
           ],
     },
@@ -154,7 +154,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "三步创建流程条",
-              detail: "顶部清晰标出「1 教它做事 → 2 接入系统 → 3 验收（可选）」标准创建路径。",
+              detail: "按「教它做事 → 接入系统 → 验收（可选）」逐步配置并创建员工。",
             },
             {
               step: "2",
@@ -176,7 +176,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "3-Step Creation Wizard",
-              detail: "Follow Teach it → Connect systems → Review (Optional) to publish a ready-to-use AI Employee.",
+              detail: "Follow Teach it → Connect systems → Review (Optional) to create an AI Employee.",
             },
             {
               step: "2",
@@ -266,7 +266,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Workspace & Main Navigation",
-              detail: "Use the left navigation to view the active workspace and open SkyBot, Employees, Automation, Knowledge, or Marketplace.",
+              detail: "Use the left navigation to view the active workspace and open SkyBot, Employees, Automations, Knowledge, or Capabilities.",
             },
             {
               step: "2",
@@ -281,7 +281,7 @@ function buildPresetScreen(
             {
               step: "4",
               title: "Collaborate, Workspace & Memory",
-              detail: "Inspect project artifacts, AGENTS.md memory, and live runtime execution; refine results in-thread.",
+              detail: "Inspect project artifacts, AGENTS.md, project memory, and live activity; refine results in-thread.",
             },
           ],
     },
@@ -348,8 +348,8 @@ function buildPresetScreen(
             },
             {
               step: "4",
-              title: "资产版本与可见范围",
-              detail: "发布「工作区」或「公开」版本后，既有任务锁定版本不会意外漂移。",
+              title: "资产卡片与可见范围",
+              detail: "查看资产名称、可见范围、作者与更新时间，并选择安装或查看详情。",
             },
           ]
         : [
@@ -370,8 +370,8 @@ function buildPresetScreen(
             },
             {
               step: "4",
-              title: "Versioned Release & Visibility",
-              detail: "Publish to Workspace or Public scope; pinned employee or task versions remain deterministic.",
+              title: "Asset Card & Visibility",
+              detail: "Review each asset’s name, visibility, author and update time, then install or open details.",
             },
           ],
     },
@@ -424,7 +424,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "SkyBot 任务入口",
-              detail: "从 SkyBot 左侧栏选择「任务」，查看任务列表和流程模板。",
+              detail: "从 SkyBot 左侧栏选择「任务」；在任务页打开流程模板。",
             },
             {
               step: "2",
@@ -441,7 +441,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Open Tasks in SkyBot",
-              detail: "Select Tasks in the SkyBot sidebar to view tasks and flow templates.",
+              detail: "Select Tasks in the SkyBot sidebar, then open Flow Templates from the task page.",
             },
             {
               step: "2",
@@ -474,7 +474,7 @@ function buildPresetScreen(
             {
               step: "3",
               title: "已发布版本与一键发起任务",
-              detail: "发布受控版本后，研发直接选用该模板发起任务，保证全队交付质量基线一致。",
+              detail: "查看流程卡片中的版本和节点，并从此发起任务。",
             },
           ]
         : [
@@ -491,7 +491,7 @@ function buildPresetScreen(
             {
               step: "3",
               title: "Published Versions & Launch Task",
-              detail: "Publish immutable flow releases so engineers launch repeatable, audited delivery runs.",
+              detail: "Review the flow version and nodes, then launch a task from the card.",
             },
           ],
     },
@@ -508,7 +508,7 @@ function buildPresetScreen(
             },
             {
               step: "2",
-              title: "前往 Marketplace 关联 MCP",
+              title: "前往能力市场关联 MCP",
               detail: "从能力市场引入新系统连接后，返回此处完成当前登录成员的独立 OAuth / Token 绑定。",
             },
             {
@@ -525,8 +525,8 @@ function buildPresetScreen(
             },
             {
               step: "2",
-              title: "Link Marketplace MCPs",
-              detail: "Authorize personal credentials for MCP tools discovered in Marketplace.",
+              title: "Link MCP tools from Capabilities",
+              detail: "Authorize personal credentials for MCP tools listed in Capabilities.",
             },
             {
               step: "3",
@@ -665,7 +665,7 @@ export function getRoleStepScreens(
             : "Select or author a Task Flow (Understand → Implement → Unit Gate) to standardize delivery.",
         }),
         buildPresetScreen("eng-step2-mkt", zh ? "编写审查 Skill" : "Author Review Skill", "marketplace-assets", locale, {
-          moduleBadge: zh ? "左侧导航：Marketplace → Skill → + 新建 Skill" : "Left navigation: Marketplace → Skill → + New Skill",
+          moduleBadge: zh ? "左侧导航：能力市场 → Skill → + 新建 Skill" : "Left navigation: Capabilities → Skill → + New Skill",
           caption: zh
             ? "把安全边界、空值检查与架构约束写进 Skill，供研发任务和复查助手稳定引用。"
             : "Package security and review rules as versioned Skills inside Marketplace.",
@@ -722,13 +722,13 @@ export function getRoleStepScreens(
     if (stepIndex === 2) {
       return [
         buildPresetScreen("it-step3-emp", zh ? "创建 IT 治理助手" : "Create Governance Employee", "employee-create-form", locale, {
-          moduleBadge: zh ? "顶部导航：Employees → + 创建员工 → 表单自己创建" : "Top bar: Employees → + Create employee",
+          moduleBadge: zh ? "左侧导航：Employees → + 创建员工 → 表单自己创建" : "Left navigation: Employees → + Create employee",
           caption: zh
             ? "在管理员空间创建只读审计助手，在「1 教它做事」限定只输出差异表、禁止自动删账号。"
             : "Create a read-only IT Audit Advisor in the Admin Workspace, forbidding automated account removal.",
         }),
         buildPresetScreen("it-step3-mkt", zh ? "管控公共能力市场" : "Govern Marketplace", "marketplace-assets", locale, {
-          moduleBadge: zh ? "左侧导航：Marketplace → 工作区 / 公开资产" : "Left navigation: Marketplace",
+          moduleBadge: zh ? "左侧导航：能力市场 → 工作区 / 公开资产" : "Left navigation: Capabilities",
           caption: zh
             ? "审核团队发布的 MCP 与 Skill 可见范围，保障内部系统仅按最小权限开放。"
             : "Audit Workspace vs. Public visibility for organization MCP integrations and Skills.",
@@ -775,16 +775,16 @@ export function getRoleStepScreens(
     return [
       buildPresetScreen(`${role}-step2-form`, zh ? "三步表单创建员工" : "3-Step Employee Form", "employee-create-form", locale, {
         moduleBadge: zh
-          ? "顶部导航「Employees」→ 左侧「+ 创建员工」→ 表单自己创建"
-          : "Top bar: Employees → Left rail: + Create employee → Form",
+          ? "左侧导航「Employees」→ 左侧「+ 创建员工」→ 表单自己创建"
+          : "Left navigation: Employees → Left rail: + Create employee → Form",
         caption: zh
           ? `在「1 教它做事」填入「${rMeta.zhEmp}」名称、五段式角色 Prompt、关联 Skill 与使用模型，再点「下一步，选择 MCP」与「完成创建」。`
           : `Configure "${rMeta.enEmp}" in Step 1 Teach it (Name, Role Prompt, Skills, Model), attach MCPs in Step 2, optionally trial, and Create.`,
       }),
       buildPresetScreen(`${role}-step2-mode`, zh ? "或先与助手对话生成" : "Or Draft with Assistant", "employee-create-mode", locale, {
         moduleBadge: zh
-          ? "顶部导航「Employees」→ 左侧「+ 创建员工」→ Assistant 对话创建"
-          : "Top bar: Employees → + Create employee → Create with Assistant",
+          ? "左侧导航「Employees」→ 左侧「+ 创建员工」→ Assistant 对话创建"
+          : "Left navigation: Employees → + Create employee → Create with Assistant",
         caption: zh
           ? "也可先在「Assistant 对话创建」用自然语言描述职责与红线，自动生成员工草稿后再微调。"
           : "Prefer guided setup? Describe responsibilities in Create with Assistant to generate an editable draft first.",
@@ -934,8 +934,8 @@ export function getScenarioVisualScreens(
       }),
     ],
     "payroll-audit": [
-      buildPresetScreen("sc-prep", zh ? "① Marketplace 编写算薪复核 Skill" : "1. Author Payroll Audit Skill", "marketplace-assets", locale, {
-        moduleBadge: zh ? "Marketplace → 左侧 Skill → + 新建 Skill（算薪异常处理规范）" : "Marketplace → Skill → + New Skill",
+      buildPresetScreen("sc-prep", zh ? "① 能力市场编写算薪复核 Skill" : "1. Author Payroll Audit Skill", "marketplace-assets", locale, {
+        moduleBadge: zh ? "能力市场 → 左侧 Skill → + 新建 Skill（算薪异常处理规范）" : "Capabilities → Skill → + New Skill",
         caption: zh ? "把出勤折算、加班费基数与异常阈值写为可版本化 Skill，确保每月复核逻辑确定且不漂移。" : "Version attendance proration and variance thresholds as a Marketplace Skill so monthly rules never drift.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建薪酬核对员工并绑定 Skill" : "2. Create Payroll Auditor", "employee-create-form", locale, {
@@ -1075,7 +1075,7 @@ export function getScenarioVisualScreens(
     ],
     "req-to-change": [
       buildPresetScreen("sc-prep", zh ? "① 连接 Git 与发布仓库工程 Skill" : "1. Connect Git & Publish Repo Skill", "connectors-auth", locale, {
-        moduleBadge: zh ? "环境 → Connectors（绑定 Git）+ Marketplace（Skill）" : "Environment → Connectors (Git) + Marketplace",
+        moduleBadge: zh ? "环境 → Connectors（绑定 Git）+ 能力市场（Skill）" : "Environment → Connectors (Git) + Capabilities",
         caption: zh ? "先在连接器授权本人 Git 凭据，并在能力市场发布仓库测试/单测规范 Skill。" : "Authorize your personal Git token in Connectors and publish deterministic repo Skills in Marketplace.",
       }),
       buildPresetScreen("sc-create", zh ? "② 无需先建员工，直建研发任务" : "2. Skip Employee → New Task", "tasks-list", locale, {
@@ -1089,7 +1089,7 @@ export function getScenarioVisualScreens(
     ],
     "pr-precheck": [
       buildPresetScreen("sc-prep", zh ? "① 发布复盘库与代码门禁 Skill" : "1. Publish Postmortems & Gate Skill", "marketplace-assets", locale, {
-        moduleBadge: zh ? "Marketplace → Skill → + 新建 Skill（故障复盘检查清单）" : "Marketplace → Skill → + New Skill",
+        moduleBadge: zh ? "能力市场 → Skill → + 新建 Skill（故障复盘检查清单）" : "Capabilities → Skill → + New Skill",
         caption: zh ? "把历史故障复盘条目、空指针/鉴权红线固化为可版本化审查 Skill。" : "Codify recurring postmortem checks and auth invariants into a versioned Marketplace Skill.",
       }),
       buildPresetScreen("sc-create", zh ? "② 编排进 Task Flow 审查节点" : "2. Wire Into Task Flow Review Node", "task-flow-editor", locale, {

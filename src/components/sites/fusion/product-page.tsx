@@ -4,16 +4,16 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight, Maximize2 } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getCapabilities } from "./content";
+import { productScreen } from "./product-screens";
 import { SiteShell } from "./site-shell";
 import styles from "./site.module.css";
 
 const featureScreens: Record<string, string> = {
-  skybot: "skybot-project-workspace",
   employees: "employees-skill-upgrade",
   flows: "tasks-execution-dag",
-  automations: "autopilot-mcp-approval",
+  automations: "automations",
   knowledge: "knowledge-lightrag-citation",
-  environments: "vault-inbox-governance",
+  environments: "cloud-pc",
 };
 
 export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: Locale }) {
@@ -21,7 +21,11 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
   const capability = capabilities.find((item) => item.slug === slug);
   if (!capability) notFound();
   const zh = locale === "zh";
-  const screen = `/sites/fusion/whitepaper/${locale}/${featureScreens[slug]}.png`;
+  const directory = slug === "automations" || slug === "environments" ? "product" : "whitepaper";
+  const workspace = productScreen("harness", locale);
+  const screens = slug === "skybot"
+    ? [{ src: workspace.light, theme: styles.screenLight }, { src: workspace.dark, theme: styles.screenDark }]
+    : [{ src: `/sites/fusion/${directory}/${locale}/${featureScreens[slug]}.png`, theme: "" }];
   return (
     <SiteShell>
       <main id="main-content" className={`${styles.container} ${styles.article}`}>
@@ -49,27 +53,18 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
                 </Link>
               </div>
             </div>
-            <a className={styles.featureScreen} href={screen} target="_blank" rel="noopener noreferrer">
-              <Image
-                unoptimized
-                src={screen}
-                width={2880}
-                height={1800}
-                className={slug === "skybot" ? styles.screenLight : undefined}
-                alt={zh ? capability.name + " 界面" : capability.name + " interface"}
-              />
-              {slug === "skybot" && (
+            {screens.map(({ src, theme }) => (
+              <a key={src} className={`${styles.featureScreen} ${theme}`} href={src} target="_blank" rel="noopener noreferrer">
                 <Image
                   unoptimized
-                  src={`/sites/fusion/home/harness/${locale}-dark.webp`}
+                  src={src}
                   width={2880}
                   height={1800}
-                  className={styles.screenDark}
-                  alt={zh ? "SkyBot 项目工作区" : "SkyBot project workspace"}
+                  alt={zh ? capability.name + " 界面" : capability.name + " interface"}
                 />
-              )}
-              <span>{zh ? "查看完整界面" : "View full screenshot"} <Maximize2 size={14} aria-hidden="true" /></span>
-            </a>
+                <span>{zh ? "查看完整界面" : "View full screenshot"} <Maximize2 size={14} aria-hidden="true" /></span>
+              </a>
+            ))}
           </div>
         </header>
         <div className={styles.articleContent}>

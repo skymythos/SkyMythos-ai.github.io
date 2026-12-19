@@ -15,6 +15,16 @@ async function previewImage(frame) {
   });
 }
 
+async function checkWorkspace(screen, language, dark) {
+  for (const view of ["request", "response", "delivery"]) {
+    const frame = screen.locator(`[data-view="${view}"]`);
+    const image = await previewImage(frame);
+    assert.equal(image.path, `/sites/fusion/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`);
+    assert.deepEqual([image.width, image.height], [3600, 3150]);
+  }
+  assert.equal(await screen.locator('[data-active="true"]').getAttribute("data-view"), "delivery");
+}
+
 async function checkSolirEdges(frame) {
   const edges = await frame.evaluate(node => {
     const top = getComputedStyle(node);
@@ -98,7 +108,7 @@ try {
       },
       {
         id: "menu-solir", product: "solir", next: "fusion-solutions-menu",
-        links: ["solir", "solir#solir-arch-heading", "solir#solir-boundary-heading", "docs/solir", "https://github.com/SkyMythos-ai/skybot"],
+        links: ["solir", "solir#solir-arch-heading", "solir#solir-boundary-heading", "docs/solir", "https://github.com/skymythos/Solir"],
       },
     ];
     for (const { id, product, next, links } of productMenus) {
@@ -176,8 +186,11 @@ try {
     await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     const language = zh ? "zh" : "en";
-    const workspace = screen.locator('[data-view="workspace"]');
-    assert.equal((await previewImage(workspace)).path, `/sites/fusion/home/harness/${language}-dark.webp`);
+    await checkWorkspace(screen, language, true);
+    await screen.click();
+    assert.equal(await dialog.locator("img").getAttribute("src"), `/sites/fusion/home/harness/${language}-dark.webp`);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
     const gatewayColor = await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color);
     await screen.press("ArrowRight");
@@ -202,7 +215,7 @@ try {
     await screen.press("ArrowLeft");
     assert.notEqual(await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color), gatewayColor);
     await screen.press("ArrowLeft");
-    assert.equal((await previewImage(workspace)).path, `/sites/fusion/whitepaper/${language}/skybot-project-workspace.png`);
+    await checkWorkspace(screen, language, false);
     const actions = zh ? ["查看工作区", "查看执行明细"] : ["View workspace", "View trace"];
     for (const [index, label] of actions.entries()) {
       if (index > 0) await screen.press("ArrowRight");
