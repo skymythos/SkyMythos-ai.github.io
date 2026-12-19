@@ -69,23 +69,54 @@ test("rejects an empty release list", () => {
   assert.throws(() => selectSolirRelease([]));
 });
 
-test("only skips scheduled builds with the same downloads and site commit", async t => {
-  const old = release("v3.1.0-rc.1", "2030-01-01T00:00:00Z", { prerelease: true });
-  const latest = release("v3.1.0", "2030-02-02T00:00:00Z");
-  const pages = [[old], [latest]];
-  const env = { GITHUB_EVENT_NAME: "schedule", GITHUB_SHA: "abc123", GITHUB_RUN_ID: "123" };
-  const live = { ...selectSolirRelease([latest]), siteCommit: env.GITHUB_SHA };
-  const request = t.mock.method(globalThis, "fetch", async () => Response.json(live));
-  assert.equal(await deploymentManifest(pages, env), null);
-  assert.equal((await deploymentManifest(pages, { ...env, GITHUB_SHA: "def456" })).siteCommit, "def456");
+function publishedRelease(id, tag, date, prerelease = false) {
+  const result = release(tag, date, { id, prerelease });
+  result.assets.push({
+    name: "SHA256SUMS.txt",
+    size: 193,
+    state: "uploaded",
+    browser_download_url: `${releasesUrl}/download/${tag}/SHA256SUMS.txt`,
+  });
+  return result;
+}
+
+const notification = { SOLIR_RELEASE_ID: "2", GITHUB_SHA: "abc123", GITHUB_RUN_ID: "123" };
+
+test("release notifications wait for both installers and the same release's checksum", async t => {
+  const old = publishedRelease(1, "v3.0.0", "2030-01-01T00:00:00Z");
+  const latest = publishedRelease(2, "v3.1.0-rc.1", "2030-02-01T00:00:00Z", true);
+  const request = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+  await assert.rejects(deploymentManifest([[old]], { ...notification, SOLIR_RELEASE_ID: "bad" }));
+  await assert.rejects(deploymentManifest([[old]], notification));
   latest.assets[1].state = "starter";
-  assert.equal((await deploymentManifest(pages, env)).tag, old.tag_name);
+  await assert.rejects(deploymentManifest([[old, latest]], notification));
   latest.assets[1].state = "uploaded";
+  latest.assets[2].state = "starter";
+  await assert.rejects(deploymentManifest([[old, latest]], notification));
+  assert.equal(request.mock.callCount(), 0);
+  latest.assets[2].state = "uploaded";
+  assert.equal((await deploymentManifest([[old, latest]], notification)).tag, latest.tag_name);
+  const pending = publishedRelease(3, "v3.1.0", "2030-03-01T00:00:00Z");
+  pending.assets[2].state = "starter";
+  assert.equal((await deploymentManifest([[pending, latest]], notification)).tag, latest.tag_name);
+  pending.assets[2].state = "uploaded";
+  assert.equal((await deploymentManifest([[pending, latest]], notification)).tag, pending.tag_name);
+});
+
+test("late or duplicate notifications use the newest complete release and skip unchanged deployments", async t => {
+  const old = publishedRelease(1, "v3.1.0-rc.1", "2030-01-01T00:00:00Z", true);
+  const latest = publishedRelease(2, "v3.1.0", "2030-02-02T00:00:00Z");
+  const pages = [[old], [latest]];
+  const live = { ...selectSolirRelease([latest]), siteCommit: notification.GITHUB_SHA };
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(live));
+  assert.equal(await deploymentManifest(pages, notification), null);
+  assert.equal(await deploymentManifest(pages, { ...notification, SOLIR_RELEASE_ID: "1" }), null);
+  assert.equal((await deploymentManifest(pages, { ...notification, GITHUB_SHA: "def456" })).siteCommit, "def456");
   latest.assets[0].size++;
-  assert.equal((await deploymentManifest(pages, env)).installers[0].size, latest.assets[0].size);
+  assert.equal((await deploymentManifest(pages, notification)).installers[0].size, latest.assets[0].size);
   request.mock.mockImplementation(async () => new Response(null, { status: 503 }));
-  await assert.rejects(deploymentManifest(pages, env), /503/);
+  await assert.rejects(deploymentManifest(pages, notification), /503/);
   for (const event of ["push", "workflow_dispatch"]) {
-    assert.equal((await deploymentManifest(pages, { ...env, GITHUB_EVENT_NAME: event })).tag, latest.tag_name);
+    assert.equal((await deploymentManifest(pages, { GITHUB_EVENT_NAME: event, SOLIR_RELEASE_ID: "" })).tag, latest.tag_name);
   }
 });

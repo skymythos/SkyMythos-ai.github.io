@@ -39,13 +39,21 @@ npm run build:pages
 
 静态输出位于 `out/`，独立缓存为 `.next-pages/`。推送 `main` 后，`.github/workflows/deploy.yml` 自动构建并发布到已有 GitHub Pages，域名由 `public/CNAME` 保留。
 
-Pages 发布时从 [Solir Releases](https://github.com/skymythos/Solir/releases) 按发布时间选择最新的公开版本，包含预发布版。Apple Silicon 和 Intel 两个 DMG 都上传完成后才切换，有同版 `SHA256SUMS.txt` 时显示校验链接。工作流每 15 分钟检查一次，线上官网提交与下载清单均未变化时跳过部署。获取失败或没有可用版本时保留线上站点，下一轮重试。也可在 Actions 中手动运行「发布官网到 GitHub Pages」。
-
-`public/solir-release.json` 为本地开发提供离线样本。Pages 工作流在构建前覆盖这份清单，无需逐版提交。运行 `node --test scripts/fusion/solir-release.test.mjs` 可离线验证版本选择和部署判断。公开仓库连续 60 天无活动时，[GitHub 会停用定时工作流](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)，届时需在 Actions 中重新启用。
-
 Pages 没有 Node.js 服务端：文档搜索在浏览器读取构建生成的静态索引；询价页面不发送服务器 POST，也不把未发送的资料显示为已接收。企业询价入口保留查询参数及对应文案。开发用 Linear 参考页不进入静态发布。
 
 如需真实接收申请，应使用支持服务端的部署模式，并在服务器配置 `.env.example` 所列接收渠道。密钥不应出现在静态网页、仓库或浏览器请求中。
+
+### Solir 下载同步
+
+[Solir macOS 发布流程](https://github.com/skymythos/Solir/blob/main/.github/workflows/release-macos.yml) 上传成功后，向本仓库 `main` 的 `deploy.yml` 发送 `workflow_dispatch`，只传入 `solir_release_id`。官网会核实该 Release 的 Apple Silicon、Intel 安装包与 `SHA256SUMS.txt` 已就绪，再按发布时间选择最新的完整公开版本，包括预发布版。迟到的通知不会指定旧版下载链接。线上官网提交和下载清单都没变时跳过部署。
+
+跨仓库触发需要在 [Solir 的 Actions Secrets](https://github.com/skymythos/Solir/settings/secrets/actions) 设置 `WEBSITE_DISPATCH_TOKEN`。使用仅授权 `skymythos/SkyMythos-ai.github.io` 的细粒度令牌，授予 [Actions 读写权限](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)。官网接收端需先合入 `main`，再使用含通知步骤的 Solir 版本发版。
+
+官网收到通知后最多尝试 4 次，失败时保留原站点。通知失败时可单独重跑该任务。也可通过 Solir 的 [通知工作流](https://github.com/skymythos/Solir/actions/workflows/notify-website.yml) 选择 `main`，填入已有 Release 的数字 ID 补发。补发复用发布流程的通知步骤，不会重新打包或覆盖附件。
+
+如需手动更换附件或调整预发布状态，可在官网 Actions 中运行「发布官网到 GitHub Pages」，留空 Release ID 强制刷新。
+
+`public/solir-release.json` 为本地开发提供离线样本。Pages 工作流在构建前覆盖这份清单，无需逐版提交。运行 `node --test scripts/fusion/solir-release.test.mjs` 可离线验证版本选择和部署判断。
 
 ## Node.js 部署
 
