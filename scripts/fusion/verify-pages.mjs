@@ -57,17 +57,28 @@ async function verifyWhitepaper(pathname) {
   const sheets = page.locator("main[data-whitepaper] > article");
   const count = await sheets.count();
   assert(count > 1, pathname);
+  const contents = await page.locator("#page-2 nav a").evaluateAll((links) =>
+    links.map((link) => [link.hash, link.firstElementChild.textContent, link.lastElementChild.textContent]),
+  );
+  const titles = await page.locator("main[data-whitepaper] > article > h2").allTextContents();
+  assert.equal(titles.length, count - 1, pathname);
+  assert.deepEqual(contents, titles.slice(1).map((title, i) => [
+    `#page-${i + 3}`, title, String(i + 3).padStart(2, "0"),
+  ]), pathname);
   const footers = await sheets.locator("footer span:last-child").allTextContents();
   for (let index = 1; index < count; index++) {
     assert.equal(footers[index], `${String(index + 1).padStart(2, "0")} / ${count}`, pathname);
   }
   const figures = page.locator('main figure img[src*="whitepaper/"]');
   assert.equal(await figures.count(), 6, pathname);
+  const sources = await figures.evaluateAll((images) => images.map((image) => image.currentSrc));
+  assert.equal(new Set(sources).size, 6, pathname);
   assert(await figures.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0)),
     `${pathname} 从封面打印时有截图未加载`);
   const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
   const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
   assert.equal(pages.length, count, `${pathname} PDF 实际页数与页脚不一致`);
+  return { count, images: sources.map((src) => new URL(src).pathname.split("/").at(-1)) };
 }
 
 try {
@@ -84,13 +95,17 @@ try {
     const published = await readFile(path.join(root, screenRoot, file));
     assert(published.equals(await readFile(path.join("public/sites/fusion", file))), file);
   }
+  const papers = [];
   for (const locale of ["en", "zh"]) {
     const html = await readFile(path.join(root, locale === "zh" ? "zh" : "", "docs/getting-started/index.html"), "utf8");
     assert(html.includes(`src="${screenRoot}/docs/${locale}/inbox-management.png"`), `${locale} 入门指南未引用带版本的收件箱截图`);
     const prefix = locale === "zh" ? "/zh" : "";
-    await verifyWhitepaper(`${prefix}/whitepaper/`);
-    await verifyWhitepaper(`${prefix}/ai-gateway/whitepaper/`);
+    papers.push([
+      await verifyWhitepaper(`${prefix}/whitepaper/`),
+      await verifyWhitepaper(`${prefix}/ai-gateway/whitepaper/`),
+    ]);
   }
+  assert.deepEqual(papers[0], papers[1], "中英文白皮书的页数与配图顺序应一致");
   await verifyBilingual(page, baseURL, report);
   assert.deepEqual(report.posts, []);
   assert.deepEqual(report.errors, []);

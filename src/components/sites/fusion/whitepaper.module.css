@@ -1,39 +1,34 @@
-.publicationRoot {
-  --wp-desk: #e9ebee;
-  --wp-paper: #ffffff;
-  --wp-ink: #1f2937;
-  --wp-muted: #526071;
-  --wp-subtle: #7c8898;
-  --wp-accent: #2563eb;
-  --wp-accent-deep: #1d4ed8;
-  --wp-accent-soft: #eff6ff;
-  --wp-line: #e2e8f0;
-  --wp-line-soft: #edf2f7;
-
-  min-height: 100vh;
-  background: var(--wp-desk);
-  color: var(--wp-ink);
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "PingFang SC",
-    "Noto Sans SC",
-    "Segoe UI",
-    sans-serif;
-  padding: 88px 16px 64px;
+.publication {
+  --ink: #12213a;
+  --muted: #455871;
+  --rule: #d6deea;
+  --tint: #eff5ff;
+  --accent: #184cc8;
+  --desk: #edf0f5;
+  --space: 26px;
+  --body-size: 15px;
+  --body-line: 1.65;
+  padding: 88px 16px 60px;
+  background: var(--desk);
+  color: var(--ink);
 }
 
-:global(html[data-theme="dark"]) .publicationRoot {
-  --wp-desk: #24272c;
+.publication[data-edition="gateway"] {
+  --accent: #6641bb;
+  --tint: #f4f1ff;
 }
 
-.floatingUtility {
+:global(html[data-theme="dark"]) .publication {
+  --desk: #20232a;
+}
+
+.toolbar {
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-height: 60px;
   padding: 8px max(20px, (100% - 1280px) / 2);
   border-bottom: 1px solid var(--f-line);
@@ -42,1230 +37,579 @@
   backdrop-filter: blur(12px);
 }
 
-.utilLink,
-.utilPrintBtn {
+.back,
+.print,
+.contentsLink {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 550;
   cursor: pointer;
-  white-space: nowrap;
 }
 
-.utilLink {
+.back {
   margin-right: auto;
-  color: var(--f-text);
-  text-decoration: none;
 }
 
-.utilLink:hover {
+.back:hover,
+.contentsLink:hover {
   color: var(--f-accent);
 }
 
-.utilPrintBtn {
-  justify-content: center;
-  min-width: 36px;
-  padding-inline: 14px;
-  border: 0;
-  background: var(--f-action);
+.print {
+  padding: 0 15px;
+  background: var(--accent);
   color: white;
 }
 
-.utilPrintBtn:hover {
-  background: var(--f-action-hover);
+.print:hover {
+  filter: brightness(1.12);
 }
 
-.utilSep {
-  width: 1px;
-  height: 16px;
-  background: var(--f-line);
+.stream {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  margin: 0 auto;
+  max-width: 858px;
+  font-size: var(--body-size);
+  line-height: var(--body-line);
+  overflow-wrap: anywhere;
 }
 
-@media screen and (max-width: 540px) {
-  .floatingUtility {
-    padding-inline: 12px;
-    gap: 4px;
-  }
-  .utilLink {
-    font-size: 13px;
-    gap: 4px;
-  }
-  .utilPrintBtn {
-    padding: 0;
-  }
-  .utilPrintBtn span,
-  .utilSep {
-    display: none;
-  }
-}
-
-.paperStream {
+.stream > article {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-.sheet {
-  position: relative;
-  width: min(100%, 820px);
-  min-height: 1120px;
-  padding: 54px 62px 48px;
-  background: var(--wp-paper);
-  color: var(--wp-ink);
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.06),
-    0 12px 32px rgba(15, 23, 42, 0.1);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  scroll-margin-top: 20px;
-}
-
-/* Subtle diagonal watermark on interior pages matching publication aesthetic */
-.sheetInterior::before {
-  content: "SkyMythos.ai";
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-32deg);
-  font-size: 64px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(37, 99, 235, 0.028);
-  pointer-events: none;
-  user-select: none;
-  white-space: nowrap;
-}
-
-/* Cover Sheet (#page-1) */
-.coverSheet {
-  padding: 64px 68px 46px;
-  background:
-    linear-gradient(106deg, #ffffff 0%, #ffffff 54%, #eff6ff 54.1%, #f4f9ff 100%);
-  border-bottom: 4px solid var(--wp-accent);
-}
-
-.coverMain {
-  margin-top: 190px;
-}
-
-.coverBrandRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 22px;
-}
-
-.coverBrandRow strong {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-}
-
-.coverTitle {
-  margin: 0;
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  color: #0f172a;
-}
-
-.coverSubtitle {
-  margin: 14px 0 0;
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.32;
-  letter-spacing: -0.02em;
-  color: var(--wp-accent);
-}
-
-.coverTagline {
-  margin: 18px 0 0;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.65;
-  color: #475569;
-}
-
-.coverMetaTable {
-  margin: 56px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 13px;
-}
-
-.coverMetaRow {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 14px;
-  align-items: baseline;
-}
-
-.coverMetaRow dt {
-  color: #94a3b8;
-  font-weight: 500;
-}
-
-.coverMetaRow dd {
-  margin: 0;
-  color: #475569;
-}
-
-.coverFooter {
-  padding-top: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11.5px;
-  color: #94a3b8;
-}
-
-.coverDomainChip {
-  padding: 5px 12px;
-  border-radius: 5px;
-  background: #f1f5f9;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
-  color: #475569;
-}
-
-/* Interior Header & Footer */
-.runningHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
+  min-height: 1176px;
+  padding: 50px 64px 40px;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--wp-line-soft);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--wp-accent);
+  background: white;
+  box-shadow: 0 3px 18px #14284c12, 0 0 0 1px #14284c0a;
 }
 
-.runningPageNum {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--wp-subtle);
-  font-weight: 500;
-}
-
-.sheetBody {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-}
-
-/* TOC Sheet (#page-2) */
-.tocTop {
+.masthead,
+.running,
+.footer {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 8px;
+  align-items: center;
+  gap: 20px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
-.tocEyebrow {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--wp-accent);
+.masthead img {
+  width: 166px;
+  height: auto;
 }
 
-.tocTitle {
-  margin: 0 0 14px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--wp-accent);
-  font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
+.coverText {
+  margin: auto 0;
+  padding: 60px 0 44px;
 }
 
-.tocChapterList {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+.kicker {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0.055em;
 }
 
-.tocChapterBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+.cover h1 {
+  margin: 20px 0 26px;
+  max-width: 13em;
+  font-size: 60px;
+  line-height: 1.09;
+  letter-spacing: -0.043em;
+  font-weight: 730;
+  text-wrap: balance;
 }
 
-.tocChapterRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--wp-line);
-  text-decoration: none;
-  color: #0f172a;
-}
-
-.tocChapterRow:hover .tocChapterTitle {
-  color: var(--wp-accent);
-}
-
-.tocChapterLeft {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.tocChapterTag {
-  flex: none;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--wp-accent);
-  min-width: 24px;
-}
-
-.tocChapterTitle {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.tocPageNum {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.tocSubList {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5px;
-  padding-left: 34px;
-}
-
-.tocSubRow {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  text-decoration: none;
-  font-size: 11.5px;
-  color: #526071;
-  line-height: 1.42;
-}
-
-.tocSubRow:hover {
-  color: var(--wp-accent);
-}
-
-.tocLeader {
-  flex: 1;
-  border-bottom: 1px dotted #cbd5e1;
-  transform: translateY(-3px);
-}
-
-.tocSubPage {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  color: #64748b;
-}
-
-.tocReadingGuide {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 7px;
-  border: 1px solid #dbeafe;
-  background: #f8fbff;
-}
-
-.tocReadingGuideTitle {
-  margin: 0 0 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--wp-accent);
-}
-
-.tocReadingGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.tocReadingCard {
-  padding: 8px 10px;
-  border-radius: 5px;
-  border: 1px solid var(--wp-line-soft);
-  background: #ffffff;
-}
-
-.tocReadingCard strong {
-  display: block;
-  font-size: 11.5px;
-  color: #0f172a;
-  margin-bottom: 2px;
-}
-
-.tocReadingFocus {
-  display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--wp-accent);
-  margin-bottom: 4px;
-}
-
-.tocReadingCard p {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.48;
-  color: #475569;
-}
-
-/* Typography & Section Headings */
-.secHeading {
-  margin: 0 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--wp-line);
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--wp-accent);
-  letter-spacing: -0.01em;
-}
-
-.secHeadingSpaced {
-  margin-top: 26px;
-}
-
-.prose {
-  margin: 0 0 12px;
-  font-size: 13.5px;
-  line-height: 1.82;
-  color: var(--wp-ink);
+.coverText p {
+  font-size: 21px;
+  line-height: 1.65;
+  max-width: 32em;
+  color: var(--muted);
   text-wrap: pretty;
 }
 
-.proseBoldLead {
-  margin: 0 0 12px;
-  font-size: 13.5px;
-  line-height: 1.82;
-  color: var(--wp-ink);
-}
-
-.bulletList {
-  margin: 0 0 14px;
-  padding-left: 18px;
-  font-size: 13px;
-  line-height: 1.75;
-  color: #334155;
-}
-
-.bulletList li {
-  margin-bottom: 4px;
-}
-
-/* Formula / Thesis Callout Box */
-.formulaBox {
-  margin: 14px 0 18px;
-  padding: 15px 18px;
-  border-radius: 6px;
-  border-left: 4px solid var(--wp-accent);
-  background: var(--wp-accent-soft);
-}
-
-.formulaLabel {
+.art {
   display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--wp-accent);
-  margin-bottom: 5px;
-}
-
-.formulaText {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.55;
-  color: #0f172a;
-}
-
-.breakdownList {
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.breakdownList li {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #334155;
-}
-
-.breakdownList strong {
-  color: #0f172a;
-}
-
-/* Publication Tables (Solid #2563eb Header like WorkBuddy) */
-.pubTableWrap {
-  overflow-x: auto;
-  margin: 12px 0 18px;
-  border-radius: 4px;
-  border: 1px solid var(--wp-line);
-}
-
-.pubTable {
   width: 100%;
-  border-collapse: collapse;
-  min-width: 540px;
-  text-align: left;
+  color: var(--tint);
+}
+
+.audience {
+  display: flex;
+  gap: 16px;
+  padding-top: var(--space);
+  margin-bottom: auto;
+  color: var(--muted);
+}
+
+.audience strong {
+  color: var(--accent);
+  flex: none;
+}
+
+.running {
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.running > span:first-child {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-weight: 400;
   font-size: 12px;
-  line-height: 1.62;
 }
 
-.pubTable thead th {
-  background: var(--wp-accent);
-  color: #ffffff;
-  font-weight: 600;
-  padding: 9px 12px;
-}
-
-.pubTable tbody td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--wp-line-soft);
-  vertical-align: top;
-  color: #334155;
-}
-
-.pubTable tbody tr:nth-child(even) td {
-  background: #f8fafc;
-}
-
-.pubTable tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.pubTable tbody td:first-child {
-  font-weight: 600;
-  color: #0f172a;
-}
-
-/* Diagram & Real Console Screenshot Figures */
-.figureCard {
-  margin: 12px 0 18px;
-  break-inside: avoid;
-}
-
-.diagramBox {
-  --f-line: #e2e8f0;
-  --f-line-soft: #edf2f7;
-  --f-raised: #f8fafc;
-  --f-surface: #ffffff;
-  --f-text: #0f172a;
-  --f-muted: #475569;
-  --f-accent: #2563eb;
-  --f-accent-soft: #eff6ff;
-  --f-positive: #15803d;
-  --f-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  border: 1px solid var(--wp-line);
-  border-radius: 8px;
-  padding: 10px;
-  background: #fafbfd;
-  overflow-x: auto;
-}
-
-.diagramBox > * {
-  margin: 0 !important;
-}
-
-.diagramBox :global([class*="tag"]) {
-  font-size: 9.5px;
-  padding: 2px 5px;
-  overflow-wrap: normal;
-  word-break: keep-all;
+.footer > span:last-child,
+.toc a > span:last-child {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.045em;
 }
 
-.diagramBoxCompact {
-  padding: 8px;
+.stream h2 {
+  margin: 34px 0 16px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  line-height: 1.24;
+  text-wrap: balance;
 }
 
-.diagramBoxCompact > * {
-  padding: 12px !important;
+.stream h3 {
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.4;
+  font-weight: 670;
 }
 
-.screenshotFrame {
-  border: 1px solid #d5dbe5;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+.toc nav {
+  margin: 6px 0 var(--space);
+  display: grid;
+  gap: var(--space);
 }
 
-.screenshotFrame img {
+.toc section {
+  display: grid;
+  gap: 4px;
+}
+
+.toc h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--accent);
+}
+
+.toc h3 > span {
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums;
+}
+
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 4px 0 4px 32px;
+  line-height: 1.45;
+}
+
+.toc a::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.toc a span:last-child {
+  order: 1;
+  color: var(--muted);
+}
+
+.toc a:hover,
+.links a:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 1.13em;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.matrix,
+.figure,
+.points,
+.takeaway {
+  margin: var(--space) 0 0;
+}
+
+.matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 0.97em;
+  line-height: 1.55;
+}
+
+.matrix :is(th, td) {
+  padding: 15px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.matrix th {
+  font-weight: 650;
+}
+
+.matrix thead th {
+  background: var(--accent);
+  color: white;
+  padding-block: 11px;
+}
+
+.matrix thead th:first-child {
+  width: 23%;
+}
+
+.matrix tbody tr:nth-child(even) {
+  background: #f7f9fc;
+}
+
+.figure a {
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+  border: 1px solid var(--rule);
+  background: white;
+}
+
+.figure a svg {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  background: white;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.figure a:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+
+.figure img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.figureCaption {
-  margin: 8px 0 0;
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--wp-muted);
-  text-align: center;
+.figure figcaption {
+  margin-top: 9px;
+  font-size: 0.88em;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
-/* Principles & Boundary Grids */
-.principlesList {
-  margin: 10px 0 16px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.principlesList li {
+.points {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: #f8fafc;
-  border: 1px solid var(--wp-line-soft);
+  gap: 18px 28px;
 }
 
-.principleNum {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--wp-accent);
-  padding-top: 2px;
-}
-
-.principlesList strong {
-  display: block;
-  font-size: 13px;
-  color: #0f172a;
-  margin-bottom: 2px;
-}
-
-.principlesList p {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.62;
-  color: var(--wp-muted);
-}
-
-.moduleSubtitle {
-  margin: -6px 0 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.mechanismPairGrid {
+.points section {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 10px 0 16px;
-}
-
-.triadGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 10px 0 16px;
-}
-
-.boundaryGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.specGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0 6px;
-}
-
-.specGridTight {
-  gap: 8px;
-  margin: 8px 0 4px;
-}
-
-.warningBox {
-  margin: 12px 0 16px;
-  padding: 13px 16px;
-  border-radius: 6px;
-  border-left: 4px solid #d97706;
-  background: #fffbeb;
-  break-inside: avoid;
-}
-
-.warningLabel {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #b45309;
-  margin-bottom: 4px;
-}
-
-.warningText {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.66;
-  color: #451a03;
-}
-
-.warningChecklist {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 12px;
-  line-height: 1.62;
-  color: #78350f;
-}
-
-.warningChecklist li {
-  margin-bottom: 3px;
-}
-
-.editorialBox {
-  padding: 12px 14px;
-  border-radius: 7px;
-  border: 1px solid var(--wp-line);
-  background: #f8fafc;
-  break-inside: avoid;
-}
-
-.editorialBoxTag {
-  display: inline-block;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--wp-accent);
-  background: var(--wp-accent-soft);
-  padding: 2px 7px;
-  border-radius: 4px;
-  margin-bottom: 5px;
-}
-
-.editorialBox h4 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.editorialBox p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #475569;
-}
-
-/* Deep Case Study Cards (WorkBuddy Ch.5 Style) */
-.caseStack {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: start;
   gap: 18px;
 }
 
-.caseCard {
-  padding: 18px 20px;
-  border-radius: 8px;
-  border: 1px solid var(--wp-line);
-  background: #ffffff;
-  break-inside: avoid;
+.points h3 {
+  color: var(--accent);
 }
 
-.caseCardHead {
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--wp-line-soft);
+.points p,
+.takeaway p {
+  text-wrap: pretty;
 }
 
-.caseCode {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--wp-accent);
-  margin-bottom: 4px;
+.figure + .points {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.caseCardHead h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
+.figure + .points section {
+  display: block;
 }
 
-.caseCardHead p {
-  margin: 0;
-  font-size: 12.5px;
-  color: #64748b;
-}
-
-.caseRoleTag {
-  display: inline-block;
-  margin-top: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  color: #334155;
-  background: #f1f5f9;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.caseSection {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: #334155;
-}
-
-.caseSection strong {
-  color: #0f172a;
-}
-
-.caseDilemmas {
-  margin: 4px 0 8px;
-  padding-left: 18px;
-  font-size: 12.5px;
-  line-height: 1.68;
-  color: #475569;
-}
-
-.caseContractBox {
-  margin: 10px 0 8px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  background: #f8fafc;
-  border-left: 3px solid var(--wp-accent);
-  font-size: 12px;
-  line-height: 1.62;
-  color: #1e293b;
-}
-
-/* POC Acceptance & Closing Manifesto */
-.pocGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.pocCard {
-  padding: 11px 12px;
-  border-radius: 7px;
-  border: 1px solid var(--wp-line);
-  background: #f8fafc;
-}
-
-.pocNum {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--wp-accent);
-  padding: 2px 7px;
-  border-radius: 4px;
+.figure + .points h3,
+.takeaway h3 {
   margin-bottom: 6px;
 }
 
-.pocCard h4 {
-  margin: 0 0 5px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #0f172a;
+.takeaway {
+  padding: 19px 22px;
+  border-left: 3px solid var(--accent);
+  background: var(--tint);
+  margin-bottom: var(--space);
 }
 
-.pocCard p {
-  margin: 0 0 8px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #475569;
-}
-
-.pocEvidence {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  color: var(--wp-accent);
-}
-
-.colophonCard {
-  margin-top: 24px;
-  padding: 24px;
-  border-radius: 10px;
-  border: 1px solid #bfdbfe;
-  background: #f8fbff;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-  gap: 24px;
-  align-items: center;
-}
-
-.colophonLeft h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.colophonLeft p {
-  margin: 0 0 14px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: #475569;
-}
-
-.colophonActions {
+.links {
   display: flex;
+  gap: 8px 20px;
   flex-wrap: wrap;
-  gap: 8px;
+  font-size: 0.92em;
+  padding-bottom: var(--space);
+  color: var(--accent);
 }
 
-.colophonBtnPrimary {
+.links a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--wp-accent);
-  color: #ffffff !important;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
+  gap: 4px;
+  font-weight: 550;
 }
 
-.colophonBtnSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #1e293b !important;
-  font-size: 12.5px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.contactList {
-  margin: 0;
-  padding-left: 20px;
-  border-left: 1px solid var(--wp-line);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.contactRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12.5px;
-}
-
-.contactRow dt {
-  color: #64748b;
-}
-
-.contactRow dd {
-  margin: 0;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.contactRow a {
-  color: var(--wp-accent);
-  text-decoration: none;
-}
-
-.contactRow a:hover {
-  text-decoration: underline;
-}
-
-.backNote {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border-radius: 6px;
-  background: #f8fafc;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #64748b;
-  text-align: center;
-}
-
-/* Academic Footnotes matching WorkBuddy */
-.footnoteArea {
-  position: relative;
-  z-index: 1;
-  margin-top: 22px;
-  padding-top: 10px;
-  border-top: 1px solid var(--wp-line);
-  font-size: 11px;
-  line-height: 1.6;
-  color: #64748b;
-}
-
-.footnoteArea p {
-  margin: 0 0 2px;
-}
-
-.sheetFooter {
-  position: relative;
-  z-index: 1;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid var(--wp-line-soft);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-/* Lyra / AI-Gateway Violet-Indigo Brand Variant */
-.lyraTheme {
-  --wp-accent: #6d28d9;
-  --wp-accent-deep: #5b21b6;
-  --wp-accent-soft: #f5f3ff;
-}
-
-.lyraTheme .coverSheet {
-  background:
-    linear-gradient(106deg, #ffffff 0%, #ffffff 54%, #f5f3ff 54.1%, #ede9fe 100%);
-}
-
-.lyraTheme .sheetInterior::before {
-  content: "Lyra Gateway · SkyMythos.ai";
-  color: rgba(109, 40, 217, 0.03);
-}
-
-.lyraTheme .tocReadingGuide,
-.lyraTheme .colophonCard {
-  border-color: #ddd6fe;
-  background: #faf5ff;
-}
-
-.lyraTheme .diagramBox {
-  --f-accent: #6d28d9;
-  --f-accent-soft: #f5f3ff;
-}
-
-/* Mobile Responsive (< 860px) */
-@media screen and (max-width: 860px) {
-  .publicationRoot {
-    padding: 72px 10px 40px;
+@media screen and (min-width: 761px) {
+  .chapter:lang(zh) {
+    --space: 30px;
+    font-size: 16px;
+    line-height: 1.75;
   }
 
-  .sheet {
+  .chapter[data-illustrated="false"]:lang(zh) {
+    --space: 34px;
+    font-size: 17px;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .publication {
+    --space: 22px;
+    padding: 72px 8px 10px;
+  }
+
+  .stream > article {
+    padding: 24px clamp(16px, 5vw, 40px);
     min-height: 0;
-    padding: 28px 20px 26px;
-  }
-
-  .coverSheet {
-    padding: 36px 22px 28px;
-    background: #ffffff;
-  }
-
-  .coverMain {
-    margin-top: 48px;
-  }
-
-  .coverTitle {
-    font-size: 27px;
-  }
-
-  .coverSubtitle {
-    font-size: 20px;
-  }
-
-  .tocSubList {
-    padding-left: 14px;
-  }
-
-  .tocReadingGrid,
-  .mechanismPairGrid,
-  .specGrid,
-  .triadGrid,
-  .boundaryGrid,
-  .pocGrid,
-  .colophonCard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .contactList {
-    padding-left: 0;
-    padding-top: 14px;
-    border-left: 0;
-    border-top: 1px solid var(--wp-line);
-  }
-}
-
-/* Pure A4 Print / Export PDF */
-@media print {
-  @page {
-    size: A4;
-    margin: 10mm 12mm;
-  }
-
-  .publicationRoot {
-    background: #ffffff;
-    padding: 0;
-    print-color-adjust: exact;
-  }
-
-  .floatingUtility,
-  .colophonActions {
-    display: none !important;
-  }
-
-  .paperStream {
-    gap: 0 !important;
-    display: block !important;
-  }
-
-  .sheet {
-    width: 100%;
-    min-height: 276mm;
-    padding: 0;
-    margin: 0;
-    overflow: visible;
-    box-shadow: none;
-    break-inside: avoid;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .sheet:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-
-  .lyraTheme .sheetInterior::before {
-    font-size: 48px;
-  }
-
-  .runningHeader {
     margin-bottom: 12px;
-    padding-bottom: 6px;
   }
 
-  .sheetFooter,
-  .footnoteArea {
-    margin-top: 10px;
-    padding-top: 6px;
+  .stream > .cover {
+    min-height: min(780px, 84svh);
   }
 
-  .sheetBody {
-    zoom: 0.84;
+  .coverText {
+    padding: 42px 0 30px;
   }
 
-  .sheetBody:has(.screenshotFrame) {
-    zoom: 0.88;
+  .cover h1 {
+    font-size: clamp(34px, 8vw, 52px);
+    margin: 14px 0;
   }
 
-  .sheetBody:has(.diagramBox, .pocGrid) {
-    zoom: 0.76;
+  .coverText p {
+    font-size: 17px;
   }
 
-  .secHeading {
-    margin-bottom: 6px;
-    padding-bottom: 4px;
+  .stream h2 {
+    font-size: 26px;
+    margin: 24px 0 14px;
   }
 
-  .secHeadingSpaced {
-    margin-top: 12px;
+  .audience {
+    padding-bottom: var(--space);
   }
 
-  .prose,
-  .proseBoldLead {
-    line-height: 1.4;
-    margin-bottom: 6px;
+  .masthead img {
+    width: 130px;
   }
 
-  .pubTable {
-    line-height: 1.28;
+  .masthead,
+  .running,
+  .footer {
+    font-size: 11px;
+    gap: 12px;
   }
 
-  .pubTable tbody td,
-  .pubTable thead th {
-    padding: 4px 6px;
-  }
-
-  .specGrid,
-  .triadGrid,
-  .pubTableWrap,
-  .figureCard,
-  .formulaBox,
-  .mechanismPairGrid,
-  .principlesList {
-    margin: 6px 0;
+  .toc a {
+    padding: 6px 0;
     gap: 6px;
   }
 
-  .editorialBox,
-  .formulaBox,
-  .principlesList li {
-    padding: 6px 8px;
+  .points section {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+
+@media screen and (max-width: 580px) {
+  .toolbar {
+    gap: 5px;
+    padding-inline: 10px;
   }
 
-  .editorialBox p,
-  .principlesList p,
-  .caseSection,
-  .caseDilemmas,
-  .caseContractBox,
-  .pocCard p {
-    line-height: 1.28;
+  .contentsLink,
+  .print {
+    min-width: 32px;
+    padding: 0;
   }
 
-  .diagramBox {
-    zoom: 0.85;
-    padding: 4px;
+  .contentsLink span,
+  .print span {
+    display: none;
   }
 
-  .diagramBox > * {
-    padding: 5px !important;
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.015em;
   }
 
-  .screenshotFrame {
-    max-width: 640px;
-    margin: auto;
+  .figure + .points,
+  .matrix tbody,
+  .matrix tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .caseCard {
+  .matrix,
+  .matrix :is(th, td) {
+    display: block;
+  }
+
+  .matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .matrix tbody th {
+    background: var(--tint);
+    color: var(--accent);
     padding: 10px 12px;
   }
 
-  .caseStack {
-    gap: 8px;
+  .matrix td {
+    padding: 10px 12px;
   }
 
-  .caseCardHead {
-    padding-bottom: 4px;
-    margin-bottom: 4px;
+  .matrix td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.9em;
+    font-weight: 650;
+    margin-bottom: 3px;
   }
 
-  .caseSection,
-  .caseContractBox,
-  .caseDilemmas {
-    margin-top: 4px;
+  .audience {
+    display: grid;
+    gap: 5px;
+  }
+
+  .takeaway {
+    padding: 14px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  .publication {
+    --space: 19px;
+    --body-size: 14px;
+    --body-line: 1.54;
+    padding: 0;
+    background: white;
+    print-color-adjust: exact;
+  }
+
+  .toolbar,
+  .figure a svg {
+    display: none;
+  }
+
+  .stream > article {
+    min-height: 272mm;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .stream > article:last-child {
+    break-after: auto;
+  }
+
+  .stream h2 {
+    margin: 22px 0 12px;
+    font-size: 29px;
+  }
+
+  .cover h1 {
+    font-size: 53px;
+  }
+
+  .toc nav {
+    gap: 34px;
+    font-size: 15px;
+  }
+
+  .chapter[data-illustrated="false"] {
+    --space: 26px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .chapter[data-illustrated="false"]:lang(zh) {
+    --space: 34px;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .chapter[data-illustrated="true"]:lang(zh) {
+    --space: 24px;
+    font-size: 15px;
+    line-height: 1.68;
+  }
+
+  .matrix :is(th, td) {
+    padding: 15px 12px;
+  }
+
+  .takeaway {
+    padding: 13px 17px;
+  }
+
+  .points {
+    row-gap: 23px;
+  }
+
+  .footer {
+    padding-top: 12px;
   }
 }

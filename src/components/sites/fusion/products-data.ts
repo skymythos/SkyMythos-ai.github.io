@@ -278,7 +278,7 @@ const enProducts: FlagshipProduct[] = [
       href: "/docs/lyra",
     },
     tertiaryCta: {
-      label: "Read 16-Page Whitepaper",
+      label: "Read Product Whitepaper",
       href: "/ai-gateway/whitepaper",
     },
     featuresTitle: "Designed for reliable routing and accurate billing",
@@ -702,7 +702,7 @@ const zhProducts: FlagshipProduct[] = [
       href: "/docs/lyra",
     },
     tertiaryCta: {
-      label: "阅读 16 页产品白皮书",
+      label: "阅读产品白皮书",
       href: "/ai-gateway/whitepaper",
     },
     featuresTitle: "为生产级模型路由与准确计费而设计",

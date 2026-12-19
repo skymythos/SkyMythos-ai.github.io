@@ -977,7 +977,7 @@ export function AiGatewayFaqSection({ locale }: { locale: Locale }) {
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={styles.inlineLink}>
-                <span>{t("查看 16 页产品白皮书 (PDF)", "Open 16-Page Whitepaper (PDF)")}</span>
+                <span>{t("查看产品白皮书", "Open Product Whitepaper")}</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>

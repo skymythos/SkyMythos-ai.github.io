@@ -356,7 +356,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={site.textLink}>
-                {text("16 页产品白皮书", "16-Page Whitepaper")}
+                {text("产品白皮书", "Product Whitepaper")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
