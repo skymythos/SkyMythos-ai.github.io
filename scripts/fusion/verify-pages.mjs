@@ -57,6 +57,9 @@ async function verifyWhitepaper(pathname) {
   const sheets = page.locator("main[data-whitepaper] > article");
   const count = await sheets.count();
   assert(count > 1, pathname);
+  assert(await page.locator("#page-1 header img").evaluate((image) =>
+    image.loading === "eager" && image.complete && image.naturalWidth > 0,
+  ), `${pathname} 从封面打印时品牌标志未加载`);
   const contents = await page.locator("#page-2 nav a").evaluateAll((links) =>
     links.map((link) => [link.hash, link.firstElementChild.textContent, link.lastElementChild.textContent]),
   );

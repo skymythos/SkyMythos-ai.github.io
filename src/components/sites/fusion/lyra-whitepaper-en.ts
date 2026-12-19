@@ -134,7 +134,7 @@ export const enLyraPages: PaperPage[] = [
     points: [
       [
         "Combine perspectives",
-        "Composition asks several models to analyze a case and another to summarize their findings. Each call incurs usage charges. Use the report to compare the added cost with the reduction in missed issues.",
+        "Composition asks several models to analyze a case and another to summarize their findings. Each call incurs usage charges. Check whether the extra cost is justified by fewer missed issues.",
       ],
       [
         "Choose a model per request",

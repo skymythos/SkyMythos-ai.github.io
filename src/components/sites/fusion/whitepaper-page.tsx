@@ -90,7 +90,7 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
       <main id="main-content" className={styles.stream} data-whitepaper="">
         <article id="page-1" className={styles.cover}>
           <header className={styles.masthead}>
-            <Image src="/sites/fusion/brand/logo-lockup.svg" width={165} height={42} alt="SkyMythos.ai" unoptimized />
+            <Image src="/sites/fusion/brand/logo-lockup.svg" width={165} height={42} alt="SkyMythos.ai" loading="eager" decoding="sync" unoptimized />
             <span>{zh ? "2026 年 12 月" : "December 2026"}</span>
           </header>
           <div className={styles.coverText}>
