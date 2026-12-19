@@ -1,0 +1,18 @@
+{
+  "tag": "v0.1.0-alpha.0",
+  "prerelease": true,
+  "notesUrl": "https://github.com/skymythos/Solir/releases/tag/v0.1.0-alpha.0",
+  "installers": [
+    {
+      "arch": "arm64",
+      "size": 115827172,
+      "url": "https://github.com/skymythos/Solir/releases/download/v0.1.0-alpha.0/Solir-0.1.0-alpha.0-arm64.dmg"
+    },
+    {
+      "arch": "x86_64",
+      "size": 124577522,
+      "url": "https://github.com/skymythos/Solir/releases/download/v0.1.0-alpha.0/Solir-0.1.0-alpha.0-x86_64.dmg"
+    }
+  ],
+  "checksumUrl": "https://github.com/skymythos/Solir/releases/download/v0.1.0-alpha.0/SHA256SUMS.txt"
+}

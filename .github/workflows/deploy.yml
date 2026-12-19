@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
@@ -13,7 +15,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  solir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      manifest: ${{ steps.release.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: scripts/fusion
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test scripts/fusion/solir-release.test.mjs
+      - name: 获取 Solir 最新可下载版本（含预发布）
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          manifest=$(gh api --paginate --slurp 'repos/skymythos/Solir/releases?per_page=100' | node scripts/fusion/solir-release.mjs)
+          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
   build:
+    needs: solir
+    if: needs.solir.outputs.manifest != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -22,6 +49,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: 写入 Solir 下载清单
+        env:
+          SOLIR_RELEASE: ${{ needs.solir.outputs.manifest }}
+        run: printf '%s\n' "$SOLIR_RELEASE" > public/solir-release.json
       - run: npm ci
       - run: npm run lint
       - run: npm run build:pages

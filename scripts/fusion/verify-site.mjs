@@ -101,19 +101,26 @@ async function verifySolirDownload(page, zh) {
   const mac = dialog.getByRole("radio", { name: /^macOS/ });
   await mac.click();
   assert(await mac.isChecked());
-  const release = "https://github.com/skymythos/Solir/releases";
-  const version = "0.1.0-alpha.0";
-  const assets = `${release}/download/v${version}`;
+  const response = await page.request.get(`${origin}/solir-release.json`);
+  assert(response.ok());
+  const release = await response.json();
+  const channel = release.prerelease ? (zh ? "预发布版" : "Pre-release") : (zh ? "正式版" : "Stable");
+  assert.equal(await dialog.locator("#solir-download-status").innerText(), `${release.tag} · ${channel}`);
   const links = dialog.getByRole("link");
-  assert.equal(await links.count(), 4);
+  assert.equal(await links.count(), release.checksumUrl ? 4 : 3);
   for (const [chip, arch] of [["Apple Silicon", "arm64"], ["Intel", "x86_64"]]) {
+    const asset = release.installers.find(file => file.arch === arch);
+    assert(asset);
     const installer = dialog.getByRole("link", { name: new RegExp(chip) });
     assert(await installer.isVisible());
-    assert.equal(await installer.getAttribute("href"), `${assets}/Solir-${version}-${arch}.dmg`);
+    assert.equal(await installer.getAttribute("href"), asset.url);
+    assert.equal(await installer.locator("small").innerText(), `DMG · ${(asset.size / 1_000_000).toFixed(1)} MB`);
   }
   const notes = dialog.getByRole("link", { name: zh ? "安装说明" : "Install notes" });
-  assert.equal(await notes.getAttribute("href"), `${release}/tag/v${version}`);
-  assert.equal(await dialog.getByRole("link", { name: "SHA-256" }).getAttribute("href"), `${assets}/SHA256SUMS.txt`);
+  assert.equal(await notes.getAttribute("href"), release.notesUrl);
+  const checksum = dialog.getByRole("link", { name: "SHA-256" });
+  if (release.checksumUrl) assert.equal(await checksum.getAttribute("href"), release.checksumUrl);
+  else assert.equal(await checksum.count(), 0);
   for (const name of ["Windows", "Linux", "iOS", "Android"]) {
     const option = dialog.getByRole("radio", { name: new RegExp("^" + name) });
     await option.click();

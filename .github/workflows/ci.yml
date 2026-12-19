@@ -29,6 +29,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: 验证 Solir 发布版本选择
+        run: node --test scripts/fusion/solir-release.test.mjs
+
       - name: Type check
         run: npm run typecheck
 
