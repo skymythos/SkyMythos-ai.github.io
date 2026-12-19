@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Laptop, Monitor, Smartphone, SquareTerminal, X, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Check, Download, Laptop, Monitor, Smartphone, SquareTerminal, X, type LucideIcon } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/lib/i18n";
 import site from "./site.module.css";
@@ -9,9 +9,16 @@ import styles from "./solir-download.module.css";
 type Platform = { name: string; icon: LucideIcon; format?: string };
 
 const dialogId = "solir-download";
+const version = "0.1.0-alpha.0";
+const releases = "https://github.com/skymythos/Solir/releases";
+const assets = `${releases}/download/v${version}`;
+const macInstallers = [
+  { chip: "Apple Silicon", arch: "arm64", size: "115.8 MB" },
+  { chip: "Intel", arch: "x86_64", size: "124.6 MB" },
+];
 const noSubscription = () => () => {};
 const desktop: Platform[] = [
-  { name: "macOS", icon: Laptop, format: "Apple Silicon · DMG" },
+  { name: "macOS", icon: Laptop, format: "Apple Silicon / Intel" },
   { name: "Windows", icon: Monitor, format: "EXE / MSI" },
   { name: "Linux", icon: SquareTerminal, format: "DEB / AppImage" },
 ];
@@ -44,6 +51,36 @@ export function SolirDownloadButton({ locale }: { locale: Locale }) {
       <Download size={17} aria-hidden="true" />
       {locale === "zh" ? "下载 Solir" : "Download Solir"}
     </button>
+  );
+}
+
+function MacDownloads({ locale }: { locale: Locale }) {
+  const zh = locale === "zh";
+  return (
+    <>
+      <div className={styles.installers}>
+        {macInstallers.map(({ chip, arch, size }) => (
+          <a
+            key={arch}
+            className={site.primaryLink}
+            href={`${assets}/Solir-${version}-${arch}.dmg`}
+            aria-label={zh ? `下载 ${chip} 版 DMG，${size}` : `Download DMG for ${chip}, ${size}`}
+          >
+            <span><Download size={16} aria-hidden="true" />{chip}</span>
+            <small>DMG · {size}</small>
+          </a>
+        ))}
+      </div>
+      <div className={styles.release}>
+        <span id="solir-download-status">v{version} · {zh ? "临时签名" : "Ad hoc signed"}</span>
+        <div>
+          <a href={`${releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer">
+            {zh ? "安装说明" : "Install notes"} <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+          <a href={`${assets}/SHA256SUMS.txt`}>SHA-256</a>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -97,12 +134,16 @@ export function SolirDownloadDialog({ locale }: { locale: Locale }) {
           </fieldset>
         ))}
         <div aria-live="polite">
-          <button type="button" className={styles.pending} disabled>
-            <Download size={16} aria-hidden="true" />
-            <span id="solir-download-status">
-              {zh ? `${selected} 版暂未开放下载` : `${selected} · Not yet available`}
-            </span>
-          </button>
+          {selected === "macOS" ? (
+            <MacDownloads locale={locale} />
+          ) : (
+            <button type="button" className={styles.pending} disabled>
+              <Download size={16} aria-hidden="true" />
+              <span id="solir-download-status">
+                {zh ? `${selected} 版暂未开放下载` : `${selected} · Not yet available`}
+              </span>
+            </button>
+          )}
         </div>
       </form>
     </dialog>

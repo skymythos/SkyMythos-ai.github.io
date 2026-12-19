@@ -98,11 +98,27 @@ async function verifySolirDownload(page, zh) {
   await dialog.waitFor();
   const options = dialog.getByRole("radio");
   assert.equal(await options.count(), 5);
-  assert.equal(await dialog.locator("a[href]").count(), 0);
-  for (const name of ["macOS", "Windows", "Linux", "iOS", "Android"]) {
+  const mac = dialog.getByRole("radio", { name: /^macOS/ });
+  await mac.click();
+  assert(await mac.isChecked());
+  const release = "https://github.com/skymythos/Solir/releases";
+  const version = "0.1.0-alpha.0";
+  const assets = `${release}/download/v${version}`;
+  const links = dialog.getByRole("link");
+  assert.equal(await links.count(), 4);
+  for (const [chip, arch] of [["Apple Silicon", "arm64"], ["Intel", "x86_64"]]) {
+    const installer = dialog.getByRole("link", { name: new RegExp(chip) });
+    assert(await installer.isVisible());
+    assert.equal(await installer.getAttribute("href"), `${assets}/Solir-${version}-${arch}.dmg`);
+  }
+  const notes = dialog.getByRole("link", { name: zh ? "安装说明" : "Install notes" });
+  assert.equal(await notes.getAttribute("href"), `${release}/tag/v${version}`);
+  assert.equal(await dialog.getByRole("link", { name: "SHA-256" }).getAttribute("href"), `${assets}/SHA256SUMS.txt`);
+  for (const name of ["Windows", "Linux", "iOS", "Android"]) {
     const option = dialog.getByRole("radio", { name: new RegExp("^" + name) });
     await option.click();
     assert(await option.isChecked());
+    assert.equal(await dialog.locator("a[href]").count(), 0);
     const label = zh ? name + " 版暂未开放下载" : name + " · Not yet available";
     assert(await dialog.getByRole("button", { name: label }).isDisabled());
   }
@@ -115,6 +131,9 @@ async function verifySolirDownload(page, zh) {
   await triggers.last().click();
   await dialog.waitFor();
   assert(await dialog.getByRole("radio", { name: "iOS" }).isChecked());
+  assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
+  await mac.click();
+  assert.equal(await dialog.locator('a[href$=".dmg"]').count(), 2);
   assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
   await dialog.getByRole("button", { name: zh ? "关闭" : "Close", exact: true }).click();
   await dialog.waitFor({ state: "hidden" });

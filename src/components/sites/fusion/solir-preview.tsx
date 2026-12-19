@@ -39,10 +39,8 @@ export function SolirFrame({ locale, view, alt }: SolirFrameProps) {
 function previewImages(locale: Locale, view: SolirView) {
   const src = `/sites/fusion/home/solir/${locale}/${view}`;
   return {
-    "--wide": `url("${src}.png")`,
     "--window": `url("${src}-window.png")`,
     "--compact": `url("${src}-compact.png")`,
-    "--wide-dark": `url("${src}-dark.webp")`,
     "--window-dark": `url("${src}-window-dark.webp")`,
     "--compact-dark": `url("${src}-compact-dark.webp")`,
   } as CSSProperties;

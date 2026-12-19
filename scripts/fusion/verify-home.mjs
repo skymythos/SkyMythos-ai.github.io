@@ -11,8 +11,17 @@ async function previewImage(frame) {
     const image = new Image();
     image.src = getComputedStyle(node).backgroundImage.slice(5, -2);
     await image.decode();
-    return { path: new URL(image.src).pathname, width: image.naturalWidth };
+    return { path: new URL(image.src).pathname, width: image.naturalWidth, height: image.naturalHeight };
   });
+}
+
+async function checkSolirEdges(frame) {
+  const edges = await frame.evaluate(node => {
+    const top = getComputedStyle(node);
+    const bottom = getComputedStyle(node, "::after");
+    return [top.backgroundPositionY, bottom.content !== "none", bottom.backgroundPositionY];
+  });
+  assert.deepEqual(edges, ["0%", true, "100%"], "Solir 顶部工具栏与底部操作区应分别贴合窗口上下边缘");
 }
 
 try {
@@ -44,7 +53,8 @@ try {
   for (const view of ["project", "session", "tasks"]) {
     const frame = screen.locator(`[data-active="true"][data-view="${view}"]`);
     await frame.waitFor();
-    assert.equal((await previewImage(frame)).width, 2800);
+    const image = await previewImage(frame);
+    assert.deepEqual([image.width, image.height], [2800, 1750], "Solir 轮播需要完整的 8:5 窗口素材");
   }
   await page.waitForTimeout(4000);
   assert.equal(await title.innerText(), "Solir");
@@ -162,7 +172,7 @@ try {
     await page.keyboard.press("Escape");
     await productMenu.waitFor({ state: "hidden" });
     assert(await productTrigger.evaluate(trigger => trigger === document.activeElement));
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: 1691, height: 1083 });
     await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     const language = zh ? "zh" : "en";
@@ -172,8 +182,11 @@ try {
     const gatewayColor = await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color);
     await screen.press("ArrowRight");
     for (const view of ["project", "session", "tasks"]) {
-      const image = await previewImage(screen.locator(`[data-view="${view}"]`));
-      assert.equal(image.path, `/sites/fusion/home/solir/${language}/${view}-dark.webp`);
+      const frame = screen.locator(`[data-view="${view}"]`);
+      const image = await previewImage(frame);
+      assert.equal(image.path, `/sites/fusion/home/solir/${language}/${view}-window-dark.webp`);
+      assert.deepEqual([image.width, image.height], [2800, 1750]);
+      await checkSolirEdges(frame);
     }
     await screen.click();
     const darkView = dialog.locator("picture img");
@@ -185,6 +198,7 @@ try {
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await screen.press("ArrowLeft");
     assert.notEqual(await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color), gatewayColor);
     await screen.press("ArrowLeft");
@@ -231,7 +245,7 @@ try {
     await page.locator("#work").waitFor({ state: "hidden" });
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     const sizes = [
-      [2436, 1364], [1920, 1080], [1440, 900], [1366, 768], [1280, 720],
+      [2436, 1364], [1920, 1080], [1691, 1083], [1440, 900], [1366, 768], [1280, 720],
       [3440, 1440], [1280, 1080], [1101, 844], [961, 844], [901, 844], [768, 1024], [1024, 768],
       [1200, 700], [1840, 900], [2560, 800], [1280, 640], [844, 390], [480, 320], [641, 844], [390, 844], [320, 568],
     ];
@@ -265,9 +279,11 @@ try {
         if (index === 2) {
           const { path: source } = await previewImage(screen.locator('[data-active="true"]'));
           const base = `/sites/fusion/home/solir/${zh ? "zh" : "en"}/tasks`;
-          if (width <= height) assert.equal(source, base + "-compact.png", `${path} ${width}×${height}`);
-          else if (width === 2436 || width === 3440 || (height === 1080 && width === 1280)) assert.equal(source, base + "-window.png");
-          else if (width === 1440 || width === 1366) assert.equal(source, base + ".png");
+          const compact = width <= height && width < 1200;
+          assert.equal(source, base + (compact ? "-compact.png" : "-window.png"), `${path} ${width}×${height}`);
+          if ([1691, 1440, 1366, 390].includes(width)) {
+            for (const view of ["project", "session"]) await checkSolirEdges(screen.locator(`[data-view="${view}"]`));
+          }
         }
         const label = `${path} ${products[index]} ${width}×${height}`;
         assert.equal(await hero.getByRole("list", { name: zh ? "演示中的功能" : "Features in this demo" }).count(), 0, "首屏不应附加功能标注 " + label);
