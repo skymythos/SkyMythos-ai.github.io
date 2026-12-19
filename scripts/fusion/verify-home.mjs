@@ -6,6 +6,10 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
 const errors = [];
 const button = (parent, name) => parent.getByRole("button", { name, exact: true });
 
+function routePath(href) {
+  return href.startsWith("/") ? href.replace(/\/(?=[?#]|$)/, "") : href;
+}
+
 async function previewImage(frame) {
   return frame.evaluate(async node => {
     const image = new Image();
@@ -15,11 +19,15 @@ async function previewImage(frame) {
   });
 }
 
+function harnessPath(src) {
+  return src.replace(/^\/sites\/fusion\/harness\/[0-9a-f]{16}\//, "/sites/fusion/");
+}
+
 async function checkWorkspace(screen, language, dark) {
   for (const view of ["request", "response", "delivery"]) {
     const frame = screen.locator(`[data-view="${view}"]`);
     const image = await previewImage(frame);
-    assert.equal(image.path, `/sites/fusion/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`);
+    assert.equal(harnessPath(image.path), `/sites/fusion/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`);
     assert.deepEqual([image.width, image.height], [3600, 3150]);
   }
   assert.equal(await screen.locator('[data-active="true"]').getAttribute("data-view"), "delivery");
@@ -117,9 +125,10 @@ try {
       const productLinks = productMenu.getByRole("link");
       await productTrigger.press("Enter");
       await productMenu.waitFor();
-      assert.equal(await productMenu.locator(`a[href="${path}${product}"]`).count(), 1);
+      const menuPaths = (await productLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).map(routePath);
+      assert.equal(menuPaths.filter(href => href === path + product).length, 1);
       assert.deepEqual(
-        await productLinks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))),
+        menuPaths,
         links.map(link => link.startsWith("https://") ? link : path + link),
       );
       await page.keyboard.press("Tab");
@@ -140,7 +149,7 @@ try {
     await solutionTrigger.press("Enter");
     await solutionMenu.waitFor();
     assert.deepEqual(
-      await solutionLinks.evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      (await solutionLinks.evaluateAll(links => links.map(link => link.getAttribute("href")))).map(routePath),
       [...rolePaths.map(slug => path + "solutions/" + slug), path + "solutions", path + "poc?enquiry=enterprise#main-content"],
     );
     await page.keyboard.press("Tab");
@@ -154,7 +163,7 @@ try {
     await solutionMenu.waitFor({ state: "hidden" });
     assert(await nav.getByRole("link", { name: zh ? "定价" : "Pricing", exact: true }).evaluate(node => node === document.activeElement));
     assert.deepEqual(
-      await page.locator("#products nav a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      (await page.locator("#products nav a").evaluateAll(links => links.map(link => link.getAttribute("href")))).map(routePath),
       products.map(product => path + product),
     );
     await page.setViewportSize({ width: 1120, height: 320 });
@@ -188,7 +197,7 @@ try {
     const language = zh ? "zh" : "en";
     await checkWorkspace(screen, language, true);
     await screen.click();
-    assert.equal(await dialog.locator("img").getAttribute("src"), `/sites/fusion/home/harness/${language}-dark.webp`);
+    assert.equal(harnessPath(await dialog.locator("img").getAttribute("src")), `/sites/fusion/home/harness/${language}-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
@@ -300,7 +309,7 @@ try {
         }
         const label = `${path} ${products[index]} ${width}×${height}`;
         assert.equal(await hero.getByRole("list", { name: zh ? "演示中的功能" : "Features in this demo" }).count(), 0, "首屏不应附加功能标注 " + label);
-        assert.equal(await hero.getByRole("link").getAttribute("href"), (zh ? "/zh/" : "/") + products[index], label);
+        assert.equal(routePath(await hero.getByRole("link").getAttribute("href")), (zh ? "/zh/" : "/") + products[index], label);
         const frame = await screen.boundingBox();
         assert.equal((await hero.boundingBox()).height, height, "首屏高度不等于视口 " + label);
         assert.equal(await page.locator("#about").evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), height, label);
@@ -351,7 +360,7 @@ try {
     await button(page, zh ? "打开导航" : "Open navigation").click();
     const mobileNav = page.getByRole("dialog");
     for (const slug of rolePaths) {
-      assert.equal(await mobileNav.locator(`a[href="${path}solutions/${slug}"]`).count(), 1);
+      assert.equal(await mobileNav.locator(`a[href="${path}solutions/${slug}"], a[href="${path}solutions/${slug}/"]`).count(), 1);
     }
     await mobileNav.locator('a[href="#about"]').click();
     await page.waitForURL(url => url.hash === "#about");

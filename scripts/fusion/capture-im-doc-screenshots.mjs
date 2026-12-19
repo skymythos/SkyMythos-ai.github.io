@@ -13,11 +13,11 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 const harnessRoot = path.resolve(repoRoot, "../fusion-harness");
-const distDir = path.join(harnessRoot, "components/console/web/dist");
+const distDir = path.resolve(process.env.HARNESS_CONSOLE_DIST || path.join(harnessRoot, "components/console/web/dist"));
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
 const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "/Users/chuntao.liao/lemo-opuscar/node_modules/playwright-core/index.mjs"
+  process.env.PLAYWRIGHT_MODULE || "playwright"
 );
 
 const WORKSPACE_ID = "ws-enterprise-prod";
@@ -726,7 +726,7 @@ async function unionBoxes(locators) {
 
 const { server, baseUrl } = await startStaticServer(distDir);
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  executablePath: process.env.CHROME_PATH,
   headless: true,
 });
 
@@ -740,11 +740,11 @@ try {
     });
     await context.addInitScript((lang) => {
       window.localStorage.setItem("fusion-theme", "light");
-      window.localStorage.setItem("fusion-shell-rail-expanded", "1");
       window.localStorage.setItem("fusion-language", lang);
     }, zh ? "zh-CN" : "en");
 
     const page = await context.newPage();
+    await page.route("**/*", (route) => new URL(route.request().url()).origin === baseUrl ? route.continue() : route.abort());
 
     await page.route("**/auth/enterprise/**", async (route) => {
       const url = new URL(route.request().url());
@@ -788,6 +788,7 @@ try {
 
     async function go(routePath) {
       await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-slot="primary-rail"][data-expanded="false"]').waitFor();
       await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(550);
       await page.evaluate(async () => { await document.fonts.ready; });
@@ -894,7 +895,7 @@ try {
         },
         {
           step: "3",
-          label: zh ? "平台 Bot 与 CLI/文档能力" : "Bot, Sync & Lark CLI Scopes",
+          label: zh ? "平台 Bot、文档同步与内置 MCP" : "Bot, document sync & built-in MCP",
           placement: "top-right",
           measure: (p) => boxOf(p.locator('[data-slot="enterprise-capabilities"]')),
         },

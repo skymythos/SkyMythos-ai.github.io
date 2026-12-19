@@ -1,3 +1,4 @@
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
 import { ScreenshotZoom } from "./screenshot-zoom";
@@ -53,7 +54,7 @@ export function DocScreenshot({
   caption,
   annotations,
 }: DocScreenshotProps) {
-  const src = `/sites/fusion/docs/${locale}/${name}.png`;
+  const src = `${harnessScreenRoot}/docs/${locale}/${name}.png`;
   const tall = ["im-feishu-settings", "im-lark-settings", "im-slack-settings"].includes(name);
   const im = name.startsWith("im-") || name === "account-im-linking";
   const hasLegend = Boolean(caption || (annotations && annotations.length > 0));

@@ -12,9 +12,12 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Activity,
+  Archive,
   ArrowRight,
   BookOpen,
   Bot,
+  CalendarClock,
   Check,
   ChevronDown,
   ChevronRight,
@@ -27,6 +30,9 @@ import {
   Folder,
   GitBranch,
   Grid2X2,
+  Inbox,
+  Laptop,
+  Layers3,
   ListTodo,
   LoaderCircle,
   MessageSquare,
@@ -35,6 +41,8 @@ import {
   PanelRight,
   Pause,
   Play,
+  Plug,
+  Plus,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -234,6 +242,16 @@ function BrandMark() {
   );
 }
 
+function SkyBotMark() {
+  return (
+    <svg className={styles.skyBotMark} width={15} height={15} viewBox="-120 -120 240 240" aria-hidden="true">
+      <circle cx="0" cy="0" r="102" />
+      <rect x="-34" y="-32" width="22" height="56" rx="11" />
+      <rect x="12" y="-32" width="22" height="56" rx="11" />
+    </svg>
+  );
+}
+
 function TabList<T extends string>({
   id,
   label,
@@ -376,7 +394,7 @@ export function ProductShowcase() {
   });
   const [inView, setInView] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
-  const [navigationExpanded, setNavigationExpanded] = useState<boolean | null>(null);
+  const [navigationExpanded, setNavigationExpanded] = useState(false);
   const [playback, setPlayback] = useState<"playing" | "paused" | "complete">("playing");
   const reducedMotion = useSyncExternalStore(
     subscribeMotionPreference,
@@ -397,7 +415,7 @@ export function ProductShowcase() {
   const ref = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const { scene } = frame;
-  const expanded = navigationExpanded ?? !compactViewport;
+  const expanded = navigationExpanded;
   const phase = reducedMotion ? 5 : frame.phase;
   const data = scenarios[scene];
   const playing =
@@ -436,7 +454,7 @@ export function ProductShowcase() {
     started.current = true;
     setFrame({ scene: next, phase: 5 });
     setPlayback("complete");
-    if (compactViewport) setNavigationExpanded(null);
+    if (compactViewport) setNavigationExpanded(false);
   }
   function togglePlayback() {
     if (playback === "complete") {
@@ -519,14 +537,21 @@ export function ProductShowcase() {
                 {expanded ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
               </button>
             </header>
-            <div className={styles.workspace}>
-              <span className={styles.workspaceMonogram}>S</span>
-              <span className={styles.navText}>
-                {t("产品团队")}
+            <div className={styles.workspaceControls}>
+              <div className={styles.workspace} title={t("产品团队")}>
+                <span className={styles.workspaceMonogram}>S</span>
+                <span className={styles.navText}>{t("产品团队")}</span>
+                <ChevronDown size={13} />
+              </div>
+              <span className={styles.workspaceSearch} role="img" aria-label={t("搜索")} title={t("搜索")}>
+                <Search size={15} aria-hidden="true" />
               </span>
-              <ChevronDown size={13} />
             </div>
             <nav id={`${tabsId}-primary-nav`} className={styles.primaryNav} aria-label={t("产品演示导航")}>
+              <span className={styles.railItem} role="img" aria-label={t("收件箱")} title={t("收件箱")}>
+                <Inbox size={15} aria-hidden="true" />
+                <span className={styles.navText}>{t("收件箱")}</span>
+              </span>
               <button
                 type="button"
                 className={scene !== "automation" ? styles.navActive : ""}
@@ -535,7 +560,7 @@ export function ProductShowcase() {
                 title="SkyBot"
                 onClick={() => selectScene("project")}
               >
-                <Bot size={15} />
+                <SkyBotMark />
                 <span className={styles.navText}>SkyBot</span>
               </button>
               <a href={localizeHref("/product/employees", locale)} aria-label={t("数字员工")} title={t("数字员工")}>
@@ -565,9 +590,35 @@ export function ProductShowcase() {
                 <Grid2X2 size={15} />
                 <span className={styles.navText}>{t("能力市场")}</span>
               </a>
+              <div className={styles.railSection}>
+                <span className={styles.railGroupLabel}>{t("环境")}</span>
+                <span className={styles.railItem} role="img" aria-label={t("云电脑")} title={t("云电脑")}>
+                  <Laptop size={15} aria-hidden="true" />
+                  <span className={styles.navText}>{t("云电脑")}</span>
+                </span>
+                <span className={styles.railItem} role="img" aria-label={t("托管环境")} title={t("托管环境")}>
+                  <Layers3 size={15} aria-hidden="true" />
+                  <span className={styles.navText}>{t("托管环境")}</span>
+                </span>
+                <span className={styles.railItem} role="img" aria-label={t("连接器")} title={t("连接器")}>
+                  <Plug size={15} aria-hidden="true" />
+                  <span className={styles.navText}>{t("连接器")}</span>
+                </span>
+              </div>
+              <div className={styles.railSection}>
+                <span className={styles.railGroupLabel}>{t("管理")}</span>
+                <span className={styles.railItem} role="img" aria-label={t("观测")} title={t("观测")}>
+                  <Activity size={15} aria-hidden="true" />
+                  <span className={styles.navText}>{t("观测")}</span>
+                </span>
+                <span className={styles.railItem} role="img" aria-label={t("团队")} title={t("团队")}>
+                  <Users size={15} aria-hidden="true" />
+                  <span className={styles.navText}>{t("团队")}</span>
+                </span>
+              </div>
             </nav>
             <div className={styles.primaryBottom}>
-              <ShieldCheck size={14} />
+              <span className={styles.accountMonogram}>S</span>
               <span className={styles.navText}>{t("示例工作空间")}</span>
             </div>
           </aside>
@@ -581,9 +632,10 @@ export function ProductShowcase() {
               </>
             ) : (
               <>
-                <div className={styles.sidebarIntro}><Bot size={15} /><strong>SkyBot</strong></div>
+                <div className={styles.sidebarIntro}><SkyBotMark /><strong>SkyBot</strong><Search size={14} /></div>
                 <p className={styles.sidebarDescription}>{t("交代目标，协作完成工作")}</p>
-                <span className={styles.sidebarItem}><MessageSquare size={15} />{t("快速对话")}</span>
+                <span className={`${styles.sidebarItem} ${styles.newConversation}`}><Plus size={15} />{t("新建会话")}</span>
+                <span className={styles.sidebarItem}><CalendarClock size={15} />{t("定时任务")}</span>
                 <button
                   type="button"
                   className={`${styles.sidebarItem} ${scene === "task" ? styles.sidebarActive : ""}`}
@@ -593,7 +645,9 @@ export function ProductShowcase() {
                   <ListTodo size={15} />
                   {t("任务")}
                 </button>
-                <span className={styles.sidebarLabel}>{t("项目")}</span>
+                <span className={styles.sidebarGroupHeading}><ChevronDown size={12} />{t("Quick Chat")}</span>
+                <span className={styles.sidebarItem}><MessageSquare size={15} />{t("产品接入体验")}</span>
+                <span className={styles.sidebarGroupHeading}><ChevronDown size={12} />{t("项目")}</span>
                 <button
                   type="button"
                   className={`${styles.sidebarItem} ${scene === "project" ? styles.sidebarActive : ""}`}
@@ -603,6 +657,7 @@ export function ProductShowcase() {
                   <Folder size={15} />
                   {t("客户反馈改进")}
                 </button>
+                <span className={`${styles.sidebarItem} ${styles.sidebarArchived}`}><Archive size={15} />{t("已归档")}</span>
               </>
             )}
           </aside>

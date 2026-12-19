@@ -1,3 +1,4 @@
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 
@@ -10,8 +11,8 @@ export function productScreen(slug: FlagshipSlug, locale: Locale) {
       label: zh ? "Lyra 编排执行详情" : "Lyra orchestration details",
     },
     harness: {
-      light: `/sites/fusion/whitepaper/${locale}/skybot-project-workspace.png`,
-      dark: `/sites/fusion/home/harness/${locale}-dark.webp`,
+      light: `${harnessScreenRoot}/whitepaper/${locale}/skybot-project-workspace.png`,
+      dark: `${harnessScreenRoot}/home/harness/${locale}-dark.webp`,
       label: zh ? "SkyBot 项目工作区" : "SkyBot project workspace",
     },
     solir: {

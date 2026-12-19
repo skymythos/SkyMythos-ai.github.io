@@ -1,5 +1,6 @@
 "use client";
 
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -175,7 +176,7 @@ function ModuleShowcase({
       <figure className={styles.figureCard}>
         <div className={styles.screenshotFrame}>
           <Image
-            src={`/sites/fusion/whitepaper/${locale}/${mod.figureFile}`}
+            src={`${harnessScreenRoot}/whitepaper/${locale}/${mod.figureFile}`}
             width={1440}
             height={900}
             alt={mod.figureAlt}

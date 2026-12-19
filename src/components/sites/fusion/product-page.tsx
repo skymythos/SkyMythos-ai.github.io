@@ -1,3 +1,4 @@
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
   const workspace = productScreen("harness", locale);
   const screens = slug === "skybot"
     ? [{ src: workspace.light, theme: styles.screenLight }, { src: workspace.dark, theme: styles.screenDark }]
-    : [{ src: `/sites/fusion/${directory}/${locale}/${featureScreens[slug]}.png`, theme: "" }];
+    : [{ src: `${harnessScreenRoot}/${directory}/${locale}/${featureScreens[slug]}.png`, theme: "" }];
   return (
     <SiteShell>
       <main id="main-content" className={`${styles.container} ${styles.article}`}>

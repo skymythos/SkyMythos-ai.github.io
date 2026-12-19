@@ -54,7 +54,7 @@ async function verifyMenus(page, prefix) {
   const solutions = page.locator('header [aria-controls="fusion-solutions-menu"]');
   await solutions.hover();
   const panel = page.locator("#fusion-solutions-menu");
-  await panel.locator(`a[href="${prefix}solutions/finance"]`).click();
+  await panel.locator(`a[href="${prefix}solutions/finance"], a[href="${prefix}solutions/finance/"]`).click();
   await page.waitForURL(url => url.pathname.replace(/\/$/, "") === prefix + "solutions/finance");
   await panel.waitFor({ state: "hidden" });
   await page.setViewportSize({ width: 360, height: 780 });
@@ -62,8 +62,11 @@ async function verifyMenus(page, prefix) {
   await open.click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
-  assert.equal(await dialog.locator('a[href*="/solutions/"]').count(), roles.length);
-  assert.equal(await dialog.locator(`a[href="${prefix}poc?enquiry=enterprise#main-content"]`).count(), 1);
+  const links = await dialog.locator('a[href*="/solutions/"]').evaluateAll(nodes =>
+    nodes.map(node => new URL(node.href).pathname.replace(/\/$/, "")),
+  );
+  assert.deepEqual(links.filter(href => href !== prefix + "solutions").sort(), roles.map(role => prefix + "solutions/" + role).sort());
+  assert.equal(await dialog.locator(`a[href="${prefix}poc?enquiry=enterprise#main-content"], a[href="${prefix}poc/?enquiry=enterprise#main-content"]`).count(), 1);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert(await open.evaluate(node => document.activeElement === node));
@@ -223,7 +226,7 @@ try {
         await print.waitFor();
         const directory = route === "whitepaper" ? "whitepaper" : "lyra-whitepaper";
         const locale = prefix === "/zh/" ? "zh" : "en";
-        const figures = page.locator(`main figure img[src^="/sites/fusion/${directory}/${locale}/"]`);
+        const figures = page.locator(`main figure img[src^="/sites/fusion/"][src*="/${directory}/${locale}/"]`);
         assert.equal(await figures.count(), 6);
         const sources = await figures.evaluateAll(nodes => Promise.all(nodes.map(async img => {
           img.loading = "eager";

@@ -1,7 +1,7 @@
 import { verifyBilingual } from "./verify-i18n.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { access, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { access, glob, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
@@ -56,6 +56,19 @@ try {
     await assert.rejects(access(path.join(root, forbidden)));
   }
   await access(path.join(root, ".nojekyll"));
+  const assets = path.join(root, "sites/fusion");
+  const versions = await readdir(path.join(assets, "harness"));
+  assert.equal(versions.length, 1);
+  assert.match(versions[0], /^[0-9a-f]{16}$/);
+  const screenRoot = `/sites/fusion/harness/${versions[0]}`;
+  for await (const file of glob("{docs,solutions,whitepaper,product,home/harness}/**/*.{png,webp}", { cwd: assets })) {
+    const published = await readFile(path.join(root, screenRoot, file));
+    assert(published.equals(await readFile(path.join("public/sites/fusion", file))), file);
+  }
+  for (const locale of ["en", "zh"]) {
+    const html = await readFile(path.join(root, locale === "zh" ? "zh" : "", "docs/getting-started/index.html"), "utf8");
+    assert(html.includes(`src="${screenRoot}/docs/${locale}/inbox-management.png"`), `${locale} 入门指南未引用带版本的收件箱截图`);
+  }
   await verifyBilingual(page, baseURL, report);
   assert.deepEqual(report.posts, []);
   assert.deepEqual(report.errors, []);
@@ -66,6 +79,9 @@ try {
       if (entry.isDirectory()) await scan(file);
       else if (/\.(html|js|json|txt|css)$/.test(entry.name)) {
         const body = await readFile(file, "utf8");
+        if (entry.name.endsWith(".html")) {
+          assert.doesNotMatch(body, /\/sites\/fusion\/(?:docs|solutions|whitepaper|product|home\/harness)\//, file);
+        }
         for (const marker of ["static-check@example.com", "static-secret-fixture", "private-static-fixture"]) {
           assert.equal(body.includes(marker), false, `${path.relative(root, file)}含测试私有标记`);
         }

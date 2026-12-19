@@ -1,3 +1,4 @@
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import type { Locale } from "@/lib/i18n";
 import type { RoleSlug } from "./solutions-data";
 
@@ -43,9 +44,9 @@ export function resolveConsoleScreenshotSrc(
   locale: Locale,
 ): string {
   if (SOLUTION_CAPTURE_IDS.has(screenshot)) {
-    return `/sites/fusion/solutions/${locale}/${screenshot}.png`;
+    return `${harnessScreenRoot}/solutions/${locale}/${screenshot}.png`;
   }
-  return `/sites/fusion/docs/${locale}/${screenshot}.png`;
+  return `${harnessScreenRoot}/docs/${locale}/${screenshot}.png`;
 }
 
 function buildPresetScreen(
@@ -67,8 +68,8 @@ function buildPresetScreen(
   > = {
     "knowledge-base": {
       alt: zh
-        ? "SkyMythos 控制台 Knowledge 知识库管理界面与新建/检索/发布入口标注图"
-        : "SkyMythos Console Knowledge Base screen highlighting scopes, creation, and published releases",
+        ? "SkyMythos 控制台的知识库列表与新建、检索入口标注图"
+        : "SkyMythos Console Knowledge base list with scope filters, search, and creation controls",
       callouts: zh
         ? [
             {
@@ -83,7 +84,7 @@ function buildPresetScreen(
             },
             {
               step: "3",
-              title: "已发布知识库列表",
+              title: "知识库列表",
               detail: "查看知识库名称、用途、范围和更新时间；进入详情确认发布与索引状态。",
             },
           ]
@@ -100,14 +101,14 @@ function buildPresetScreen(
             },
             {
               step: "3",
-              title: "Published Knowledge Bases",
+              title: "Knowledge base list",
               detail: "Open a knowledge base to verify published revisions and indexing before use.",
             },
           ],
     },
     "employee-create-mode": {
       alt: zh
-        ? "SkyMythos 控制台 Employees 点击 + 创建员工后的两种创建方式选择界面"
+        ? "SkyMythos 数字员工的两种创建方式"
         : "SkyMythos Console Employees creation Stage 1 screen switching between Assistant and Form creation",
       callouts: zh
         ? [
@@ -197,7 +198,7 @@ function buildPresetScreen(
     },
     "employees-config": {
       alt: zh
-        ? "SkyMythos 控制台 Employees 已雇佣数字员工详情与开始协作、训练入口标注图"
+        ? "SkyMythos 已雇佣数字员工的详情与开始协作入口"
         : "SkyMythos Console Employees detail view showing Hired list, Start collaborating, and role configuration",
       callouts: zh
         ? [
@@ -244,7 +245,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "工作空间与主导航",
-              detail: "在左侧查看当前工作空间，并切换 SkyBot、数字员工、自动化、知识库和能力市场。",
+              detail: "在最左侧的图标栏切换工作区或打开功能。点击左上角的展开按钮可查看入口名称。",
             },
             {
               step: "2",
@@ -266,7 +267,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Workspace & Main Navigation",
-              detail: "Use the left navigation to view the active workspace and open SkyBot, Employees, Automations, Knowledge, or Capabilities.",
+              detail: "Use the left rail to switch workspaces or open a feature. Expand it at the top left to see the labels.",
             },
             {
               step: "2",
@@ -294,7 +295,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "自动化与运行轨迹导航",
-              detail: "统一切换 Managed Agents / Sessions、Automation（Automations / 轨迹）、统一用量与共享沙箱环境。",
+              detail: "在「自动化」下打开 Automations 管理流程，或选择「轨迹」查看运行记录。",
             },
             {
               step: "2",
@@ -311,7 +312,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Automation & Traces Navigation",
-              detail: "Switch across Managed Agents & Sessions, Automation Flows & Traces, Observe Usage, and Shared resources.",
+              detail: "Open Automations to manage flows or Traces to inspect previous runs.",
             },
             {
               step: "2",
@@ -377,8 +378,8 @@ function buildPresetScreen(
     },
     "inbox-management": {
       alt: zh
-        ? "SkyMythos 控制台 InBox 收件箱待人工审批、待回答与待验收界面标注图"
-        : "SkyMythos Console InBox unified human-in-the-loop approvals, questions, and reviews view",
+        ? "SkyMythos 收件箱中的待回答问题、待授权请求与待验收交付项"
+        : "SkyMythos Console Inbox unified human-in-the-loop approvals, questions, and reviews view",
       callouts: zh
         ? [
             {
@@ -388,8 +389,8 @@ function buildPresetScreen(
             },
             {
               step: "2",
-              title: "来源与关键词定位",
-              detail: "快速定位来自 SkyBot 提问、知识发布提案或外部只读/写操作授权请求。",
+              title: "搜索、来源与排序",
+              detail: "在已加载的事项中搜索关键词，按来源筛选，再按时间排序。",
             },
             {
               step: "3",
@@ -401,12 +402,12 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Actionable Category Filters",
-              detail: "Filter items awaiting your answers, authorizations, and delivery sign-offs, or view Following.",
+              detail: "Choose Needs attention, Questions, Authorization, Acceptance, or Following.",
             },
             {
               step: "2",
-              title: "Search & Source Filters",
-              detail: "Isolate requests from SkyBot sessions, KB release proposals, or scheduled workflow runs.",
+              title: "Search, source and sort",
+              detail: "Search loaded items, narrow by source, and sort by time.",
             },
             {
               step: "3",
@@ -441,7 +442,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Open Tasks in SkyBot",
-              detail: "Select Tasks in the SkyBot sidebar, then open Flow Templates from the task page.",
+              detail: "Select Tasks in the SkyBot sidebar, then open Flow Template on the task page.",
             },
             {
               step: "2",
@@ -643,13 +644,13 @@ export function getRoleStepScreens(
     if (stepIndex === 0) {
       return [
         buildPresetScreen("eng-step1-conn", zh ? "连接个人 Git" : "Bind Git Token", "connectors-auth", locale, {
-          moduleBadge: zh ? "环境 → 连接器（Connectors）" : "Environment → Connectors",
+          moduleBadge: zh ? "左侧导航「连接器」" : "Connectors",
           caption: zh
             ? "在连接器页面绑定本人 Git OAuth / PAT，并用本人权限访问授权代码库。"
             : "Authorize personal Git tokens in Connectors so tasks run under your repository permissions.",
         }),
         buildPresetScreen("eng-step1-kb", zh ? "发布工程规范库" : "Publish Eng KB", "knowledge-base", locale, {
-          moduleBadge: zh ? "左侧导航：Knowledge → 新建知识库" : "Left navigation: Knowledge → New KB",
+          moduleBadge: zh ? "左侧导航：知识库 → 新建知识库" : "Left navigation: Knowledge → New KB",
           caption: zh
             ? "将错误码规范、架构 ADR 与安全基线发布到工程知识库并完成检索验证。"
             : "Publish API error conventions, ADRs, and security rules in Knowledge for cited code review.",
@@ -659,7 +660,7 @@ export function getRoleStepScreens(
     if (stepIndex === 1) {
       return [
         buildPresetScreen("eng-step2-flow", zh ? "编排 Task Flow" : "Configure Flow", "task-flow-editor", locale, {
-          moduleBadge: zh ? "左侧导航：SkyBot → 任务 → Task Flow" : "Left navigation: SkyBot → Tasks → Task Flow",
+          moduleBadge: zh ? "左侧导航：SkyBot → 任务 → 流程模板" : "Left navigation: SkyBot → Tasks → Flow Template",
           caption: zh
             ? "选用或新建标准研发 Flow（需求理解 → 实现 → Unit Gate 门禁），固定全队交付基线。"
             : "Select or author a Task Flow (Understand → Implement → Unit Gate) to standardize delivery.",
@@ -675,7 +676,7 @@ export function getRoleStepScreens(
     if (stepIndex === 2) {
       return [
         buildPresetScreen("eng-step3-task", zh ? "发起研发任务" : "Launch New Task", "tasks-list", locale, {
-          moduleBadge: zh ? "左侧导航：SkyBot → 左侧「任务」→ 新建任务" : "Left navigation: SkyBot → Tasks → New Task",
+          moduleBadge: zh ? "左侧导航：SkyBot → 任务→ 新建任务" : "Left navigation: SkyBot → Tasks → Create task",
           caption: zh
             ? "无需先建数字员工：直接在 SkyBot「任务」视图点「新建任务」，绑定仓库、基线分支与 Flow。"
             : "No employee needed upfront: switch SkyBot to Tasks, click New Task, and bind repo + branch + Flow.",
@@ -690,10 +691,10 @@ export function getRoleStepScreens(
     }
     return [
       buildPresetScreen("eng-step4-inbox", zh ? "验收门禁与合并" : "Review & Merge", "inbox-management", locale, {
-        moduleBadge: zh ? "左侧导航：InBox → 待验收" : "Left navigation: InBox → Pending Review",
+        moduleBadge: zh ? "左侧导航：收件箱 → 待验收" : "Left navigation: Inbox → Acceptance",
         caption: zh
           ? "核对 Unit Gate 退出码与完整 Git Diff；生产合并与发布由工程师最终审阅签发。"
-          : "Inspect Unit Gate exit codes and full Git Diff in InBox before engineers manually merge PRs.",
+          : "Inspect Unit Gate exit codes and full Git Diff in Inbox before engineers manually merge PRs.",
       }),
     ];
   }
@@ -702,7 +703,7 @@ export function getRoleStepScreens(
     if (stepIndex === 0) {
       return [
         buildPresetScreen("it-step1-ws", zh ? "工作空间与配额基线" : "Workspace Policies", "team-settings", locale, {
-          moduleBadge: zh ? "工作空间设置 · 成员与配额策略" : "Workspace Settings · Members & Quotas",
+          moduleBadge: zh ? "团队 → 成员管理 / 模型与配额" : "Team → Members / Models & quota",
           caption: zh
             ? "配置部门级工作空间、默认模型网关与智能审批上限，建立安全治理基线。"
             : "Configure isolated department workspaces, model quotas, and default approval ceilings.",
@@ -712,7 +713,7 @@ export function getRoleStepScreens(
     if (stepIndex === 1) {
       return [
         buildPresetScreen("it-step2-conn", zh ? "企业连接器鉴权" : "Enterprise Connectors", "connectors-auth", locale, {
-          moduleBadge: zh ? "环境 → Connectors & 个人凭据" : "Environment → Connectors",
+          moduleBadge: zh ? "连接器 & 个人凭据" : "Connectors",
           caption: zh
             ? "统一接入飞书/Lark、Git 与统一网关，按登录成员各自完成授权隔离，绝不混用凭据。"
             : "Enable Git and Lark/Feishu connectors while enforcing per-user credential isolation.",
@@ -722,7 +723,7 @@ export function getRoleStepScreens(
     if (stepIndex === 2) {
       return [
         buildPresetScreen("it-step3-emp", zh ? "创建 IT 治理助手" : "Create Governance Employee", "employee-create-form", locale, {
-          moduleBadge: zh ? "左侧导航：Employees → + 创建员工 → 表单自己创建" : "Left navigation: Employees → + Create employee",
+          moduleBadge: zh ? "左侧导航：数字员工 → + 创建员工 → 表单自己创建" : "Left navigation: Employees → + Create employee",
           caption: zh
             ? "在管理员空间创建只读审计助手，在「1 教它做事」限定只输出差异表、禁止自动删账号。"
             : "Create a read-only IT Audit Advisor in the Admin Workspace, forbidding automated account removal.",
@@ -737,9 +738,9 @@ export function getRoleStepScreens(
     }
     return [
       buildPresetScreen("it-step4-inbox", zh ? "手工批准高危变更" : "Manual High-Risk Sign-Off", "inbox-management", locale, {
-        moduleBadge: zh ? "左侧导航：InBox → 待授权" : "Left navigation: InBox → Authorizations",
+        moduleBadge: zh ? "左侧导航：收件箱 → 待授权" : "Left navigation: Inbox → Authorization",
         caption: zh
-          ? "离职账号冻结、席位回收与外部写操作均停在 InBox，由管理员复核后手工执行。"
+          ? "离职账号冻结、席位回收与外部写操作均停在收件箱，由管理员复核后手工执行。"
           : "All offboarding revocations, seat removals, and write operations halt for explicit admin action.",
       }),
     ];
@@ -775,7 +776,7 @@ export function getRoleStepScreens(
     return [
       buildPresetScreen(`${role}-step2-form`, zh ? "三步表单创建员工" : "3-Step Employee Form", "employee-create-form", locale, {
         moduleBadge: zh
-          ? "左侧导航「Employees」→ 左侧「+ 创建员工」→ 表单自己创建"
+          ? "左侧导航「数字员工」→ 左侧「+ 创建员工」→ 表单自己创建"
           : "Left navigation: Employees → Left rail: + Create employee → Form",
         caption: zh
           ? `在「1 教它做事」填入「${rMeta.zhEmp}」名称、五段式角色 Prompt、关联 Skill 与使用模型，再点「下一步，选择 MCP」与「完成创建」。`
@@ -783,7 +784,7 @@ export function getRoleStepScreens(
       }),
       buildPresetScreen(`${role}-step2-mode`, zh ? "或先与助手对话生成" : "Or Draft with Assistant", "employee-create-mode", locale, {
         moduleBadge: zh
-          ? "左侧导航「Employees」→ 左侧「+ 创建员工」→ Assistant 对话创建"
+          ? "左侧导航「数字员工」→ 左侧「+ 创建员工」→ Assistant 对话创建"
           : "Left navigation: Employees → + Create employee → Create with Assistant",
         caption: zh
           ? "也可先在「Assistant 对话创建」用自然语言描述职责与红线，自动生成员工草稿后再微调。"
@@ -796,10 +797,10 @@ export function getRoleStepScreens(
     if (role === "operations") {
       return [
         buildPresetScreen("ops-step3-auto", zh ? "在 Autopilot 周期跑批" : "Schedule in Autopilot", "automations-flows", locale, {
-          moduleBadge: zh ? "左侧导航「自动化」→ Automations → 新建流程" : "Left navigation: Automation → Automations → New Flow",
+          moduleBadge: zh ? "左侧导航「自动化」→ Automations → 新建流程" : "Left navigation: Automations → New flow",
           caption: zh
             ? "绑定已建好的工单归因员工，先用脱敏 CSV 在原位试运行验证标签命中，再开启每周定时汇总。"
-            : "Attach your trained triage employee in Automation → Automations, run inline trials on sample CSVs, then schedule digests.",
+            : "Attach your trained triage employee in Automations, run inline trials on sample CSVs, then schedule digests.",
         }),
         buildPresetScreen("ops-step3-skybot", zh ? "在 SkyBot 新建项目排查" : "Inspect CSV in SkyBot", "console-overview", locale, {
           moduleBadge: zh ? "左侧导航「SkyBot」→ Projects → 对话调用" : "Left navigation: SkyBot → Projects",
@@ -818,7 +819,7 @@ export function getRoleStepScreens(
             : "Create a release Project in SkyBot, upload draft PRDs, and run your Product Spec Reviewer.",
         }),
         buildPresetScreen("prod-step3-task", zh ? "定稿直转研发 Tasks" : "Hand Off to Tasks", "tasks-list", locale, {
-          moduleBadge: zh ? "左侧导航「SkyBot」→ 左侧「任务」→ 新建任务" : "Left navigation: SkyBot → Tasks → New Task",
+          moduleBadge: zh ? "左侧导航「SkyBot」→ 左侧「任务」→ 新建任务" : "Left navigation: SkyBot → Tasks → Create task",
           caption: zh
             ? "评审定稿后，直接在「任务」视图创建 TaskSpec 研发任务并绑定标准 Flow 交付分支。"
             : "Once signed off, convert specs directly into structured Tasks bound to engineering Flow templates.",
@@ -828,7 +829,7 @@ export function getRoleStepScreens(
     return [
       buildPresetScreen(`${role}-step3-collab`, zh ? "员工页点「开始协作」" : "Click Start Collaborating", "employees-config", locale, {
         moduleBadge: zh
-          ? "左侧导航「Employees」→ 选中员工 → 右上角「开始协作」"
+          ? "左侧导航「数字员工」→ 选中员工 → 右上角「开始协作」"
           : "Left navigation: Employees → Select Specialist → Start collaborating",
         caption: zh
           ? "在「已雇佣」找到创建好的数字员工，点击右上角「开始协作」立即携带规则进入工作会话；或切到「3 训练」沉淀改进。"
@@ -847,10 +848,10 @@ export function getRoleStepScreens(
             buildPresetScreen(`${role}-step3-auto`, zh ? "定期报表切 Autopilot" : "Monthly Autopilot Flows", "automations-flows", locale, {
               moduleBadge: zh
                 ? "左侧导航「自动化」→ Automations → 新建流程"
-                : "Left navigation: Automation → Automations → New Flow",
+                : "Left navigation: Automations → New flow",
               caption: zh
                 ? "月度算薪核对或周期财务核查可直接接入 自动化 → Automations，先跑原位试运行核对差异。"
-                : "Wire monthly payroll audits or reconciliation checks into Automation → Automations and validate inline first.",
+                : "Wire monthly payroll audits or reconciliation checks into Automations and validate inline first.",
             }),
           ]
         : []),
@@ -858,11 +859,11 @@ export function getRoleStepScreens(
   }
 
   return [
-    buildPresetScreen(`${role}-step4-inbox`, zh ? "InBox 审批与原文溯源" : "Review in InBox", "inbox-management", locale, {
-      moduleBadge: zh ? "左侧导航「InBox」→ 待我处理 / 待授权 / 待验收" : "Left navigation: InBox → Pending Review",
+    buildPresetScreen(`${role}-step4-inbox`, zh ? "收件箱审批与原文溯源" : "Review in Inbox", "inbox-management", locale, {
+      moduleBadge: zh ? "左侧导航「收件箱」→ 待我处理 / 待授权 / 待验收" : "Left navigation: Inbox → Needs attention / Authorization / Acceptance",
       caption: zh
-        ? "所有外部写操作、关键答复确认与定时产物都会汇入 InBox；先核对知识引用版本原文再由业务负责人签批。"
-        : "Action proposals, clarification questions, and workflow deliverables queue in InBox for cited human sign-off.",
+        ? "所有外部写操作、关键答复确认与定时产物都会汇入收件箱；先核对知识引用版本原文再由业务负责人签批。"
+        : "Action proposals, clarification questions, and workflow deliverables queue in Inbox for cited human sign-off.",
     }),
   ];
 }
@@ -879,35 +880,35 @@ export function getScenarioVisualScreens(
   const configs: Record<string, ConsoleVisualScreen[]> = {
     "compliance-doc": [
       buildPresetScreen("sc-prep", zh ? "① Knowledge 发布制度库" : "1. Publish HR Policy KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → HR 工作空间 → + 新建知识库 → 发布新版本" : "Knowledge → HR Workspace → New KB → Publish",
+        moduleBadge: zh ? "知识库 → HR 工作空间 → + 新建知识库 → 发布新版本" : "Knowledge → HR Workspace → New KB → Publish",
         caption: zh ? "先在 HR 工作空间新建并发布《员工手册》与《标准沟通模板库》，只对 HR 部门成员可见。" : "Publish Employee Handbook & Notice Templates scoped strictly to HR Workspace.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建 HR 合规顾问员工" : "2. Create Compliance Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建 → 1 教它做事" : "Employees → + Create employee → Teach it",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 表单自己创建 → 1 教它做事" : "Employees → + Create employee → Teach it",
         caption: zh ? "填写名称「HR 员工关系合规顾问」，在「角色 Prompt」粘贴五段式规范，点「下一步，选择 MCP」完成创建。" : "Name the advisor, paste the 5-part Role Prompt, attach policy citation Skills, and complete creation.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 点「开始协作」起草并验收" : "3. Start Collaborating & Review", "employees-config", locale, {
-        moduleBadge: zh ? "Employees → 右上角「开始协作」→ SkyBot 上传脱敏事实" : "Employees → Start collaborating → SkyBot",
-        caption: zh ? "在员工详情点「开始协作」，上传脱敏沟通纪要发送四要素提问，输出经法务与 HRBP 在 InBox 人工签批后方可用印外发。" : "Click Start collaborating, upload sanitized notes, and route draft notices to Counsel/HRBP for sign-off.",
+        moduleBadge: zh ? "数字员工 → 右上角「开始协作」→ SkyBot 上传脱敏事实" : "Employees → Start collaborating → SkyBot",
+        caption: zh ? "在员工详情点「开始协作」，上传脱敏沟通纪要发送四要素提问，输出经法务与 HRBP 在收件箱中人工签批后方可用印外发。" : "Click Start collaborating, upload sanitized notes, and route draft notices to Counsel/HRBP for sign-off.",
       }),
     ],
     "offboarding-check": [
       buildPresetScreen("sc-prep", zh ? "① 发布离职与交接规范" : "1. Publish Offboarding Policies", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → HR 工作空间 → 发布《离职制度》《年假规则》" : "Knowledge → HR Workspace → Publish Rules",
+        moduleBadge: zh ? "知识库 → HR 工作空间 → 发布《离职制度》《年假规则》" : "Knowledge → HR Workspace → Publish Rules",
         caption: zh ? "确保《员工离职管理办法》《年假折算规则》与各岗位交接清单均为已发布可检索状态。" : "Ensure offboarding policies, leave rules, and department handover checklists are published.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建人事办理核查助手" : "2. Create Checklist Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
         caption: zh ? "创建「人事办理核查助手」，在角色 Prompt 中强制未回传系统记录标为待确认、严禁代算赔偿。" : "Configure the Checklist Employee with strict missing-item flags and zero binding payout calculation.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 发起协作核对与人工审批" : "3. Run Audit & Human Sign-Off", "inbox-management", locale, {
-        moduleBadge: zh ? "Employees「开始协作」产出 → InBox 与薪酬/IT 复核" : "Start collaborating → InBox Sign-Off",
+        moduleBadge: zh ? "数字员工 → 开始协作 → 在收件箱与薪酬和 IT 团队复核" : "Start collaborating → Inbox Sign-Off",
         caption: zh ? "对照员工入转调离事实逐条生成归档/遗漏清单；最终证明开具与结算单由 HR 与财务人工复核批准。" : "Review missing items, IT clearance, and leave balances before HR/Finance issue final certificates.",
       }),
     ],
     "resume-screening": [
       buildPresetScreen("sc-prep", zh ? "① Knowledge 发布 JD 与评分表" : "1. Publish JD & Scoring Rubric", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → HR 空间 → 新建知识库（JD 与评分表）" : "Knowledge → HR Workspace → JD & Rubric",
+        moduleBadge: zh ? "知识库 → HR 空间 → 新建知识库（JD 与评分表）" : "Knowledge → HR Workspace → JD & Rubric",
         caption: zh ? "先把岗位职责、必选硬性门槛与加分项表发布到 Knowledge，避免筛选标准口径漂移。" : "Publish official JD and scoring rubrics in Knowledge so screening thresholds stay consistent.",
       }),
       buildPresetScreen("sc-create", zh ? "② SkyBot 建项目（可按需建专员）" : "2. Create SkyBot Hiring Project", "console-overview", locale, {
@@ -915,7 +916,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "单批初筛无需先建员工，直接在 SkyBot 新建「Q4 研发招聘」Project 上传脱敏简历即可；长期复用再点「+ 创建员工」固化评分规范。" : "One-off batches run directly inside a SkyBot Project; create a reusable Screening Specialist for recurring hiring.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 对照原简历复核淘汰与保留项" : "3. Audit Ranked Candidate Table", "employees-config", locale, {
-        moduleBadge: zh ? "Employees「开始协作」/ SkyBot 项目对话 → 输出评级与追问点" : "SkyBot Project Thread / Start collaborating",
+        moduleBadge: zh ? "数字员工「开始协作」/ SkyBot 项目对话 → 输出评级与追问点" : "SkyBot Project Thread / Start collaborating",
         caption: zh ? "查看每份简历逐项得分与存疑点；AI 不做自动拒信决策，全部待面与不匹配名单由用人经理复核。" : "Inspect cited strengths and gaps; hiring managers manually confirm shortlists and rejections.",
       }),
     ],
@@ -925,11 +926,11 @@ export function getScenarioVisualScreens(
         caption: zh ? "与简历初筛共用同一招聘 Project，保证前后轮候选人信息与评价维度上下文连续。" : "Keep candidate interviews in the same SkyBot Hiring Project as the original resume screen.",
       }),
       buildPresetScreen("sc-create", zh ? "② 在项目内协作或建评估专员" : "2. Configure Interview Assessor", "employee-create-mode", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工（或 Assistant 对话生成评估专员）" : "Employees → + Create employee (Optional)",
+        moduleBadge: zh ? "数字员工 → + 创建员工（或 Assistant 对话生成评估专员）" : "Employees → + Create employee (Optional)",
         caption: zh ? "若校招/社招高频使用统一评分表，可用「Assistant 对话创建」一键生成固定访谈评估专员。" : "Use Create with Assistant when multiple hiring panels share a unified competency template.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 原位追问核查分歧与定级把关" : "3. Resolve Panel Gaps in Thread", "inbox-management", locale, {
-        moduleBadge: zh ? "SkyBot 对话区追问冲突依据 ｜ 录用定级交 InBox 人工审批" : "SkyBot Follow-Up ｜ Offer Approval in InBox",
+        moduleBadge: zh ? "在 SkyBot 追问分歧原因，在收件箱审批录用定级" : "SkyBot Follow-Up ｜ Offer Approval in Inbox",
         caption: zh ? "在原对话按某位面试官原话复核评分差异；最终是否录用与职级薪酬由面试委员会拍板。" : "Verify quoted panel evidence directly in-thread; compensation and offer decisions remain human.",
       }),
     ],
@@ -939,54 +940,54 @@ export function getScenarioVisualScreens(
         caption: zh ? "把出勤折算、加班费基数与异常阈值写为可版本化 Skill，确保每月复核逻辑确定且不漂移。" : "Version attendance proration and variance thresholds as a Marketplace Skill so monthly rules never drift.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建薪酬核对员工并绑定 Skill" : "2. Create Payroll Auditor", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 勾选算薪 Skill" : "Employees → + Create employee → Attach Skill",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 勾选算薪 Skill" : "Employees → + Create employee → Attach Skill",
         caption: zh ? "在「1 教它做事」勾选刚建好的算薪 Skill 与薪酬规则库，明确只生成标红异常表、不直接打款。" : "Bind the Payroll Skill and rules in Step 1 Teach it, strictly prohibiting automated payout triggers.",
       }),
       buildPresetScreen("sc-use", zh ? "③ Autopilot 原位试运行并放行" : "3. Inline Trial in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行 → InBox 复核" : "Automation → Automations → New Flow → Inline Trial",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行 → 收件箱复核" : "Automations → New flow → Inline Trial",
         caption: zh ? "用脱敏示例 CSV 跑通「原位试运行」，确认差异定位准确后用于发薪前终核，财务人工放行发薪。" : "Verify inline trial flagging on sanitized CSVs before final payroll runs and Finance disbursement sign-off.",
       }),
     ],
     "onboarding-qa": [
       buildPresetScreen("sc-prep", zh ? "① Knowledge 发布组织公开入职库" : "1. Publish Public Onboarding KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 可见范围「组织公开」或飞书知识同步 → 发布新版本" : "Knowledge → Scope: Public / Lark Sync",
+        moduleBadge: zh ? "知识库 → 可见范围「组织公开」或飞书知识同步 → 发布新版本" : "Knowledge → Scope: Public / Lark Sync",
         caption: zh ? "把面向全员的新员工指南发布为组织公开版本（可配飞书 Docx URL 同步），确保引用永远指向最新版。" : "Publish handbook and IT setup guides as Public Knowledge releases (or synced from Lark/Feishu).",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建全员共享迎新答疑助手" : "2. Create Public Onboarding Advisor", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 设定组织公开可用" : "Employees → + Create employee",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 设定组织公开可用" : "Employees → + Create employee",
         caption: zh ? "在「1 教它做事」写入只据已发布知识库答复、查无原文明确转 HR 人工接口人的铁律。" : "Enforce strict published-source-only answers and escalation paths to human HR owners.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 新员工自助发起「开始协作」" : "3. Self-Serve via Start Collaborating", "employees-config", locale, {
-        moduleBadge: zh ? "Employees → 员工市场/已雇佣 → 开始协作（个人权限隔离）" : "Employees → Start collaborating",
+        moduleBadge: zh ? "数字员工 → 员工市场/已雇佣 → 开始协作（个人权限隔离）" : "Employees → Start collaborating",
         caption: zh ? "员工无需访问 HR 内部文档即可一键「开始协作」自助查询；权限外或特例审批人工处理。" : "New hires click Start collaborating for instant self-serve Q&A without exposing private HR files.",
       }),
     ],
     "channel-reconcile": [
       buildPresetScreen("sc-prep", zh ? "① 发布财务核算与对账规则库" : "1. Publish Accounting Policy KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 财务空间 → + 新建知识库 → 发布新版本" : "Knowledge → Finance Workspace → New KB",
+        moduleBadge: zh ? "财务空间 → 知识库 → 新建知识库 → 发布新版本" : "Finance workspace → Knowledge → New knowledge base",
         caption: zh ? "发布《收入确认与对账差额归因规则》，明确价税、手续费及跨期边界。" : "Publish revenue recognition rules, fee netting thresholds, and cutoff boundaries.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建财务对账分析专员" : "2. Create Reconciliation Analyst", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
         caption: zh ? "配置差异分层规则（待调账 / 待确认 / 正常跨期），严禁跳过复核直入总账。" : "Define variance classification rules and forbid unreviewed ERP journal entries.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 开始协作或在 Autopilot 核对" : "3. Collaborate or Automate in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "Employees「开始协作」｜ 自动化 → Automations「新建流程」" : "Start collaborating ｜ Automation → Automations",
+        moduleBadge: zh ? "数字员工「开始协作」｜ 自动化 → Automations「新建流程」" : "Start collaborating ｜ Automations",
         caption: zh ? "上传渠道流水与 ERP 台账生成差异台账后，由总账会计人工复核入账。" : "Generate mismatch logs for Controller inspection before manual ERP posting.",
       }),
     ],
     "expense-check": [
       buildPresetScreen("sc-prep", zh ? "① 发布差旅报销标准与采购台账" : "1. Publish Expense Policy KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 财务空间 → 发布差旅费用与采购制度" : "Knowledge → Finance Workspace → Policy KB",
+        moduleBadge: zh ? "知识库 → 财务空间 → 发布差旅费用与采购制度" : "Knowledge → Finance Workspace → Policy KB",
         caption: zh ? "把职级差旅上限、发票合规要求与关联合同台账发布为可检索知识源。" : "Publish travel caps, receipt rules, and vendor contract ledgers in Knowledge.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建费用核查助手" : "2. Create Expense Audit Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 1 教它做事" : "Employees → + Create employee → Teach it",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 1 教它做事" : "Employees → + Create employee → Teach it",
         caption: zh ? "编写仅输出超标/缺件疑点清单的核查 Prompt，不得代员工拒单或强制扣款。" : "Configure flagging rules in Role Prompt without automated claim rejection.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 上传报销批次生成初审意见" : "3. Audit Claim Batch & Approve", "employees-config", locale, {
-        moduleBadge: zh ? "Employees → 开始协作 → 输出逐笔核查单 ｜ InBox 审批" : "Employees → Start collaborating → InBox",
-        caption: zh ? "核查疑点附条款出处，最终是否批准与付款仍由财务主管人工把关。" : "Route flagged claims with clause citations to Finance reviewers in InBox.",
+        moduleBadge: zh ? "数字员工 → 开始协作 → 输出逐笔核查单 ｜ 收件箱审批" : "Employees → Start collaborating → Inbox",
+        caption: zh ? "核查疑点附条款出处，最终是否批准与付款仍由财务主管人工把关。" : "Route flagged claims with clause citations to Finance reviewers in Inbox.",
       }),
     ],
     "budget-variance": [
@@ -995,21 +996,21 @@ export function getScenarioVisualScreens(
         caption: zh ? "在 SkyBot 新建「预算执行复盘」Project 并上传脱敏月度对比表，保留历次归因上下文。" : "Upload monthly budget vs. actual CSVs inside a persistent FP&A SkyBot Project.",
       }),
       buildPresetScreen("sc-create", zh ? "② 沉淀为可复用 FP&A 分析专员" : "2. Create FP&A Analyst Employee", "employee-create-mode", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → Assistant 对话生成或从经验沉淀" : "Employees → + Create employee / Train",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → Assistant 对话生成或从经验沉淀" : "Employees → + Create employee / Train",
         caption: zh ? "首月对话跑通口径后，再在 Employees 固化为专员或通过「3 训练」把管理层关心维度沉淀进 Prompt。" : "Validate your variance format in SkyBot first, then lock recurring rules into an AI Employee.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 接入 Autopilot 月度定时复盘" : "3. Schedule Monthly Review Brief", "automations-flows", locale, {
-        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行" : "Automation → Automations → New Flow",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程 → 原位试运行" : "Automations → New flow",
         caption: zh ? "定期生成带口径注释的预实对比摘要；经营调整决策与预算重分配由管理层拍板。" : "Produce structured monthly variance memos; leadership signs off budget reallocations.",
       }),
     ],
     "rfp-draft": [
       buildPresetScreen("sc-prep", zh ? "① Knowledge 同步产品能力库" : "1. Sync Product Capability KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 知识库同步 / 发布《白皮书与标准参数》" : "Knowledge → Knowledge Sync → Publish",
+        moduleBadge: zh ? "知识库 → 知识库同步 / 发布《白皮书与标准参数》" : "Knowledge → Knowledge Sync → Publish",
         caption: zh ? "通过发布或知识同步确保所有参数与合规资质出处版本最新且准确。" : "Keep official specs and compliance disclosures indexed and versioned in Knowledge.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建售前标书响应助手" : "2. Create Presales RFP Advisor", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 严禁虚构未发布能力" : "Employees → + Create employee",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 严禁虚构未发布能力" : "Employees → + Create employee",
         caption: zh ? "在 Role Prompt 明确标注：未承诺功能标为「需产品/研发评审确认」，不得私自答应定制排期。" : "Forbid fabricating features or SLA promises; route gaps to Engineering/Product sign-off.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 在 SkyBot 标书项目协同应答" : "3. Run Inside Deal SkyBot Project", "console-overview", locale, {
@@ -1023,25 +1024,25 @@ export function getScenarioVisualScreens(
         caption: zh ? "在客户 Project 内沉淀会议纪要与公开资料，避免团队多人多轮重复贴上下文。" : "Store sanitized call notes and industry context inside one shared Account SkyBot Project.",
       }),
       buildPresetScreen("sc-create", zh ? "② 按需创建客户研究助手" : "2. Optional: Account Researcher", "employee-create-mode", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工（可选固定简报结构）" : "Employees → + Create employee (Optional)",
+        moduleBadge: zh ? "数字员工 → + 创建员工（可选固定简报结构）" : "Employees → + Create employee (Optional)",
         caption: zh ? "也可直接在项目对话跑通，需要统一全销售团队「拜访一页纸」输出模板时再建专员。" : "Start directly in the Account Project; promote to a formal AI Employee for unified sales templates.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 生成一页纸并确认对外话术" : "3. Generate One-Pager Brief", "employees-config", locale, {
-        moduleBadge: zh ? "SkyBot 客户 Project / Employees「开始协作」" : "SkyBot Project / Start collaborating",
+        moduleBadge: zh ? "SkyBot 客户 Project / 数字员工「开始协作」" : "SkyBot Project / Start collaborating",
         caption: zh ? "导出带依据来源标注的拜访准备清单，所有客户报价与商务承诺由销售人工确认。" : "Review sourced talking points and risk notes; AE approves external messaging and quotes.",
       }),
     ],
     "vendor-contract": [
       buildPresetScreen("sc-prep", zh ? "① 法务工作空间发布红线库" : "1. Publish Legal Playbook KB", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 切至法务空间 → 发布《审核红线与标准模板》" : "Knowledge → Legal Workspace → Playbook",
+        moduleBadge: zh ? "知识库 → 切至法务空间 → 发布《审核红线与标准模板》" : "Knowledge → Legal Workspace → Playbook",
         caption: zh ? "仅在法务工作空间可见范围内发布审查基准、责任上限规则与备选退让条款。" : "Publish contract review guardrails, fallback clauses, and indemnity baselines inside Legal scope.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建法务合规审查助手" : "2. Create Contract Counsel Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
         caption: zh ? "要求逐条比对来稿与标准红线差异并给出备选改写建议，严禁给出最终法律效力签批。" : "Configure clause-by-clause redline flagging with fallback wording and mandatory counsel review.",
       }),
-      buildPresetScreen("sc-use", zh ? "③ 开始协作审查并留痕审批" : "3. Start Collaborating & InBox Gate", "employees-config", locale, {
-        moduleBadge: zh ? "Employees → 开始协作 → 上传合同草案比对" : "Employees → Start collaborating → Review",
+      buildPresetScreen("sc-use", zh ? "③ 开始协作审查并留痕审批" : "3. Start Collaborating & Inbox Gate", "employees-config", locale, {
+        moduleBadge: zh ? "数字员工 → 开始协作 → 上传合同草案比对" : "Employees → Start collaborating → Review",
         caption: zh ? "输出 P0/P1 风险标注表后，所有定稿、特批与用印流转仍由法务律师人工签批。" : "Inspect cited P0/P1 clause deviations before qualified legal counsel signs off.",
       }),
     ],
@@ -1051,21 +1052,21 @@ export function getScenarioVisualScreens(
         caption: zh ? "准备分类词典与本周脱敏工单导出 CSV，作为聚类的标准基线输入。" : "Publish service taxonomy in Knowledge and stage weekly sanitized ticket CSVs in SkyBot.",
       }),
       buildPresetScreen("sc-create", zh ? "② 沉淀聚类规范到员工 / Autopilot" : "2. Configure Triage Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 ｜ 绑定固定分类规范 Skill" : "Employees → + Create employee + Skill",
+        moduleBadge: zh ? "数字员工 → + 创建员工 ｜ 绑定固定分类规范 Skill" : "Employees → + Create employee + Skill",
         caption: zh ? "在「1 教它做事」固定每周 Top N 问题聚类结构并要求每类带真实工单号样本。" : "Require every cluster to carry representative ticket IDs so ops leads can spot-check.",
       }),
       buildPresetScreen("sc-use", zh ? "③ Autopilot 每周试运行与核验" : "3. Weekly Run in Autopilot", "automations-flows", locale, {
-        moduleBadge: zh ? "自动化 → Automations → 新建流程｜InBox 核验简报" : "Automation → Automations → New Flow",
+        moduleBadge: zh ? "自动化 → Automations → 新建流程｜在收件箱核验简报" : "Automations → New flow",
         caption: zh ? "试运行抽检工单编号无误后开启每周调度；产品排期与公告发布由运营团队人工批准。" : "Spot-check sample ticket IDs from inline trials before scheduling weekly digests.",
       }),
     ],
     "prd-boundary-check": [
       buildPresetScreen("sc-prep", zh ? "① 发布权限规范与历史决策库" : "1. Publish Architecture & ADR KBs", "knowledge-base", locale, {
-        moduleBadge: zh ? "Knowledge → 发布《权限设计规范》与《历史决策归档》" : "Knowledge → Publish Specs & ADRs",
+        moduleBadge: zh ? "知识库 → 发布《权限设计规范》与《历史决策归档》" : "Knowledge → Publish Specs & ADRs",
         caption: zh ? "把系统边界规范、跨端依赖及历史 ADR 归档发布为可检索基线库。" : "Publish system boundaries, permission models, and historical ADRs in Knowledge.",
       }),
       buildPresetScreen("sc-create", zh ? "② 创建产品方案预检助手" : "2. Create Product Spec Reviewer", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
+        moduleBadge: zh ? "数字员工 → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
         caption: zh ? "配置专门扫描需求空洞、权责缺口与边界冲突的预检 Prompt，不自行改动产品目标。" : "Configure spec pre-checks for edge cases, permissions, and missing acceptance criteria.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 在 SkyBot 项目审阅并转研发 Tasks" : "3. Review in SkyBot & Hand Off", "console-overview", locale, {
@@ -1075,16 +1076,16 @@ export function getScenarioVisualScreens(
     ],
     "req-to-change": [
       buildPresetScreen("sc-prep", zh ? "① 连接 Git 与发布仓库工程 Skill" : "1. Connect Git & Publish Repo Skill", "connectors-auth", locale, {
-        moduleBadge: zh ? "环境 → Connectors（绑定 Git）+ 能力市场（Skill）" : "Environment → Connectors (Git) + Capabilities",
+        moduleBadge: zh ? "连接器（绑定 Git）+ 能力市场（Skill）" : "Connectors (Git) + Capabilities",
         caption: zh ? "先在连接器授权本人 Git 凭据，并在能力市场发布仓库测试/单测规范 Skill。" : "Authorize your personal Git token in Connectors and publish deterministic repo Skills in Marketplace.",
       }),
       buildPresetScreen("sc-create", zh ? "② 无需先建员工，直建研发任务" : "2. Skip Employee → New Task", "tasks-list", locale, {
-        moduleBadge: zh ? "SkyBot → 左侧选择「任务」→ 右上角「新建任务」" : "SkyBot → Tasks → New Task",
-        caption: zh ? "标准工程流水线可直接切至「任务」点「新建任务」，绑定仓库、基线分支与 Task Flow。" : "Switch SkyBot to Tasks and click New Task to bind repo, base branch, and a Flow template.",
+        moduleBadge: zh ? "SkyBot → 左侧选择「任务」→ 右上角「新建任务」" : "SkyBot → Tasks → Create task",
+        caption: zh ? "标准工程流水线可直接切至「任务」点「新建任务」，绑定仓库、基线分支与 Task Flow。" : "Switch SkyBot to Tasks and click Create task to bind repo, base branch, and a Flow template.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 审阅门禁日志与 Diff 后手动合并" : "3. Inspect Unit Gate & Merge PR", "inbox-management", locale, {
-        moduleBadge: zh ? "任务详情 / InBox 待验收（Unit Gate 日志 + Git Diff）" : "Task Detail / InBox Review",
-        caption: zh ? "代码改动仅停留在隔离工作分支；工程师核查 Unit Gate 单测报告与 Diff 后再手工合并 PR。" : "Verify Unit Gate test exit logs and Git Diff in InBox prior to manual PR merge.",
+        moduleBadge: zh ? "任务详情 / 收件箱 → 待验收（Unit Gate 日志 + Git Diff）" : "Task Detail / Inbox Review",
+        caption: zh ? "代码改动仅停留在隔离工作分支；工程师核查 Unit Gate 单测报告与 Diff 后再手工合并 PR。" : "Verify Unit Gate test exit logs and Git Diff in Inbox prior to manual PR merge.",
       }),
     ],
     "pr-precheck": [
@@ -1093,7 +1094,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "把历史故障复盘条目、空指针/鉴权红线固化为可版本化审查 Skill。" : "Codify recurring postmortem checks and auth invariants into a versioned Marketplace Skill.",
       }),
       buildPresetScreen("sc-create", zh ? "② 编排进 Task Flow 审查节点" : "2. Wire Into Task Flow Review Node", "task-flow-editor", locale, {
-        moduleBadge: zh ? "SkyBot → 任务 → Task Flow → 引用审查节点" : "SkyBot → Tasks → Task Flow",
+        moduleBadge: zh ? "SkyBot → 任务 → 流程模板 → 引用审查节点" : "SkyBot → Tasks → Flow Template",
         caption: zh ? "把构建好的 Skill 锁定进标准研发 Flow 节点或关联 Git 只读项目，无需反复手写提示词。" : "Lock the Skill into a Task Flow review node or repo-linked workspace for repeatable PR triage.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 排查定位风险点由工程师决断" : "3. Inspect Findings in Sandbox", "dev-machine", locale, {
@@ -1103,15 +1104,15 @@ export function getScenarioVisualScreens(
     ],
     "permission-audit": [
       buildPresetScreen("sc-prep", zh ? "① 团队设置核对成员与策略" : "1. Export Members & Policies", "team-settings", locale, {
-        moduleBadge: zh ? "工作空间设置 · 成员目录与配额用量" : "Workspace Settings · Members & Usage",
+        moduleBadge: zh ? "团队 → 成员管理 / 成员用量" : "Team → Members / Member usage",
         caption: zh ? "导出待盘点的组织成员清单、工作空间角色矩阵与系统用量配额摘要。" : "Gather member role rosters, workspace memberships, and quota telemetry from Settings.",
       }),
       buildPresetScreen("sc-create", zh ? "② 建只读 IT 权限审计助手" : "2. Create Read-Only Audit Employee", "employee-create-form", locale, {
-        moduleBadge: zh ? "Employees（管理员空间）→ + 创建员工" : "Employees (Admin Workspace) → + Create",
+        moduleBadge: zh ? "数字员工（管理员空间）→ + 创建员工" : "Employees (Admin Workspace) → + Create",
         caption: zh ? "在「1 教它做事」严格限定只输出疑似超权或休眠异常账号差异表，严禁自动冻结或吊销。" : "Strictly limit the Audit Employee to generating anomaly tables with zero write/revoke rights.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 管理员人工复核后执行回收" : "3. Manual Admin Revocation", "connectors-auth", locale, {
-        moduleBadge: zh ? "InBox 待审批 → 管理连接器/成员凭据手工确认停用" : "InBox → Manual Connector / Seat Cleanup",
+        moduleBadge: zh ? "收件箱 → 待授权 → 管理连接器/成员凭据手工确认停用" : "Inbox → Manual Connector / Seat Cleanup",
         caption: zh ? "所有休眠账号禁用、Token 回收与权限降级必须由 IT 管理员人工复核执行。" : "Admins manually execute account freezes, seat removals, and token rotations after review.",
       }),
     ],

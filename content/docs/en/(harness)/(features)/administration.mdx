@@ -51,15 +51,15 @@ Org Admins and Operations engineers manage deployment-wide services under **Plat
     - **Runtime Monitor**: Inspect live sandbox instances and health across the deployment (`runtimes?view=overview`).
   </Tab>
   <Tab value="Models & Memory Engine">
-    Under **Model Services**, operators configure:
-    - **AI Gateway**: Manage deployment-wide LLM and 3-tier Embedding gateway endpoints and platform credentials.
+    Under **Model services**, operators configure:
+    - **MaaS Gateway**: Manage deployment-wide LLM and 3-tier Embedding gateway endpoints and platform credentials.
     - **Assistant Runtime Settings (`platform-chat-agent`)**: Configure the backend runtime, model, and capability scope powering the global Platform Assistant.
     - **Memory & Agent CLI**: Administer PostgreSQL-backed Mem0 memory distillation settings and curated Agent CLI catalogs (`Claude Code`, `Codex`, `Qwen Code CLI`, `Pi`, `DeepSeek`).
   </Tab>
   <Tab value="Enterprise IM & Connectors">
-    Under **Organization Integrations** and **Connector Providers**, Org Admins manage SSO and external doc providers:
+    Under **Organization & integrations** and **Connector management**, Org Admins manage SSO and external doc providers:
     - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Platform → Enterprise identity`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while channel bots are deployed under **Managed Agents → Overview → Channels → Configure** with multi-replica lease supervision (`autopilotim`), and users link 1:1 IM identities via `/account/profile#login-methods`. See [Enterprise IM Integration Overview](/docs/im-integration).
     - **Auto-Provisioning Policy**: When enabled, new logins auto-create a `Member` solely in `Public Workspace`. When disabled, an explicit `IdentityLink` must exist beforehand—accounts never auto-merge by email.
-    - **Official Lark/Feishu CLI Grants**: Member OAuth requests user-scoped permissions defined by the enterprise app; SkyMythos records only the actual scopes returned by the provider.
+    - **Built-in Feishu / Lark MCP access**: Member OAuth requests user-scoped permissions defined by the enterprise app; SkyMythos records only the actual scopes returned by the provider.
   </Tab>
 </Tabs>

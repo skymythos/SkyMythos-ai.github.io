@@ -1,5 +1,6 @@
 "use client";
 
+import { harnessScreenRoot } from "@/lib/harness-screens";
 import Image from "next/image";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -33,7 +34,7 @@ const workspaceViews = ["request", "response", "delivery"];
 
 function WorkspacePreview({ phase, locale }: { phase: number; locale: Locale }) {
   return workspaceViews.map((view, index) => {
-    const src = `/sites/fusion/home/harness/${locale}-${view}`;
+    const src = `${harnessScreenRoot}/home/harness/${locale}-${view}`;
     return (
       <span
         key={view}

@@ -1,24 +1,23 @@
 ---
 title: 任务管理
-description: 在工作总览、收件箱与各模块列表中查看任务进度、筛选不同运行状态，处理人工审批并恢复失败或中断的工作。
+description: 在收件箱与各模块列表中查看任务进度、筛选不同运行状态，处理人工审批并恢复失败或中断的工作。
 ---
 
-当工作空间中同时运行着多个项目会话、研发任务与自动化流程时，你可以通过**工作总览（Overview）**、**收件箱（Inbox）**以及各工作面列表统一掌控全局进度。
+当工作空间中同时运行着多个项目会话、研发任务与自动化流程时，你可以通过**收件箱（Inbox）**以及各工作面列表跟进进度。
 
 ## 集中查看与筛选工作状态 [#view-and-filter-work]
 
-- **工作总览（`overview`）**：进入工作空间后的默认聚合入口，集中展示近期活跃项目、正在推进的研发 Task 与快捷发起入口。
 - **收件箱（`inbox`）**：统一汇总所有需要你回应的动作审批请求（`ActionProposal` / `ActionApproval`）、Agent 运行中提问以及环境升级提醒，无需逐个点进每个会话寻找卡点。
-- **分模块列表**：在 **SkyBot 侧栏**按最近对话或项目分组查看，在 **Tasks 列表**按任务状态检索工程任务，在 **Autopilot** 分别查看 **Managed Agent Sessions**（`agents/sessions`）与 **Automations 运行轨迹**（`agents/runs`）。
+- **分模块列表**：在 **SkyBot** 侧栏查看会话、项目和任务；在 **托管代理 → Sessions**（`agents/sessions`）查看托管会话，在 **自动化 → 轨迹**（`agents/runs`）查看自动化运行记录。
 
 <DocScreenshot
   name="inbox-management"
   alt="收件箱全局任务待办与审批视图标注"
   caption="通过 Inbox 统一收口待回答、待授权与待验收工作"
   annotations={[
-    { step: "1", title: "待办分类筛选", description: "按待处理、待回答、待授权、待验收或跟进状态查看。" },
+    { step: "1", title: "待办分类筛选", description: "选择待我处理、待回答、待授权、待验收或我在跟进。" },
     { step: "2", title: "搜索、来源与排序筛选", description: "按关键词与来源筛选并选择排序方式。" },
-    { step: "3", title: "待处理事项列表", description: "查看待回答和待验收事项，进入原始工作上下文。" },
+    { step: "3", title: "待处理事项列表", description: "查看待回答、待授权和待验收事项，进入原始工作上下文。" },
   ]}
 />
 

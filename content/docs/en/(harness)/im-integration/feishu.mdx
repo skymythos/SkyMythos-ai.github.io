@@ -1,9 +1,9 @@
 ---
 title: Feishu (China) Integration Guide
-description: Configure a Feishu custom enterprise app, single OAuth callback, WebSocket Platform Bot, Docx knowledge sync, Lark CLI grants, and Managed Agent IM Bots.
+description: Configure a Feishu custom enterprise app, single OAuth callback, WebSocket Platform Bot, Docx knowledge sync, built-in Feishu / Lark MCP access, and Managed Agent IM Bots.
 ---
 
-**Feishu (China)** delivers SkyMythos's full enterprise IM feature set—supporting **Enterprise SSO**, a shared **Platform Bot**, independent **Autopilot Managed Agent IM Bots**, scoped **Docx Knowledge Sync**, and **Official Lark CLI** personal authorization.
+**Feishu (China)** delivers SkyMythos's full enterprise IM feature set—supporting **Enterprise SSO**, a shared **Platform Bot**, independent **Autopilot Managed Agent IM Bots**, scoped **Docx Knowledge Sync**, and **Built-in Feishu / Lark MCP** personal authorization.
 
 <Callout type="info" title="Strict Isolation Between Feishu and Lark International">
   Feishu (`open.feishu.cn`) and Lark International (`open.larksuite.com`) maintain separate provider IDs, stored configurations, OAuth callback paths, and identity bindings. If your team uses Lark International, follow the [Lark International Integration Guide](/docs/im-integration/lark).
@@ -16,7 +16,7 @@ description: Configure a Feishu custom enterprise app, single OAuth callback, We
 | **Enterprise SSO** | Uses `/auth/enterprise/feishu/callback` for Web Console sign-in with configurable bound-only or `Public Workspace` auto-provisioning rules. |
 | **Shared Platform Bot** | Receives DMs, `@` mentions, and interactive cards via WebSocket long connection—no public inbound message webhook required. |
 | **Personal Grants & Knowledge Sync** | After members authorize in `Connectors`, Workspace Admins can import explicit Feishu Docx URLs into Knowledge Bases without crawling entire drives. |
-| **Official Lark CLI** | Allows Agents to invoke Feishu user-scoped APIs under the member's own OAuth grant, recording exact granted scopes returned by Feishu. |
+| **Built-in Feishu / Lark MCP** | Allows Agents to invoke Feishu user-scoped APIs under the member's own OAuth grant, recording exact granted scopes returned by Feishu. |
 
 ## Step 1: Create a Feishu Custom Enterprise App [#create-feishu-custom-app]
 
@@ -77,11 +77,11 @@ https://<your-domain>/auth/enterprise/feishu/callback
   </Step>
 </Steps>
 
-## Step 4: Enable Enterprise Login, Document Sync & Lark CLI [#enable-sso-doc-sync-and-cli]
+## Step 4: Enable Enterprise Login & Personal Content Grants [#enable-sso-doc-sync-and-cli]
 
 - **Enterprise Login & First-Login Policy**: Toggle **Enterprise Login** and choose `Allow bound identities only (default)` or `Create organization member on first login` (creates a `Member` solely in `Public Workspace`; never merges accounts by matching email).
-- **Personal Document Grants & Knowledge Sync**: Enable **Personal document authorization** and its sub-toggle **Allow Knowledge Base document sync** (`docs:document.content:read` and `offline_access` required in Feishu). Members then open **Connectors** (`connectors`) to authorize their own account before admins run explicit Docx imports per [External Sync & Quality Governance](/docs/knowledge-sync).
-- **Allow Agents to Use Lark CLI**: Enable **Allow Agents to use Lark CLI** so members can authorize user-scoped capabilities in **Connectors** without duplicating scope lists in SkyMythos. Reading app metadata requires `application:application:self_manage`; ask members to re-authorize whenever app scopes change.
+- **Personal Document Grants & Knowledge Sync**: Enable **Personal document authorization** and its sub-toggle **Allow document sync** (`docs:document.content:read` and `offline_access` required in Feishu). Members then open **Connectors** (`connectors`) to authorize their own account before admins run explicit Docx imports per [External Sync & Quality Governance](/docs/knowledge-sync).
+- **Built-in Feishu / Lark MCP**: Enable **Allow Agents to use built-in Feishu / Lark MCP** as needed and have members authorize their own accounts under **Connectors**. Reading app metadata requires `application:application:self_manage`; ask members to re-authorize whenever app scopes change.
 - **Bootstrap / Disaster Recovery Env Vars**: Initial deployments may seed config via `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` (overridden once an admin saves a database revision).
 
 <DocScreenshot

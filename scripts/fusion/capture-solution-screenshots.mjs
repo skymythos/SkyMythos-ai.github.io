@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 const harnessRoot = path.resolve(repoRoot, "../fusion-harness");
-const distDir = path.join(harnessRoot, "components/console/web/dist");
+const distDir = path.resolve(process.env.HARNESS_CONSOLE_DIST || path.join(harnessRoot, "components/console/web/dist"));
 const outBase = path.join(repoRoot, "public/sites/fusion/solutions");
 
 const { chromium } = await import(
@@ -535,7 +535,6 @@ try {
       deviceScaleFactor: 1.5,
     });
     await context.addInitScript((lang) => {
-      window.localStorage.setItem("fusion-shell-rail-expanded", "1");
       window.localStorage.setItem("fusion-theme", "light");
       window.localStorage.setItem("fusion-language", lang);
     }, zh ? "zh-CN" : "en");
@@ -572,6 +571,7 @@ try {
 
     async function go(routePath) {
       await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-slot="primary-rail"][data-expanded="false"]').waitFor();
       await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(700);
       await page.evaluate(async () => {
@@ -625,8 +625,8 @@ try {
     );
     await page.locator("#employee-teach-prompt").fill(
       zh
-        ? "【角色定位】你是一名企业员工关系合规顾问。\n【必查来源】动笔前必须检索 HR 部门知识库中的现行版本；未授权文件不得推断。\n【处理动作】对照《员工手册》条款先梳理客观事实清单与风控要点，再按标准模板起草。\n【边界禁忌】严禁私自承诺补偿倍数或代发任何通知邮件，重要事项须停在 InBox 等待人工签批。"
-        : "[Role] You are an HR Relations & Compliance Advisor.\n[Required Sources] Query published HR Knowledge Bases before drafting; never infer from unauthorized files.\n[Actions] Check factual inputs against handbook clauses, then generate the formal notice with risk notes.\n[Boundaries] Never calculate binding payouts or send emails automatically; stop for HRBP sign-off in InBox.",
+        ? "【角色定位】你是一名企业员工关系合规顾问。\n【必查来源】动笔前必须检索 HR 部门知识库中的现行版本；未授权文件不得推断。\n【处理动作】对照《员工手册》条款先梳理客观事实清单与风控要点，再按标准模板起草。\n【边界禁忌】严禁私自承诺补偿倍数或代发任何通知邮件，重要事项须在收件箱等待人工确认。"
+        : "[Role] You are an HR Relations & Compliance Advisor.\n[Required Sources] Query published HR Knowledge Bases before drafting; never infer from unauthorized files.\n[Actions] Check factual inputs against handbook clauses, then generate the formal notice with risk notes.\n[Boundaries] Never calculate binding payouts or send emails automatically; stop for HRBP sign-off in Inbox.",
     );
     // 让底部的「使用模型」与「下一步，选择 MCP」也完整留在 1440×860 视口内
     await page.evaluate(() => {
@@ -653,7 +653,7 @@ try {
       [
         {
           step: "1",
-          label: zh ? "三步创建流程：教它做事 → 接入系统 → 试做验收" : "3-step wizard: Teach → Systems → Review",
+          label: zh ? "教它做事 → 接入系统 → 验收（可选）" : "Teach → Systems → Review (optional)",
           placement: "top-right",
           measure: (p) => boxOf(p.locator('main [role="tablist"]').first()),
         },

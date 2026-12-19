@@ -75,7 +75,7 @@ export const enWhitepaperData: WhitepaperPublicationData = {
           { label: "5.3 Autopilot: Automations, smart_approval & Durable RunJournal v2", page: 13 },
           { label: "5.4 AI Employees & Evidence-Backed Human-Confirmed Skill Evolution", page: 14 },
           { label: "5.5 Enterprise Knowledge: LightRAG Graph & Memory Candidate Isolation", page: 15 },
-          { label: "5.6 Vault Zero-Plaintext Egress Gateway & Cross-Workspace InBox Approvals", page: 16 },
+          { label: "5.6 Vault Zero-Plaintext Egress Gateway & Cross-Workspace Inbox Approvals", page: 16 },
         ],
       },
       {
@@ -776,18 +776,18 @@ export const enWhitepaperData: WhitepaperPublicationData = {
       },
       {
         code: "06",
-        title: "5.6 Vault & InBox: Zero-Plaintext Credentials & Unified Governance Queue",
+        title: "5.6 Vault & Inbox: Zero-Plaintext Credentials & Unified Governance Queue",
         subtitle: "Admin Catalog vs. User Auth · Vault Gateway allowedHosts · Zero Env Secrets · ActionProposal Queue",
         paragraphs: [
           "Platform security fails in two classic places: dropping raw upstream credentials inside container environments, and scattering approval requests across dozens of isolated chats until delivery stalls.",
-          "SkyMythos separates Admin-maintained Connector Catalogs from User-owned personal OAuth/Git tokens. Every container outbound call passes through a Vault Gateway validating allowedHosts per task—meaning sandboxes never touch plaintext secrets—while cross-workspace ActionProposals, sensitive MCP confirmations, and skill updates converge into one unified InBox.",
+          "SkyMythos separates Admin-maintained Connector Catalogs from User-owned personal OAuth/Git tokens. Every container outbound call passes through a Vault Gateway validating allowedHosts per task—meaning sandboxes never touch plaintext secrets—while cross-workspace ActionProposals, sensitive MCP confirmations, and skill updates converge into one unified Inbox.",
         ],
         bullets: [
           "Missing Connector Fail-Closed Guidance: When a shared Skill requires an unconnected tool, Harness halts cleanly and prompts the operator to authorize their own account rather than borrowing someone else's token.",
           "Instant Revocation Cut-Off: Revoking a personal credential or connector immediately blocks all subsequent outbound proxy requests with full audit logging.",
         ],
-        figureCaption: "Figure 14 — Inbox with open questions and deliverables awaiting review (sample data)",
-        figureAlt: "Pending questions and acceptance reviews in the Harness inbox",
+        figureCaption: "Figure 14 — Inbox with questions, authorization requests and deliverables for review (sample data)",
+        figureAlt: "Questions, authorization requests and deliverables in the Harness inbox",
         figureFile: "vault-inbox-governance.png",
         specCards: [
           {
@@ -799,7 +799,7 @@ export const enWhitepaperData: WhitepaperPublicationData = {
             detail: "Zero API keys or PATs enter container ENV; authorized proxy injection rejects unexpected external domains with EGRESS_DENY.",
           },
           {
-            title: "Centralized InBox Decision Hub",
+            title: "Centralized Inbox Decision Hub",
             detail: "Review pending writes, outbound message drafts, and upgrade diffs across Workspaces from one prioritized approval queue.",
           },
           {
@@ -879,21 +879,21 @@ export const enWhitepaperData: WhitepaperPublicationData = {
       "SkyMythos brings workspace and Managed Agent capabilities directly into the chat apps employees open every morning (Figure 16 & Table 11), governed by strict credential and identity boundaries:",
     imDiagramCaption: "Figure 16 — Five Enterprise IM Channels: SSO, Shared Platform Bot & autopilotim Managed Agent Topology",
     imMatrixTable: {
-      headers: ["Enterprise IM Channel", "Enterprise SSO", "Platform Shared Bot", "Managed Agent Independent Bot", "Personal Sync / Official CLI"],
+      headers: ["Enterprise IM Channel", "Enterprise SSO", "Platform Shared Bot", "Managed Agent Independent Bot", "Document sync and MCP access"],
       rows: [
         [
           "Feishu (open.feishu.cn)",
           "Supported (auto-provision policy)",
           "Supported (WebSocket long-conn)",
           "Supported (WebSocket: App ID + App Secret)",
-          "Docx URL Sync + Lark CLI",
+          "Docx sync and built-in MCP",
         ],
         [
           "Lark Global (open.larksuite.com)",
           "Supported (auto-provision policy)",
           "Supported (WebSocket long-conn)",
           "Supported (WebSocket: App ID + App Secret)",
-          "Docx URL Sync + Lark CLI",
+          "Docx sync and built-in MCP",
         ],
         [
           "Slack (api.slack.com/apps)",
@@ -1075,7 +1075,7 @@ export const enWhitepaperData: WhitepaperPublicationData = {
         [
           "Legal & Compliance",
           "Third-party contract playbook comparison, redline clause flagging & obligation extraction.",
-          "LightRAG standard templates, Review Skills, InBox review.",
+          "LightRAG standard templates, Review Skills, Inbox review.",
           "Redline comparison tables & fallback wording; qualified counsel signs legal opinions.",
         ],
         [
@@ -1141,14 +1141,14 @@ export const enWhitepaperData: WhitepaperPublicationData = {
       {
         code: "CASE 04 · LEGAL & HUMAN RESOURCES",
         title: "Legal & HR Partnership: Playbook Contract Redlining & Compliance Docs",
-        subtitle: "Workspace RBAC segregation + standard playbook diffing + InBox review gates",
-        roleTag: "Owner: Legal / HRBP · Stack: Private Workspaces + LightRAG Templates + InBox",
+        subtitle: "Workspace RBAC segregation + standard playbook diffing + Inbox review gates",
+        roleTag: "Owner: Legal / HRBP · Stack: Private Workspaces + LightRAG Templates + Inbox",
         background: "Peak procurement quarters swamped Legal with third-party vendor contracts while HR teams juggled multi-region role transfers, offboarding checklists, and statutory leave proration under tight SLA pressure.",
         dilemmas: [
           "Unpublished deal terms and compensation records cannot bleed across departments or enter generic model training;",
           "Draft rigor varied widely across junior staff, risking missed procedural notifications.",
         ],
-        harnessSolution: "Separate RBAC-isolated Workspaces govern Legal and HR (invisible even to Organization IT admins). Approved Employee Handbooks and Playbooks anchor AI Employee drafts, routing high-risk clauses and separation packages cleanly to senior reviewers via InBox.",
+        harnessSolution: "Separate RBAC-isolated Workspaces govern Legal and HR (invisible even to Organization IT admins). Approved Employee Handbooks and Playbooks anchor AI Employee drafts, routing high-risk clauses and separation packages cleanly to senior reviewers via Inbox.",
         deliverablesContract: "Delivers clause deviation tables, suggested fallback wording, and handover checklists—never authorizing autonomous sending or contract execution.",
         takeaway: "Embeds senior compliance rigor into daily front-line execution while protecting sensitive employment records.",
       },
@@ -1284,7 +1284,7 @@ export const enWhitepaperData: WhitepaperPublicationData = {
         [
           "Phase 3: IM & Multi-Department Scale",
           "Integrate Feishu/Lark/Slack/WeCom/DingTalk SSO & Managed Agents; validate gVisor or OpenKruise Cloud E2B pools as needed.",
-          "Department RBAC audits clean, USD budgets enforced, high-risk actions consolidated in InBox.",
+          "Department RBAC audits clean, USD budgets enforced, high-risk actions consolidated in Inbox.",
         ],
         [
           "Phase 4: Institutional Compounding",

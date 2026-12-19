@@ -1,11 +1,28 @@
 import { spawn } from "node:child_process";
-import { cp, mkdir, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, glob, mkdir, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const cache = path.join(root, "temp/pages-export");
 const staging = path.join(root, ".next-pages");
+
+async function publishHarnessScreens() {
+  const assets = path.join(staging, "public/sites/fusion");
+  const files = await Array.fromAsync(glob("{docs,solutions,whitepaper,product,home/harness}/**/*.{png,webp}", { cwd: assets }));
+  if (!files.length) throw new Error("未找到 Harness 截图");
+  const hash = createHash("sha256");
+  for (const file of files.sort()) {
+    hash.update(file).update(await readFile(path.join(assets, file)));
+  }
+  const version = hash.digest("hex").slice(0, 16);
+  for (const file of files) {
+    await cp(path.join(assets, file), path.join(assets, "harness", version, file));
+  }
+  return `/sites/fusion/harness/${version}`;
+}
+
 await mkdir(cache, { recursive: true });
 const lock = await open(path.join(cache, "build.lock"), "wx");
 let child;
@@ -50,7 +67,11 @@ try {
   tsconfig.exclude = ["node_modules"];
   await writeFile(path.join(staging, "tsconfig.json"), JSON.stringify(tsconfig, null, 2));
 
-  const env = { ...process.env, GITHUB_PAGES: "true" };
+  const env = {
+    ...process.env,
+    GITHUB_PAGES: "true",
+    NEXT_PUBLIC_HARNESS_SCREEN_ROOT: await publishHarnessScreens(),
+  };
   // 静态产物无需收件服务配置，构建时也不向Next进程传入这些私有值。
   for (const key of Object.keys(env)) {
     if (key.startsWith("POC_")) delete env[key];

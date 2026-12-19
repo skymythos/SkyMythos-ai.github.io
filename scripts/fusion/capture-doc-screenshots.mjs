@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 const harnessRoot = path.resolve(repoRoot, "../fusion-harness");
-const distDir = path.join(harnessRoot, "components/console/web/dist");
+const distDir = path.resolve(process.env.HARNESS_CONSOLE_DIST || path.join(harnessRoot, "components/console/web/dist"));
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
 const { chromium } = await import(
@@ -1042,15 +1042,15 @@ function buildFixtures(locale) {
 
   const inboxItems = [
     {
-      id: "inbox-prop-1",
-      source: "assistant",
-      kind: "proposal",
+      id: "skybot-permission:feedback-report",
+      source: "skybot",
+      kind: "authorization",
       state: "pending",
-      title: zh ? "ActionProposal：发布《产品规范与接入指南 v2.2》" : "ActionProposal: Publish Product Specs & Guide v2.2",
-      summary: zh ? "Platform Assistant 建议将已审校草稿发布为正式可检索版本。" : "Platform Assistant proposes publishing the reviewed draft as an indexed release.",
+      title: zh ? "待授权：将反馈周报写入项目工作区" : "Authorization: Save the feedback report to the project workspace",
+      summary: zh ? "SkyBot 请求写入 feedback-report.md，请核对文件路径和写入范围。" : "SkyBot requests permission to write feedback-report.md. Review the target path and scope.",
       createdAt: STAMP,
       sourceStatus: "waiting_approval",
-      sourceRef: { conversationId: "conv-feedback-01", turnId: "turn-1", resourceId: "kb-product-specs" },
+      sourceRef: { conversationId: "conv-feedback-01", turnId: "turn-1", resourceId: "feedback-report" },
       followup: { kind: "conversation", resourceId: "conv-feedback-01" },
     },
     {
@@ -1380,7 +1380,6 @@ function resolveApi(pathname, search, fx, locale) {
         asOf: STAMP,
         sources: [
           { source: "skybot", status: "ok" },
-          { source: "assistant", status: "ok" },
         ],
         missingItemIds: [],
       },
@@ -1753,7 +1752,11 @@ async function annotateAndCapture(page, specs, outPath) {
       const badgeH = 26;
 
       const candidates = [];
-      if (h > H * 0.95 && w < W * 0.2) {
+      if (item.placement === "sidebar") {
+        const links = document.querySelectorAll('[data-slot="role-shell-context-sidebar"] nav a');
+        const bottom = Math.max(...Array.from(links, (link) => link.getBoundingClientRect().bottom));
+        candidates.push({ x, y: bottom + 12 });
+      } else if (h > H * 0.95 && w < W * 0.2) {
         candidates.push({ x: x + 10, y: H - 128 });
       } else if (item.placement === "bottom") {
         candidates.push({ x, y: y + h + 8 });
@@ -1863,6 +1866,11 @@ async function unionBoxes(locators) {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
+async function sidebarLinks(page, selector = "a") {
+  const sidebar = page.locator('[data-slot="role-shell-context-sidebar"] nav');
+  return unionBoxes(await sidebar.locator(selector).all());
+}
+
 async function boxOf(locator) {
   const count = await locator.count().catch(() => 0);
   if (!count) return null;
@@ -1886,7 +1894,6 @@ export async function captureConsole(render, {
       });
       await context.addInitScript(({ lang, theme }) => {
         window.localStorage.setItem("fusion-theme", theme);
-        window.localStorage.setItem("fusion-shell-rail-expanded", "1");
         window.localStorage.setItem("fusion-language", lang);
       }, { lang: zh ? "zh-CN" : "en", theme });
 
@@ -1945,7 +1952,7 @@ export async function captureConsole(render, {
 
       async function go(routePath) {
         await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
-        await page.locator('[data-slot="primary-rail"][data-expanded="true"]').waitFor();
+        await page.locator('[data-slot="primary-rail"][data-expanded="false"]').waitFor();
         await page.locator("main").waitFor();
         await page.waitForTimeout(1050);
         await page.evaluate(async () => {
@@ -1981,8 +1988,8 @@ if (import.meta.main) {
           {
             step: "2",
             label: zh ? "左侧会话与项目导航" : "Conversations & Projects Rail",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p, '[data-slot="button"][aria-expanded], a[href*="chat?"], button[aria-label="新建项目"], button[aria-label="New project"]'),
           },
           {
             step: "3",
@@ -2007,19 +2014,22 @@ if (import.meta.main) {
         annotations: [
           {
             step: "1",
-            label: zh ? "待办分类筛选（待处理/待回答/待授权）" : "Inbox Category Filters",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            label: zh ? "待办分类与跟进" : "Inbox Category Filters",
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p),
           },
           {
             step: "2",
-            label: zh ? "关键词搜索与来源过滤" : "Search & Source Filters",
-            placement: "bottom",
-            measure: (p) => boxOf(p.locator("main input").first()),
+            label: zh ? "搜索、来源与排序" : "Search, source & sort",
+            placement: "right",
+            measure: (p) => unionBoxes([
+              p.locator('main [data-slot="page-search"]'),
+              p.locator('main [data-slot="page-toolbar"] [data-slot="select-trigger"]').last(),
+            ]),
           },
           {
             step: "3",
-            label: zh ? "待人工决策与验收事项列表" : "Actionable Decisions & Approvals",
+            label: zh ? "待处理事项列表" : "Items needing attention",
             placement: "bottom",
             measure: (p) => boxOf(p.locator("main table, main [role='table'], main .t-table").first()),
           },
@@ -2032,13 +2042,13 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "SkyBot 任务入口" : "Tasks in SkyBot",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "sidebar",
+            measure: (p) => sidebarLinks(p, 'a[href$="/tasks"]'),
           },
           {
             step: "2",
-            label: zh ? "新建研发任务入口" : "Create Engineering Task",
-            placement: "left",
+            label: zh ? "新建任务" : "Create task",
+            placement: "bottom",
             measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /新建任务|New Task|Create task/i }).first()),
           },
           {
@@ -2087,8 +2097,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "已雇佣数字员工与创建入口" : "Hired Employees & Create",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p, 'a, [role="tab"]'),
           },
           {
             step: "2",
@@ -2098,7 +2108,7 @@ if (import.meta.main) {
           },
           {
             step: "3",
-            label: zh ? "职责指令与关联技能配置" : "Role Prompt & Capabilities",
+            label: zh ? "职责指令" : "Role prompt",
             placement: "top",
             measure: (p) => boxOf(p.locator("main textarea").first()),
           },
@@ -2111,8 +2121,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "知识范围与同步/质量分析导航" : "Scopes, Sync & Quality Nav",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p),
           },
           {
             step: "2",
@@ -2125,7 +2135,7 @@ if (import.meta.main) {
           },
           {
             step: "3",
-            label: zh ? "已发布知识库列表" : "Published Knowledge Bases",
+            label: zh ? "知识库列表" : "Knowledge base list",
             placement: "bottom",
             measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
           },
@@ -2138,8 +2148,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "四大资产分类（MCP/Skill/Flow/Node）" : "4 Asset Types (MCP/Skill/Flow/Node)",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p),
           },
           {
             step: "2",
@@ -2194,9 +2204,9 @@ if (import.meta.main) {
         annotations: [
           {
             step: "1",
-            label: zh ? "自动化与运行轨迹" : "Automation & traces",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            label: zh ? "自动化与运行轨迹" : "Automations & traces",
+            placement: "sidebar",
+            measure: (p) => sidebarLinks(p, 'a[href$="/agents/flows"], a[href$="/runs"]'),
           },
           {
             step: "2",
@@ -2279,8 +2289,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "托管代理与会话" : "Managed Agents & sessions",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "sidebar",
+            measure: (p) => sidebarLinks(p, 'a[href$="/managed"], a[href$="/sessions"]'),
           },
           {
             step: "2",
@@ -2303,8 +2313,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "托管代理 → Sessions" : "Managed Agents → Sessions",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "sidebar",
+            measure: (p) => sidebarLinks(p, 'a[href$="/sessions"]'),
           },
           {
             step: "2",
@@ -2361,21 +2371,27 @@ if (import.meta.main) {
         annotations: [
           {
             step: "1",
-            label: zh ? "全部 Autopilot / Managed Agents / Automations 切换" : "Autopilot Workload & Time Filters",
-            placement: "bottom",
-            measure: (p) => boxOf(p.locator('main [role="tablist"]').first()),
+            label: zh ? "工作负载、对象与时间范围" : "Workload, target & time range",
+            placement: "top",
+            measure: (p) => unionBoxes([
+              p.locator('main [role="tablist"]').first(),
+              p.locator('main [role="combobox"]').last(),
+            ]),
           },
           {
             step: "2",
-            label: zh ? "统一 KPI（总 Tokens / 估算成本 / Sessions / 运行数）" : "Unified Autopilot KPI Strip",
-            placement: "bottom-right",
+            label: zh ? "用量、估算成本、会话与运行次数" : "Tokens, cost, sessions & runs",
+            placement: "bottom",
             measure: (p) => boxOf(p.locator("main dl").first()),
           },
           {
             step: "3",
-            label: zh ? "高消耗 Session 明细与 Agent 用量分布表" : "High-Usage Sessions & Agent Breakdown",
+            label: zh ? "会话明细与智能体用量" : "Sessions & agent usage",
             placement: "top-center",
-            measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
+            measure: (p) => unionBoxes([
+              p.locator("main table").first(),
+              p.locator("main table").nth(1),
+            ]),
           },
         ],
       },
@@ -2429,8 +2445,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "团队 → OpenAPI 密钥管理导航" : "Team → OpenAPI Keys Nav",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "sidebar",
+            measure: (p) => sidebarLinks(p, 'a[href$="/openapi-keys"]'),
           },
           {
             step: "2",
@@ -2453,8 +2469,8 @@ if (import.meta.main) {
           {
             step: "1",
             label: zh ? "成员、用量、成本、配额与 OpenAPI 密钥导航" : "Members, Usage, Cost, Quotas & OpenAPI Keys",
-            placement: "right",
-            measure: (p) => boxOf(p.locator('[data-slot="role-shell-context-sidebar"]')),
+            placement: "bottom",
+            measure: (p) => sidebarLinks(p),
           },
           {
             step: "2",

@@ -1,6 +1,6 @@
 ---
 title: Lark (International) Integration Guide
-description: Configure Lark International (larksuite.com) custom apps, OAuth callback URL, WebSocket Platform Bot, Docx imports, and official Lark CLI grants.
+description: Configure Lark International (larksuite.com) custom apps, OAuth callback URL, WebSocket Platform Bot, Docx imports, and built-in Feishu / Lark MCP access.
 ---
 
 **Lark (International)** serves global deployments using `open.larksuite.com` and is completely isolated from Feishu (China). SkyMythos maintains a dedicated provider ID (`lark`), encrypted credentials, OAuth callback path, and identity binding namespace for Lark.
@@ -14,7 +14,7 @@ description: Configure Lark International (larksuite.com) custom apps, OAuth cal
 - **Enterprise SSO**: Sign in to SkyMythos with Lark accounts and configure bound-only or `Public Workspace` auto-provisioning rules.
 - **Shared Platform Bot**: Receives DMs, group `@` mentions, and interactive card triggers (`card.action.trigger`) over Lark's persistent WebSocket connection—no public inbound message webhook required.
 - **Explicit Docx Knowledge Sync**: Workspace Admins import specified Lark Docx URLs into Knowledge Bases without crawling entire drives.
-- **Official Lark CLI & Managed Agent Bots**: Supports personal OAuth grants for Lark CLI as well as dedicated Lark bots bound under **Managed Agents → Overview → Channels → Configure**.
+- **Built-in MCP and Managed Agent bots**: Supports personal OAuth grants for built-in Feishu / Lark MCP as well as dedicated Lark bots bound under **Managed Agents → Overview → Channels → Configure**.
 
 ## Step 1: Create a Custom App in Lark Developer Console [#create-lark-custom-app]
 
@@ -52,7 +52,7 @@ https://<your-domain>/auth/enterprise/lark/callback
   annotations={[
     { step: "1", title: "Lark App Credentials", description: "Enter the Lark Custom App ID and write-only App Secret, then verify tenant identity." },
     { step: "2", title: "Lark OAuth Callback URL", description: "Register /auth/enterprise/lark/callback as the single redirect URL in Lark Developer Console." },
-    { step: "3", title: "Bot, Sync & Lark CLI Scopes", description: "Enable Platform Bot, Enterprise Login, Knowledge Sync, and Official Lark CLI." },
+    { step: "3", title: "Bot and personal content grants", description: "Enable Platform Bot, Enterprise Login, document sync and built-in Feishu / Lark MCP as needed." },
   ]}
 />
 
@@ -76,16 +76,16 @@ https://<your-domain>/auth/enterprise/lark/callback
   </Step>
 </Steps>
 
-## Step 4: Enterprise Login, Document Sync & Official CLI Grants [#enable-sso-doc-sync-and-cli]
+## Step 4: Enterprise Login & Personal Content Grants [#enable-sso-doc-sync-and-cli]
 
 - **Login Policy**: Choose bound-only identities or automatic `Public Workspace` member creation on first login; accounts never auto-merge by matching email.
-- **Personal OAuth Grants**: Once **Personal document authorization** and its sub-toggles (**Allow Knowledge Base document sync** / **Allow Agents to use Lark CLI**) are enabled, members authorize individually under **Connectors** (`connectors`). Reading app metadata requires `application:application:self_manage`; re-authorize members whenever app scopes are updated.
+- **Personal OAuth Grants**: Enable **Personal document authorization**, then enable **Allow document sync** and **Allow Agents to use built-in Feishu / Lark MCP** as needed. Members authorize individually under **Connectors** (`connectors`). Reading app metadata requires `application:application:self_manage`; re-authorize members whenever app scopes are updated.
 - **Seed Environment Variables**: `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` seed initial setups only when no admin database revision exists.
 
 <DocScreenshot
   name="connectors-auth"
   alt="SkyMythos Connectors page showing personal OAuth authorization controls for Lark"
-  caption="Members authorize their personal Lark accounts under Connectors for Docx imports and official Lark CLI actions"
+  caption="Members authorize their personal Lark accounts under Connectors for Docx imports and built-in MCP access"
   annotations={[
     { step: "1", title: "Authorization filters", description: "Filter connections by availability or configuration status." },
     { step: "2", title: "Browse Marketplace", description: "Open Marketplace to install MCP capabilities." },

@@ -13,10 +13,10 @@ One Managed Agent can configure multiple IM platforms. Binding, unbinding, and c
 
 Each IM platform supports a distinct combination of Enterprise SSO, shared Platform Bot, Managed Agent independent IM bots, and user-authorized document access. Choose the guide matching your organization's messaging platform:
 
-| IM Channel | Developer Console | Enterprise SSO | Shared Platform Bot | Managed Agent IM Bot (Transport & Credentials) | Personal Doc Grants / Sync | Official CLI Grants |
+| IM Channel | Developer Console | Enterprise SSO | Shared Platform Bot | Managed Agent IM Bot (Transport & Credentials) | Personal Doc Grants / Sync | Built-in Feishu / Lark MCP |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
-| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
+| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (personal authorization) |
+| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (personal authorization) |
 | **Slack** | `api.slack.com/apps` | Supported (with auto-provisioning) | Not applicable (use Managed Agent bots) | Supported (HTTP Events API: `App ID` + `Bot Token` + `Signing Secret`) | Supported (personal grants & Canvas MCP) | Not applicable |
 | **WeCom** | WeCom Admin Console | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Smart Bot WebSocket: `Bot ID` + `Secret`) | Not supported | Not applicable |
 | **DingTalk** | `open.dingtalk.com` | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Stream mode: `AppKey` + `AppSecret` + `RobotCode`) | Not supported | Not applicable |
@@ -57,12 +57,12 @@ Follow the illustrated step-by-step guide for your IM platform:
 <Cards>
   <Card
     title="Feishu (China) Integration Guide"
-    description="Set up a Feishu custom app, WebSocket Platform Bot, SSO callback, Docx knowledge imports, and Lark CLI."
+    description="Set up a Feishu custom app, WebSocket Platform Bot, SSO callback, Docx knowledge imports, and built-in Feishu / Lark MCP."
     href="/docs/im-integration/feishu"
   />
   <Card
     title="Lark (International) Integration Guide"
-    description="Configure LarkSuite endpoints, single OAuth callback, persistent Platform Bot, SSO, and official CLI grants."
+    description="Configure LarkSuite endpoints, single OAuth callback, persistent Platform Bot, SSO, and built-in Feishu / Lark MCP access."
     href="/docs/im-integration/lark"
   />
   <Card

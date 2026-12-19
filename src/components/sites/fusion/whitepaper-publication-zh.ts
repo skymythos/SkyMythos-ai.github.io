@@ -75,7 +75,7 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           { label: "5.3 Autopilot 托管智能体：触发器、smart_approval 与 RunJournal v2", page: 13 },
           { label: "5.4 AI Employees 数字员工与基于证据的经验自进化机制", page: 14 },
           { label: "5.5 LightRAG 企业知识图谱与 Memory Candidate 分层治理", page: 15 },
-          { label: "5.6 Vault 零明文出站凭据网关与 InBox 跨空间统一审批", page: 16 },
+          { label: "5.6 Vault 零明文出站凭据网关与 Inbox 跨空间统一审批", page: 16 },
         ],
       },
       {
@@ -766,7 +766,7 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
           },
           {
             title: "飞书 / 国际版 Lark Docx 指定同步",
-            detail: "支持成员个人授权或官方 CLI 同步指定飞书/Lark 文档 URL 变更至知识库草稿，经过发布审校后刷新 LightRAG 索引。",
+            detail: "成员完成个人授权后，可将指定飞书或 Lark 文档的更新同步到知识库草稿，审校发布后刷新 LightRAG 索引。",
           },
           {
             title: "Memory Index Outbox 事务一致性",
@@ -776,18 +776,18 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
       },
       {
         code: "06",
-        title: "5.6 Vault & InBox：零明文出站凭据与跨空间统一审批治理",
+        title: "5.6 Vault & Inbox：零明文出站凭据与跨空间统一审批治理",
         subtitle: "双层连接目录 × 出站 Vault Gateway 白名单 × 容器零 Secret × 统一 ActionProposal 待办流",
         paragraphs: [
           "在一个高活跃企业平台中，连接器故障与权限失控往往发生在两个盲区：其一，容器沙箱一旦能读取明文环境变量里的上游 Key 或个人 Token，任何恶意第三方脚本都可能通过外联接口把秘钥传出企业；其二，各空间分散产生的审批请求散落各处，导致关键交付停滞等待。",
-          "为此，SkyMythos 将管理员级的「企业连接目录」与成员个人的「个人授权」拆开，所有出站 API 与个人 Git 访问全部经由包含 allowedHosts 白名单校验的 Vault Gateway 转发代理，沙箱容器内部零明文 Secret 落盘；同时所有需要人工拍板的 ActionProposal、工具审批与员工升级提案统一收敛至 InBox 治理中心集中处置。",
+          "为此，SkyMythos 将管理员级的「企业连接目录」与成员个人的「个人授权」拆开，所有出站 API 与个人 Git 访问全部经由包含 allowedHosts 白名单校验的 Vault Gateway 转发代理，沙箱容器内部零明文 Secret 落盘；同时所有需要人工拍板的 ActionProposal、工具审批与员工升级提案统一收敛至 Inbox 治理中心集中处置。",
         ],
         bullets: [
           "缺失连接主动拦截引导：当选用的员工或 Flow 依赖某项 Connector Slot 但当前操作人尚未授权时，系统明确阻断并指引其完成本人 OAuth 绑定，绝不借用管理员或创建者密钥越权代跑。",
           "秒级撤销即时断流：成员在 Connectors 撤销某项个人授权或管理员下线接入点后，后续一切出站代理新请求即时失效并记录审计日志。",
         ],
-        figureCaption: "图 14 — 收件箱。集中查看需要回答的问题与等待验收的交付项（示例数据）",
-        figureAlt: "收件箱中待回答的问题和待验收的交付项",
+        figureCaption: "图 14 — 收件箱中的待回答问题、授权请求与待验收交付项（示例数据）",
+        figureAlt: "收件箱中的问题、授权请求和交付验收事项",
         figureFile: "vault-inbox-governance.png",
         specCards: [
           {
@@ -799,7 +799,7 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
             detail: "容器内无明文上游密钥；出站请求统一在代理层按任务绑定的允许域名列表替换凭据，越权域直接 EGRESS_DENY。",
           },
           {
-            title: "InBox 统一人工把关中枢",
+            title: "Inbox 统一人工把关中枢",
             detail: "汇聚各工作空间的敏感 MCP 工具确认、外部通知拟发稿及数字员工能力升级审批，附带上下文摘要一屏拍板。",
           },
           {
@@ -879,21 +879,21 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
       "为了把 Harness 与 Solir 的能力无缝送达员工日常办公入口，平台统一支持五大主流企业 IM（见图 16 与表 11）。在平台设计中，不同 IM 的企业认证（SSO）、平台共享 Bot 与 Managed Agent 独立机器人能力边界被清晰划定，并在底层实施四项身份红线：",
     imDiagramCaption: "图 16 — 企业五大 IM 渠道统一登录（SSO）、平台共享 Bot 与 autopilotim 独立托管接入架构",
     imMatrixTable: {
-      headers: ["企业 IM 渠道", "企业统一登录 SSO", "平台共享 Bot", "Managed Agent 独立 Bot（协议）", "个人文档 / CLI 授权"],
+      headers: ["企业 IM 渠道", "企业统一登录 SSO", "平台共享 Bot", "Managed Agent 独立 Bot（协议）", "文档同步与 MCP 授权"],
       rows: [
         [
           "飞书（Feishu）open.feishu.cn",
           "支持（含受控自动开户）",
           "支持（WebSocket 长连接）",
           "支持（WebSocket 长连接：App ID + App Secret）",
-          "支持（指定 Docx URL 拉取 + Lark CLI）",
+          "指定 Docx 同步与内置 MCP",
         ],
         [
           "国际版 Lark open.larksuite.com",
           "支持（含受控自动开户）",
           "支持（WebSocket 长连接）",
           "支持（WebSocket 长连接：App ID + App Secret）",
-          "支持（指定 Docx URL 拉取 + Lark CLI）",
+          "指定 Docx 同步与内置 MCP",
         ],
         [
           "Slack api.slack.com/apps",
@@ -1075,7 +1075,7 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
         [
           "法务合规（Legal）",
           "第三方采购与销售合同对照企业标准范本批注风险条款、关键履约里程碑提取。",
-          "LightRAG 标准合同库、Skill 审阅模板、InBox 人工审校流。",
+          "LightRAG 标准合同库、Skill 审阅模板、Inbox 人工审校流。",
           "输出条款差异清单与替代措辞建议；法律意见书与签章决定权归属执业法务。",
         ],
         [
@@ -1142,13 +1142,13 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
         code: "CASE 04 · LEGAL & HUMAN RESOURCES",
         title: "法务与 HR 协同：标准合同条款预审与劳动用工合规文书生成",
         subtitle: "Workspace 双层权限隔离 + 标准模板合规红线对比 + 显式人机审校流",
-        roleTag: "适用部门：法务 / HRBP · 核心特性：Workspace 隔离 + 标准范本对比 + InBox 审校",
+        roleTag: "适用部门：法务 / HRBP · 核心特性：Workspace 隔离 + 标准范本对比 + Inbox 审校",
         background: "销售与采购旺季期间，法务部每天面对大量第三方非标合同初审；HR 团队在处理跨区域调岗、离职交接与年假折算时，同样需要准确引用多版规章条款并起草严谨合规文书。",
         dilemmas: [
           "员工合同、薪资异动及尚未公开的商务条款高度敏感，绝对禁止跨工作空间混用或拿去做模型微调；",
           "不同实习生或新 HRBP 起草文书的严谨程度参差不齐，极易遗漏告知义务与程序确认节点。",
         ],
-        harnessSolution: "为法务与 HR 建立各自独立鉴权的私有 Workspace（组织管理员亦不越权访问成员私有会话），将现行版《员工手册》与《公司标准合同评审清单》发布为知识基准；数字员工按规范模板输出批注红线表与程序核对清单，高风险函件经由 InBox 推送专职法务或 HRD 复核。",
+        harnessSolution: "为法务与 HR 建立各自独立鉴权的私有 Workspace（组织管理员亦不越权访问成员私有会话），将现行版《员工手册》与《公司标准合同评审清单》发布为知识基准；数字员工按规范模板输出批注红线表与程序核对清单，高风险函件经由 Inbox 推送专职法务或 HRD 复核。",
         deliverablesContract: "输出风险条款对比表、修订备选措辞与交接核查表；严禁任何 AI 系统代替执业律师或人力资源部门执行对外发送与用印动作。",
         takeaway: "守住数据隐私与执业责任两道底线，将资深专家评审方法标准化赋权至一线业务同事。",
       },
@@ -1284,7 +1284,7 @@ export const zhWhitepaperData: WhitepaperPublicationData = {
         [
           "Phase 3：企业 IM 与多部门扩展",
           "接入飞书/Lark/Slack/企微/钉钉打通 SSO 与 Managed Agent；按组织需要验证启用 gVisor 或 OpenKruise 云 E2B 池。",
-          "完成跨部门权限隔离审计、用量美元预算控制生效、高危审批全面接入 InBox。",
+          "完成跨部门权限隔离审计、用量美元预算控制生效、高危审批全面接入 Inbox。",
         ],
         [
           "Phase 4：组织级 AI 资产复利",

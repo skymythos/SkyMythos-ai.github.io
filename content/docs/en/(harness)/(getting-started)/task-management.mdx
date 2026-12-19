@@ -1,24 +1,23 @@
 ---
 title: Task Management
-description: Monitor active work across Overview, Inbox, and module lists; interpret execution statuses; handle approvals; and resume interrupted tasks cleanly.
+description: Monitor active work across Inbox and module lists; interpret execution statuses; handle approvals; and resume interrupted tasks cleanly.
 ---
 
-When multiple Project threads, Engineering Tasks, and Automations are running concurrently in a workspace, **Overview**, **Inbox**, and module lists keep everything visible and controllable.
+When multiple Project threads, Engineering Tasks, and Automations are running concurrently in a workspace, use **Inbox** and the module lists to follow their progress.
 
 ## View & Filter Active Work [#view-and-filter-work]
 
-- **Overview (`overview`)**: Your workspace landing summary displaying recent Projects, active Engineering Tasks, and quick-launch entry points.
 - **Inbox (`inbox`)**: Centralizes every pending `ActionProposal` / approval request, mid-run agent question, and runtime upgrade notice so nothing gets buried in background threads.
-- **Module Lists**: Browse conversations and Projects in the **SkyBot** sidebar, filter engineering jobs in **Tasks**, and inspect both **Managed Agent Sessions** (`agents/sessions`) and **Automation Runs** (`agents/runs`) under **Autopilot**.
+- **Module Lists**: Browse conversations, Projects, and Tasks in the **SkyBot** sidebar; inspect hosted sessions under **Managed Agents → Sessions** (`agents/sessions`) and automation runs under **Automations → Traces** (`agents/runs`).
 
 <DocScreenshot
   name="inbox-management"
   alt="Annotated SkyMythos Inbox view highlighting category sidebar, filter bar, and decision rows"
   caption="Manage cross-surface questions, authorizations, and acceptance items in Inbox"
   annotations={[
-    { step: "1", title: "Inbox category filters", description: "Review items by action, question, authorization, acceptance or follow-up." },
+    { step: "1", title: "Inbox category filters", description: "Choose Needs attention, Questions, Authorization, Acceptance or Following." },
     { step: "2", title: "Search, source and sort", description: "Search by keyword, filter by source and choose an ordering." },
-    { step: "3", title: "Actionable items", description: "Review questions and deliverables and open their work context." },
+    { step: "3", title: "Actionable items", description: "Review questions, authorization requests and deliverables and open their work context." },
   ]}
 />
 
