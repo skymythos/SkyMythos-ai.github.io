@@ -63,11 +63,26 @@ async function verifyWhitepaper(pathname) {
   const contents = await page.locator("#page-2 nav a").evaluateAll((links) =>
     links.map((link) => [link.hash, link.firstElementChild.textContent, link.lastElementChild.textContent]),
   );
-  const titles = await page.locator("main[data-whitepaper] > article > h2").allTextContents();
-  assert.equal(titles.length, count - 1, pathname);
-  assert.deepEqual(contents, titles.slice(1).map((title, i) => [
-    `#page-${i + 3}`, title, String(i + 3).padStart(2, "0"),
-  ]), pathname);
+  const chapters = await sheets.evaluateAll((articles) =>
+    articles.slice(2).map((article) => [
+      article.id,
+      article.querySelector("h2").textContent,
+      article.querySelector("figure, table")?.localName ?? "text",
+    ]),
+  );
+  const expected = [];
+  let part = 1;
+  for (const [i, [id, title]] of chapters.entries()) {
+    assert(title.trim(), pathname);
+    if (id === `page-${expected.length + 3}`) {
+      expected.push([`#${id}`, title, String(i + 3).padStart(2, "0")]);
+      part = 1;
+    } else {
+      assert(expected.length > 0, pathname);
+      assert.equal(id, `page-${expected.length + 2}-${++part}`, pathname);
+    }
+  }
+  assert.deepEqual(contents, expected, pathname);
   const footers = await sheets.locator("footer span:last-child").allTextContents();
   for (let index = 1; index < count; index++) {
     assert.equal(footers[index], `${String(index + 1).padStart(2, "0")} / ${count}`, pathname);
@@ -81,7 +96,11 @@ async function verifyWhitepaper(pathname) {
   const pdf = await page.pdf({ format: "A4", preferCSSPageSize: true, printBackground: true });
   const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? [];
   assert.equal(pages.length, count, `${pathname} PDF 实际页数与页脚不一致`);
-  return { count, images: sources.map((src) => new URL(src).pathname.split("/").at(-1)) };
+  return {
+    count,
+    chapters: chapters.map(([id, , kind]) => [id, kind]),
+    images: sources.map((src) => new URL(src).pathname.split("/").at(-1)),
+  };
 }
 
 try {
@@ -108,7 +127,7 @@ try {
       await verifyWhitepaper(`${prefix}/ai-gateway/whitepaper/`),
     ]);
   }
-  assert.deepEqual(papers[0], papers[1], "中英文白皮书的页数与配图顺序应一致");
+  assert.deepEqual(papers[0], papers[1], "中英文白皮书的章节、页数、图表位置与配图顺序应一致");
   await verifyBilingual(page, baseURL, report);
   assert.deepEqual(report.posts, []);
   assert.deepEqual(report.errors, []);

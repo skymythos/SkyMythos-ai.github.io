@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { harnessScreenRoot } from "@/lib/harness-screens";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getPublication, type Paper } from "./whitepaper-publication-data";
-import type { PaperPage } from "./whitepaper-publication-types";
+import type { IllustratedSheet } from "./whitepaper-publication-types";
 import { WhitepaperTools } from "./whitepaper-tools";
 import styles from "./whitepaper.module.css";
 
@@ -34,7 +34,7 @@ function CoverIllustration({ gateway }: { gateway: boolean }) {
   );
 }
 
-function Exhibit({ page, directory, locale }: { page: PaperPage; directory: string; locale: Locale }) {
+function Exhibit({ page, directory, locale }: { page: IllustratedSheet; directory: string; locale: Locale }) {
   if (page.figure) {
     const { file, alt, caption } = page.figure;
     const src = `${directory}/${locale}/${file}`;
@@ -72,11 +72,18 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
   const zh = locale === "zh";
   const gateway = paper === "gateway";
   const { subject, title, summary, audience, pages } = getPublication(paper, locale);
-  const total = pages.length + 2;
   const directory = gateway ? "/sites/fusion/lyra-whitepaper" : `${harnessScreenRoot}/whitepaper`;
   const href = (path: string) => localizeHref(path, locale);
-  const entries = pages.map((page, index) => ({ ...page, number: index + 3 }));
-  const sections = Object.entries(Object.groupBy(entries, page => page.section));
+  const entries = pages.flatMap(({ section, continuations = [], ...first }, index) =>
+    [first, ...continuations].map((sheet, part) => ({
+      sheet,
+      section,
+      start: part === 0,
+      id: `page-${index + 3}${part ? `-${part + 1}` : ""}`,
+    })),
+  ).map((entry, index) => ({ ...entry, number: index + 3 }));
+  const total = entries.length + 2;
+  const sections = Object.entries(Object.groupBy(entries.filter(entry => entry.start), entry => entry.section));
   const footer = (number: number) => (
     <footer className={styles.footer}>
       <span>SkyMythos.ai · {subject}</span>
@@ -119,8 +126,8 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
               <section key={section}>
                 <h3><span>{folio(index + 1)}</span>{section}</h3>
                 {items?.map(item => (
-                  <a key={item.number} href={`#page-${item.number}`}>
-                    <span>{item.title}</span>
+                  <a key={item.id} href={`#${item.id}`}>
+                    <span>{item.sheet.title}</span>
                     <span>{folio(item.number)}</span>
                   </a>
                 ))}
@@ -129,28 +136,41 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
           </nav>
           {footer(2)}
         </article>
-        {entries.map(page => (
-          <article key={page.number} id={`page-${page.number}`} className={styles.chapter} data-illustrated={Boolean(page.figure)}>
+        {entries.map(({ id, number, section, sheet }) => (
+          <article key={id} id={id} className={styles.chapter} data-illustrated={"body" in sheet ? undefined : Boolean(sheet.figure)}>
             <header className={styles.running}>
               <span>{subject}</span>
-              <span>{page.section}</span>
+              <span>{section}</span>
             </header>
-            <h2>{page.title}</h2>
-            <p className={styles.lead}>{page.lead}</p>
-            <Exhibit page={page} directory={directory} locale={locale} />
-            <div className={styles.points}>
-              {page.points.map(([heading, text]) => (
-                <section key={heading}>
-                  <h3>{heading}</h3>
-                  <p>{text}</p>
-                </section>
-              ))}
-            </div>
-            <aside className={styles.takeaway}>
-              <h3>{page.takeaway[0]}</h3>
-              <p>{page.takeaway[1]}</p>
-            </aside>
-            {page.number === total && (
+            <h2>{sheet.title}</h2>
+            <p className={styles.lead}>{sheet.lead}</p>
+            {"body" in sheet ? (
+              <div className={styles.prose}>
+                {sheet.body.map(({ heading, paragraphs }) => (
+                  <section key={heading}>
+                    <h3>{heading}</h3>
+                    {paragraphs.map(text => <p key={text}>{text}</p>)}
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <>
+                <Exhibit page={sheet} directory={directory} locale={locale} />
+                <div className={styles.points}>
+                  {sheet.points.map(([heading, text]) => (
+                    <section key={heading}>
+                      <h3>{heading}</h3>
+                      <p>{text}</p>
+                    </section>
+                  ))}
+                </div>
+                <aside className={styles.takeaway}>
+                  <h3>{sheet.takeaway[0]}</h3>
+                  <p>{sheet.takeaway[1]}</p>
+                </aside>
+              </>
+            )}
+            {number === total && (
               <div className={styles.links}>
                 <Link href={href("/poc")}>{zh ? "预约演示" : "Book a demo"} <ArrowUpRight size={15} /></Link>
                 <Link href={href(gateway ? "/docs/lyra" : "/docs")}>{zh ? "产品文档" : "Documentation"}</Link>
@@ -160,7 +180,7 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
                 <a href="mailto:support@skymythos.ai">support@skymythos.ai</a>
               </div>
             )}
-            {footer(page.number)}
+            {footer(number)}
           </article>
         ))}
       </main>

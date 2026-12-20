@@ -257,6 +257,23 @@
   text-wrap: pretty;
 }
 
+.prose {
+  margin-bottom: var(--space);
+}
+
+.prose section {
+  margin-top: var(--space);
+}
+
+.prose h3 {
+  color: var(--accent);
+  margin-bottom: 0.42em;
+}
+
+.prose p + p {
+  margin-top: 0.72em;
+}
+
 .matrix,
 .figure,
 .points,
@@ -390,6 +407,16 @@
 }
 
 @media screen and (min-width: 761px) {
+  .prose {
+    font-size: 16px;
+    line-height: 1.72;
+  }
+
+  .prose:lang(zh) {
+    font-size: 17px;
+    line-height: 1.86;
+  }
+
   .chapter:lang(zh) {
     --space: 30px;
     font-size: 16px;
@@ -595,6 +622,16 @@
     --space: 24px;
     font-size: 15px;
     line-height: 1.68;
+  }
+
+  .prose {
+    font-size: 14.5px;
+    line-height: 1.58;
+  }
+
+  .prose:lang(zh) {
+    font-size: 16px;
+    line-height: 1.75;
   }
 
   .matrix :is(th, td) {
