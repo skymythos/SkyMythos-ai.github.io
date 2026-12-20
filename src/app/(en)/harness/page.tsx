@@ -5,7 +5,7 @@ export const metadata = localizedMetadata(
   "en",
   "/harness",
   "SkyMythos Harness · Enterprise Agent Control Plane",
-  "Enterprise AI-Native Agent Harness platform for private BYOC or SaaS deployment: SkyBot, AI Employees, versioned Flows, 7×24 Autopilot, LightRAG, and Zero-Plaintext Vault.",
+  "Self-host Skyloom Community or customize a private Enterprise deployment with credential controls, group collaboration, knowledge sync and cost audits.",
 );
 
 export default function Page() {

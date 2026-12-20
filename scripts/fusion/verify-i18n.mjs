@@ -31,6 +31,19 @@ export async function verifyBilingual(page, baseURL, report) {
       assert(html.includes(`lang="${locale === "en" ? "en" : "zh-CN"}"`), prefix + pathname);
       assert(html.includes('name="robots" content="index, follow"'), prefix + pathname);
       assert(html.includes('hrefLang="en"') && html.includes('hrefLang="zh-CN"'), `语言替代链接缺失：${pathname}`);
+      if (["/", "/harness/", "/pricing/", "/docs/licensing-and-support/"].includes(pathname)) {
+        assert.doesNotMatch(html, /\bSaaS\b|\bBYOC\b/i, prefix + pathname);
+        assert.match(html, /Skyloom/, prefix + pathname);
+      }
+      if (["/harness/", "/docs/licensing-and-support/"].includes(pathname)) {
+        assert(html.includes('id="editions"'), prefix + pathname);
+      }
+      if (pathname === "/docs/lyra/quick-start/") {
+        assert(html.includes("lyra-compose.tar.gz") && html.includes("github.com/skymythos/lyra/releases"), prefix + pathname);
+      }
+      if (pathname.startsWith("/docs/lyra/") || pathname === "/ai-gateway/") {
+        assert.doesNotMatch(html, /apigo-labs\/ai-gateway|AI_GATEWAY_MODE=combined|LYRA_REPORT_OUTBOX_DIR/, prefix + pathname);
+      }
       report.routes.push(prefix + pathname);
     }
     const index = await page.request.get(route(locale, "/search-index.json"));

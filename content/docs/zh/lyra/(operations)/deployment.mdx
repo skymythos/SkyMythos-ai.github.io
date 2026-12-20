@@ -1,110 +1,53 @@
 ---
-title: 部署、升级与回归验证
-description: 覆盖 Docker Compose 本地体验、Caddy 自动 HTTPS 单机部署、原生开发调试、不可变镜像发布、003–012 数据库迁移与结算回归测试。
+title: Docker Compose 部署与备份
+description: 校验并安装 Lyra 发布包，选择布局、配置 HTTPS 并保留数据。
 ---
 
-仓库根目录下的同一份 Go 与 Rust 源码会生成两个可独立部署的镜像（控制台前端编译嵌入 Go 控制面镜像）。Kubernetes 生产 Helm 部署请查阅[Kubernetes 部署指南](/zh/docs/lyra/kubernetes)。
+发布包用于**全新安装**，不提供对现有安装的原地迁移或布局切换。Kubernetes 请参见 [Helm 部署](/zh/docs/lyra/kubernetes)。
 
-## 部署与开发模式 [#deploy-modes]
+## 选择并安装布局 [#deploy-modes]
 
-<Tabs items={["Docker Compose 本地体验", "单机 Caddy 自动 HTTPS", "原生本地开发（make dev）"]}>
-  <Tab value="Docker Compose 本地体验">
-    准备好 Docker（Compose v2+）、Make 与 Python 3.11+：
+主机需要 Docker 和 Docker Compose v2.20 或更高版本；发布镜像面向 Linux amd64 和 arm64。从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 选择一个压缩包：
 
-    ```bash
-    make up
-    make smoke
-    make status
-    ```
+| 压缩包 | 布局 |
+| --- | --- |
+| `lyra-compose.tar.gz` | `all`：Gateway 与 Engine 同进程，默认布局。 |
+| `lyra-compose-split.tar.gz` | `split`：Gateway 与 Engine 使用独立容器。 |
+| `lyra-compose-gateway-only.tar.gz` | `gateway-only`：仅推理网关，不包含 Lyra 编排。 |
 
-    - `make up` 会在 `.env` 不存在时生成它（已有 `.env` 时仅补充缺失 Lyra 变量，不轮换原有密钥），启动 PostgreSQL、Redis、控制面、Lyra Engine 与网关并等待健康。
-    - PostgreSQL 仅在数据卷为空时自动执行 `control-plane/migrations/001_schema.sql`。
-    - 备份或清理时务必保留 `.env` 中的加密密钥；**不要随意执行 `docker compose down -v`**，以免清除持久卷。
-  </Tab>
-  <Tab value="单机 Caddy 自动 HTTPS">
-    先验证本地 Compose，随后在服务器上运行 `make init` 生成 `.env` 并写入两条指向本机的域名：
-
-    ```dotenv
-    CONSOLE_DOMAIN=console.example.com
-    GATEWAY_DOMAIN=gateway.example.com
-    ```
-
-    开放公网 `80`/`443` 端口、保持 `BIND_ADDR=127.0.0.1` 由 Caddy 统一提供公网 TLS 与流式无缓冲反代：
-
-    ```bash
-    docker compose --env-file .env \
-      -f deploy/compose.yaml -f deploy/compose.tls.yaml \
-      up -d --build --wait --wait-timeout 180
-    ```
-
-    如前方已有网关反代，请按真实拓扑配置可信代理 CIDR 与跳数，内部端口与 Redis 严禁暴露公网。
-  </Tab>
-  <Tab value="原生本地开发（make dev）">
-    本地源码开发依赖：Go `1.26.10`、Rust `1.94.0`、Node.js `24+`、Python `3.11+`、Make 以及 C 工具链和 CMake。
-
-    ```bash
-    make doctor
-    make build
-    make dev
-    ```
-
-    `make dev` 在容器中运行 PostgreSQL 与 Redis，并在宿主机启动 Go 控制面、Rust 网关、Lyra Engine 与 Vite（`http://127.0.0.1:5173`）。也可通过 `make dev-control-plane`、`make dev-gateway`、`python3 scripts/dev.py lyra-engine` 与 `make dev-console` 单独调试某个组件（切换前请先停止完整容器部署以释放端口）。
-  </Tab>
-</Tabs>
-
-## 端口与网络边界 [#ports]
-
-| 端口 | 组件与入口 | 访问边界 |
-| --- | --- | --- |
-| `18888` | Go 控制面与嵌入 React 控制台 | 公开入口（本地默认绑定 `127.0.0.1` 或经 Caddy/Ingress 暴露） |
-| `8080` | Rust 推理网关（`/v1/*`） | 公开入口（本地默认绑定 `127.0.0.1` 或经 Caddy/Ingress 暴露） |
-| `18889` | 控制面内部 API（预留与同步用量回报） | **严格私有内网**（仅供网关与 Lyra Engine 访问） |
-| `9090` | 网关内部指标端口 | **严格私有内网** |
-| PostgreSQL / Redis | 主库与路由快照缓存 | **严格私有内网**（仅开发覆盖配置绑定回环发布） |
-
-## 不可变发布与数据库迁移升级（`003–012`） [#upgrades]
-
-<Steps>
-  <Step>
-    ### 使用不可变 Digest 发布镜像
-
-    在 CI 中从同一审核提交执行 `make images` 构建镜像并推送至私有仓库，在服务器 `.env` 中固定 `CONTROL_PLANE_IMAGE` 与 `GATEWAY_IMAGE`（及依赖基础镜像）的不可变 `@sha256:...` Digest。
-  </Step>
-  <Step>
-    ### 升级前备份与补充环境变量
-
-    备份 PostgreSQL、Redis、Lyra 报告卷与 `.env`；运行 `make init` 补充缺失的 Lyra 设置（不覆盖已有密钥）。如需排空旧版未上报记录，请先在旧版处理完毕再替换容器。
-  </Step>
-  <Step>
-    ### 按顺序执行增量迁移
-
-    在保留原有数据库的前提下运行：
-
-    ```bash
-    make migrate-upgrade
-    ```
-
-    该命令会按事务顺序执行 `003` – `012` 增量迁移（遇错即止）。如需单独执行 Lyra 增量表升级，可先用 `python3 scripts/upgrade_lyra.py` 预览 SQL 再执行 `make upgrade-lyra`。
-
-    <Callout type="warn" title="升级顺序与回滚提醒">
-      启用供应预留 v2 契约前，**必须先执行 003–012 迁移并升级控制面，再升级 Gateway**（新版 Gateway 要求 v2 接口，不会回退到 v1）。回滚容器镜像不会回滚数据库 Schema。
-    </Callout>
-  </Step>
-  <Step>
-    ### 拉取不可变镜像并启动验证
-
-    ```bash
-    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml pull
-    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml \
-      up -d --no-build --wait --wait-timeout 180
-    make smoke
-    ```
-  </Step>
-</Steps>
-
-## 全链路回归与结算校验 [#verification]
+三种布局都包含控制面和控制台，并使用相同的默认主机端口。从**同一个发布版本**下载所选压缩包和 `SHA256SUMS`，计算 SHA-256 并与其中对应条目比较，通过后再解压。默认包示例：
 
 ```bash
-make verify                     # 前端检查 + Go fmt/vet/test + Rust fmt/clippy/test + 仓库规范检查
-make verify-usage-settlement    # 使用独立 PostgreSQL/Redis 与 mock-llm-provider 验证断连与幂等结算
+sha256sum lyra-compose.tar.gz
 ```
+
+macOS 可使用 `shasum -a 256 lyra-compose.tar.gz`。确认一致后：
+
+```bash
+tar -xzf lyra-compose.tar.gz
+cd lyra-compose
+docker compose up -d
+docker compose ps
+```
+
+其他布局请替换压缩包名称，并进入去掉 `.tar.gz` 后同名的目录。等待服务健康，打开 [http://localhost:18888](http://localhost:18888)，创建首位管理员并按[首次使用](/zh/docs/lyra/quick-start#first-use)配置模型。系统没有预设管理员密码。首次启动会初始化全新空数据库并生成私有凭据。
+
+不要将发布包连接到已有数据、原地替换旧安装，也不要通过解压另一份包切换现有布局。源码构建和升级是单独且依赖版本的流程，请参照仓库[部署与升级指南](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)，并选择与实际安装版本匹配的文档。旧版 `v1.0.0-ALPHA.1` 标签请从其[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 进入 `docs/deployment.zh-CN.md` 指南。
+
+## 端口与远程访问 [#ports]
+
+本地控制台监听 `127.0.0.1:18888`，网关监听 `127.0.0.1:8080`。PostgreSQL、Redis、控制面内部 API `18889` 和网关指标 `9090` 默认不发布为主机端口，应保持私有。
+
+需要远程访问时，在两个回环监听端口前自行配置 HTTPS 反向代理。配置 DNS 和证书，支持流式响应且避免不必要的缓冲；创建首位管理员之前限制控制台访问。在 `control-plane.yaml` 中将 `console.site_url` 和 `server.public_http.cors_allowed_origins` 配置为控制台公开源站。依照实际拓扑配置可信代理 CIDR 和跳数，再使用转发的客户端 IP。修改 YAML 后重新创建受影响的服务。发布包不会自动创建公网代理或签发证书。
+
+## 配置、备份与升级 [#upgrades]
+
+压缩包包含 `compose.yaml`、`control-plane.yaml`、`gateway.yaml`，`split` 还包含 `engine.yaml`。编辑前先备份文件；变更后重新创建受影响服务，例如 `docker compose up -d --force-recreate`。使用 `docker compose logs` 查看日志，`docker compose down` 停止服务。
+
+后续启动保持解压目录名和默认 Compose 项目名不变，不要用 `-p` 或 `COMPOSE_PROJECT_NAME` 覆盖。将部署文件与所有命名卷一起安全备份：PostgreSQL、Redis、包含 `source-secrets` 的生成凭据，以及 `all` 或 `split` 的 Engine 报告卷。其他数据仍在而 `source-secrets` 丢失时，启动会停止，应恢复原始匹配卷。丢失加密密钥可能导致已保存的供应商凭据无法读取。请规划并测试一致性恢复。需要保留数据时切勿运行 `docker compose down -v`。
+
+已有源码部署需保留配置、密钥和数据，按旧版本要求排空或核对待处理用量。请遵循与版本匹配的[源码部署及迁移流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)。数据库初始化不是增量迁移，回滚镜像也不会回滚 Schema。
+
+## 验证安装 [#verification]
+
+检查 `docker compose ps` 和 `docker compose logs`，登录并配置供应商，实际发起模型请求，再在控制台核对用量。健康检查只能证明进程就绪，不能证明真实供应商推理、公网 HTTPS、SSO 或账单已结算。监控配置及其限制见[监控](/zh/docs/lyra/monitoring)。

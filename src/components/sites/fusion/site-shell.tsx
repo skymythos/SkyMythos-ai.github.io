@@ -15,6 +15,7 @@ import { useLocale } from "@/components/locale-provider";
 import { LanguageSwitch } from "@/components/language-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { localizeHref } from "@/lib/i18n";
+import { lyraRepositoryUrl } from "./products-data";
 import { FooterContactColumn } from "./footer-contact";
 import { getSiteNavigation, type NavigationItem, type NavigationMenu } from "./site-navigation";
 import styles from "./site.module.css";
@@ -426,6 +427,9 @@ export function SiteHeader() {
                 <Link href={href("/")} onClick={closeMobile}>
                   {t("Home", "官网首页")}
                 </Link>
+                <Link href={href("/harness#editions")} onClick={closeMobile}>
+                  {t("Harness editions", "Harness 版本对比")}
+                </Link>
                 <Link href={href("/pricing")} onClick={closeMobile}>
                   {t("Pricing", "定价")}
                 </Link>
@@ -518,7 +522,7 @@ export function SiteFooter() {
           <Link href={href("/whitepaper")}>{t("Harness Whitepaper", "Harness 白皮书")}</Link>
           <Link href={href("/ai-gateway/whitepaper")}>{t("AI-Gateway Whitepaper", "AI-Gateway 白皮书")}</Link>
           <a
-            href="https://github.com/apigo-labs/ai-gateway"
+            href={lyraRepositoryUrl}
             target="_blank"
             rel="noopener noreferrer"
           >

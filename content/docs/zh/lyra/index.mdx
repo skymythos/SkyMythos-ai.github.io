@@ -1,53 +1,34 @@
 ---
-title: AI-Gateway 使用指南
-description: 将应用接入统一网关，用 Lyra 编排多个模型，核对每次请求的用量与费用。
+title: Lyra AI 网关使用指南
+description: 安装 Lyra、接入应用、使用多模型，并了解用量和费用。
 ---
 
-首次接入时，先启动网关并发起一次 API 调用。需要了解模型路由和 Lyra 的工作方式，可以阅读 [AI-Gateway 白皮书](/zh/ai-gateway/whitepaper)。
+Lyra 是面向团队的自托管 AI 网关。应用和编码工具可通过统一的网关地址及个人或项目 API Key 使用已配置的模型。管理员负责供应商、模型访问和消费上限；成员也可以直接使用内置「对话」。
+
+已有团队实例？向管理员获取控制台和网关地址，登录后从[接入应用](/zh/docs/lyra/quick-start#first-use)开始。需要自行部署？先用[发布包新装](/zh/docs/lyra/deployment)。模型调用会消耗上游供应商额度。
 
 ## 建议阅读顺序 [#recommended-reading]
 
 <Cards>
-  <Card title="快速上手与接口调用" href="/zh/docs/lyra/quick-start">
-    用 Compose 启动五服务栈，完成首次管理员初始化、添加供应商与首次 curl 调用。
-  </Card>
-  <Card title="版本化模型发现（ai-gateway.v1）" href="/zh/docs/lyra/model-catalog">
-    了解 GET /v1/models 契约、跨协议转译、Decision 投影与分时/缓存写入计费。
-  </Card>
-  <Card title="Lyra 多模型编排引擎" href="/zh/docs/lyra/lyra-models">
-    配置 Composition 合成模型与 Auto 自动路由模型，掌握结算边界与报告回放。
-  </Card>
-  <Card title="控制台、预算与同步结算" href="/zh/docs/lyra/console-and-billing">
-    深入了解采购余额账本、64 MiB/流式尾部同步结算保障与日月账单 API。
-  </Card>
-  <Card title="平台集成与 Harness 接入" href="/zh/docs/lyra/platform-integration">
-    配置 OIDC SSO 与幂等成员/凭据自动分配，并接入 SkyMythos Harness 与 apigo.ai。
-  </Card>
-  <Card title="Docker 与 Kubernetes 部署" href="/zh/docs/lyra/deployment">
-    覆盖 Compose HTTPS、不可变镜像发布、数据库 003–012 升级与独立 Helm Chart。
-  </Card>
+  <Card title="快速上手与接口调用" href="/zh/docs/lyra/quick-start">安装、配置供给、发现模型并发起首次请求。</Card>
+  <Card title="模型目录与协议" href="/zh/docs/lyra/model-catalog">选择兼容接口，了解模型发现、协议转换和价格。</Card>
+  <Card title="Lyra 模型" href="/zh/docs/lyra/lyra-models">配置 Auto 或 Composition，并处理客户端工具续轮。</Card>
+  <Card title="控制台与账单" href="/zh/docs/lyra/console-and-billing">使用对话和附件、管理权限并排查费用。</Card>
+  <Card title="平台集成" href="/zh/docs/lyra/platform-integration">配置 OIDC 登录、自动分配或接入 Harness。</Card>
+  <Card title="部署与监控" href="/zh/docs/lyra/deployment">选择发布布局、保护数据并接入监控。</Card>
 </Cards>
 
 <LyraGatewayArchitectureDiagram />
 
-## 组件边界与仓库布局 [#components]
+## 组件与边界 [#components]
 
-PostgreSQL 主库由 Go 控制面独占读写；Rust 网关与 Lyra Engine 不直连 PostgreSQL，而是从 Redis 读取 API Key 权限与路由投影快照，通过鉴权的内部接口（`18889`）预留额度与同步回报用量。
+控制面通过 PostgreSQL 管理账号、供应商配置和用量，并将网关所需快照发布到 Redis。网关处理模型流量，通过鉴权的内部接口上报用量；Engine 负责 Lyra 模型编排和执行报告。默认 `all` 布局将 Engine 嵌入网关进程；`split` 使用独立进程，`gateway-only` 不包含编排。详见[部署布局](/zh/docs/lyra/deployment#deploy-modes)。
 
-| 仓库路径 | 技术栈 | 核心职责与边界 |
-| --- | --- | --- |
-| `gateway/`（`tclaw-gateway`） | Rust `1.94` | 承接 OpenAI Chat Completions / Responses、Anthropic Messages、Gemini 与 Decisions 流量，执行权重选路、跨协议流式转译及同步幂等用量回报（每个完成请求均等待结算确认后才返回成功）。 |
-| `crates/lyra-engine/` | Rust Workspace | 独立运行的 Lyra 编排引擎进程（共享 `tclaw-gateway` 镜像），执行 **Composition**（1 合成器 + 最多 4 候选模型）与 **Auto** 自动路由（`lyra/<slug>`），执行报告落盘至 `lyra-data`。 |
-| `control-plane/` | Go `1.26` | 负责成员与固定个人 Key（`sk-apg-...`）、供应商采购账本、逻辑模型与报价、Lyra 版本发布、`usage_records` 结算、OIDC SSO、`/api/v1/integrations/*` 自动分配与 Redis 快照刷新。 |
-| `control-plane/console/` | React + Vite | 编译并嵌入 Go 二进制的管理控制台（`18888`），提供管理员初始化、供应商管理、Lyra 编排、内置 Chat、日志审计与账单统计。 |
-| `deploy/` 与 `tools/` | Compose / Helm / Rust | 一键五服务 Docker Compose（含 Caddy 自动 HTTPS）、独立 Helm Chart（`deploy/helm/ai-gateway`）、增量 SQL 迁移与 `mock-llm-provider` 协议测试上游。 |
+## 团队如何使用 Lyra [#comparison]
 
-## 与客户端直接散连多家大模型相比 [#comparison]
+- **管理员**在控制面保存上游凭据，启用供应商报价、授权模型并设置美元消费上限。
+- **成员**使用自己的 Key 调用受支持的接口、查看个人用量，也可在「对话」中选择获授权的模型。
+- **应用开发者**通过 `GET /v1/models` 发现获授权的模型，再选择该模型支持的接口；具体选项仍受路由和上游模型约束。
+- **运维人员**保留数据库、Redis、密钥和报告存储，并分别验证推理与结算，不能只依赖服务健康状态。
 
-| 对比维度 | 应用直接分散调用上游 SDK | AI-Gateway + Lyra 统一网关 |
-| --- | --- | --- |
-| **密钥与供应商控制** | 上游 Key 散落在业务配置与个人电脑环境变量中 | 成员与项目统一使用固定内部 Key（`sk-apg-...`），上游凭据加密托管在控制面 |
-| **多协议互通能力** | OpenAI Responses、Chat Completions 与 Anthropic Messages 各自孤立 | 一把 Key 同时调用三大协议，支持三条纯文本流式跨协议转译 |
-| **多模型合成与路由** | 需在业务代码里手写多路并发、重试与结果聚合 | 控制台可视化配置 `lyra/<slug>` Composition 与 Auto 模型，无需改业务代码 |
-| **预算与结算准确性** | 异步日志容易丢数，超出预算难以及时拦截 | 供应余额正数门控 + 成员/Key 美元上限 + 同步结算确认，不落账不返回成功 |
-| **企业身份与平台对接** | 需自建用户体系与 Key 分发工具 | 原生 OIDC（PKCE S256）+ 幂等 `/api/v1/integrations/*` 自动分配，可直接接入 SkyMythos Harness |
+架构背景参见 [AI-Gateway 白皮书](/zh/ai-gateway/whitepaper)，排障请查阅[常见问题](/zh/docs/lyra/faq)。

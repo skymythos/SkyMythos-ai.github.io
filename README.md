@@ -21,7 +21,9 @@ npm run dev
 - 页面主题：`src/app/fusion-theme.css`
 - Node 模式询价服务：`src/app/api/poc/`、`src/lib/poc-server.ts`
 
-报价方式为 POC 与企业项目单独评估，不预设金额、免费试用、交期或服务承诺。
+Harness 有 Skyloom 社区版和企业版。社区版按 SkyMythos Source-Available License 说明自部署范围。企业版提供私有化部署与定制，POC 和企业项目分别评估报价，不预设金额、免费试用、交期或服务承诺。更新版本差异时同步检查产品页、定价页与两种语言的 `/docs/licensing-and-support/#editions`。
+
+Lyra 面向用户的教程统一维护在 `content/docs/{en,zh}/lyra/`。产品仓库的 README 和原指南入口链接到这里。发布前对照对应版本的 Release、配置和接口契约检查命令及示例。保留现有页面路径和显式章节 ID，变更入口时同步核对仓库引用。随版本固定的发布条件、数据库迁移、OpenAPI 和开发流程由 Lyra 仓库维护。
 
 ## 中英文
 

@@ -4,6 +4,7 @@ import {
   Network, ReceiptText, Scale, ShieldCheck, Users, Workflow, type LucideIcon,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
+import { lyraRepositoryUrl } from "./products-data";
 import type { RoleSlug, RoleSolution } from "./solutions-data";
 
 type MenuKey = "harness" | "ai-gateway" | "solir" | "solutions";
@@ -82,7 +83,8 @@ export function getSiteNavigation(locale: Locale, solutions: RoleSolution[]) {
       ],
       shortcuts: [
         docs, architecture, { path: "/docs/getting-started", title: t("Quickstart", "快速入门") },
-        whitepaper, { path: "/poc", title: t("Book a demo", "预约演示") },
+        whitepaper, { path: "/harness#editions", title: t("Editions", "版本对比") },
+        { path: "/poc", title: t("Book a demo", "预约演示") },
       ],
     },
     {
@@ -97,7 +99,7 @@ export function getSiteNavigation(locale: Locale, solutions: RoleSolution[]) {
       ],
       shortcuts: [
         { ...docs, path: "/docs/lyra" }, { ...whitepaper, path: "/ai-gateway/whitepaper" },
-        { path: "https://github.com/apigo-labs/ai-gateway", title: "GitHub" },
+        { path: lyraRepositoryUrl, title: "GitHub" },
       ],
     },
     {

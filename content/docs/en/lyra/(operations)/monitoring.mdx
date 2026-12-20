@@ -1,0 +1,63 @@
+---
+title: Monitoring and Grafana
+description: Connect an existing Prometheus-compatible backend, inspect dashboards and understand telemetry limits.
+---
+
+Monitoring is optional: Lyra does not start Prometheus, Grafana or a trace backend by default. Use an existing Prometheus-compatible service and, if needed, an OTLP/HTTP trace backend. Health and token trends in the console show an unavailable state until a monitoring data source is configured.
+
+## Connect metrics [#metrics]
+
+1. Make the gateway's separate `/metrics` listener reachable from your scraper on a private network. The control plane also exposes `/metrics` on its **internal** HTTP listener; enable that scrape only when appropriate access controls protect the other internal APIs on the same listener. Do not expose these endpoints publicly.
+2. Add a scrape job to your Prometheus configuration, replacing the target with a reachable address for **each gateway instance**. Retain `job="tclaw-gateway"`, `scrape_mode="pod"` and a unique `instance` label. Do not combine load-balanced and per-instance scrapes for the same instances.
+
+   ```yaml
+   scrape_configs:
+     - job_name: tclaw-gateway
+       metrics_path: /metrics
+       static_configs:
+         - targets: ["gateway-private.example.test:9090"]
+           labels:
+             scrape_mode: pod
+   ```
+
+   The release package does not publish metrics as host ports. In Kubernetes the current chart binds Gateway metrics to loopback and creates no metrics Service; external Pod-IP scraping requires an appropriate configuration, discovery or Service change and NetworkPolicy. Native configurations may also bind to loopback: use a reachable address or a scraper in the same network namespace.
+3. Configure the control plane's Prometheus query endpoint in `control-plane.yaml`, using the URL reachable from that service. Preserve the other YAML settings and recreate the control plane.
+
+   ```yaml
+   data:
+     prometheus:
+       base_url: http://prometheus.example.test:9090
+   ```
+
+4. Verify Prometheus target discovery and query `up{job="tclaw-gateway",scrape_mode="pod"}`. No series can mean no configured or discovered target; `up=0` means a discovered target cannot be scraped; `up=1` confirms a successful scrape. Then check console **API Health** and token trends.
+
+The repository provides an optional [scrape configuration](https://github.com/skymythos/lyra/blob/main/deploy/observability/prometheus/scrape.yaml) and [alert rules](https://github.com/skymythos/lyra/blob/main/deploy/observability/prometheus/alerts.yaml). Adjust targets and rule paths for your Prometheus process. Choose one scrape configuration; do not scrape the same instance twice.
+
+## Import and interpret dashboards [#dashboards]
+
+Import the six [Grafana JSON dashboards](https://github.com/skymythos/lyra/tree/main/deploy/observability/grafana) and select the existing datasource in the `DS_PROMETHEUS` variable. The optional control-plane dashboard uses job `lyra-control-plane`.
+
+| Dashboard | What it can show |
+| --- | --- |
+| `gateway-overview` | Gateway HTTP completions, body duration, admissions and finalized deliveries; may include internal calls. |
+| `model-performance` | Finalized model outcomes, duration, first nonempty body chunk and observed token rates. The first chunk can be metadata, not useful output. |
+| `provider-health` | Sends by protocol and coarse result, plus supply route attempts by provider/status. Sends do not identify provider or isolate direct-route 429s. |
+| `lyra-execution` | Shared gateway context, not separate Lyra parent/child, concurrency, retry or degradation metrics. |
+| `usage-settlement` | Usage-report submissions and observed tokens, not proof of final ledger settlement, pending pricing, backlog or reconciliation. |
+| `control-plane` | Optional scrape status and process metrics, not database wait or publishing backlog. |
+
+Some counters and histogram label combinations appear only after observations. Missing data can mean no event, an unsupported version or a scrape problem—not necessarily zero. Rates need at least two samples and can miss a first event; histogram quantiles are estimates. Retries are attempts, not parent requests. Use console records and upstream evidence to investigate [costs](/docs/lyra/console-and-billing#settlement-guarantees).
+
+## Alerts and traces [#alerts-traces]
+
+The example alerts cover failed or missing gateway targets, a missing model metric contract and observed usage-report submission failures. Enable missing-target alerts only when a target is expected; a lazily created failure counter or an absent alert cannot prove delivery or settlement succeeded. Test firing and recovery with your routing and durations.
+
+To export traces, configure an existing OTLP/HTTP backend or adapt the optional [Collector example](https://github.com/skymythos/lyra/blob/main/deploy/observability/otel/collector.yaml). Set transport security and authentication appropriate to your backend and restrict its receiver. The gateway needs the full traces endpoint:
+
+```yaml
+observability:
+  otlp:
+    traces_endpoint: http://otel-collector:4318/v1/traces
+```
+
+Omitting the setting disables export. The example Collector uses a bounded in-memory queue and can drop spans during prolonged failure; it is not durable storage. Review trace data and retention before enabling it. After configuration, test discovery, dashboard queries, alerts and recovery, trace delivery and operation during a monitoring outage in the intended environment. The examples alone are not production acceptance evidence.

@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, ChevronRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import { lyraRepositoryUrl } from "./products-data";
 import flagship from "./flagship-product.module.css";
 import site from "./site.module.css";
 import styles from "./ai-gateway-sections.module.css";
@@ -196,8 +197,8 @@ export function AiGatewayFinOpsSection({ locale }: { locale: Locale }) {
           <div className={styles.chapterSide}>
             <p>
               {t(
-                "个人 Key 与部门预算统一限额，每次请求返回前完成同步幂等结算。",
-                "Set per-member and team USD caps with synchronous idempotent settlement before every response completes.",
+                "为成员和 API Key 设置消费上限，在控制台核对每次调用的用量与费用。",
+                "Set spending limits for members and API keys, then review usage and costs in the console.",
               )}
             </p>
             <Link
@@ -743,7 +744,7 @@ export function AiGatewayEditionsSection({ locale }: { locale: Locale }) {
       badgeKind: "oss" as const,
       title: "AI-Gateway (Open Source)",
       summary: t(
-        "Rust 推理网关、Lyra 编排与 Go 控制台全量开源，一条命令自有环境运行。",
+        "在自有环境中部署 Rust 推理网关、Lyra 编排引擎和 Go 控制面。",
         "Full open-source Rust gateway, Lyra engine, and Go console deployed on your own infra.",
       ),
       bullets: [
@@ -752,7 +753,7 @@ export function AiGatewayEditionsSection({ locale }: { locale: Locale }) {
         t("成员 Key、美元上限与 Docker Compose 部署", "Member keys, USD caps & Docker Compose stack"),
       ],
       ctaLabel: t("前往 GitHub 仓库", "View on GitHub"),
-      ctaHref: "https://github.com/apigo-labs/ai-gateway",
+      ctaHref: lyraRepositoryUrl,
       featured: false,
     },
     {
@@ -943,8 +944,8 @@ export function AiGatewayFaqSection({ locale }: { locale: Locale }) {
         "How does synchronous idempotent settlement prevent missed records or overspending?",
       ),
       a: t(
-        "网关执行前校验 Redis 余额门控与 Key 美元上限，响应完成后通过内部端口 18889 提交带幂等键的结算请求，确认落库后才返回成功。",
-        "The proxy checks Redis balance gates and USD caps before forwarding, then commits an idempotent settlement via port 18889 before returning success.",
+        "网关先检查供应商余额和消费上限，再预留额度并同步上报用量。相同记录重试不会重复扣费。若上游用量证据不完整，费用可能仍待核对。",
+        "The gateway checks provider balances and spending limits, reserves capacity and reports usage synchronously. Retrying the same report does not charge twice. Incomplete usage evidence can leave charges pending review.",
       ),
     },
   ];

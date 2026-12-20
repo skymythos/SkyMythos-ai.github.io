@@ -1,8 +1,10 @@
 import type { Locale } from "@/lib/i18n";
 
+export const lyraRepositoryUrl = "https://github.com/skymythos/lyra";
+
 export type FlagshipSlug = "solir" | "ai-gateway" | "harness";
 
-export type ProductEditionKind = "opensource" | "enterprise";
+export type ProductEditionKind = "opensource" | "community-and-enterprise";
 
 export type ProductLink = {
   label: string;
@@ -200,9 +202,9 @@ const enProducts: FlagshipProduct[] = [
         code: "# macOS native app\nmake run-macos-native\n\n# Windows / Linux / macOS Tauri desktop\nmake run-tauri\n\n# Local Web workbench\n./bin/solird --addr 127.0.0.1:18790",
       },
     ],
-    boundaryTitle: "Solir vs. SkyMythos Harness",
+    boundaryTitle: "Solir and Harness Enterprise",
     boundarySubtitle:
-      "Use Solir locally under Apache-2.0, or move to SkyMythos Harness when your organization needs shared cloud sandboxes, SSO, and audit logs.",
+      "Use Solir locally under Apache-2.0. Harness offers self-hosted Community and Enterprise editions. The comparison below covers Enterprise.",
     boundaryHeaders: {
       dimension: "Dimension",
       oss: "Solir (Apache-2.0)",
@@ -251,7 +253,7 @@ const enProducts: FlagshipProduct[] = [
     slug: "ai-gateway",
     name: "AI-Gateway",
     edition: "opensource",
-    editionBadge: "Open Source · AGPL-3.0",
+    editionBadge: "Open Source · AGPL-3.0-only",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "Open-source Rust LLM gateway, Lyra routing engine & FinOps console",
     heroTitle: "One gateway for\nmodels and spend",
@@ -266,11 +268,11 @@ const enProducts: FlagshipProduct[] = [
     ],
     route: "/ai-gateway",
     docsRoute: "/docs/lyra",
-    githubUrl: "https://github.com/apigo-labs/ai-gateway",
+    githubUrl: lyraRepositoryUrl,
     maasUrl: "https://apigo.ai",
     primaryCta: {
       label: "View on GitHub",
-      href: "https://github.com/apigo-labs/ai-gateway",
+      href: lyraRepositoryUrl,
       external: true,
     },
     secondaryCta: {
@@ -283,7 +285,7 @@ const enProducts: FlagshipProduct[] = [
     },
     featuresTitle: "Designed for reliable routing and accurate billing",
     featuresSubtitle:
-      "The Rust gateway reads routing snapshots from Redis and waits for control-plane usage acknowledgement before marking a request complete.",
+      "The Rust gateway reads routing snapshots from Redis and reports usage to the control plane synchronously.",
     features: [
       {
         title: "One Endpoint Across Model Protocols",
@@ -298,7 +300,7 @@ const enProducts: FlagshipProduct[] = [
       {
         title: "Synchronous Usage Settlement",
         description:
-          "Every member receives a personal API key with configurable USD spending limits. Completed requests confirm usage settlement with bounded retries before returning success.",
+          "Set spending limits on members and API keys. The gateway reports usage synchronously. Incomplete usage evidence can leave charges pending review.",
       },
       {
         title: "Provider Presets & Balance Gating",
@@ -335,7 +337,7 @@ const enProducts: FlagshipProduct[] = [
         layer: "crates/lyra-engine/",
         tech: "Rust Workspace",
         responsibility:
-          "Dedicated Lyra orchestration service running Composition and Auto routing strategies with durable report outbox replay.",
+          "Runs Composition and Auto in the gateway by default, or in a separate process with the split layout.",
       },
       {
         layer: "control-plane/",
@@ -353,7 +355,7 @@ const enProducts: FlagshipProduct[] = [
         layer: "deploy/ & tools/",
         tech: "Docker Compose / K8s",
         responsibility:
-          "Five-service Compose stack, Kubernetes deployment docs, and mock-llm-provider for local protocol and settlement testing.",
+          "Compose release bundles, Kubernetes deployment docs, and mock-llm-provider for local protocol and settlement testing.",
       },
     ],
     quickStartTitle: "Run Locally with Docker Compose",
@@ -361,31 +363,31 @@ const enProducts: FlagshipProduct[] = [
       "Binds to loopback by default: Console at 127.0.0.1:18888, Inference Gateway at 127.0.0.1:8080.",
     quickStartCommands: [
       {
-        label: "1. Initialize config, build images & run smoke checks",
-        code: "make up\nmake smoke",
+        label: "1. Verify the Compose release archive before a fresh install",
+        code: "tar -xzf lyra-compose.tar.gz\ncd lyra-compose\ndocker compose up -d\ndocker compose ps",
       },
       {
-        label: "2. Send a standard OpenAI or Anthropic request",
-        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer sk-apg-...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"your-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
+        label: "2. Send a Chat Completions request",
+        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer YOUR_LYRA_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"your-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
       },
       {
         label: "3. Call a configured Lyra Composition or Auto model",
-        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer sk-apg-...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"lyra/my-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
+        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer YOUR_LYRA_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"lyra/my-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
       },
     ],
   },
   {
     slug: "harness",
     name: "SkyMythos Harness",
-    edition: "enterprise",
-    editionBadge: "Enterprise · BYOC / SaaS",
-    licenseLabel: "BYOC Software License & Managed SaaS (InComing)",
-    shortTagline: "Self-hosted enterprise platform for governed Agent delivery",
+    edition: "community-and-enterprise",
+    editionBadge: "Community & Enterprise",
+    licenseLabel: "Source-available Community and commercial Enterprise",
+    shortTagline: "Self-hosted agent workflows for teams",
     heroTitle: "AI employees\nfor your team",
     heroDescription:
-      "Run AI employees in your own cloud with project workspaces, shared knowledge, isolated execution, and reviewable results.",
+      "Run agents on your infrastructure and review their work. Self-host Skyloom Community or customize a private deployment with Skyloom Enterprise.",
     portfolioSummary:
-      "Commercial enterprise Agent platform for private deployment: SkyBot workspaces, AI Employees, Flows, Autopilot, LightRAG & Vault.",
+      "Self-host Skyloom Community for agent workflows or customize a private Skyloom Enterprise deployment.",
     highlights: [
       "SkyBot workspaces, role-based AI Employees & staged Flows",
       "24/7 Autopilot Managed Agents with IM & OpenAPI intake",
@@ -398,14 +400,14 @@ const enProducts: FlagshipProduct[] = [
       href: "/poc",
     },
     secondaryCta: {
-      label: "Pricing (BYOC & SaaS)",
-      href: "/pricing",
+      label: "Compare editions",
+      href: "/harness#editions",
     },
     tertiaryCta: {
       label: "Read Harness Docs",
       href: "/docs",
     },
-    featuresTitle: "Six core modules across collaboration and governance",
+    featuresTitle: "Collaboration and governance in Enterprise",
     featuresSubtitle:
       "Start with conversational project work in SkyBot and scale up to deterministic Flows and 24/7 Managed Agents.",
     features: [
@@ -440,7 +442,7 @@ const enProducts: FlagshipProduct[] = [
           "Give developers persistent cloud machines alongside stateless sandboxes where upstream secrets stay behind an egress Vault.",
       },
     ],
-    architectureTitle: "Control Plane & Sandbox Runtime",
+    architectureTitle: "Enterprise control plane and sandbox runtime",
     architectureSubtitle:
       "Identity, versioned task specs, and credential vaults live in the control plane; agent sessions run inside isolated sandboxes.",
     architectureHeaders: {
@@ -624,9 +626,9 @@ const zhProducts: FlagshipProduct[] = [
         code: "# 启动 macOS 原生应用\nmake run-macos-native\n\n# 启动 Tauri 2 跨平台桌面端\nmake run-tauri\n\n# 或直接运行本地 Web 版\n./bin/solird --addr 127.0.0.1:18790",
       },
     ],
-    boundaryTitle: "Solir 与 SkyMythos Harness 的边界",
+    boundaryTitle: "Solir 与 Harness 企业版",
     boundarySubtitle:
-      "个人与小团队可免费使用开源 Solir；当企业需要共享云端沙箱、统一登录与审计日志时，可平滑升级至 SkyMythos Harness。",
+      "Solir 是开源的本地工作台。Harness 提供可自行部署的社区版和支持定制的企业版。下表以企业版为例。",
     boundaryHeaders: {
       dimension: "对比维度",
       oss: "Solir（Apache-2.0 开源）",
@@ -675,7 +677,7 @@ const zhProducts: FlagshipProduct[] = [
     slug: "ai-gateway",
     name: "AI-Gateway",
     edition: "opensource",
-    editionBadge: "开源 · AGPL-3.0",
+    editionBadge: "开源 · AGPL-3.0-only",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "开源 Rust 大模型推理网关，自带 Lyra 编排与结算控制台",
     heroTitle: "统一模型接入，\n管理路由与用量",
@@ -690,11 +692,11 @@ const zhProducts: FlagshipProduct[] = [
     ],
     route: "/ai-gateway",
     docsRoute: "/docs/lyra",
-    githubUrl: "https://github.com/apigo-labs/ai-gateway",
+    githubUrl: lyraRepositoryUrl,
     maasUrl: "https://apigo.ai",
     primaryCta: {
       label: "查看 GitHub 仓库",
-      href: "https://github.com/apigo-labs/ai-gateway",
+      href: lyraRepositoryUrl,
       external: true,
     },
     secondaryCta: {
@@ -722,7 +724,7 @@ const zhProducts: FlagshipProduct[] = [
       {
         title: "同步幂等的用量结算",
         description:
-          "每个成员拥有独立个人 Key 和美元预算上限；网关等待控制面结算确认（含有限次重试）后才返回请求成功，避免账目遗漏。",
+          "设置成员和 API Key 的美元消费上限。网关同步上报用量，用量证据不完整时费用可能待核。",
       },
       {
         title: "预置供应商模板与余额控制",
@@ -759,7 +761,7 @@ const zhProducts: FlagshipProduct[] = [
         layer: "crates/lyra-engine/",
         tech: "Rust Workspace",
         responsibility:
-          "独立运行的 Lyra 编排引擎，负责多模型合成与自动路由策略，并通过持久化 Outbox 保障执行记录不丢失。",
+          "负责多模型合成与自动路由。默认与网关共用进程，split 布局下独立运行。",
       },
       {
         layer: "control-plane/",
@@ -777,7 +779,7 @@ const zhProducts: FlagshipProduct[] = [
         layer: "deploy/ & tools/",
         tech: "Docker Compose / K8s",
         responsibility:
-          "五服务一键 Compose 部署栈、Kubernetes 部署指南与用于协议和结算回归测试的 mock-llm-provider。",
+          "Compose 发布包、Kubernetes 部署指南与用于协议和结算回归测试的 mock-llm-provider。",
       },
     ],
     quickStartTitle: "使用 Docker Compose 快速启动",
@@ -785,35 +787,35 @@ const zhProducts: FlagshipProduct[] = [
       "默认监听本地回环地址：管理控制台 127.0.0.1:18888，推理网关 127.0.0.1:8080。",
     quickStartCommands: [
       {
-        label: "1. 生成配置、构建镜像并验证服务健康",
-        code: "make up\nmake smoke",
+        label: "1. 新装前先校验 Compose 发布包",
+        code: "tar -xzf lyra-compose.tar.gz\ncd lyra-compose\ndocker compose up -d\ndocker compose ps",
       },
       {
-        label: "2. 调用 OpenAI 或 Anthropic 兼容接口",
-        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer sk-apg-...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"your-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
+        label: "2. 调用 Chat Completions 接口",
+        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer YOUR_LYRA_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"your-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
       },
       {
         label: "3. 调用配置好的 Lyra 组合或自动路由模型",
-        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer sk-apg-...\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"lyra/my-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
+        code: "curl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Authorization: Bearer YOUR_LYRA_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"lyra/my-model\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'",
       },
     ],
   },
   {
     slug: "harness",
     name: "SkyMythos Harness",
-    edition: "enterprise",
-    editionBadge: "企业版 · BYOC / SaaS",
-    licenseLabel: "BYOC 私有云软件授权 · SaaS 全托管（InComing）",
-    shortTagline: "企业私有化部署的 Agent 协作与工程平台",
+    edition: "community-and-enterprise",
+    editionBadge: "社区版与企业版",
+    licenseLabel: "社区版源码可用 · 企业版私有化部署与定制",
+    shortTagline: "可自行部署的智能体协作与研发平台",
     heroTitle: "AI 员工与团队，\n在同一平台协作",
     heroDescription:
-      "在企业自己的云环境中运行数字员工，连接项目与知识，在隔离环境中协作并交付可审查的成果。",
+      "在自有环境中运行智能体，让团队审查每一次交付。Skyloom 社区版可自行部署，企业版支持私有化部署与业务定制。",
     portfolioSummary:
-      "面向企业私有化部署的商业 Agent 平台：提供 SkyBot、数字员工、研发流程、Autopilot、企业知识库与隔离沙箱。",
+      "Skyloom 社区版支持自行部署，企业版提供私有化部署、凭据治理和业务定制。",
     highlights: [
       "SkyBot 工作空间、岗位数字员工与分阶段研发流程",
       "7×24 Autopilot 托管智能体，接入办公 IM 与 OpenAPI",
-      "K8s/E2B 隔离沙箱运行，密钥不出出站 Vault Gateway",
+      "K8s/E2B 隔离沙箱运行，企业版提供 Vault 凭据代理",
     ],
     route: "/harness",
     docsRoute: "/docs",
@@ -822,16 +824,16 @@ const zhProducts: FlagshipProduct[] = [
       href: "/poc",
     },
     secondaryCta: {
-      label: "查看 BYOC 与 SaaS 定价",
-      href: "/pricing",
+      label: "对比社区版与企业版",
+      href: "/harness#editions",
     },
     tertiaryCta: {
       label: "阅读产品文档",
       href: "/docs",
     },
-    featuresTitle: "六大核心能力模块",
+    featuresTitle: "企业版的协作与治理能力",
     featuresSubtitle:
-      "从即时的 SkyBot 对话协同，逐步扩展到严格门禁的研发流程与 7×24 托管服务。",
+      "在 SkyBot 中协作，通过分阶段研发流程交付代码，或在自己的集群内持续运行智能体。",
     features: [
       {
         title: "SkyBot 工作空间",
@@ -849,7 +851,7 @@ const zhProducts: FlagshipProduct[] = [
           "锁定任务规格、模型与知识版本，按明确阶段在隔离环境中完成分析、编码、评审与测试验证。",
       },
       {
-        title: "Autopilot 托管服务",
+        title: "Autopilot 托管智能体",
         description:
           "7×24 运行有状态多轮智能体和定时事件流，支持飞书、Lark、Slack、企业微信、钉钉及标准 OpenAPI。",
       },
@@ -864,7 +866,7 @@ const zhProducts: FlagshipProduct[] = [
           "为开发者提供持久化云电脑，同时让自动化任务在无状态隔离沙箱中运行，凭据由 Vault 统一代理注入。",
       },
     ],
-    architectureTitle: "控制面与沙箱执行架构",
+    architectureTitle: "企业版控制面与沙箱执行架构",
     architectureSubtitle:
       "身份、任务规格与凭据边界集中在控制面，具体执行全部隔离在独立沙箱内。",
     architectureHeaders: {

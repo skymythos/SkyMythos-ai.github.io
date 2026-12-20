@@ -1,43 +1,42 @@
 ---
-title: Console, Budgets & Sync Settlement
-description: Understand single-instance Admin vs. Member roles, provider procurement credit semantics, 64 MiB and streaming tail-hold synchronous settlement, and billing API records.
+title: Console, Chat and billing
+description: Manage access, use Chat attachments, inspect usage and investigate settlement.
 ---
 
-AI-Gateway embeds a compiled React + Vite **Admin Console** inside the Go control plane (`http://127.0.0.1:18888`) serving one platform instance across members, API keys, provider credits, logical models, routing, logs, audit entries, and usage billing.
+The embedded console manages one platform instance. Administrators configure supply, users and budgets; members use their authorized models and inspect their own activity.
 
-## Admin vs. Member Boundaries [#roles]
+## Roles and access [#roles]
 
-When no administrator exists, the sign-in page shows a mandatory one-time setup card; afterward, admins create members with name, email, and initial password (or provision managed members via OIDC SSO).
+The first administrator initializes the instance on the sign-in page; there is no default password. Administrators can create members with a name, email and initial password, or use [managed OIDC accounts](/docs/lyra/platform-integration). Members sign in, change their own profile and password, use their personal key, and view their own logs, usage and billing. Administrators can inspect platform-wide records and manage members, projects, providers, models and offers.
 
-| Role | Scope of Access |
-| --- | --- |
-| **Admin** | Manages members, fixed personal/project API keys, provider accounts and procurement credits, logical models, offers, Lyra models, platform-wide logs, audit entries, health, and billing records. |
-| **Member** | Uses fixed personal key (`sk-apg-...`), inspects own request logs, usage, and billing records, chats in the console, and updates own password and profile. |
-
-Before calling the gateway, check the status and spend limit of the key you plan to use.
+On **API Keys**, check that the intended key is enabled and has the required model permissions. Administrators can set member and key USD spending ceilings for fixed 1-, 7- or 30-day periods anchored in UTC. Editing a limit preserves its anchor, spend and reservations.
 
 <ProductScreenshot name="api-keys-quotas" alt="API keys and spend limits" />
 
-<Callout type="info" title="Explicitly Excluded Commercial Features">
-  Provider procurement credits track **administrator upstream operating funds**—they are not customer wallets or payment flows. The console includes no public registration, invite codes, top-ups, payments, subscriptions, invoices, customer balances, notification workers, or retention-policy UI.
-</Callout>
+Provider procurement balances are an operator's ledger of upstream funds, not a customer wallet or payment. The native console does not provide public registration, top-up payments, subscriptions, invoices, billing export or notification and retention workers.
 
-## Synchronous Idempotent Settlement Guarantees [#settlement-guarantees]
+## Chat and attachments [#chat-attachments]
 
-To prevent lost billing events common in async log pipelines, `tclaw-gateway` confirms settlement **before** completing client responses:
+1. Open **Chat**, find a model by manufacturer or provider, choose the model and channel, and send a message. Available reasoning levels depend on the selection; Auto leaves that choice to the model.
+2. Use **+**, drag files into the composer or paste a screenshot. Preview text and images; PDFs can be downloaded. Image and PDF input requires a compatible model. Lyra accepts text, including UTF-8 text files.
+3. Each message can include up to four files, at most 8 MiB each. The current message and included history share a 12 MiB file budget; Lyra also limits the whole serialized request to 8 MiB.
+4. Conversations, preferences and attachments are stored in the browser's IndexedDB per user. Sending transmits the message and recent context for processing. Switching model or channel excludes earlier attachments from the next request, but earlier text—including responses summarizing files—may still be sent. Start a new conversation to omit all earlier context.
 
-- **Non-Streaming Responses**: Buffers the payload in memory (up to **`64 MiB`**) and waits for `/inner/api/v1/gateway/usage/report` to record `usage_records` before releasing the HTTP 200 body.
-- **Streaming Responses (SSE)**: Forwards tokens immediately as chunks arrive, holds the **final tail frame** upon stream completion, and reports usage synchronously (`10s` budget, up to `3` bounded-backoff retries) before closing the stream.
-- **Hard Gates**: All usage binds to `user_id` and API key inside `usage_records`, enforced against **USD spend caps** and **positive provider procurement balances**.
+Chat with a regular provider model consumes upstream credits but does not create a gateway billing record. To verify gateway billing, [make an API request](/docs/lyra/quick-start#first-use). Lyra requests can trigger multiple underlying calls.
 
-After the request completes, compare request counts, token usage, and settled amounts in usage billing.
+## Usage and settlement [#settlement-guarantees]
+
+For gateway traffic, each underlying call reserves supply funds and reports usage synchronously. Success acknowledgement requires the control plane to return HTTP success, `recorded=true`, and the matching `request_id`; it does **not** require `settled=true`. An answer or successful report is therefore not proof of final settlement. Unknown outcomes can retain reservations for reconciliation, and a gateway crash cannot recover an unreported request from a local queue.
+
+To investigate an unexpected amount:
+
+1. Find the request in **Call Logs** and **Usage billing** using its time, model and member/key. For a Lyra request inspect **Lyra executions** as well; each underlying attempt can incur cost and its report does not charge again.
+2. Check the supplier's available procurement balance, active reservations and offer purchase/retail prices. A release of unused reserved funds is not revenue. Provider purchase price is not a customer retail price.
+3. If cost is zero, pending or differs from expectation, inspect request completion and usage evidence. Interrupted reads, incomplete usage or missing TTL price details may require review. Do not assume a displayed zero proves a free call; [cache pricing](/docs/lyra/model-catalog#cache-write-pricing) describes tier requirements.
+4. Reconcile with upstream records and investigate reporting failures before retrying a potentially billable request. Health and monitoring graphs alone cannot prove the ledger has settled.
 
 <ProductScreenshot name="billing-audit-health" alt="Monthly request counts, token usage and charges" />
 
-## Billing Records API (`GET /api/v1/billing/records`) [#billing-api]
+## Billing records API [#billing-api]
 
-Query aggregated usage in the configured platform IANA timezone using standard pagination:
-
-- **Query Parameters**: `period=day|month`, `from=YYYY-MM-DD`, `to=YYYY-MM-DD`
-- **Response Fields**: `period_start`, `period_end`, `timezone`, `requests`, `input_tokens`, `output_tokens`, decimal string `amount_usd`, and `currency` (`"USD"`).
-- **Visibility**: Administrators receive platform-wide totals; members receive strictly their own records.
+The authenticated console API `GET /api/v1/billing/records` accepts `period=day|month`, `from=YYYY-MM-DD`, `to=YYYY-MM-DD` and ordinary pagination. Results aggregate in the platform's configured IANA time zone. Each period includes `period_start`, `period_end`, `timezone`, `requests`, `input_tokens`, `output_tokens`, `amount_usd` as a decimal string and `currency: "USD"`. Administrators receive platform-wide records; members receive only their own.

@@ -23,7 +23,7 @@ Choose the Apple Silicon or Intel installer for macOS. For other platforms, see 
   <Card title="Architecture & Clef Protocol" href="/docs/solir/architecture">
     Explore the Stave × Clef blueprint, 5-byte binary framing, zero-port handshake, and zero-SQLite storage.
   </Card>
-  <Card title="Invariants & Enterprise Upgrade" href="/docs/solir/invariants-and-gates">
+  <Card title="Invariants & Harness Migration" href="/docs/solir/invariants-and-gates">
     Inspect INV-01 – INV-13 gates, TLA+ formal checks, and skybot.bundle/v1 migration to Harness.
   </Card>
 </Cards>
@@ -37,7 +37,7 @@ Choose the Apple Silicon or Intel installer for macOS. For other platforms, see 
 - **OS-Native Dual-Boundary Sandbox & Live Proxy Gates**: Enforces macOS `sandbox-exec` (Seatbelt), Linux `bubblewrap`, and Windows Restricted Token boundaries over immutable `ProtectedPaths`, pausing unknown outbound hosts mid-`CONNECT` inside an embedded `NetworkProxy`.
 - **Non-Optimistic Dual-Signed Approvals (`INV-09`)**: Clients never unlock high-risk actions optimistically. Every approval requires a device Keychain / biometric `Ed25519` signature plus a single-use nonce counter-signed by `solird`'s `ServerApprovedStamp`.
 - **Post-Quantum P2P & Dual-Signed TUF Updates**: Local LAN mDNS and `iroh` 1.x QUIC P2P operate with zero cloud accounts using `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM`; software updates require both `Ed25519` and NIST FIPS 204 `ML-DSA-87` signatures with TUF anti-rollback.
-- **Zero-SQLite Causal Storage & Smooth Enterprise Upgrade**: Persists `{epoch, seq}` events in sharded append-only JSONL, rebuildable `bbolt` indexes, and 7-day Zstd cold archives, and exports credential-free `skybot.bundle/v1` packages directly into **SkyMythos Harness**.
+- **Zero-SQLite Causal Storage & Harness Migration**: Persists `{epoch, seq}` events in sharded append-only JSONL, rebuildable `bbolt` indexes, and 7-day Zstd cold archives, and exports credential-free `skybot.bundle/v1` packages for **SkyMythos Harness**. Review the [Harness editions](/docs/licensing-and-support#editions) and the target release before migrating.
 
 ## Standalone Terminal CLIs vs. Solir Local ADE [#comparison]
 

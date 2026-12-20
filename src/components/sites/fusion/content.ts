@@ -101,7 +101,7 @@ export const capabilities: Capability[] = [
     title: "按计划运行任务，\n按事件触发流程",
     summary: "在 Autopilot 统一运行 Managed Agents（多轮有状态 Sessions）与定时/事件 Flows。",
     description:
-      "用 Autopilot 在云端托管智能体。会话可以从上次进度继续，遇到需要审批的操作就停下来等你确认。你可以随时查看执行记录和用量。",
+      "用 Autopilot 在自己的环境中运行智能体。会话可以从上次进度继续，遇到需要审批的操作就停下来等你确认。你可以随时查看执行记录和用量。",
     points: [
       {
         title: "Managed Agents 与多渠道接入",
@@ -270,7 +270,7 @@ const englishCapabilities: Capability[] = [
     title: "Run workflows on a schedule or an event",
     summary: "Run stateful Managed Agent Sessions and scheduled or event Flows from one Autopilot console.",
     description:
-      "Host agents in the cloud with Autopilot. Sessions resume where they left off and pause for required approvals. Review usage and execution traces in one place.",
+      "Run agents on your own infrastructure with Autopilot. Sessions resume where they left off and pause for required approvals. Review usage and execution traces in one place.",
     points: [
       { title: "Managed Agents & Multi-Channel Intake", text: "Author direct agents or bind existing AI Employees, publish immutable versions (follow_latest or pinned), and connect Feishu, Lark, Slack, WeCom, DingTalk, plus Native/OpenAI/Anthropic compat endpoints." },
       { title: "Stateful Sessions & MCP Tool Gates", text: "Give each callerId an isolated DomainSession with keepPerUserHistory, idle_warm/idle_cold snapshot resume, Workspace/OBO credentials, and per-tool Allow/Ask/Deny approval gates." },

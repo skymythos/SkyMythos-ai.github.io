@@ -1,109 +1,108 @@
 ---
-title: Kubernetes（Helm Chart）部署
-description: 使用仓库独立 Helm Chart（deploy/helm/ai-gateway）与显式迁移镜像在 Kubernetes 1.26+ 集群中部署 AI-Gateway，涵盖 Secret 管理、PVC 保留与图表验证。
+title: 在 Kubernetes 上部署 Lyra
+description: 校验发布制品、准备密钥、初始化新数据库并检查服务就绪状态。
 ---
 
-AI-Gateway 在仓库 `deploy/helm/ai-gateway` 提供独立的生产级 Helm Chart，用于运行原生控制面/控制台以及同 Pod 协同的 Gateway 与 Lyra Engine。**PostgreSQL 与 Redis 为运维方独立管理的外部依赖**，Chart 不会创建、重置或删除这两类数据库。
+发布版 Chart 运行带内置控制台的控制面和数据面；PostgreSQL 与 Redis 由运维方独立管理。HTTPS Ingress 和证书需在 Chart 外自行配置。
 
-<Callout type="info" title="与 SkyMythos Harness Chart 的集成边界">
-  SkyMythos Harness 等客户端通过服务 URL 与版本化 Integration API 接入，不会将 AI-Gateway 业务源码或迁移 SQL 复制进自身 Chart。
-</Callout>
+## 前置条件与发布制品 [#prerequisites]
 
-## 前置条件与制品构建 [#prerequisites]
+准备 Kubernetes 1.26+、Helm 3 或 4、实际执行 NetworkPolicy 的 CNI、StorageClass 或已有报告 PVC、私有 PostgreSQL 和 Redis，以及用于本次新装的**专用空数据库**。创建首位管理员之前限制控制台访问。Ingress 只应暴露控制台公开端口 `18888` 和网关 `8080`；内部 `18889`、Redis 和 PostgreSQL 保持私有。
 
-- **集群基础环境**：Kubernetes `1.26+`、Helm `3`、实际强制执行 `NetworkPolicy` 的 CNI、StorageClass（或既有回执 PVC）、私网可访问的 PostgreSQL 与 Redis。
-- **Ingress 与暴露边界**：仅路由控制面公开 Service（`18888`）与 Gateway Service（`8080`）的 HTTPS Ingress；内部 Service（`18889`）、PostgreSQL 与 Redis 严禁暴露公网。
+从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 下载 `ai-gateway-<version>.tgz`、`images.yaml` 和 `SHA256SUMS`。分别计算 Chart 和 `images.yaml` 的 SHA-256（Linux 使用 `sha256sum`，macOS 使用 `shasum -a 256`），与 `SHA256SUMS` 中对应条目比较。配套的 `images.yaml` 固定控制面、网关和迁移镜像 Digest；每次调用 Helm 时将它放在自定义 values 文件之后。
 
-从同一审核提交构建控制面、网关与独立迁移镜像，并打包 Helm Chart：
+布局可选 `layout: all`（默认，Engine 嵌入 Gateway）、`split`（同一个数据面 Pod 内独立容器）或 `gateway-only`（不提供 Lyra 编排）。不要用新装步骤切换现有安装布局。
 
-```bash
-docker build -f deploy/migrations.Dockerfile -t ai-gateway-migrations:review .
-helm package deploy/helm/ai-gateway --destination /tmp/ai-gateway-release
-```
+## 准备 Secret [#secrets]
 
-## Secret 密钥清单（外部 KMS 预先注入） [#secrets]
+先确认集群上下文。下例使用预先创建的 `lyra` 命名空间，通过密钥管理系统在 Helm 之外创建 Secret。所需键名如下：
 
-禁止将明文凭据写入命令行参数或提交至 YAML。请在目标 Namespace 提前创建以下 Secret：
-
-| `values.yaml` 引用字段 | 必需 Key 名称 |
+| Secret 引用 | 键名 |
 | --- | --- |
 | `existingSecret` | `jwt-secret`、`internal-api-token`、`encryption-key`、`gateway-callback-token`、`lyra-engine-token`、`lyra-gateway-token`、`lyra-delegation-key` |
-| `postgresql.existingSecret` | `database-url`（可通过 `dsnKey` 自定义键名） |
-| `redis.existingSecret` | `redis-password`（可通过 `passwordKey` 自定义键名） |
-| `integration.existingSecret`（启用集成时） | `integration-token`（可通过 `tokenKey` 自定义键名） |
-| `oidc.existingSecret`（启用 SSO 时） | `client-secret`（可通过 `clientSecretKey` 自定义键名） |
+| `postgresql.existingSecret` | `database-url`（可用 `dsnKey` 修改） |
+| `redis.existingSecret` | `redis-password`（可用 `passwordKey` 修改） |
+| 启用时的 `integration.existingSecret` | `integration-token` |
+| 启用时的 `oidc.existingSecret` | `client-secret` |
 
-<Callout type="warn" title="严禁跨用途复用密钥">
-  Integration Token、OIDC Client Secret 与用户的模型 API Key 用途完全不同，不得复用。轮换上述 Secret 后请显式重启相关 Deployment 使新凭据生效。
-</Callout>
+七个运行时密钥应各自独立地由 32 个随机字节生成，编码为 64 位小写十六进制字符。下面是一种本地准备方式；使用新的私有目录并安全保存文件。数据库 DSN 和 Redis 密码应从基础设施的密钥管理系统获取，不要打印到终端，然后分别放入指定文件。
 
-## 生产 `values.yaml` 配置示例 [#values-example]
+```bash
+(
+  set -euo pipefail
+  umask 077
+  mkdir -m 700 lyra-secrets
+  for name in jwt-secret internal-api-token encryption-key gateway-callback-token lyra-engine-token lyra-gateway-token lyra-delegation-key; do
+    openssl rand -hex 32 | tr -d '\n' > "lyra-secrets/$name"
+  done
+)
+```
+
+安全准备 `lyra-secrets/database-url` 和 `lyra-secrets/redis-password` 后，创建命名空间 Secret：
+
+```bash
+kubectl -n lyra create secret generic gateway-runtime \
+  --from-file=jwt-secret=lyra-secrets/jwt-secret \
+  --from-file=internal-api-token=lyra-secrets/internal-api-token \
+  --from-file=encryption-key=lyra-secrets/encryption-key \
+  --from-file=gateway-callback-token=lyra-secrets/gateway-callback-token \
+  --from-file=lyra-engine-token=lyra-secrets/lyra-engine-token \
+  --from-file=lyra-gateway-token=lyra-secrets/lyra-gateway-token \
+  --from-file=lyra-delegation-key=lyra-secrets/lyra-delegation-key
+kubectl -n lyra create secret generic gateway-database --from-file=database-url=lyra-secrets/database-url
+kubectl -n lyra create secret generic gateway-redis --from-file=redis-password=lyra-secrets/redis-password
+```
+
+升级时安全保留匹配的 DSN、加密密钥及身份和凭据 Secret。集成 Token、OIDC Secret 与模型 API Key 用途不同，不可复用。
+
+## Values 与首次安装 [#values-example]
+
+将以下非机密示例保存为 `values.yaml`，替换源站和 Redis 地址。Redis 使用 TLS 时在 `redis` 下添加 `tls: true`。其他布局只在新装前选择。
 
 ```yaml
-images:
-  controlPlane: registry.example/control-plane@sha256:REPLACE
-  gateway: registry.example/gateway@sha256:REPLACE
-  migrations: registry.example/migrations@sha256:REPLACE
+layout: all
 existingSecret: gateway-runtime
-consoleOrigin: https://maas.example.test
+consoleOrigin: https://console.example.test
 postgresql:
   existingSecret: gateway-database
 redis:
   address: redis.example.test:6379
   existingSecret: gateway-redis
-  tls: true
-persistence:
-  existingClaim: gateway-reports
+```
+
+确认目标数据库为空，将 `VERSION` 替换为下载的 Chart 版本并安装：
+
+```bash
+helm install lyra ./ai-gateway-VERSION.tgz -n lyra \
+  -f values.yaml -f images.yaml \
+  --set migration.enabled=true --set migration.mode=initialize --wait
+kubectl -n lyra get pods,svc,pvc
+```
+
+如需集成和 OIDC，先创建相应 Secret，再增加以下非机密 values。两者默认关闭。OIDC 依赖已启用且 issuer 相同的 integration；integration 可单独启用。请在身份提供方登记完全一致的 HTTPS 回调地址。
+
+```yaml
 integration:
   enabled: true
-  installationID: platform-example
+  installationID: team-example
   issuer: https://identity.example.test/oidc
   existingSecret: gateway-integration
 oidc:
   enabled: true
   issuer: https://identity.example.test/oidc
-  clientID: maas
-  redirectURL: https://maas.example.test/api/v1/auth/oidc/callback
+  clientID: lyra-console
+  redirectURL: https://console.example.test/api/v1/auth/oidc/callback
   existingSecret: gateway-oidc
 ```
 
-## 显式数据库初始化与升级 Job [#migrations]
+身份提供方要求及账号分配语义见[平台集成](/zh/docs/lyra/platform-integration#env-vars)。
 
-Chart 默认关闭自动迁移（`migration.enabled=false`）。请按数据库状态显式触发 Pre-Install / Upgrade Job：
+## 迁移与升级边界 [#migrations]
 
-<Steps>
-  <Step>
-    ### 全新空数据库首次安装（`initialize`）
+迁移默认关闭。全新空数据库需要显式运行 `initialize` Job，它会获取数据库 Advisory Lock，并拒绝非空 public Schema。已有安装需要先备份、按版本审查迁移并执行单独的升级流程，不要重新运行初始化。Schema 成功应用后，日常纯镜像更新可保持迁移关闭。Helm 回滚不会撤销数据库 Schema；保留报告 PVC，并在替换其写入进程前排空已接收工作。
 
-    迁移运行器会先获取 PostgreSQL Advisory Lock，若检测到已有 `public` 表会立即拒绝，防止误覆盖生产库：
+请查看仓库 [Kubernetes 部署与升级指南](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.zh-CN.md)，选择与安装版本匹配的修订。旧版 `v1.0.0-ALPHA.1` 标签请从其[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 进入 `docs/kubernetes.zh-CN.md` 指南。迁移失败时检查保留的 Job 和 PostgreSQL 错误，不要通过删除数据或切换到初始化来消除故障。
 
-    ```bash
-    helm upgrade --install maas deploy/helm/ai-gateway -n maas \
-      -f /secure/path/maas-values.yaml \
-      --set migration.enabled=true --set migration.mode=initialize --wait
-    ```
-  </Step>
-  <Step>
-    ### 存量安装增量升级（`upgrade`）
+## 验证 [#verification]
 
-    先备份数据库，再运行增量升级（仅应用新增身份绑定与初始管理员保护函数，不重写存量账号与用量）：
-
-    ```bash
-    helm upgrade maas deploy/helm/ai-gateway -n maas \
-      -f /secure/path/maas-values.yaml \
-      --set migration.enabled=true --set migration.mode=upgrade --wait
-    ```
-  </Step>
-  <Step>
-    ### 日常纯镜像更新保持关闭迁移
-
-    日常仅更新应用镜像 Digest 时保持 `migration.enabled=false`。注意：**Engine 回执 PVC 带有 `helm.sh/resource-policy: keep` 且 Deployment 使用 `Recreate` 策略**，升级切勿删除该持久卷。
-  </Step>
-</Steps>
-
-## Chart 与迁移脚本本地验证 [#verification]
-
-```bash
-python3 deploy/helm/test-chart.py        # 渲染检查全部 Helm 模板（依赖 Helm + PyYAML）
-python3 deploy/test-migrations.py        # 使用隔离 postgres:16-alpine 验证重复初始化拒绝与增量升级幂等性
-```
+确认两个应用 Pod 均为 Ready，使用报告 PVC 时该 PVC 为 Bound。经配置好的 HTTPS Ingress 访问时，控制台 `/healthz` 和网关 `/ready` 应返回 200；未鉴权的 `/v1/models` 应返回 401。创建首位管理员、配置供给、[发起 API 请求](/zh/docs/lyra/quick-start#first-use)并检查用量。这些检查本身不能证明真实 SSO、上游推理、结算或恢复成功；应在目标环境分别验证。

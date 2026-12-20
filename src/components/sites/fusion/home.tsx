@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import { lyraRepositoryUrl } from "./products-data";
 import { HomeHero } from "./hero-motion";
 import { HomePlatform } from "./home-platform";
 import { ProductPortfolioSection } from "./product-portfolio";
@@ -17,16 +18,16 @@ function HomeEnterprise({ locale }: { locale: Locale }) {
     <section className={styles.enterprise} id="governance" aria-labelledby="security-timeline-heading">
       <div className={site.container}>
         <div className={styles.copy} id="pricing-overview-title">
-          <h2 id="security-timeline-heading">{zh ? "将 Harness 部署在自有云上" : "Run Harness in your own cloud"}</h2>
+          <h2 id="security-timeline-heading">{zh ? "在自有环境中运行 Harness" : "Run Harness on your infrastructure"}</h2>
           <p>
             {zh
-              ? "沿用企业现有的云基础设施。由你的团队决定谁能使用哪些模型，哪些任务需要隔离运行，哪些操作必须由人确认。"
-              : "Deploy Harness in your cloud. Your team decides which models people can use, which tasks run in isolation and which actions need human approval."}
+              ? "团队可以自行部署 Skyloom 社区版，运行研发流程与隔离任务。需要凭据治理、跨团队协作或业务系统集成时，可选择企业版私有化部署与定制。"
+              : "Self-host Skyloom Community to run workflows in isolated sandboxes. Choose Skyloom Enterprise for a tailored private deployment with credential controls, group collaboration and custom integrations."}
           </p>
         </div>
         <div className={styles.actions}>
           <Link href={localizeHref("/security", locale)}>{zh ? "了解安全合规" : "Explore security"} <ArrowRight size={16} /></Link>
-          <Link href={localizeHref("/pricing", locale)}>{zh ? "部署与定价" : "Deployment and pricing"} <ArrowRight size={16} /></Link>
+          <Link href={localizeHref("/pricing", locale)}>{zh ? "对比版本与定价" : "Compare editions and pricing"} <ArrowRight size={16} /></Link>
         </div>
       </div>
     </section>
@@ -43,16 +44,16 @@ function HomeResources({ locale }: { locale: Locale }) {
     <section className={styles.resources} id="developers" aria-labelledby="resources-heading">
       <div className={site.container}>
         <div>
-          <h2 id="resources-heading">{zh ? "和开发者一起做开源" : "Built with the open-source community"}</h2>
+          <h2 id="resources-heading">{zh ? "开发者资源" : "Developer resources"}</h2>
           <p>
             {zh
-              ? "Solir 和 AI-Gateway 都已开源。你可以从白皮书了解设计思路，在自己的环境里运行代码，也可以在 GitHub 上和我们一起改进产品。"
-              : "Solir and AI-Gateway are open source. Read about the design, run the code on your own infrastructure or help shape the next release."}
+              ? "Skyloom 社区版提供源码，适用于许可范围内的自部署。Solir 和 Lyra 网关已开源，欢迎在 GitHub 上参与开发。"
+              : "Skyloom Community is available for self-hosting under its source-available license. Solir and the Lyra gateway are open source. Join development on GitHub."}
           </p>
           <div className={styles.links}>
-            <Link href={localizeHref("/docs", locale)}>{zh ? "产品文档" : "Documentation"} <ArrowRight size={16} /></Link>
+            <Link href={localizeHref("/docs/licensing-and-support#editions", locale)}>{zh ? "Skyloom 版本说明" : "Skyloom editions"} <ArrowRight size={16} /></Link>
             <a href="https://github.com/SkyMythos-ai/skybot">Solir <ArrowUpRight size={16} /></a>
-            <a href="https://github.com/apigo-labs/ai-gateway">AI-Gateway <ArrowUpRight size={16} /></a>
+            <a href={lyraRepositoryUrl}>AI-Gateway <ArrowUpRight size={16} /></a>
           </div>
         </div>
         <div className={styles.books}>

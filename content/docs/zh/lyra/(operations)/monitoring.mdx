@@ -1,0 +1,63 @@
+---
+title: 监控与 Grafana
+description: 接入现有 Prometheus 兼容后端，查看仪表盘并理解遥测数据的限制。
+---
+
+监控为可选能力：Lyra 默认不启动 Prometheus、Grafana 或链路后端。请使用已有的 Prometheus 兼容服务，按需接入 OTLP/HTTP 链路后端。配置监控数据源之前，控制台的健康和 Token 趋势显示不可用状态。
+
+## 接入指标 [#metrics]
+
+1. 在私有网络中使抓取器能够访问网关独立监听的 `/metrics`。控制面也在**内部** HTTP 监听器暴露 `/metrics`；仅当同一监听器的其他内部 API 已受访问控制保护时才启用控制面抓取。不要将这些端点暴露到公网。
+2. 在 Prometheus 配置中添加抓取任务，将目标替换为**每个网关实例**的可达地址。保留 `job="tclaw-gateway"`、`scrape_mode="pod"` 和唯一的 `instance` 标签。不要对同一组实例混用负载均衡地址和逐实例抓取。
+
+   ```yaml
+   scrape_configs:
+     - job_name: tclaw-gateway
+       metrics_path: /metrics
+       static_configs:
+         - targets: ["gateway-private.example.test:9090"]
+           labels:
+             scrape_mode: pod
+   ```
+
+   发布包默认不将指标发布到主机端口。当前 Kubernetes Chart 将 Gateway 指标绑定到回环地址，也不创建指标 Service；从 Pod 外抓取 Pod IP 需要相应调整配置、发现方式或 Service 以及 NetworkPolicy。原生配置也可能绑定回环地址，此时需使用可达地址或在同一网络命名空间运行抓取器。
+3. 在 `control-plane.yaml` 中配置控制面可访问的 Prometheus 查询地址。保留其他 YAML 配置，并重新创建控制面。
+
+   ```yaml
+   data:
+     prometheus:
+       base_url: http://prometheus.example.test:9090
+   ```
+
+4. 检查 Prometheus 目标发现，并查询 `up{job="tclaw-gateway",scrape_mode="pod"}`。没有时间序列可能表示目标未配置或未发现；`up=0` 表示已发现但抓取失败；`up=1` 表示抓取成功。随后查看控制台的**接口健康**和 Token 趋势。
+
+仓库提供可选的[抓取配置](https://github.com/skymythos/lyra/blob/main/deploy/observability/prometheus/scrape.yaml)和[告警规则](https://github.com/skymythos/lyra/blob/main/deploy/observability/prometheus/alerts.yaml)。按 Prometheus 进程环境调整目标和规则路径；抓取配置只选一份，避免重复抓取同一实例。
+
+## 导入与解读仪表盘 [#dashboards]
+
+导入六个 [Grafana JSON 仪表盘](https://github.com/skymythos/lyra/tree/main/deploy/observability/grafana)，并通过 `DS_PROMETHEUS` 变量选择已有数据源。可选的控制面仪表盘使用 `lyra-control-plane` 任务。
+
+| 仪表盘 | 能展示的内容 |
+| --- | --- |
+| `gateway-overview` | 网关 HTTP 完成数、响应体时长、准入和最终交付，可能包含内部调用。 |
+| `model-performance` | 最终模型调用结果、时长、首个非空响应块和观察到的 Token 速率；首块可能是协议元数据，而非有效输出。 |
+| `provider-health` | 按协议和粗粒度结果统计的实际发送，以及按供应商和状态统计的供给路由尝试。发送指标不标识供应商，也不能单独识别直连路由 429。 |
+| `lyra-execution` | 共享网关上下文，不区分 Lyra 父子调用、并发、重试或降级。 |
+| `usage-settlement` | 用量上报提交与观察到的 Token，不证明账本最终结算，也不显示待定价、积压或对账状态。 |
+| `control-plane` | 可选抓取状态与进程指标，不包含数据库等待或发布积压。 |
+
+部分计数器和直方图标签组合仅在发生观测后创建。没有数据可能意味着尚无事件、版本不支持或抓取异常，不能直接当作零。速率至少需要两个样本，可能漏掉首次事件；直方图分位数是估计值。重试统计的是尝试次数，不是父请求数。排查[费用](/zh/docs/lyra/console-and-billing#settlement-guarantees)时应结合控制台记录和上游证据。
+
+## 告警与链路 [#alerts-traces]
+
+示例告警覆盖网关目标抓取失败或缺失、模型指标契约缺失和观察到的用量上报提交失败。仅在预期存在目标时启用目标缺失告警；失败计数器可能延迟出现，没有告警也不能证明投递或结算成功。应按实际告警路由和持续时间测试触发及恢复。
+
+需要链路导出时，可使用现有 OTLP/HTTP 后端或调整可选的 [Collector 示例](https://github.com/skymythos/lyra/blob/main/deploy/observability/otel/collector.yaml)。按后端要求配置传输安全与认证，并限制接收端访问。网关需要完整的 traces 端点：
+
+```yaml
+observability:
+  otlp:
+    traces_endpoint: http://otel-collector:4318/v1/traces
+```
+
+不配置该项即关闭导出。示例 Collector 使用有界内存队列，长时间故障可能丢失 Span，不是持久存储。启用前应审查链路数据及保留期限。配置完成后，在目标环境测试发现、仪表盘查询、告警触发与恢复、链路投递和监控故障期间的运行情况；示例本身不能作为生产验收证据。

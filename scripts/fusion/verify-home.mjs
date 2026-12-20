@@ -108,11 +108,11 @@ try {
     const productMenus = [
       {
         id: "fusion-products", product: "harness", next: "menu-ai-gateway",
-        links: ["harness", "product/skybot", "product/employees", "product/flows", "product/automations", "product/knowledge", "product/environments", "docs", "docs/architecture", "docs/getting-started", "whitepaper", "poc"],
+        links: ["harness", "product/skybot", "product/employees", "product/flows", "product/automations", "product/knowledge", "product/environments", "docs", "docs/architecture", "docs/getting-started", "whitepaper", "harness#editions", "poc"],
       },
       {
         id: "menu-ai-gateway", product: "ai-gateway", next: "menu-solir",
-        links: ["ai-gateway", "ai-gateway#gw-routing", "ai-gateway#gw-finops", "https://apigo.ai", "docs/lyra", "ai-gateway/whitepaper", "https://github.com/apigo-labs/ai-gateway"],
+        links: ["ai-gateway", "ai-gateway#gw-routing", "ai-gateway#gw-finops", "https://apigo.ai", "docs/lyra", "ai-gateway/whitepaper", "https://github.com/skymythos/lyra"],
       },
       {
         id: "menu-solir", product: "solir", next: "fusion-solutions-menu",
@@ -359,6 +359,7 @@ try {
     await title.filter({ hasText: "Harness" }).waitFor();
     await button(page, zh ? "打开导航" : "Open navigation").click();
     const mobileNav = page.getByRole("dialog");
+    assert.equal(routePath(await mobileNav.locator('a[href$="#editions"]').getAttribute("href")), path + "harness#editions");
     for (const slug of rolePaths) {
       assert.equal(await mobileNav.locator(`a[href="${path}solutions/${slug}"], a[href="${path}solutions/${slug}/"]`).count(), 1);
     }

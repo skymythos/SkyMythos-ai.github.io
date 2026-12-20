@@ -143,6 +143,17 @@
   line-height: 1.75;
 }
 
+.editionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.editionGrid a {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
 .featureGrid,
 .moduleGrid {
   display: grid;
@@ -439,6 +450,7 @@
     font-size: 16px;
   }
 
+  .editionGrid,
   .featureGrid,
   .moduleGrid,
   .pipelineStrip {

@@ -1,64 +1,53 @@
 ---
-title: 版本化模型发现与协议转换
-description: "深入了解 GET /v1/models（catalog_version: ai-gateway.v1）元数据契约、exposed_protocols 跨协议流式转译、Decision 投影与缓存 TTL 分档计费。"
+title: 模型目录与协议兼容性
+description: 发现获授权模型，了解协议转换、工具选项和价格元数据。
 ---
 
-`GET /v1/models` 接受**个人或项目模型 API Key**（集成管理 Token 与 OIDC Token 不能用于此接口）。响应仅返回该 Key 获准访问且当前存在受支持路由的模型，**空目录也是合法配置状态**（例如尚未配置首个可用供应商时）。
-
-
-模型列表展示支持的协议、上下文和价格，可按条件筛选。
+使用个人或项目模型 API Key 调用 `GET /v1/models`。返回结果仅包含该 Key 获授权且有可用路由的模型；集成 Token 和 OIDC Token 不能调用此接口。配置供给之前返回空列表属于正常状态。控制台也展示模型限制和价格。
 
 <ProductScreenshot name="model-catalog-v1" alt="模型列表中的供应商筛选、上下文长度和价格" />
 
-## `ai-gateway.v1` 响应契约 [#catalog-contract]
+## 目录响应 [#catalog-contract]
 
-兼容 OpenAI 的模型列表响应会在根对象附加显式版本标记 `catalog_version: "ai-gateway.v1"`。消费方凭该版本标记即可在任意自部署地址解析扩展元数据，无需硬编码公网域名。如果未收到该版本或版本不受支持，应按仅含 `id` 的基础目录处理。
+OpenAI 兼容列表在根对象附带 `catalog_version: "ai-gateway.v1"`。版本缺失或不受支持时，除非另行协商了其他规范，客户端应只使用模型 ID。版本描述数据格式，不代表上游健康，也不是信任签名。
 
-| 字段名 | 语义与消费边界 |
+| 字段 | 含义 |
 | --- | --- |
-| `id` | 当前目录内稳定的逻辑模型标识。 |
-| `capabilities` | 明确布尔能力标记：`chat_completions`、`responses`、`anthropic_messages`；缺失表示未知，不保证支持任意请求字段。 |
-| `context_window` / `max_input_tokens` / `max_output_tokens` | 已知时返回正整数 token 上限；字段缺失或未知时自动省略，不得按模型名猜测。 |
-| `billing_unit` | 价格单位；token 消费方将 `per_1m_tokens` 与兼容值 `1M` 识别为每百万 token 的美元价格。 |
-| `pricing_headline` / `price_items` | 目录展示价格；缺失或 `null` 表示未知，须与显式零价区分开。 |
-| `time_range_prices`（及 `time_zone` / `utc_offset`） | 可选分时优惠价格上下文；不支持分时计费的客户端不可将某时段优惠当成永久基础价。 |
-| `owned_by` | 逻辑模型配置的模型厂商（缺失时为 `unknown`），**不代表**某次具体请求动态选中的采购供应商。 |
+| `id` | 请求中使用的模型标识。 |
+| `capabilities` | `chat_completions`、`responses`、`anthropic_messages` 等明确的协议标志；缺失表示未知。 |
+| `context_window`、`max_input_tokens`、`max_output_tokens` | 已知时提供正整数限制；不要根据名称猜测缺失值。 |
+| `billing_unit` | `per_1m_tokens` 和旧值 `1M` 表示每百万 Token 的美元价格；其他单位需单独处理。 |
+| `pricing_headline`、`price_items` | 已发布价格；缺失或 null 表示未知，与零价不同。 |
+| `time_range_prices`、`time_zone`、`utc_offset` | 可选的时段价格及时间上下文；不要将临时价格当作永久价格。 |
+| `owned_by` | 配置的模型厂商，未设置时为 `unknown`；不表示某次调用实际选中的采购供应商。 |
 
-<Callout type="info" title="目录投影与缓存刷新">
-  元数据通过 Redis API Key 快照投影，**绝不会扩大**该 Key 获准访问的模型或网关工具范围。若旧快照缺少新增元数据，在控制面刷新快照后即可生效。版本标记只声明数据契约，不构成对上游推理健康的担保。
-</Callout>
+## 模型为什么没有出现 [#supply-gates]
 
-## 参与目录发现的供给门槛 [#supply-gates]
+检查成员或 Key 是否获授权、逻辑模型是否启用、是否存在权重大于零的启用报价，以及对应供应商是否启用、具备凭据和匹配协议 URL 且采购余额为正。Redis 快照中的元数据不会扩大模型或工具权限。模型曾出现在列表中，也可能因上游状态或余额变化而变得不可用。
 
-只有同时满足下列全部条件的供给，才会计入 `GET /v1/models` 目录发现与 token 上限计算：
+## 协议与转换 [#protocol-translation]
 
-1. 逻辑模型处于启用状态且存在已启用、权重 **大于零** 的报价（Offer）。
-2. 关联供应商已启用、已配置有效凭据、配置了对应协议 URL，且**登记采购余额为正**。
+按照声明的能力选择客户端接口。网关根据可用报价和 `exposed_protocols` 生成标志：未设置列表时继承原生协议，`[]` 隐藏模型。显式列表可暴露原生路由以及以下文本转换，包括 SSE：
 
-## `exposed_protocols` 与跨协议流式转译 [#protocol-translation]
+| 客户端入口 | 上游接口 |
+| --- | --- |
+| Responses | Anthropic Messages 或 Chat Completions |
+| Anthropic Messages | Chat Completions |
+| Gemini | 仅原生 Gemini |
 
-模型的可用协议由自身 `exposed_protocols` 与底层可用路由共同决定：未配置时仅继承原生协议；设为 `[]` 则隐藏模型；显式配置后可对外暴露原生路由与**三条纯文本流式跨协议转换链路**：
+纯转换模型不需要为客户端入口额外配置原生报价。能力标志不保证支持所有请求字段；无法保留所请求选项的路由会被拒绝或排除。SSE 部分文本之后仍可能出现校验失败，使用结果前应等待成功结束事件。
 
-| 客户端入口协议 | 上游协议 | 能力与约束说明 |
-| --- | --- | --- |
-| **OpenAI Responses** | **Anthropic Messages** | 支持流式纯文本转译；无需为入口协议额外重复配置原生报价。 |
-| **OpenAI Responses** | **OpenAI Chat Completions** | 支持流式纯文本转译。 |
-| **Anthropic Messages** | **OpenAI Chat Completions** | 支持流式纯文本转译。 |
-| **Gemini** | **Gemini** | 仅支持原生协议路由。 |
+支持的文本转换可以结合客户端声明的函数使用。Responses 的 `reasoning.effort` 支持 `low`、`medium`、`high`；Messages 使用 adaptive thinking 与相应的 `output_config.effort`。私有推理、签名、摘要和显式思考预算还有原生路由要求。严格 JSON Schema 必须以对象为根，每个对象都要求全部属性并设置 `additionalProperties: false`；其他约束需要原生支持。工具续轮要保留函数声明与唯一调用 ID，并为每次调用提供一个成功结果。参见[工具续轮示例](/zh/docs/lyra/lyra-models#tool-continuation)。
 
-## Decision 投影与开关 [#decision-projection]
+## Decision 投影 [#decision-projection]
 
-启用决策投影后，显式列入 `exposed_protocols` 的模型可进一步暴露 **OpenAI Decisions** 与 **TypeSafe System One** 原生路由或双向纯文本转换：
+Decision 投影默认开启。显式 `exposed_protocols` 条目可投影 OpenAI Decisions 与 TypeSafe System One 的原生路由或两个方向的纯文本转换；未设置列表不会新增 Decision 协议。报价需要可计费输入上限、采购和零售输出价格均为零；OpenAI Decisions 上游还需要双方的 `30m` 缓存写入价格。网关的 Decision 路由也须启用。在控制面 YAML 中可关闭投影：
 
-- **报价前置条件**：决策路由要求供给报价显式配置输入计费上限，且采购输出价与成员输出价均为 `0`；OpenAI Decisions 上游还须配置双方的 `30m` 缓存写入价格。
-- **配置边界**：只有模型在 `exposed_protocols` 中显式列出的协议才会投影为决策路由（默认开启，可在启动控制面时设置 `PLATFORM_SUPPLY_DECISION_PROJECTION_ENABLED=false` 关闭；网关侧也需同步开启决策路由才会受理请求）。
+```yaml
+data:
+  supply_decision_projection_enabled: false
+```
 
-## 文本缓存写入（Cache Write）分档计费 [#cache-write-pricing]
+## 缓存写入价格 [#cache-write-pricing]
 
-文本缓存写入价格支持「统一单价」或「按 TTL 分档」两种配置方式：
-
-- **Anthropic Messages**：使用 **`5m`** 与 **`1h`** 两个档位价格。
-- **OpenAI Responses**：使用 **`30m`** 与 **`12h`** 两个档位价格。
-- **Chat Completions**：不提供分档计费所需的 TTL 证据。
-
-每个适用档位的采购价与零售价都必须配置（`0` 为有效价格，未配置表示未知）。如果上游返回的用量明细缺少一致的分档字段，结算记录将保持待核账状态，系统**不会推测档位**。
+文本缓存写入可采用固定价格或按**实际执行的上游协议**分 TTL 计价：Messages 使用 `5m` 和 `1h`，Responses 使用 `30m` 和 `12h`。每个适用档位均需配置采购价和零售价。零是有效价格，未设置则表示未知。Chat Completions 不提供分档所需的 TTL 证据；用量证据缺失或不一致时，结算会等待核查而非猜测档位。参见[账单与排障](/zh/docs/lyra/console-and-billing#settlement-guarantees)。

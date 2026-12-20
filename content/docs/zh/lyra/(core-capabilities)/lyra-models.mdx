@@ -1,75 +1,75 @@
 ---
-title: Lyra 多模型编排引擎
-description: 在控制台创建 Composition 合成模型与 Auto 自动选路模型，通过 lyra/<slug> 统一调用，了解协议限制、预算边界、执行报告 Outbox 重放与零重复计费语义。
+title: Lyra 模型与工具调用
+description: 配置 Auto 和 Composition 模型、处理客户端工具续轮，并查看执行与费用。
 ---
 
-**Lyra**（`crates/lyra-engine/`）是 AI-Gateway 内置的多模型编排引擎。它使用与 Gateway 相同的 `tclaw-gateway` 二进制与镜像，在 Compose 和 Kubernetes 中作为**独立进程**运行（本版本不开放 `AI_GATEWAY_MODE=combined`）。Engine、Gateway 内部监听器、控制面内部 API（`18889`）与 Redis 均须保持私有内网访问。
+Lyra 模型选择或组合现有供给模型。默认 `all` 布局将 Engine 嵌入网关进程，`split` 使用独立进程，`gateway-only` 不运行 Lyra 编排。
 
 <LyraOrchestrationFlowDiagram />
 
-## Composition 与 Auto 两种工作模式 [#modes]
+## Composition 与 Auto [#modes]
 
-管理员在控制台 **Lyra models** 页面创建命名模型 `lyra/<slug>` 并按协议分别配置：
-
-| 编排模式 | 核心机制 | 配置与更新语义 |
+| 模式 | 各接口的配置 | 行为 |
 | --- | --- | --- |
-| **Composition（组合合成）** | 为每种支持的协议指定 **1 个综合模型（Synthesizer）** 与 **最多 4 个候选模型** | 并行获取多个候选输出后由综合模型融合成更稳健的最终结果；Responses 组合模式禁止函数工具。 |
-| **Auto（自动选路）** | 为每种支持的协议指定 **1 个路由模型（Router）** | 保存时自动捕获当时可用供给列表作为候选池；后续新增供给后需在控制台重新保存更新候选集合，运行时会自动跳过当前不可用候选。 |
+| Composition | 一个合成器，最多四个候选模型 | 候选模型提供建议，由合成器生成最终回复。 |
+| Auto | 一个路由模型 | 从保存定义时可用的供给中选择；运行时按接口跳过不可用候选。 |
 
-每次修改并保存 Lyra 模型都会发布一个新的**定义版本**，便于追溯某次历史执行所对应的模型与路由配置。
+新增供给后需重新保存 Auto 才能纳入候选。各接口的路由模型必须持续可用且获授权。每次保存都会发布新定义版本。
 
-## 配置与调用步骤 [#setup]
+## 配置并调用 Lyra 模型 [#setup]
 
-<Steps>
-  <Step>
-    ### 初始化密钥与持久化卷
+1. 为目标接口配置启用的供应商、凭据、正数采购余额和正权重报价。配置方法见[快速上手](/zh/docs/lyra/quick-start#first-use)。
+2. 管理员打开 **Lyra 模型**，创建命名模型，选择暴露的接口，并为每个接口配置 Composition 或 Auto。保存并启用。
+3. 授权成员 API Key 访问 `lyra/<slug>` **及底层供给模型**。用该 Key 查询 `GET /v1/models` 并选择受支持的接口。模型出现在列表中不保证供给始终健康。
+4. 在**对话**中选择 Lyra 模型，或从应用调用。替换 Key 和 slug：
 
-    在仓库根目录运行 `make init` 与 `make up`。`make init` 会为现有 `.env` 补充缺失的 Lyra 设置而**不轮换已有密钥**：
-    - 密钥：`LYRA_ENGINE_TOKEN`、`LYRA_GATEWAY_TOKEN`、`LYRA_DELEGATION_KEY`
-    - 本地开发端口：`LYRA_ENGINE_PORT`、`LYRA_INTERNAL_PORT`
-    - 持久化卷：Compose 自动挂载 `lyra-data` 用于存储 Engine 执行报告 Outbox。
-  </Step>
-  <Step>
-    ### 准备可用供应商与基础供给
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+     -H 'Content-Type: application/json' \
+     -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
+   ```
 
-    确保控制台已有启用状态的供应商、有效凭据、**正采购余额**，以及已启用且权重大于零的支持相应接口的报价。
-  </Step>
-  <Step>
-    ### 创建并启用 Lyra 模型
-
-    进入控制台 **Lyra models**，填写模型 `slug`、选择支持的协议接口（`/v1/chat/completions`、`/v1/responses`、`/v1/messages`）并配置 **Composition** 或 **Auto** 参数后保存启用。
-  </Step>
-  <Step>
-    ### 授权 Key 并验证发现与调用
-
-    确保成员或项目的 API Key **同时具备 `lyra/<slug>` 与底层候选/路由模型的访问权限**，先通过 `GET /v1/models` 核对列表，再发起请求：
-
-    ```bash
-    curl http://127.0.0.1:8080/v1/chat/completions \
-      -H "Authorization: Bearer sk-apg-..." \
-      -H "Content-Type: application/json" \
-      -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
-    ```
-
-    获授权成员也可直接在控制台 Chat 中选用 `lyra/&lt;slug&gt;` 并查看自己的执行记录（管理员可查看全平台执行记录）。
-  </Step>
-</Steps>
-
-打开一条 Lyra 执行记录，确认模型、编排模式（Composition）和执行状态，再核对起止时间、输入与输出 Token 数及结算费用。
+成员可查看自己的 Lyra 执行，管理员可查看所有用户的执行。打开记录可核对模式、状态、底层调用及关联的已结算费用。
 
 <ProductScreenshot name="lyra-orchestration-detail" alt="Lyra 执行记录详情" />
 
-## 支持能力与明确边界 [#capabilities-and-limits]
+## 接口与限制 [#capabilities-and-limits]
 
-- **三协议文本生成**：`/v1/chat/completions`、`/v1/responses` 与 `/v1/messages` 均支持 JSON 同步返回与 SSE 流式文本生成。
-- **Responses 模式边界**：Responses **Composition** 模式拒绝函数工具；Lyra Responses 依赖调用方传入的会话历史，暂不支持 `previous_response_id` 或按响应 ID 回查历史。
-- **预算控制方式**：请求体中携带 `lyra.hard_cost_cap_usd` 的请求会在调用任何模型前被**直接拒绝**；请统一使用控制台既有的**成员或 API Key 美元花费上限**控制成本。
-- **本地单组件调试**：执行 `make build && make dev` 后，可通过 `python3 scripts/dev.py lyra-engine` 单独重启调试 Engine。
+Chat Completions、Responses、Messages 三个创建接口均支持 JSON 和 SSE 文本生成。Composition 使用客户端函数工具时，应选择**原生支持**所请求接口的合成器。候选模型提供建议文本，合成器接收原始对话和工具声明。Responses 支持客户端函数，包括命名空间中的函数；不支持上游托管工具，例如 Responses `web_search`。
 
-## 用量结算边界与 `lyra-data` 报告重放 [#settlement-and-outbox]
+Composition 的首个原生工具轮次中，非搜索候选建议默认每个候选额外限制 2048 个输出 Token（`engine.composition_tool_candidate_max_output_tokens`；Helm 为 `engine.compositionToolCandidateMaxOutputTokens`），设为 `0` 可关闭此额外上限。调用方及已知的模型和 Key 限制仍然生效。空建议或被截断的建议不计入所需的有效候选数量，但实际用量仍会记录；合成器和工具续轮预算不变。
 
-<Callout type="warn" title="重要：不会产生二次扣费，且勿删除 lyra-data 卷">
-  1. **每次底层模型尝试单独通过网关结算**：无论触发一次还是多次候选调用，每一次真实上游尝试都走 Gateway 正常的供给预留与同步用量回报流程，并严格遵循既有的失败与扣费语义。
-  2. **Engine 执行报告不二次收费**：Lyra Engine 产出的执行报告仅汇总本次编排步骤与关联的已结算费用（如果显示为 `0`，也可能是关联结算尚未确认完成），**绝不会二次扣费**。
-  3. **Outbox 职责边界**：Engine 在投递报告前会先落盘至 `LYRA_REPORT_OUTBOX_DIR`（由 `lyra-data` 持久卷挂载），服务重启后自动重放未送达报告——因此日常重启和升级务必保留 `lyra-data` 卷。注意该 Outbox **只承载执行报告**，不能替代 Gateway 的同步用量回报，也不能用于恢复 Gateway 进程崩溃时丢失的用量。
-</Callout>
+请求包含 `lyra.hard_cost_cap_usd` 时会在模型调用前被拒绝，请使用成员或 API Key 消费上限。Responses 需要调用方提供对话历史，不支持 `previous_response_id` 或按响应 ID 检索。
+
+## 客户端工具续轮 [#tool-continuation]
+
+函数由客户端执行。每轮保留相同的会话请求头，发送完整对话并保留工具调用 ID。直接调用 API 可使用 `X-Lyra-Session-ID`；Claude Code 的 Messages 使用 `X-Claude-Code-Session-ID`，Codex 的 Responses 使用 `Session-ID`。Lyra 会将续轮绑定到同一个合成器。
+
+例如，已授权一个合成器原生支持 Chat Completions 和工具的 Composition 模型后，先发送带客户端函数的请求：
+
+```bash
+curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Lyra-Session-ID: example-session-1' \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+```
+
+若响应包含 `choices[0].message.tool_calls`，由应用执行每个函数。将**接口返回的完整 assistant 消息**和每个调用的 `role: "tool"` 结果追加到对话，结果中使用原始 `tool_call_id`；下一次请求保留相同工具声明和会话头。下例展示单个调用的结构：请用实际返回的 assistant 消息替换示例，包括 ID 和参数，并用实际工具输出替换结果：
+
+```bash
+curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Lyra-Session-ID: example-session-1' \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+```
+
+并行调用时，继续前要为每个唯一 ID 返回一个成功结果。转换路由对推理力度、严格 Schema 和私有推理另有[协议限制](/zh/docs/lyra/model-catalog#protocol-translation)。
+
+## 用量与报告恢复 [#settlement-and-outbox]
+
+每次底层尝试都经过网关预留与同步用量上报，因此一个 Lyra 请求可能产生多笔费用。Engine 执行报告只汇总调用，不会再次扣费；显示零费用也可能表示尚未结算。即使已看到回答，读取中断、协议未完成或用量证据不足仍可能使费用等待核查。
+
+Engine 将报告写入 `engine.report_dir`，投递失败后会重放未送达报告。重启和升级时应保留 `lyra-data` 报告卷，直到报告投递完成或完成核对。该 outbox 仅保存执行报告，不能替代 Gateway 同步用量上报，也不能恢复 Gateway 进程崩溃时未上报的用量。参见[账单](/zh/docs/lyra/console-and-billing#settlement-guarantees)和[部署](/zh/docs/lyra/deployment#upgrades)。

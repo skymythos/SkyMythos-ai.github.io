@@ -5,6 +5,7 @@
   "pages": [
     "deployment",
     "kubernetes",
+    "monitoring",
     "faq"
   ]
 }

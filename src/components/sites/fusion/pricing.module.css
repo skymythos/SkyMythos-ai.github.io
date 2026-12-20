@@ -101,10 +101,6 @@
   border-color: color-mix(in oklab, var(--f-accent) 48%, var(--f-line));
 }
 
-.incomingPlanCard {
-  background: var(--f-surface);
-}
-
 @media (min-width: 769px) {
   .ossCard,
   .planCard {
@@ -270,14 +266,14 @@
 }
 
 .page a.ossPrimaryBtn,
-.page a.primaryCtaIncoming {
+.page a.primaryCtaSecondary {
   background: var(--f-surface);
   color: var(--f-text);
   border: 1px solid var(--f-line);
 }
 
 .page a.ossPrimaryBtn:hover,
-.page a.primaryCtaIncoming:hover {
+.page a.primaryCtaSecondary:hover {
   border-color: var(--f-accent);
   background: var(--f-accent-soft);
   color: var(--f-accent);
@@ -458,21 +454,21 @@
   color: var(--f-muted);
 }
 
-.colByoc,
-.cellByoc {
+.colCommunity,
+.cellCommunity {
   width: 31%;
 }
 
-.comparisonTable thead th.colByoc {
+.comparisonTable thead th.colEnterprise {
   background: color-mix(in oklab, var(--f-accent-soft) 45%, var(--f-surface));
 }
 
-.cellByoc {
+.cellEnterprise {
   background: color-mix(in oklab, var(--f-accent-soft) 28%, transparent);
 }
 
-.colSaas,
-.cellSaas {
+.colEnterprise,
+.cellEnterprise {
   width: 31%;
 }
 
@@ -527,7 +523,7 @@
   border-bottom: none;
 }
 
-.comparisonTable tbody:last-child tr:last-child td.cellByoc {
+.comparisonTable tbody:last-child tr:last-child td.cellCommunity {
   border-bottom-left-radius: 0;
 }
 
@@ -558,7 +554,6 @@
   color: var(--f-muted);
 }
 
-.incomingIcon,
 .customIcon {
   margin-top: 3px;
   flex-shrink: 0;
@@ -614,8 +609,8 @@
     border-bottom-left-radius: 0;
   }
 
-  .featureRow td.cellByoc,
-  .featureRow td.cellSaas {
+  .featureRow td.cellCommunity,
+  .featureRow td.cellEnterprise {
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 10px;
@@ -624,23 +619,23 @@
     border-radius: 8px;
   }
 
-  .featureRow td.cellByoc {
+  .featureRow td.cellEnterprise {
     background: color-mix(in oklab, var(--f-accent-soft) 36%, transparent);
-    margin-bottom: 4px;
+    margin-top: 4px;
   }
 
-  .featureRow td.cellByoc::before {
-    content: var(--label-byoc);
-    font-size: var(--p-text-sm);
-    font-weight: 600;
-    color: var(--f-accent);
-  }
-
-  .featureRow td.cellSaas::before {
-    content: var(--label-saas);
+  .featureRow td.cellCommunity::before {
+    content: var(--label-community);
     font-size: var(--p-text-sm);
     font-weight: 600;
     color: var(--f-muted);
+  }
+
+  .featureRow td.cellEnterprise::before {
+    content: var(--label-enterprise);
+    font-size: var(--p-text-sm);
+    font-weight: 600;
+    color: var(--f-accent);
   }
 }
 

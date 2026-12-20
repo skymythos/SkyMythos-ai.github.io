@@ -1,53 +1,34 @@
 ---
-title: AI-Gateway guide
-description: Connect your app, orchestrate models with Lyra, and check usage and cost for each request.
+title: Lyra AI gateway guide
+description: Install Lyra, connect applications, use multiple models, and understand usage and costs.
 ---
 
-Start the gateway and send your first API request. The [AI-Gateway whitepaper](/ai-gateway/whitepaper) explains how routing and Lyra orchestration work.
+Lyra is a self-hosted AI gateway for teams. Use a single gateway URL and personal or project API key to access configured models from applications and coding tools. Administrators manage providers, model access and spending limits; members can also use the built-in Chat.
 
-## Recommended Reading Order [#recommended-reading]
+Already have a team instance? Ask your administrator for the console and gateway URLs, sign in, and start with [connecting an app](/docs/lyra/quick-start#first-use). Setting up an instance? Start with a new installation from a [release package](/docs/lyra/deployment). Provider calls consume upstream credits.
+
+## Recommended reading order [#recommended-reading]
 
 <Cards>
-  <Card title="Quick Start & API Requests" href="/docs/lyra/quick-start">
-    Start the 5-service Compose stack, initialize the first admin, add a provider, and run your first curl call.
-  </Card>
-  <Card title="Versioned Model Catalog (ai-gateway.v1)" href="/docs/lyra/model-catalog">
-    Inspect the GET /v1/models contract, cross-protocol streaming, Decisions projection, and TTL cache-write tiers.
-  </Card>
-  <Card title="Lyra Orchestration Engine" href="/docs/lyra/lyra-models">
-    Configure Composition and Auto models, review limits, and understand lyra-data outbox replay.
-  </Card>
-  <Card title="Console, Budgets & Sync Settlement" href="/docs/lyra/console-and-billing">
-    Learn procurement credit ledgers, 64 MiB / streaming tail-hold settlement, and billing API records.
-  </Card>
-  <Card title="Platform Integration & Harness" href="/docs/lyra/platform-integration">
-    Configure OIDC SSO and idempotent provisioning, or connect SkyMythos Harness and apigo.ai.
-  </Card>
-  <Card title="Docker & Kubernetes Deployment" href="/docs/lyra/deployment">
-    Cover Compose HTTPS, immutable image digests, 003–012 migrations, and the standalone Helm chart.
-  </Card>
+  <Card title="Quick start and API requests" href="/docs/lyra/quick-start">Install, add supply, discover a model and make a first request.</Card>
+  <Card title="Model catalog and protocols" href="/docs/lyra/model-catalog">Choose a compatible API and understand discovery, translation and prices.</Card>
+  <Card title="Lyra models" href="/docs/lyra/lyra-models">Configure Auto or Composition and continue client tool calls.</Card>
+  <Card title="Console and billing" href="/docs/lyra/console-and-billing">Use Chat and attachments, manage access, and investigate costs.</Card>
+  <Card title="Platform integration" href="/docs/lyra/platform-integration">Set up OIDC sign-in, provisioning, or connect Harness.</Card>
+  <Card title="Deployment and monitoring" href="/docs/lyra/deployment">Choose a release layout, protect data and connect monitoring.</Card>
 </Cards>
 
 <LyraGatewayArchitectureDiagram />
 
-## Component Boundaries & Repository Layout [#components]
+## Components and boundaries [#components]
 
-PostgreSQL belongs exclusively to the Go control plane. The Rust gateway and Lyra Engine never connect to PostgreSQL directly; they read API key permissions and routing projections from Redis and report usage synchronously over the authenticated internal API (`18889`).
+The control plane owns PostgreSQL-backed accounts, provider configuration and usage, and publishes gateway-facing snapshots to Redis. The gateway handles model traffic and reports usage through an authenticated internal API. The Engine coordinates Lyra models and records execution reports. In the default `all` layout the Engine is embedded in the gateway process; `split` runs separate processes, while `gateway-only` omits orchestration. See [deployment layouts](/docs/lyra/deployment#deploy-modes).
 
-| Repository Path | Stack | Core Responsibility & Boundary |
-| --- | --- | --- |
-| `gateway/` (`tclaw-gateway`) | Rust `1.94` | Handles OpenAI Chat Completions / Responses, Anthropic Messages, Gemini, and Decisions traffic, executing weighted routing, streaming cross-protocol translation, and synchronous idempotent usage reporting before returning success. |
-| `crates/lyra-engine/` | Rust Workspace | Runs as a standalone Lyra orchestration service (sharing the `tclaw-gateway` image) for **Composition** (1 synthesizer + up to 4 candidates) and **Auto** routing (`lyra/<slug>`), persisting execution reports to `lyra-data`. |
-| `control-plane/` | Go `1.26` | Owns member & fixed personal API keys (`sk-apg-...`), provider procurement ledger, logical models & offers, Lyra version publishing, `usage_records` settlement, OIDC SSO, `/api/v1/integrations/*`, and Redis snapshot refreshes. |
-| `control-plane/console/` | React + Vite | Embedded admin console (`18888`) for one-time admin initialization, provider setup, Lyra model authoring, built-in Chat, request logs, and billing records. |
-| `deploy/` & `tools/` | Compose / Helm / Rust | 5-service Docker Compose stack (with Caddy HTTPS), standalone Helm chart (`deploy/helm/ai-gateway`), SQL migrations, and `mock-llm-provider` test upstream. |
+## How teams use Lyra [#comparison]
 
-## Direct Multi-SDK Calls vs. AI-Gateway + Lyra [#comparison]
+- **Administrators** retain upstream credentials in the control plane, enable provider offers, grant access and configure USD spending limits.
+- **Members** use their own key for supported APIs, inspect their own usage, and use Chat with an authorized model.
+- **Application developers** discover authorized models with `GET /v1/models`, then select an API supported by the model. Options still depend on the route and upstream model.
+- **Operators** preserve the database, Redis, secrets and report storage, and verify inference and settlement independently of service health.
 
-| Dimension | Direct Multi-Provider SDKs | AI-Gateway + Lyra |
-| --- | --- | --- |
-| **Upstream Key Hygiene** | Provider secrets scattered across apps and workstations | Members/projects use fixed internal keys (`sk-apg-...`); upstream keys stay encrypted in control plane |
-| **Cross-Protocol Interop** | OpenAI Responses, Chat Completions, and Anthropic Messages stay siloed | One API key serves all protocols with streaming text translation across three pairs |
-| **Composition & Auto Routing** | Hand-rolled concurrent fan-out, retries, and synthesis in app code | Visual `lyra/<slug>` Composition & Auto models configured in the console with zero app rewrites |
-| **Budget & Settlement Accuracy** | Async logs lose events; spend caps trigger too late | Positive supplier credit gate + member/key USD spend caps + synchronous settlement confirmation |
-| **Identity & Platform Integration** | Custom auth and key-provisioning glue per service | Native OIDC (PKCE S256) + idempotent `/api/v1/integrations/*` ready for SkyMythos Harness |
+See the [AI-Gateway whitepaper](/ai-gateway/whitepaper) for architectural context, or [frequently asked questions](/docs/lyra/faq) for troubleshooting.

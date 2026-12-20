@@ -1,64 +1,53 @@
 ---
-title: Versioned Model Catalog & Translation
-description: "Deep dive into GET /v1/models (catalog_version: ai-gateway.v1), exposed_protocols streaming translation, Decision projections, and tiered cache-write TTL billing."
+title: Model catalog and protocol compatibility
+description: Discover authorized models and understand protocol conversion, tool options and pricing metadata.
 ---
 
-`GET /v1/models` accepts **personal or project model API keys** (integration tokens and OIDC tokens cannot call this endpoint). It returns only models that the key is authorized to access and that have at least one active route. **An empty catalog is a valid configured state** (for instance, before the first provider is configured).
-
-
-The model list shows protocols, context and pricing, with filters.
+Call `GET /v1/models` with a personal or project model API key. It lists models authorized for that key and supported by usable routes; an integration token or OIDC token cannot call it. An empty list is valid before supply is configured. The console also displays model limits and prices.
 
 <ProductScreenshot name="model-catalog-v1" alt="Model list with provider filters, context windows and pricing" />
 
-## `ai-gateway.v1` Response Contract [#catalog-contract]
+## Catalog response [#catalog-contract]
 
-The OpenAI-compatible list response attaches `catalog_version: "ai-gateway.v1"` on the root object so consumers can parse extended metadata at any self-hosted URL without recognizing public hostnames. If the version field is missing or unsupported, fall back to an ID-only model list.
+The OpenAI-compatible list adds `catalog_version: "ai-gateway.v1"` at its root. If that version is missing or unsupported, consumers should use the IDs only unless another profile was negotiated. The version describes data, not provider health or a trust signature.
 
-| Field | Semantics & Consumer Rules |
+| Field | How to interpret it |
 | --- | --- |
-| `id` | Stable logical model identifier within this catalog. |
-| `capabilities` | Explicit booleans (`chat_completions`, `responses`, `anthropic_messages`); missing fields mean unknown and do not guarantee arbitrary request-field support. |
-| `context_window` / `max_input_tokens` / `max_output_tokens` | Positive integer token limits when known; omitted when unknown or zero—never guess limits from model names. |
-| `billing_unit` | Pricing unit; token consumers interpret `per_1m_tokens` and legacy `1M` as USD per million tokens. |
-| `pricing_headline` / `price_items` | Published catalog pricing; missing or `null` means unknown and must be distinguished from an explicit zero price. |
-| `time_range_prices` (`time_zone` / `utc_offset`) | Optional time-of-day pricing context; consumers without time-range billing must not treat a promotional window as a permanent base rate. |
-| `owned_by` | Configured logical model vendor (`unknown` if unset)—does **not** identify which upstream procurement supplier served a specific request. |
+| `id` | Model identifier to put in a request. |
+| `capabilities` | Explicit protocol flags such as `chat_completions`, `responses` and `anthropic_messages`; missing means unknown. |
+| `context_window`, `max_input_tokens`, `max_output_tokens` | Positive limits when known; do not infer missing values from names. |
+| `billing_unit` | `per_1m_tokens` and legacy `1M` mean USD per million tokens; other units need separate handling. |
+| `pricing_headline`, `price_items` | Published prices; missing or null is unknown, distinct from zero. |
+| `time_range_prices`, `time_zone`, `utc_offset` | Optional scheduled prices and their time context; do not present a temporary price as permanent. |
+| `owned_by` | Configured model vendor, or `unknown`; it does not identify the supplier chosen for a particular call. |
 
-<Callout type="info" title="Projection & Cache Refresh">
-  Catalog metadata projects through Redis API-key snapshots and **never widens** model or tool access. Refreshing control-plane snapshots populates newly added metadata on existing keys. Version markers declare only the data contract, not upstream inference health.
-</Callout>
+## Why a model may be absent [#supply-gates]
 
-## Supply Thresholds for Discovery [#supply-gates]
+Check that the member or key is authorized; the logical model is enabled; an enabled offer has positive weight; and its enabled provider has credentials, a matching protocol URL and a positive procurement balance. Metadata in Redis snapshots does not expand model or tool access. A listed model can still become unavailable later if its upstream or balance changes.
 
-A logical model enters `GET /v1/models` discovery and token-limit calculation only when **all** of the following hold:
+## Protocols and conversion [#protocol-translation]
 
-1. The logical model is enabled and has an enabled offer with **weight greater than zero**.
-2. The backing provider is enabled, holds credentials and a matching protocol URL, and carries a **positive procurement credit balance**.
+Choose a client API using its advertised capability. The gateway derives flags from usable offers and `exposed_protocols`: an unset list inherits native protocols, while `[]` hides the model. An explicit list can expose native routes and these text conversions, including SSE:
 
-## `exposed_protocols` & Streaming Cross-Protocol Translation [#protocol-translation]
+| Client entry | Upstream API |
+| --- | --- |
+| Responses | Anthropic Messages or Chat Completions |
+| Anthropic Messages | Chat Completions |
+| Gemini | Native Gemini only |
 
-Protocol capabilities come from active routes and the model's `exposed_protocols` list (`[]` hides the model; unset inherits native protocols). Explicit lists expose native routes plus **three streaming text translation paths**:
+A conversion-only model does not need a native offer for the client entry. Capability flags do not promise every request field. Adapters reject or exclude routes that cannot preserve the requested options; for SSE, wait for the successful terminal event because partial text may precede a validation failure.
 
-| Client Entrypoint | Upstream Protocol | Notes |
-| --- | --- | --- |
-| **OpenAI Responses** | **Anthropic Messages** | Streaming text translation supported; no duplicate native offer needed for the client protocol. |
-| **OpenAI Responses** | **OpenAI Chat Completions** | Streaming text translation supported. |
-| **Anthropic Messages** | **OpenAI Chat Completions** | Streaming text translation supported. |
-| **Gemini** | **Gemini** | Native protocol routing only. |
+Declared client functions can be used with supported text conversion. For Responses, supported `reasoning.effort` values are `low`, `medium` and `high`; Messages uses adaptive thinking and the corresponding `output_config.effort`. Private reasoning, signatures, summaries and explicit thinking budgets have additional native-route requirements. Strict JSON schemas must have an object root, require every property and set `additionalProperties: false` on each object; unsupported constraints need native support. Keep declarations and unique call IDs across tool turns and return one successful result per call. See the [tool continuation example](/docs/lyra/lyra-models#tool-continuation).
 
-## Decision Projection [#decision-projection]
+## Decision projection [#decision-projection]
 
-When decision projection is active, explicitly listed protocols in `exposed_protocols` can also project native routes or bidirectional plain-text translations for **OpenAI Decisions** and **TypeSafe System One**:
+Decision projection is enabled by default. Explicit `exposed_protocols` entries can project native OpenAI Decisions and TypeSafe System One routes or their text-only conversion directions; an unset list does not add them. The offer needs a billable input ceiling and zero procurement and retail output prices; an OpenAI Decisions upstream additionally needs `30m` cache-write prices on both sides. The gateway decision route must also be enabled. To disable projection in the control-plane YAML:
 
-- **Offer Prerequisites**: Decision routes require an explicit billed input cap on the supply offer with zero procurement and member output prices; OpenAI Decisions upstreams also require `30m` cache-write pricing on both sides.
-- **Configuration Toggle**: Enabled by default; set `PLATFORM_SUPPLY_DECISION_PROJECTION_ENABLED=false` on the control plane to disable projection. The gateway must also enable decision routes to serve requests.
+```yaml
+data:
+  supply_decision_projection_enabled: false
+```
 
-## Tiered Cache-Write Pricing [#cache-write-pricing]
+## Cache-write pricing [#cache-write-pricing]
 
-Text cache-write pricing supports either a flat unit price or TTL-tiered pricing matched to the upstream protocol actually executed:
-
-- **Anthropic Messages**: Uses **`5m`** and **`1h`** tiers.
-- **OpenAI Responses**: Uses **`30m`** and **`12h`** tiers.
-- **Chat Completions**: Does not provide TTL evidence for tiered billing.
-
-Every applicable tier requires both procurement and retail prices configured (`0` is valid; unset means unknown). If upstream usage lacks consistent tier detail, settlement remains pending verification rather than guessing a tier.
+Text cache writes may have a flat price or TTL tiers for the **actual upstream protocol**: Messages uses `5m` and `1h`; Responses uses `30m` and `12h`. Configure both purchase and retail prices for every applicable tier. Zero is a price; an unset value is unknown. Chat Completions does not supply the TTL evidence needed for tiered pricing. If evidence is missing or inconsistent, settlement remains pending review rather than guessing a tier. See [billing and troubleshooting](/docs/lyra/console-and-billing#settlement-guarantees).

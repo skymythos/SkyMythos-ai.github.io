@@ -1,13 +1,15 @@
 ---
-title: 开源边界与企业版升级路径
-description: 对比开源 Solir（Apache-2.0）与企业级 SkyMythos Harness 的能力边界，以及通过 skybot.bundle/v1 脱敏迁移数字员工与技能资产。
+title: Solir 与 Harness 版本对照
+description: 对比开源 Solir（Apache-2.0）与 Harness，了解 Harness 版本，并通过 skybot.bundle/v1 脱敏迁移数字员工与技能资产。
 ---
 
-**Solir** 与 **SkyMythos Harness** 共享同一套协作心智（**Supervisor + 岗位数字员工 + 企业 IM 协同 + 人工把关 + 经验提炼**），分别服务于「个人开发者本地极速工作台」与「企业级多团队私有化治理平台」两个阶段。
+**Solir** 与 **SkyMythos Harness** 共享同一套协作心智（**Supervisor + 岗位数字员工 + 企业 IM 协同 + 人工把关 + 经验提炼**），分别面向个人本地工作与团队治理。Solir 采用 Apache-2.0 开源许可；Harness 提供源码可用、自行部署的 Skyloom 社区版，以及商业授权、私有化部署与定制的 Skyloom 企业版，详见 [Harness 版本对照](/zh/docs/licensing-and-support#editions)。
+
+下表展示企业版能力；社区版范围请参阅版本对照。规划迁移时请核对所选版本与实际发行情况。
 
 ## 能力边界对比 [#comparison]
 
-| 维度 | Solir 本地开源版（Apache-2.0） | SkyMythos Harness（企业商业版） |
+| 维度 | Solir 本地开源版（Apache-2.0） | SkyMythos Harness（企业版） |
 | --- | --- | --- |
 | **目标受众** | 个人开发者与敏捷技术小团队 | 50–5,000+ 规模的企业产研与全职能组织 |
 | **执行环境边界** | 本机工作站与 OS 原生双边界沙箱（`<SandboxRoot>` / `~/.solir`） | 多集群隔离云端沙箱（K8s Agent Sandbox / gVisor / E2B 池）与持久个人云电脑 |
@@ -48,7 +50,8 @@ description: 对比开源 Solir（Apache-2.0）与企业级 SkyMythos Harness �
 </Steps>
 
 <Callout type="info" title="继续评估企业版">
-  - [查看开源与企业版完整定价对比](/zh/pricing)
+  - [查看 Harness 版本与授权对照](/zh/docs/licensing-and-support#editions)
+  - [查看版本与定价](/zh/pricing)
   - [阅读 SkyMythos Harness 企业文档](/zh/docs)
   - [预约企业 POC 试点演示](/zh/poc)
 </Callout>

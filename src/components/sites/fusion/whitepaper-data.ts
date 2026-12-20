@@ -596,11 +596,11 @@ const zhWhitepaperData: WhitepaperData = {
         editionType: "oss",
         role: "企业统一模型路由、额度管控与同步账目引擎",
         summary:
-          "将高并发 Rust 推理网关、Lyra 多模型编排引擎（Composition / Auto）与 Go 控制面整合于同一仓库。兼容 OpenAI、Anthropic、Gemini 与 Decision 协议，并在每次返回前完成同步幂等用量结算。",
+          "将高并发 Rust 推理网关、Lyra 多模型编排引擎（Composition / Auto）与 Go 控制面整合于同一仓库。兼容 OpenAI、Anthropic、Gemini 与 Decision 协议，并同步上报每次调用的用量。",
         stackItems: [
           "Rust 数据面 (tclaw-gateway)：读取 Redis 快照投影，毫秒级多协议流式转换",
           "Lyra 编排引擎：支持合成器 + 多候选模型组合（lyra/<slug>）且不重复计费",
-          "Go 控制面 + 内嵌 React 控制台：管理 sk-apg-... 密钥、美元限额与供应商采购余额",
+          "Go 控制面 + 内嵌 React 控制台：管理 API 密钥、美元限额与供应商采购余额",
           "支持 10+ 上游供应商预置模板、余额门控选路与 OTel / Prometheus 指标暴露",
         ],
         handoffLabel: "支撑 Harness 推理与成本归因",
@@ -615,7 +615,7 @@ const zhWhitepaperData: WhitepaperData = {
         id: "harness",
         step: "LAYER 03",
         name: "SkyMythos Harness · 企业级控制面",
-        badge: "企业商业版 · 私有化 / 专有云",
+        badge: "企业商业版 · 私有化部署与定制",
         editionType: "enterprise",
         role: "面向组织级生产的 Agent 工程治理与隔离执行平台",
         summary:
@@ -628,7 +628,7 @@ const zhWhitepaperData: WhitepaperData = {
         ],
         handoffLabel: "企业落地交付方式",
         handoffDetail:
-          "支持 BYOC（自有云/本地集群 Kubernetes Helm 私有化部署）与按团队席位年度授权；由企业架构师与团队联合开展场景 POC 验证后进入规模部署。",
+          "企业版在自有云或本地集群私有化部署，并按需定制业务集成。",
         productHref: "/harness",
         productLabel: "了解 Harness 企业版",
         docsHref: "/docs/architecture",
@@ -1183,7 +1183,7 @@ const enWhitepaperData: WhitepaperData = {
         stackItems: [
           "Rust Data Plane (tclaw-gateway): Redis snapshot projection & cross-protocol SSE conversion",
           "Lyra Engine: Composition (synthesizer + up to 4 candidates) & Auto models via lyra/<slug>",
-          "Go Control Plane + Embedded React UI: sk-apg-... keys, USD spend caps & procurement balances",
+          "Go Control Plane + Embedded React UI: API keys, USD spend caps & procurement balances",
           "10+ provider presets, balance-gated routing, OTel traces & isolated Prometheus metrics",
         ],
         handoffLabel: "Powering Harness Inference & FinOps",
@@ -1198,7 +1198,7 @@ const enWhitepaperData: WhitepaperData = {
         id: "harness",
         step: "LAYER 03",
         name: "SkyMythos Harness · Enterprise Control Plane",
-        badge: "Enterprise · BYOC & Managed",
+        badge: "Enterprise · Private deployment",
         editionType: "enterprise",
         role: "Governed enterprise agent orchestration & sandbox runtime",
         summary:
@@ -1211,7 +1211,7 @@ const enWhitepaperData: WhitepaperData = {
         ],
         handoffLabel: "Enterprise Delivery Model",
         handoffDetail:
-          "Available as private BYOC Kubernetes Helm deployment with annual team-seat licensing, scoped alongside your architecture team through a structured POC.",
+          "Deploy Enterprise in your cloud or on premises with integrations tailored to your team.",
         productHref: "/harness",
         productLabel: "Explore Harness",
         docsHref: "/docs/architecture",
@@ -1299,7 +1299,7 @@ const enWhitepaperData: WhitepaperData = {
         title: "Scoped Architecture & Pilot (POC)",
         summary: "Select 1–2 concrete workflows (such as Git repo feature delivery or source-cited RFP/policy drafting) and align deployment topology.",
         deliverables: [
-          "Confirm BYOC Kubernetes / VPC & SSO identity integration",
+          "Confirm private Kubernetes / VPC & SSO identity integration",
           "Audit allowedHosts allowlists and LLM Gateway egress routes",
           "Validate human review checkpoints on real sample tasks",
         ],

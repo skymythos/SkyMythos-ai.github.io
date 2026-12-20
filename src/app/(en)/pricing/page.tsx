@@ -5,7 +5,7 @@ export const metadata = localizedMetadata(
   "en",
   "/pricing",
   "Pricing & Delivery Models",
-  "Compare SkyMythos BYOC software licensing (deployed in your own cloud) and fully hosted SaaS cloud (InComing).",
+  "Compare Skyloom Community and Enterprise features, licensing, private deployment and customization. Explore Solir and Lyra.",
 );
 
 export default function Page() {

@@ -1376,8 +1376,8 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
           </p>
           <p className={styles.subtitle}>
             {zh
-              ? "PostgreSQL 主库归控制面独享；网关从 Redis 读取路由快照，并在返回成功前同步完成额度结算。"
-              : "PostgreSQL belongs exclusively to the Go control plane; the Rust gateway reads Redis projections and settles usage synchronously before completing requests."}
+              ? "控制面管理 PostgreSQL。网关从 Redis 读取路由快照，向控制面同步上报每次调用的用量。"
+              : "The Go control plane manages PostgreSQL. The Rust gateway reads routing snapshots from Redis and reports usage synchronously."}
           </p>
         </div>
       </div>
@@ -1433,8 +1433,8 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
           <ArrowDown size={14} aria-hidden="true" />
           <span>
             {zh
-              ? "个人或项目 Key（sk-lyra-...）· GET /v1/models（catalog_version: ai-gateway.v1）"
-              : "Personal / Project Key (sk-lyra-...) · GET /v1/models (catalog_version: ai-gateway.v1)"}
+              ? "个人或项目 API Key· GET /v1/models（catalog_version: ai-gateway.v1）"
+              : "Personal or project API key · GET /v1/models (catalog_version: ai-gateway.v1)"}
           </span>
         </div>
 
@@ -1446,23 +1446,23 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
                 {zh ? "2. Rust 数据面与编排层（gateway/ & crates/lyra-engine/）" : "2. Rust Data Plane & Orchestration (gateway/ & crates/lyra-engine/)"}
               </p>
             </div>
-            <span className={styles.layerMeta}>Rust 1.94 · Redis Snapshot · Zero Outbox</span>
+            <span className={styles.layerMeta}>Rust 1.94 · Redis Snapshot · Usage Reports</span>
           </div>
           <div className={styles.nodeGrid3}>
             <div className={styles.nodeBox}>
               <p className={styles.nodeTitle}>tclaw-gateway</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "高并发协议适配、权重选路、非流式 ≤64 MiB 缓冲及流式尾部帧暂留同步结算（10 秒内最多 3 次退避重试）。"
-                  : "High-concurrency protocol adapter, weighted routing, ≤64 MiB buffering, and streaming tail-hold sync settlement (10s / 3 retries)."}
+                  ? "根据模型、协议和报价权重选择上游，处理流式与非流式响应并上报用量。"
+                  : "Selects a route by model, protocol and offer weight, handles streaming and non-streaming responses and reports usage."}
               </p>
             </div>
             <div className={styles.nodeBox}>
               <p className={styles.nodeTitle}>crates/lyra-engine</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "共享 Rust 镜像以独立进程运行 Composition（1 合成器 + 最多 4 候选）与 Auto 路由，执行报告写入 lyra-data。"
-                  : "Runs as a separate service process executing Composition (1 synthesizer + ≤4 candidates) and Auto models with lyra-data outbox."}
+                  ? "默认与网关共用进程（all），也可独立运行（split）。仅网关布局（gateway-only）不启用编排。"
+                  : "Runs inside the gateway by default (all) or in a separate process (split). The gateway-only layout disables orchestration."}
               </p>
             </div>
             <div className={styles.nodeBox}>
@@ -1508,7 +1508,7 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
               <p className={styles.nodeTitle}>{zh ? "PostgreSQL 权威账本" : "PostgreSQL ledger"}</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "唯一 Schema（001_schema.sql 及 003–012 增量迁移）集中管理成员、固定 Key、供应商余额与 usage_records 结算。"
+                  ? "集中管理成员、API Key、供应商余额、Lyra 模型版本与用量记录。"
                   : "Single authoritative schema storing members, fixed keys, provider credits, Lyra versions, and settled usage_records."}
               </p>
             </div>
@@ -1528,8 +1528,8 @@ export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
         <HardDrive size={15} className={styles.loopIcon} aria-hidden="true" />
         <span>
           {zh
-            ? "边界声明：PostgreSQL、Redis、内部接口（18889）与指标端口（9090）仅限内网访问；Gateway 不使用本地持久 outbox，每次完成请求均等待同步结算确认。"
-            : "Boundary rule: PostgreSQL, Redis, internal API (18889), and metrics (9090) stay private; the gateway waits for synchronous usage confirmation before returning success."}
+            ? "PostgreSQL、Redis、内部接口（18889）与指标端口（9090）仅限内网访问。网关用量上报和编排执行报告分别处理。"
+            : "Keep PostgreSQL, Redis, the internal API (18889) and metrics (9090) private. The gateway reports usage separately from orchestration reports."}
         </span>
       </div>
     </figure>
@@ -1543,7 +1543,7 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
         {
           code: "01 / 鉴权与预留",
           title: "Key 校验与额度预留",
-          desc: "校验 sk-lyra-... 对 lyra/<slug> 与底层供给的访问权限，核对美元上限与供应商正余额后发起预留。",
+          desc: "校验 API Key 对 lyra/<slug> 与底层供给的访问权限，核对美元上限与供应商正余额后发起预留。",
           tags: ["Redis Snapshot", "Reserve v2"],
         },
         {
@@ -1562,14 +1562,14 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
         {
           code: "04 / 同步幂等结算",
           title: "底层每次尝试单独结算",
-          desc: "每次底层模型尝试均经 Gateway 同步写入 usage_records；流式请求暂留尾部帧确保用量入账无遗漏。",
+          desc: "网关分别上报每次底层调用的用量。若用量证据不完整，费用会保留待核。",
           tags: ["usage_records", "Idempotent"],
           tone: "positive",
         },
         {
           code: "05 / 执行报告落盘",
           title: "lyra-data 汇总与重放",
-          desc: "Lyra Engine 仅汇总执行报告并写入 LYRA_REPORT_OUTBOX_DIR，不二次扣费；重启后自动重放未送达报告。",
+          desc: "Lyra Engine 仅汇总执行报告并写入 engine.report_dir，不二次扣费；重启后自动重放未送达报告。",
           tags: ["Outbox Replay", "Zero Double-Bill"],
         },
       ]
@@ -1577,7 +1577,7 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
         {
           code: "01 / Auth & Reserve",
           title: "Key & Quota Reservation",
-          desc: "Verifies sk-lyra-... access to both lyra/<slug> and underlying models, spend caps, and positive supplier balance.",
+          desc: "Checks API key access to both lyra/<slug> and underlying models, spend caps, and positive supplier balance.",
           tags: ["Redis Snapshot", "Reserve v2"],
         },
         {
@@ -1596,14 +1596,14 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
         {
           code: "04 / Sync Settlement",
           title: "Per-Attempt Billing",
-          desc: "Every underlying model attempt settles synchronously into usage_records; streaming holds the tail frame until confirmed.",
+          desc: "The gateway reports each underlying attempt separately. Incomplete usage evidence can leave charges pending review.",
           tags: ["usage_records", "Idempotent"],
           tone: "positive",
         },
         {
           code: "05 / Report Outbox",
           title: "lyra-data Replay",
-          desc: "Engine execution reports aggregate metadata in LYRA_REPORT_OUTBOX_DIR without double-billing and replay across restarts.",
+          desc: "Engine execution reports aggregate metadata in engine.report_dir without double-billing and replay across restarts.",
           tags: ["Outbox Replay", "Zero Double-Bill"],
         },
       ];
@@ -1622,8 +1622,8 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
           </p>
           <p className={styles.subtitle}>
             {zh
-              ? "独立 Engine 负责多模型编排与执行报告持久化，所有真实上游调用统一经由 Gateway 完成预留与结算。"
-              : "The standalone Engine handles composition, routing, and report persistence while every real upstream attempt settles through the Gateway."}
+              ? "Engine 负责编排与保存执行报告。Gateway 负责每次上游调用的额度预留与结算。"
+              : "The engine orchestrates models and saves execution reports. The gateway handles reservations and settlement for each upstream attempt."}
           </p>
         </div>
       </div>
@@ -1669,8 +1669,8 @@ export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
         <KeyRound size={15} className={styles.loopIcon} aria-hidden="true" />
         <span>
           {zh
-            ? "能力约束：Responses 组合模式不启用函数工具；请求体携带 lyra.hard_cost_cap_usd 会直接拒绝（请使用成员或 API Key 花费上限）。"
-            : "Protocol constraint: Responses Composition disallows function tools, and requests with lyra.hard_cost_cap_usd are rejected (use Member or API Key spend caps instead)."}
+            ? "Responses 组合模式支持客户端函数工具，需选择原生支持该接口的综合模型。请用成员或 API Key 花费上限控制预算。"
+            : "Responses Composition supports client function tools with a native Responses synthesizer. Set spending limits on the member or API key."}
         </span>
       </div>
     </figure>

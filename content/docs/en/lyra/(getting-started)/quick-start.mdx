@@ -1,113 +1,83 @@
 ---
-title: Quick Start & API Requests
-description: Launch the 5-service AI-Gateway Compose stack in two commands, complete one-time admin setup, configure a provider, and invoke OpenAI, Responses, and Anthropic endpoints.
+title: Quick start and API requests
+description: Install a release, configure your first provider, discover a model and call the gateway.
 ---
 
-Start a local **AI-Gateway** instance in minutes and verify inference across OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and `GET /v1/models`.
+This walkthrough uses a new local installation. If your team already runs Lyra, obtain its console URL, account and gateway URL from your administrator, then start at step 4. Actual provider calls consume upstream credits.
 
-<Callout type="info" title="Prerequisites">
-  Quick evaluation requires only **Docker (Compose v2+)**, **Make**, and **Python 3.11+**—no host Go, Rust, or Node.js installation needed.
-</Callout>
+## First use [#first-use]
 
-## Five-Step Onboarding [#first-use]
+1. **Start a new instance.** On a host with Docker and Docker Compose v2.20 or later, download `lyra-compose.tar.gz` and `SHA256SUMS` from the same [GitHub Release](https://github.com/skymythos/lyra/releases). Compute `sha256sum lyra-compose.tar.gz` (or `shasum -a 256 lyra-compose.tar.gz` on macOS) and compare the result with that archive's entry in `SHA256SUMS`. Then run:
 
-<Steps>
-  <Step>
-    ### Launch the 5-service stack and run smoke checks
+   ```bash
+   tar -xzf lyra-compose.tar.gz
+   cd lyra-compose
+   docker compose up -d
+   docker compose ps
+   ```
 
+   The images target Linux amd64 and arm64. This package is for **new installations only**; do not point it at an existing database or volumes. See [deployment](/docs/lyra/deployment) for layouts, HTTPS and backups.
+
+2. **Create the first administrator.** Once services are healthy, open [http://localhost:18888](http://localhost:18888), complete the one-time setup and sign in. There is no default password. An administrator can then create member accounts.
+
+   <ProductScreenshot name="console-overview" alt="Console overview" />
+
+3. **Add a provider and a model.** In **Providers**, add an upstream account and its provider API key. Sync or record a positive procurement balance. Import a model, enable both the model and its offer, set an offer weight above zero, and grant the intended member or key access. The provider must be enabled with a URL for the API you intend to use.
+
+   <ProductScreenshot name="providers-ledger" alt="Providers and procurement balances" />
+
+4. **Try Chat and copy your Lyra key.** Choose the model in Chat and send a message. A regular provider model in Chat consumes provider credits but does not create a gateway billing record. For an API request, copy your personal Lyra key from **API Keys**. Keep it separate from your provider key.
+
+5. **Discover and call a model.** Replace `YOUR_LYRA_KEY` and, after discovery, `MODEL_ID`. For a team instance, replace the local address with its gateway URL. Choose a model whose `capabilities.chat_completions` is `true`.
+
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/models \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY'
+   ```
+
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+     -H 'Content-Type: application/json' \
+     -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}]}'
+   ```
+
+   Find the reply in `choices[0].message.content`, then look for the request by model and time in the console usage records. If the list is empty, check access, provider balance and offer status with the administrator.
+
+## Other client APIs [#client-apis]
+
+Use a model that advertises the matching capability; change `MODEL_ID` and the key in these examples. A flag does not guarantee every option is supported by the chosen route.
+
+<Tabs items={["OpenAI Responses", "Anthropic Messages"]}>
+  <Tab value="OpenAI Responses">
     ```bash
-    git clone https://github.com/apigo-labs/ai-gateway.git
-    cd ai-gateway
-    make up
-    make smoke
+    curl -fsS http://127.0.0.1:8080/v1/responses \
+      -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{"model":"MODEL_ID","input":"Summarize this note."}'
     ```
+  </Tab>
+  <Tab value="Anthropic Messages">
+    ```bash
+    curl -fsS http://127.0.0.1:8080/v1/messages \
+      -H 'x-api-key: YOUR_LYRA_KEY' \
+      -H 'anthropic-version: 2023-06-01' \
+      -H 'Content-Type: application/json' \
+      -d '{"model":"MODEL_ID","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}'
+    ```
+  </Tab>
+</Tabs>
 
-    `make up` generates a `.env` file on first run (preserving existing keys on subsequent runs), builds or starts containers, applies `001_schema.sql` to an empty PostgreSQL volume, and waits for all five services:
-    - **Admin Console & API**: `http://127.0.0.1:18888`
-    - **Inference Gateway**: `http://127.0.0.1:8080`
-  </Step>
-  <Step>
-    ### Complete one-time administrator initialization
+OpenAI-compatible apps and Codex use the local base URL `http://127.0.0.1:8080/v1`; Codex needs a Responses-capable model. Claude Code uses `http://127.0.0.1:8080` and a Messages-capable model. Native Gemini is also supported. See [protocols and limits](/docs/lyra/model-catalog#protocol-translation) and [Lyra tool continuation](/docs/lyra/lyra-models#tool-continuation).
 
-    Open `http://127.0.0.1:18888`. **There are no default credentials**: when no administrator exists yet, the sign-in screen shows a mandatory one-time initialization card that cannot be skipped or dismissed.
+## Daily operations [#daily-ops]
 
-    Open the overview after signing in. Return here after your first request to check usage and spend.
-
-    <ProductScreenshot name="console-overview" alt="Console overview" />
-  </Step>
-  <Step>
-    ### Add a provider and record procurement credit
-
-    Open **Providers**, choose a built-in preset (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, GLM, StepFun, SiliconFlow, OpenRouter, or custom base URL), and paste your upstream API key:
-    - Presets exposing upstream balance APIs show a refresh button to sync current balance.
-    - **Routing requirement**: Only enabled providers with valid credentials and a **positive recorded procurement credit** participate in routing.
-
-    Before importing models, confirm that the provider is enabled and has a positive balance.
-
-    <ProductScreenshot name="providers-ledger" alt="Providers and procurement balances" />
-  </Step>
-  <Step>
-    ### Import models and bind offers
-
-    Fetch the upstream catalog from the provider detail view and import the models you want to serve, binding procurement and retail offers into the global logical model list.
-  </Step>
-  <Step>
-    ### Copy your personal key and call the gateway
-
-    Every member (including the initial administrator) automatically receives a fixed personal API key (`sk-apg-...`, plaintext visible only to the owner). Copy it from **API Keys** and send requests to `http://127.0.0.1:8080`:
-
-    <Tabs items={["OpenAI Chat Completions", "OpenAI Responses", "Anthropic Messages", "Model Discovery"]}>
-      <Tab value="OpenAI Chat Completions">
-        ```bash
-        curl http://127.0.0.1:8080/v1/chat/completions \
-          -H "Authorization: Bearer sk-apg-..." \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "messages": [{"role": "user", "content": "Hello"}]
-          }'
-        ```
-      </Tab>
-      <Tab value="OpenAI Responses">
-        ```bash
-        curl http://127.0.0.1:8080/v1/responses \
-          -H "Authorization: Bearer sk-apg-..." \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "input": "Summarize the latest architecture notes."
-          }'
-        ```
-      </Tab>
-      <Tab value="Anthropic Messages">
-        Anthropic-compatible clients use the exact same `sk-apg-...` key on `/v1/messages`:
-
-        ```bash
-        curl http://127.0.0.1:8080/v1/messages \
-          -H "x-api-key: sk-apg-..." \
-          -H "anthropic-version: 2023-06-01" \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "max_tokens": 512,
-            "messages": [{"role": "user", "content": "Hello"}]
-          }'
-        ```
-      </Tab>
-      <Tab value="Model Discovery">
-        ```bash
-        curl http://127.0.0.1:8080/v1/models \
-          -H "Authorization: Bearer sk-apg-..."
-        ```
-      </Tab>
-    </Tabs>
-  </Step>
-</Steps>
-
-## Daily Operations Commands [#daily-ops]
+Run these commands in the extracted release directory. `down` retains named volumes; do not add `-v` when retaining data.
 
 ```bash
-make status   # Inspect service status and healthchecks
-make logs     # Tail gateway, control plane, and Lyra Engine logs
-make down     # Stop containers while preserving PostgreSQL, Redis, and lyra-data volumes
+docker compose ps
+docker compose logs
+docker compose down
 ```
+
+Back up the deployment files and all named volumes together, including generated secrets. Follow the [backup guidance](/docs/lyra/deployment#upgrades) before changes.

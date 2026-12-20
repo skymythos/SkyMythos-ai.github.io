@@ -1,50 +1,49 @@
 ---
-title: 常见问题（AI-Gateway & Lyra）
-description: 解答关于默认密码、供应商余额门控、Lyra 重复计费边界、流式结算保障、历史 outbox 维护以及平台与 Harness 集成的常见疑问。
+title: Lyra 常见问题
+description: 排查首次使用、协议访问、费用、部署布局与平台集成。
 ---
 
-以下整理了自部署运维人员与接入开发团队最常遇到的问题。
-
-## 首次初始化与模型路由 [#setup-and-routing]
+## 首次使用与模型路由 [#setup-and-routing]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-default-password" title="部署完成后有默认的管理员账号和密码吗？">
-    没有。系统出于安全原因**不预置任何默认密码**。首次启动且数据库尚无管理员时，打开控制台 `http://127.0.0.1:18888` 会呈现不可跳过的一次性管理员初始化卡片；如果接入了受管 OIDC，也可由首位受管管理员自动完成初始化。
+  <Accordion id="lyra-faq-default-password" title="系统有默认管理员账号和密码吗？">
+    没有。全新安装后打开控制台，完成一次性管理员初始化。可信的活跃受管管理员也可通过 OIDC 初始化空实例。
   </Accordion>
-
-  <Accordion id="lyra-faq-model-not-routable" title="我已经添加了供应商并导入模型，为什么请求或 /v1/models 里还是看不到？">
-    模型进入路由与目录发现须同时满足：逻辑模型已启用、存在已启用且**权重 &gt; 0** 的报价、关联供应商已启用且配置了凭据和对应协议 URL，且**登记的采购余额必须大于零**。任意一项不满足都不会参与选路。
+  <Accordion id="lyra-faq-model-not-routable" title="为什么模型未出现在 /v1/models 或无法路由？">
+    核对成员或 Key 授权、模型是否启用、启用报价是否为正权重，以及供应商是否启用并具备凭据、匹配协议 URL 和正数采购余额。供给变化后，曾出现在列表中的模型也可能不可用。参见[模型发现](/zh/docs/lyra/model-catalog#supply-gates)。
   </Accordion>
-
-  <Accordion id="lyra-faq-owned-by" title="/v1/models 返回的 owned_by 是当前实际选中的供应商吗？">
-    不是。`owned_by` 表示你在控制台为该逻辑模型配置的模型厂商信息（缺失时显示 `unknown`），而不反映某次具体请求动态选中的上游采购供应商。
+  <Accordion id="lyra-faq-owned-by" title="owned_by 表示某次请求实际使用的供应商吗？">
+    不是。它表示逻辑模型配置的厂商，未设置时为 `unknown`。实际路由请查看请求和供应商记录。
+  </Accordion>
+  <Accordion id="lyra-faq-protocol" title="模型声明支持接口，为什么请求仍被拒绝？">
+    能力标志不保证支持所有选项。检查调用端点是否对应能力标志，以及所选原生或转换路由是否支持工具、推理设置和 Schema。流式请求应等待成功结束事件。参见[协议兼容性](/zh/docs/lyra/model-catalog#protocol-translation)。
   </Accordion>
 </Accordions>
 
-## Lyra 编排与用量结算 [#lyra-and-settlement]
+## Lyra 与结算 [#lyra-and-settlement]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-double-billing" title="使用 Lyra Composition 一次调用多个候选模型，会产生重复扣费吗？">
-    不会。每次真实触发的底层模型尝试都会经过 Gateway 正常的配额预留与同步用量回报流程，如实按实际消耗的模型调用写入 `usage_records`；而 Lyra Engine 写入 `lyra-data` 的执行报告只汇总执行过程与关联费用，**不会再额外扣费**。
+  <Accordion id="lyra-faq-double-billing" title="Composition 会重复扣费吗？">
+    每次实际底层模型尝试都可能产生费用；Lyra 执行报告只汇总这些调用，不会再次扣费。报告显示零也可能表示结算仍在等待，应结合用量和上游记录核对。
   </Accordion>
-
-  <Accordion id="lyra-faq-hard-cap" title="为什么我在请求体里传了 lyra.hard_cost_cap_usd 会被直接拒绝？">
-    当前版本不支持通过请求体字段 `lyra.hard_cost_cap_usd` 做单次费用截断，携带该字段的请求会在调用任何模型前被网关直接拒绝。请统一在控制台中为成员或 API Key 配置**美元花费上限**。
+  <Accordion id="lyra-faq-hard-cap" title="为什么 lyra.hard_cost_cap_usd 被拒绝？">
+    当前不支持该请求字段，会在模型调用前拒绝。请在控制台设置成员或 API Key 美元消费上限。
   </Accordion>
-
-  <Accordion id="lyra-faq-combined-mode" title="支持设置 AI_GATEWAY_MODE=combined 把 Gateway 和 Lyra Engine 跑在同一进程里吗？">
-    不支持。本版本不开放 `AI_GATEWAY_MODE=combined`，Lyra Engine 必须以共享 `tclaw-gateway` 镜像的独立进程形态运行，并保留 `lyra-data` 卷用于执行报告 Outbox 重放。
+  <Accordion id="lyra-faq-combined-mode" title="Gateway 与 Engine 能否在同一进程运行？">
+    可以。发布包默认的 `all` 布局将 Engine 嵌入 Gateway；`split` 使用独立容器，`gateway-only` 不包含编排。请在新装前选择布局，旧环境变量配置不再适用。参见[部署](/zh/docs/lyra/deployment#deploy-modes)。
+  </Accordion>
+  <Accordion id="lyra-faq-billing" title="为什么对话或 API 费用缺失、等待结算？">
+    普通供应商模型的对话会消耗上游额度，但不产生网关账单记录。API 上报需要确认，最终结算仍可能待处理。重试前检查调用日志、供给价格、用量证据和上游记录。参见[账单排障](/zh/docs/lyra/console-and-billing#settlement-guarantees)。
   </Accordion>
 </Accordions>
 
-## 升级、迁移与平台集成 [#upgrades-and-integration]
+## 升级与集成 [#upgrades-and-integration]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-upgrade-order" title="升级跨版本安装时，控制面和 Gateway 有先后顺序要求吗？">
-    有。启用供应预留 v2 契约前，必须**先备份数据库、顺序执行 003–012 迁移（`make migrate-upgrade` 或 Helm upgrade Job）并升级控制面，最后再升级 Gateway**。新版 Gateway 依赖 v2 预留接口，不会回退到旧版本接口。
+  <Accordion id="lyra-faq-upgrade-order" title="如何升级已有安装？">
+    Compose 发布包仅用于全新安装。先备份现有数据、密钥和报告存储，再遵循与版本匹配的[源码部署流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)或 [Kubernetes 流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.zh-CN.md)。镜像回滚不会撤销 Schema 变更。
   </Accordion>
-
-  <Accordion id="lyra-faq-enterprise-maas" title="如果不想自己维护 PostgreSQL、Redis 和上游供应商额度，有托管方案吗？">
-    有。你可以直接使用 **企业版托管 MaaS**（[apigo.ai](https://apigo.ai)），开箱直接调用主流模型并同样支持接入 **SkyMythos Harness** 与 Solir。
+  <Accordion id="lyra-faq-enterprise-maas" title="是否有托管方案？">
+    有，托管 MaaS 请参见 [apigo.ai](https://apigo.ai)；也可将 [Harness 接入](/zh/docs/lyra/platform-integration#harness-integration)自建网关。
   </Accordion>
 </Accordions>

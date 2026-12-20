@@ -10,6 +10,7 @@ import {
   AiGatewayRoutingSection,
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
+import { getPricingCopy } from "./pricing-data";
 import { ProductVisual } from "./product-visual";
 import { ProductShowcase } from "./product-showcase";
 import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
@@ -332,7 +333,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
         <section className={site.cta}>
           <div className={site.container}>
             <h2>
-              {text("一条命令启动 Rust 网关与 FinOps 控制台", "Launch your open-source LLM gateway today")}
+              {text("部署 Lyra 网关与控制台", "Launch your open-source LLM gateway today")}
             </h2>
             <p>
               {text(
@@ -351,7 +352,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
                 {text("前往 GitHub 仓库", "View on GitHub")}
                 <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              <Link href={localizeHref("/docs/lyra", locale)} className={site.secondaryLink}>
+              <Link href={localizeHref("/docs/lyra/deployment", locale)} className={site.secondaryLink}>
                 {text("阅读部署指南", "Read Deployment Guide")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
@@ -371,6 +372,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
   const product = getFlagshipProduct("harness", locale);
+  const { plans } = getPricingCopy(locale);
   const capabilities = getCapabilities(locale);
   const roles = getRoleSolutions(locale);
 
@@ -387,8 +389,8 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
       step: "02",
       title: text("创建一 Task 一隔离沙箱", "Isolated K8s / E2B Sandbox"),
       desc: text(
-        "运行于独立 Kubernetes Agent Sandbox / gVisor，密钥不落地明文。",
-        "Execute inside isolated K8s or stateless E2B sandboxes behind Vault.",
+        "每项任务在独立沙箱运行，企业版可通过 Vault 代理使用凭据。",
+        "Run each task in isolation. Enterprise adds Vault for outbound credentials.",
       ),
     },
     {
@@ -413,6 +415,41 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
     <SiteShell>
       <main id="main-content" className={styles.page}>
         <ProductHeroHeader product={product} locale={locale} visual={<ProductVisual product={product} locale={locale} />} />
+
+        <section id="editions" className={styles.section} aria-labelledby="harness-editions-heading">
+          <div className={site.container}>
+            <header className={styles.sectionHeader}>
+              <h2 id="harness-editions-heading">{text("选择 Skyloom 版本", "Choose a Skyloom edition")}</h2>
+              <p>{text(
+                "两个版本都在你的基础设施上运行。社区版提供源码，企业版在此基础上增加治理能力和定制服务。",
+                "Both editions run on your infrastructure. Enterprise builds on the source-available Community edition with governance controls and custom integrations.",
+              )}</p>
+            </header>
+            <div className={styles.editionGrid}>
+              {plans.map((plan) => (
+                <article key={plan.id} className={styles.featureCard}>
+                  <div className={styles.featureTop}>
+                    <h3>{plan.name}</h3>
+                    <span className={styles.featureTag}>{plan.availabilityLabel}</span>
+                  </div>
+                  <p>{plan.id === "community" ? text(
+                    "用版本化流程组织研发任务，在隔离沙箱中执行和验证变更。团队可以复用项目知识、技能和 MCP 连接器。",
+                    "Run versioned workflows in isolated sandboxes, verify changes and reuse project knowledge, skills and MCP connectors.",
+                  ) : text(
+                    "在社区版基础上增加 Vault 凭据代理、多智能体群聊、知识同步与成本审计。可按需对接企业身份系统和内网应用。",
+                    "Add Vault credential controls, multi-agent group chats, knowledge sync and cost audits. Integrate your identity provider and internal applications.",
+                  )}</p>
+                  <Link className={site.textLink} href={localizeHref(plan.primaryHref, locale)}>
+                    {plan.primaryCta} <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+            <Link className={site.secondaryLink} href={localizeHref("/pricing#comparison", locale)}>
+              {text("逐项对比功能与授权", "Compare features and licensing")} <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
 
         <div className={styles.showcaseFrame}>
           <div className={site.container}>
@@ -509,8 +546,8 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
             </h2>
             <p>
               {text(
-                "支持 BYOC 私有云软件授权与全托管 SaaS（InComing），架构师团队协助评估网络边界、SSO 与试点目标。",
-                "Available via BYOC software licensing today (with managed SaaS InComing). Align with our architects on boundaries, SSO, and POC goals.",
+                "我们会根据你的网络边界、身份系统和工作流程，评估企业版私有化部署与定制范围。",
+                "We’ll review your network, identity provider and workflows to scope a private Enterprise deployment and custom integrations.",
               )}
             </p>
             <div>
@@ -520,7 +557,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link href={localizeHref("/pricing", locale)} className={site.secondaryLink}>
-                {text("查看 BYOC 与 SaaS 定价", "View Pricing & Licensing")}
+                {text("查看版本与定价", "View Pricing & Licensing")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link href={localizeHref("/security", locale)} className={site.textLink}>

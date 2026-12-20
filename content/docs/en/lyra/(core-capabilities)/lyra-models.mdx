@@ -1,75 +1,75 @@
 ---
-title: Lyra Orchestration Engine
-description: Create Composition and Auto models in the console, invoke lyra/<slug> across protocols, and understand protocol limits, spend caps, report outbox replay, and zero double-billing.
+title: Lyra models and tool calls
+description: Configure Auto and Composition models, continue client tool calls, and inspect execution and costs.
 ---
 
-**Lyra** (`crates/lyra-engine/`) orchestrates existing supply models via **Composition** or **Auto** selection. It uses the shared `tclaw-gateway` binary/image and runs as a **separate service process** in both Compose and Kubernetes (`AI_GATEWAY_MODE=combined` is not exposed in this release). Engine, gateway internal listeners, internal control-plane API (`18889`), and Redis must stay private.
+Lyra models select or combine existing supply models. The Engine is embedded in the gateway in the default `all` layout and runs as a separate process in `split`. The `gateway-only` layout does not run Lyra orchestration.
 
 <LyraOrchestrationFlowDiagram />
 
-## Composition vs. Auto Modes [#modes]
+## Composition and Auto [#modes]
 
-Administrators author named models (`lyra/<slug>`) per protocol inside **Lyra models**:
-
-| Mode | Behavior | Configuration & Versioning |
+| Mode | Per-API configuration | Behavior |
 | --- | --- | --- |
-| **Composition** | Selects **1 Synthesizer** + **up to 4 Candidates** per protocol | Dispatches candidates and synthesizes a combined response; Responses Composition rejects function tools. |
-| **Auto** | Selects **1 Router** model per protocol | Captures active supply candidates when saved (re-save after adding new supply); skips unavailable candidates per API at runtime. |
+| Composition | One synthesizer and up to four candidates | Candidates provide advice and the synthesizer produces the final response. |
+| Auto | One router | Selects from supply available when the definition was saved; unavailable candidates are skipped per API. |
 
-Every save publishes a new immutable definition version for clean execution auditing.
+Save Auto again to include newly added supply. Its router must remain available and authorized for each API. Saving publishes a new definition version.
 
-## Setup & Invocation Steps [#setup]
+## Configure and call a Lyra model [#setup]
 
-<Steps>
-  <Step>
-    ### Initialize tokens and persistent volume
+1. Configure enabled providers, credentials, positive procurement balances and positive-weight offers for the intended APIs. [Quick start](/docs/lyra/quick-start#first-use) covers this setup.
+2. As administrator, open **Lyra models**, create a named model, select the APIs it exposes, and configure Composition or Auto for each selected API. Save and enable it.
+3. Grant the member's API key access to both `lyra/<slug>` and the underlying supply models. With that key, check `GET /v1/models` and choose a supported API. A listing does not guarantee that supply remains healthy.
+4. Select the Lyra model in Chat or call it from an app. Replace the key and slug:
 
-    Run `make init` and `make up` from the repo root. `make init` adds missing Lyra settings to `.env` **without rotating existing secrets**:
-    - Tokens: `LYRA_ENGINE_TOKEN`, `LYRA_GATEWAY_TOKEN`, `LYRA_DELEGATION_KEY`
-    - Local dev ports: `LYRA_ENGINE_PORT`, `LYRA_INTERNAL_PORT`
-    - Persistence: Compose mounts the `lyra-data` volume for Engine execution report outbox replay.
-  </Step>
-  <Step>
-    ### Verify active underlying supply
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+     -H 'Content-Type: application/json' \
+     -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
+   ```
 
-    Confirm at least one enabled provider with valid credentials, **positive procurement credit**, and enabled offers (`weight > 0`) for the target protocols.
-  </Step>
-  <Step>
-    ### Author and enable the Lyra model
-
-    Open **Lyra models** in the console, choose supported APIs (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`), configure **Composition** or **Auto**, and save.
-  </Step>
-  <Step>
-    ### Grant API key access and test
-
-    Ensure the caller's API key has access to **both `lyra/<slug>` and the underlying supply models**, check `GET /v1/models`, and invoke:
-
-    ```bash
-    curl http://127.0.0.1:8080/v1/chat/completions \
-      -H "Authorization: Bearer sk-apg-..." \
-      -H "Content-Type: application/json" \
-      -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
-    ```
-
-    Authorized members can also select `lyra/&lt;slug&gt;` in console Chat and inspect their own execution logs (admins see all users' execution logs).
-  </Step>
-</Steps>
-
-Open a Lyra execution to confirm the model, Composition mode and status. Check the start and finish times, input and output tokens, and settled cost.
+Members can inspect their own Lyra executions; administrators can inspect all users' executions. Open a record to inspect the mode, status, underlying calls and associated settled cost.
 
 <ProductScreenshot name="lyra-orchestration-detail" alt="Lyra execution detail" />
 
-## Capabilities & Explicit Limits [#capabilities-and-limits]
+## APIs and limits [#capabilities-and-limits]
 
-- **JSON & SSE Across Three Entrypoints**: `/v1/chat/completions`, `/v1/responses`, and `/v1/messages` support both JSON and SSE text generation.
-- **Responses Constraints**: Responses **Composition** rejects function tools. Lyra Responses relies on caller-provided conversation history and does not support `previous_response_id` or response retrieval by ID.
-- **Budget Controls**: Requests carrying `lyra.hard_cost_cap_usd` are rejected before invoking any model; configure cost limits via standard **Member or API Key USD spend caps** in the console.
-- **Single-Component Local Dev**: After `make build && make dev`, restart Engine alone via `python3 scripts/dev.py lyra-engine`.
+The three creation endpoints—Chat Completions, Responses and Messages—support JSON and SSE text generation. For client function tools in Composition, select a synthesizer that supports the requested API **natively**. Candidates give advisory text; the synthesizer receives the original conversation and tool declarations. Responses supports client functions, including namespaced functions. Upstream-hosted tools such as Responses `web_search` are unsupported.
 
-## Settlement Semantics & `lyra-data` Outbox Replay [#settlement-and-outbox]
+For Composition's first native tool turn, non-search candidate advice has an additional default limit of 2048 output tokens per candidate (`engine.composition_tool_candidate_max_output_tokens`; Helm: `engine.compositionToolCandidateMaxOutputTokens`). Set it to `0` to disable this additional cap. Caller and known model/key limits still apply. Empty or truncated advice does not meet quorum, though its actual usage is recorded. Synthesizer and tool continuation budgets are unchanged.
 
-<Callout type="warn" title="Zero Double-Billing & Preserve lyra-data">
-  1. **Per-Attempt Gateway Settlement**: Every underlying model attempt passes through standard Gateway supply reservation and synchronous usage reporting; multiple attempts can legitimately produce multiple usage charges.
-  2. **Engine Reports Never Double-Bill**: Lyra Engine execution reports aggregate orchestration steps and linked settled costs (`0` can simply indicate pending settlement) and **never create extra charges**.
-  3. **Outbox Scope**: Engine persists undelivered reports to `LYRA_REPORT_OUTBOX_DIR` (`lyra-data` volume) for automatic replay across restarts—preserve `lyra-data` during upgrades. This outbox holds **execution reports only**; it does not replace Gateway synchronous usage reporting or recover usage lost during a Gateway process crash.
-</Callout>
+Requests containing `lyra.hard_cost_cap_usd` are rejected before any model call; use member or API key spending limits instead. Responses requires caller-provided conversation history: `previous_response_id` and retrieval by response ID are unsupported.
+
+## Continue a client tool call [#tool-continuation]
+
+The client, not Lyra, executes a function. Keep the same session header on every turn, send the full conversation and retain the tool call IDs. Direct API clients can use `X-Lyra-Session-ID`; Claude Code uses `X-Claude-Code-Session-ID` with Messages, and Codex uses `Session-ID` with Responses. Lyra binds continuations to the same synthesizer.
+
+For example, after authorizing a Composition model whose synthesizer natively supports Chat Completions and tools, send a request with a client function:
+
+```bash
+curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Lyra-Session-ID: example-session-1' \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+```
+
+If the response contains `choices[0].message.tool_calls`, execute each function in your application. Append the **complete assistant message returned by the API** and a `role: "tool"` result for each call, using its original `tool_call_id`. Send the same declarations and session header on the next request. The following shows the shape for a single returned call; replace the example assistant message with the actual returned message, including its ID and arguments, and replace the result with your tool's output:
+
+```bash
+curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+  -H 'Content-Type: application/json' \
+  -H 'X-Lyra-Session-ID: example-session-1' \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+```
+
+For parallel calls, return one successful result per unique ID before continuing. For converted routes, effort, strict schema and private reasoning have additional [protocol restrictions](/docs/lyra/model-catalog#protocol-translation).
+
+## Usage and report recovery [#settlement-and-outbox]
+
+Every underlying attempt follows the gateway's reservation and synchronous usage reporting path, so one Lyra request can incur several charges. An Engine execution report summarizes the calls and does not charge again. A displayed zero can mean settlement has not yet occurred. Interrupted reads, missing protocol completion or incomplete usage evidence may leave charges pending review even if an answer was visible.
+
+The Engine writes reports to `engine.report_dir` and replays undelivered reports after delivery failures. Preserve the `lyra-data` report volume through restarts and upgrades until reports are delivered or reconciled. This outbox contains execution reports only; it does not replace synchronous Gateway usage reporting or recover unreported Gateway usage after a process crash. See [billing](/docs/lyra/console-and-billing#settlement-guarantees) and [deployment](/docs/lyra/deployment#upgrades).

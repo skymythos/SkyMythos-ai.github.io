@@ -21,34 +21,39 @@ try {
   await page.goto(`${baseURL}/pricing`, { waitUntil: "networkidle" });
   assert(
     await page
-      .getByRole("heading", { name: "BYOC 模式", exact: true })
+      .getByRole("heading", { name: "Skyloom 社区版", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "SaaS 模式", exact: true })
+      .getByRole("heading", { name: "Skyloom 企业版", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "同一套核心底座，内置完整企业智能体套件", exact: true })
+      .getByRole("heading", { name: "SkyMythos Harness", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "BYOC 与 SaaS 详细功能点对比", exact: true })
+      .getByRole("heading", { name: "Harness 版本对比", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "BYOC 私有云架构评估与场景试点", exact: true })
+      .getByRole("heading", { name: "规划私有化部署与定制", exact: true })
       .isVisible(),
   );
-  assert.equal(
+  assert.doesNotMatch(await page.locator("main").innerText(), /SaaS|BYOC/i);
+  assert.match(
+    await page.getByRole("link", { name: "查看社区版使用范围" }).getAttribute("href"),
+    /^\/zh\/docs\/licensing-and-support\/?#editions$/,
+  );
+  assert.match(
     await page
-      .getByRole("link", { name: "获取 BYOC 授权报价", exact: true })
+      .getByRole("link", { name: "咨询私有化部署与定制", exact: true })
       .getAttribute("href"),
-    "/zh/poc?enquiry=enterprise",
+    /^\/zh\/poc\/?\?enquiry=enterprise$/,
   );
   for (const width of [320, 390, 768, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -71,18 +76,18 @@ try {
       });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("button", { name: "切换明暗主题", exact: true }).click();
+  await page.getByRole("button", { name: "切换到深色主题", exact: true }).click();
   await page.screenshot({
     path: "docs/design-references/fusion/pricing-desktop-dark.png",
     fullPage: true,
   });
   await page
-    .getByRole("link", { name: "获取 BYOC 授权报价", exact: true })
+    .getByRole("link", { name: "咨询私有化部署与定制", exact: true })
     .click();
   await page.waitForURL(/enquiry=enterprise/);
   assert(
     (await page.getByRole("heading", { level: 1 }).innerText()).includes(
-      "明确项目与报价",
+      "咨询企业部署与报价",
     ),
   );
   await page.getByLabel("姓名", { exact: false }).fill("示例申请人");

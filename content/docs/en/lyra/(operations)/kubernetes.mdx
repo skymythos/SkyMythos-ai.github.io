@@ -1,108 +1,108 @@
 ---
-title: Kubernetes (Helm Chart) Deployment
-description: Deploy AI-Gateway on Kubernetes 1.26+ with the standalone Helm chart (deploy/helm/ai-gateway), external PostgreSQL/Redis secrets, explicit migration jobs, and PVC retention.
+title: Kubernetes deployment with Helm
+description: Verify release artifacts, prepare secrets, initialize a new database and check readiness.
 ---
 
-AI-Gateway ships a standalone production Helm chart at `deploy/helm/ai-gateway` running the Go Control Plane/Console alongside a co-located Gateway and Lyra Engine Pod. **PostgreSQL and Redis are operator-managed external dependencies**—the chart never creates, resets, or deletes them.
+The release chart runs the control plane with embedded console and a data plane; PostgreSQL and Redis are managed separately. Configure HTTPS ingress and certificates outside the chart.
 
-<Callout type="info" title="Clean Separation from SkyMythos Harness Charts">
-  Client platforms such as SkyMythos Harness integrate strictly via URL and versioned Integration APIs—never copying AI-Gateway source code or migration SQL into their own charts.
-</Callout>
+## Prerequisites and release artifacts [#prerequisites]
 
-## Prerequisites & Artifacts [#prerequisites]
+Provide Kubernetes 1.26+, Helm 3 or 4, a CNI that enforces NetworkPolicy, a StorageClass or existing report PVC, private PostgreSQL and Redis, and a dedicated **empty** database for this new installation. Restrict console access until the first administrator is created. Ingress should expose only the public console `18888` and gateway `8080`; keep internal `18889`, Redis and PostgreSQL private.
 
-- **Cluster Requirements**: Kubernetes `1.26+`, Helm `3`, a NetworkPolicy-enforcing CNI, a StorageClass (or existing report PVC), private PostgreSQL & Redis, and HTTPS Ingress routing **only** `18888` (Console) and `8080` (Gateway)—never `18889`, Redis, or PostgreSQL.
+Download `ai-gateway-<version>.tgz`, `images.yaml` and `SHA256SUMS` from the same [GitHub Release](https://github.com/skymythos/lyra/releases). Calculate the SHA-256 of the chart and `images.yaml` (`sha256sum` on Linux or `shasum -a 256` on macOS) and compare each with its line in `SHA256SUMS`. The matching `images.yaml` pins control-plane, gateway and migration image digests; pass it after your own values file in every Helm invocation.
 
-Build the application images plus the standalone migration image from the same reviewed commit and package the chart:
+Choose `layout: all` (default, Engine embedded in Gateway), `split` (separate containers in the same data-plane Pod), or `gateway-only` (no Lyra orchestration). Do not change an existing installation's layout using new-install instructions.
 
-```bash
-docker build -f deploy/migrations.Dockerfile -t ai-gateway-migrations:review .
-helm package deploy/helm/ai-gateway --destination /tmp/ai-gateway-release
-```
+## Prepare secrets [#secrets]
 
-## Secret Inventory (Managed Externally) [#secrets]
+Check the cluster context and use a pre-created namespace named `lyra` in this example. Create Secrets outside Helm using your secret manager. The required keys are:
 
-Create these Secrets in the target namespace via your KMS/secrets operator—never pass plaintext credentials in CLI flags or committed YAML:
-
-| `values.yaml` Reference | Required Keys |
+| Secret reference | Keys |
 | --- | --- |
 | `existingSecret` | `jwt-secret`, `internal-api-token`, `encryption-key`, `gateway-callback-token`, `lyra-engine-token`, `lyra-gateway-token`, `lyra-delegation-key` |
-| `postgresql.existingSecret` | `database-url` (customizable via `dsnKey`) |
-| `redis.existingSecret` | `redis-password` (customizable via `passwordKey`) |
-| `integration.existingSecret` (if enabled) | `integration-token` (customizable via `tokenKey`) |
-| `oidc.existingSecret` (if enabled) | `client-secret` (customizable via `clientSecretKey`) |
+| `postgresql.existingSecret` | `database-url` (configurable via `dsnKey`) |
+| `redis.existingSecret` | `redis-password` (configurable via `passwordKey`) |
+| `integration.existingSecret`, if enabled | `integration-token` |
+| `oidc.existingSecret`, if enabled | `client-secret` |
 
-<Callout type="warn" title="Never Reuse Tokens Across Boundaries">
-  Keep Integration Tokens, OIDC Client Secrets, and user API keys strictly separate. After rotating any Secret, explicitly restart affected Deployments.
-</Callout>
+Generate the seven runtime keys independently from 32 random bytes, encoded as 64 lowercase hexadecimal characters. One possible local preparation is below; use a new private directory and store the files securely. Obtain the database DSN and Redis password from your infrastructure's secret manager and place them in the indicated files without printing them.
 
-## Sample Production `values.yaml` [#values-example]
+```bash
+(
+  set -euo pipefail
+  umask 077
+  mkdir -m 700 lyra-secrets
+  for name in jwt-secret internal-api-token encryption-key gateway-callback-token lyra-engine-token lyra-gateway-token lyra-delegation-key; do
+    openssl rand -hex 32 | tr -d '\n' > "lyra-secrets/$name"
+  done
+)
+```
+
+After securely providing `lyra-secrets/database-url` and `lyra-secrets/redis-password`, create the namespace Secrets:
+
+```bash
+kubectl -n lyra create secret generic gateway-runtime \
+  --from-file=jwt-secret=lyra-secrets/jwt-secret \
+  --from-file=internal-api-token=lyra-secrets/internal-api-token \
+  --from-file=encryption-key=lyra-secrets/encryption-key \
+  --from-file=gateway-callback-token=lyra-secrets/gateway-callback-token \
+  --from-file=lyra-engine-token=lyra-secrets/lyra-engine-token \
+  --from-file=lyra-gateway-token=lyra-secrets/lyra-gateway-token \
+  --from-file=lyra-delegation-key=lyra-secrets/lyra-delegation-key
+kubectl -n lyra create secret generic gateway-database --from-file=database-url=lyra-secrets/database-url
+kubectl -n lyra create secret generic gateway-redis --from-file=redis-password=lyra-secrets/redis-password
+```
+
+Preserve the matching DSN, encryption key and identity/credential secrets securely across upgrades. Integration tokens, OIDC secrets and model API keys have different purposes and must not be reused.
+
+## Values and first install [#values-example]
+
+Save the nonsecret example below as `values.yaml` and replace the origin and Redis address. Add `tls: true` under `redis` when using TLS. Select another layout only before a new installation.
 
 ```yaml
-images:
-  controlPlane: registry.example/control-plane@sha256:REPLACE
-  gateway: registry.example/gateway@sha256:REPLACE
-  migrations: registry.example/migrations@sha256:REPLACE
+layout: all
 existingSecret: gateway-runtime
-consoleOrigin: https://maas.example.test
+consoleOrigin: https://console.example.test
 postgresql:
   existingSecret: gateway-database
 redis:
   address: redis.example.test:6379
   existingSecret: gateway-redis
-  tls: true
-persistence:
-  existingClaim: gateway-reports
+```
+
+Verify the target database is empty, replace `VERSION` with the downloaded chart version, and install:
+
+```bash
+helm install lyra ./ai-gateway-VERSION.tgz -n lyra \
+  -f values.yaml -f images.yaml \
+  --set migration.enabled=true --set migration.mode=initialize --wait
+kubectl -n lyra get pods,svc,pvc
+```
+
+For optional integration and OIDC, create the corresponding Secrets first and add the following nonsecret values. Both are disabled by default. OIDC requires integration to be enabled with the same issuer; integration can be enabled alone. Register the exact HTTPS callback with the identity provider.
+
+```yaml
 integration:
   enabled: true
-  installationID: platform-example
+  installationID: team-example
   issuer: https://identity.example.test/oidc
   existingSecret: gateway-integration
 oidc:
   enabled: true
   issuer: https://identity.example.test/oidc
-  clientID: maas
-  redirectURL: https://maas.example.test/api/v1/auth/oidc/callback
+  clientID: lyra-console
+  redirectURL: https://console.example.test/api/v1/auth/oidc/callback
   existingSecret: gateway-oidc
 ```
 
-## Explicit Migration & Upgrade Jobs [#migrations]
+See [platform integration](/docs/lyra/platform-integration#env-vars) for identity-provider requirements and provisioning semantics.
 
-Migrations default to disabled (`migration.enabled=false`). Trigger explicit pre-install/upgrade jobs based on database state:
+## Migration and upgrade boundaries [#migrations]
 
-<Steps>
-  <Step>
-    ### Fresh Empty Database (`initialize`)
+Migrations are disabled by default. For a new empty database the explicit `initialize` Job obtains an advisory lock and refuses a nonempty public schema. Existing installations require backup, version-specific migration review and a separate upgrade procedure; do not rerun initialization. After a successful schema application, ordinary image-only updates can leave migrations disabled. Helm rollback does not undo the database schema. Preserve the report PVC and drain accepted work before replacing its writer.
 
-    Acquires a PostgreSQL advisory lock and refuses any database with existing `public` tables:
+Consult the repository [Kubernetes deployment and upgrade guide](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.md), choosing the revision matching the installation. For the older `v1.0.0-ALPHA.1` tag, open its [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md) to reach `docs/kubernetes.md`. If a migration fails, inspect the retained Job and PostgreSQL errors; do not delete data or switch to initialization to clear the failure.
 
-    ```bash
-    helm upgrade --install maas deploy/helm/ai-gateway -n maas \
-      -f /secure/path/maas-values.yaml \
-      --set migration.enabled=true --set migration.mode=initialize --wait
-    ```
-  </Step>
-  <Step>
-    ### Supported Existing Installation (`upgrade`)
+## Verify [#verification]
 
-    Back up PostgreSQL first, then run incremental schema upgrades (`003_platform_integration.sql` without re-running initial schema):
-
-    ```bash
-    helm upgrade maas deploy/helm/ai-gateway -n maas \
-      -f /secure/path/maas-values.yaml \
-      --set migration.enabled=true --set migration.mode=upgrade --wait
-    ```
-  </Step>
-  <Step>
-    ### Routine Image Updates (`migration.enabled=false`)
-
-    Keep migrations disabled for routine image updates. The Engine report PVC carries `helm.sh/resource-policy: keep` and the Deployment uses `Recreate`—never delete the preserved PVC during upgrades.
-  </Step>
-</Steps>
-
-## Chart & Migration Validation [#verification]
-
-```bash
-python3 deploy/helm/test-chart.py        # Renders all Helm templates (requires Helm + PyYAML)
-python3 deploy/test-migrations.py        # Verifies re-init rejection & idempotent upgrades on isolated postgres:16-alpine
-```
+Check both application Pods are Ready and, where used, the report PVC is Bound. Through the configured HTTPS ingress, `/healthz` on the console and `/ready` on the gateway should return 200; unauthenticated `/v1/models` should return 401. Create the first administrator, configure supply, [send an API request](/docs/lyra/quick-start#first-use) and inspect its usage. These checks do not by themselves validate real SSO, upstream inference, settlement or recovery: exercise each in the target environment.

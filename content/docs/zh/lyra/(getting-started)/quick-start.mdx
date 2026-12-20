@@ -1,115 +1,83 @@
 ---
 title: 快速上手与接口调用
-description: 两条命令启动 AI-Gateway 五服务栈，完成一次性管理员初始化、供应商采购配置、个人 Key 获取，并通过 OpenAI、Responses 与 Anthropic 接口调用。
+description: 用发布包新装、配置首个供应商、发现模型并调用网关。
 ---
 
-本指南带你从零启动本地 **AI-Gateway**，并在五分钟内完成首次大模型推理请求与模型目录发现。
+本教程使用全新的本地实例。如果团队已有 Lyra，请向管理员获取控制台地址、账号和网关地址，从第 4 步开始。实际模型调用会消耗上游额度。
 
-<Callout type="info" title="前置环境">
-  快速体验只需安装 **Docker（Compose v2+）**、**Make** 与 **Python 3.11+**，无需在宿主机安装 Go、Rust 或 Node.js。
-</Callout>
+## 首次使用 [#first-use]
 
-## 五步完成首次接入 [#first-use]
+1. **启动新实例。** 在装有 Docker 和 Docker Compose v2.20 或更高版本的主机上，从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 下载 `lyra-compose.tar.gz` 和 `SHA256SUMS`。运行 `sha256sum lyra-compose.tar.gz`（macOS 可用 `shasum -a 256 lyra-compose.tar.gz`），将结果与 `SHA256SUMS` 中对应条目比较，然后运行：
 
-<Steps>
-  <Step>
-    ### 启动五服务栈并运行冒烟检查
+   ```bash
+   tar -xzf lyra-compose.tar.gz
+   cd lyra-compose
+   docker compose up -d
+   docker compose ps
+   ```
 
-    在仓库根目录执行：
+   镜像面向 Linux amd64 和 arm64。发布包**仅适用于全新安装**，不要指向已有数据库或卷。布局、HTTPS 与备份参见[部署指南](/zh/docs/lyra/deployment)。
 
+2. **创建首位管理员。** 服务健康后打开 [http://localhost:18888](http://localhost:18888)，完成一次性初始化并登录。系统没有默认密码。管理员随后可创建成员账号。
+
+   <ProductScreenshot name="console-overview" alt="控制台总览" />
+
+3. **添加供应商和模型。** 在 **供应商管理** 中添加上游账号及供应商 API Key，同步或登记大于零的采购余额。导入模型，启用模型和报价、将报价权重设为正数，并授权目标成员或 Key。供应商必须启用并配置所用接口对应的 URL。
+
+   <ProductScreenshot name="providers-ledger" alt="供应商与采购余额" />
+
+4. **试用对话并复制 Lyra Key。** 在 **对话** 中选择模型并发送消息。使用普通供应商模型时，对话会消耗供应商额度，但不会产生网关账单记录。如需调用 API，在 **API 密钥** 中复制个人 Lyra Key；它与供应商 Key 是不同凭据。
+
+5. **发现并调用模型。** 替换 `YOUR_LYRA_KEY`；发现模型后再替换 `MODEL_ID`。团队实例需将本地地址改为管理员提供的网关地址。选择 `capabilities.chat_completions` 为 `true` 的模型。
+
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/models \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY'
+   ```
+
+   ```bash
+   curl -fsS http://127.0.0.1:8080/v1/chat/completions \
+     -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+     -H 'Content-Type: application/json' \
+     -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}]}'
+   ```
+
+   回复位于 `choices[0].message.content`。随后在控制台按模型和时间查找该请求的用量记录。如果目录为空，请与管理员核对授权、供应商余额和报价状态。
+
+## 其他客户端接口 [#client-apis]
+
+选择声明支持相应能力的模型，并替换以下示例中的 `MODEL_ID` 和 Key。能力标志不保证所选路由支持所有请求选项。
+
+<Tabs items={["OpenAI Responses", "Anthropic Messages"]}>
+  <Tab value="OpenAI Responses">
     ```bash
-    git clone https://github.com/apigo-labs/ai-gateway.git
-    cd ai-gateway
-    make up
-    make smoke
+    curl -fsS http://127.0.0.1:8080/v1/responses \
+      -H 'Authorization: Bearer YOUR_LYRA_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{"model":"MODEL_ID","input":"Summarize this note."}'
     ```
+  </Tab>
+  <Tab value="Anthropic Messages">
+    ```bash
+    curl -fsS http://127.0.0.1:8080/v1/messages \
+      -H 'x-api-key: YOUR_LYRA_KEY' \
+      -H 'anthropic-version: 2023-06-01' \
+      -H 'Content-Type: application/json' \
+      -d '{"model":"MODEL_ID","max_tokens":512,"messages":[{"role":"user","content":"Hello"}]}'
+    ```
+  </Tab>
+</Tabs>
 
-    `make up` 会在首次运行时生成 `.env`（包含加密密钥与 Lyra 凭据），构建或拉取镜像，在空 PostgreSQL 卷上初始化 `001_schema.sql`，并等待五个服务全部健康就绪：
-    - **管理控制台与 API**：`http://127.0.0.1:18888`
-    - **推理网关入口**：`http://127.0.0.1:8080`
-  </Step>
-  <Step>
-    ### 完成一次性管理员初始化
+OpenAI 兼容应用与 Codex 的本地 base URL 为 `http://127.0.0.1:8080/v1`；Codex 需要支持 Responses 的模型。Claude Code 使用 `http://127.0.0.1:8080` 和支持 Messages 的模型。网关也支持原生 Gemini。详见[协议与限制](/zh/docs/lyra/model-catalog#protocol-translation)及 [Lyra 工具续轮](/zh/docs/lyra/lyra-models#tool-continuation)。
 
-    打开控制台 `http://127.0.0.1:18888`。系统**不预置默认密码**：当数据库中尚无管理员时，登录页会呈现一次性的初始化卡片（不可跳过或关闭），创建完成后即可登录控制台。
+## 日常运维 [#daily-ops]
 
-    登录后打开总览，稍后可在这里核对首次请求的用量和费用。
-
-    <ProductScreenshot name="console-overview" alt="控制台总览" />
-  </Step>
-  <Step>
-    ### 添加供应商并登记采购额度
-
-    进入供应商管理，从预置模板（OpenAI、Anthropic、Gemini、DeepSeek、Kimi、GLM、StepFun、SiliconFlow、OpenRouter 或自定义兼容地址）创建供应商并粘贴上游 API Key：
-    - 支持上游余额查询接口的模板会显示刷新按钮，可读取上游余额并同步到登记值。
-    - **选路前提**：供应商须处于启用状态、配置有效凭据，且**登记的采购余额大于零**，其报价才会参与选路。
-
-    导入模型前，确认供应商已启用，并核对采购余额。
-
-    <ProductScreenshot name="providers-ledger" alt="供应商与采购余额" />
-  </Step>
-  <Step>
-    ### 导入模型并绑定报价
-
-    在供应商详情页拉取上游模型目录并导入需要对外服务的模型；每次导入都会绑定一份采购价与对外报价，绑定完成的模型会自动出现在全局逻辑模型列表中。
-  </Step>
-  <Step>
-    ### 复制个人 Key 并发起推理请求
-
-    每位成员（包括初始化管理员）在创建时都会自动获得一把固定个人 API Key（格式 `sk-apg-...`，明文仅本人可见）。在 **API 密钥** 页面复制你的 Key 后，即可通过下列任意兼容协议访问 `http://127.0.0.1:8080`：
-
-    <Tabs items={["OpenAI Chat Completions", "OpenAI Responses", "Anthropic Messages", "模型目录发现"]}>
-      <Tab value="OpenAI Chat Completions">
-        ```bash
-        curl http://127.0.0.1:8080/v1/chat/completions \
-          -H "Authorization: Bearer sk-apg-..." \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "messages": [{"role": "user", "content": "Hello"}]
-          }'
-        ```
-      </Tab>
-      <Tab value="OpenAI Responses">
-        ```bash
-        curl http://127.0.0.1:8080/v1/responses \
-          -H "Authorization: Bearer sk-apg-..." \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "input": "Summarize the latest architecture notes."
-          }'
-        ```
-      </Tab>
-      <Tab value="Anthropic Messages">
-        Anthropic 兼容客户端直接使用同一把 `sk-apg-...` Key 访问 `/v1/messages`：
-
-        ```bash
-        curl http://127.0.0.1:8080/v1/messages \
-          -H "x-api-key: sk-apg-..." \
-          -H "anthropic-version: 2023-06-01" \
-          -H "Content-Type: application/json" \
-          -d '{
-            "model": "your-model",
-            "max_tokens": 512,
-            "messages": [{"role": "user", "content": "Hello"}]
-          }'
-        ```
-      </Tab>
-      <Tab value="模型目录发现">
-        ```bash
-        curl http://127.0.0.1:8080/v1/models \
-          -H "Authorization: Bearer sk-apg-..."
-        ```
-      </Tab>
-    </Tabs>
-  </Step>
-</Steps>
-
-## 日常运维常用命令 [#daily-ops]
+在解压后的发布目录运行以下命令。`down` 会保留命名卷；需要保留数据时不要添加 `-v`。
 
 ```bash
-make status   # 查看 Compose 五个服务运行与健康状态
-make logs     # 跟踪查看网关、控制面与 Lyra Engine 日志
-make down     # 停止容器（保留 PostgreSQL、Redis 与 lyra-data 持久卷）
+docker compose ps
+docker compose logs
+docker compose down
 ```
+
+请将部署文件和所有命名卷（包括生成的密钥）一起备份；变更前参见[备份说明](/zh/docs/lyra/deployment#upgrades)。

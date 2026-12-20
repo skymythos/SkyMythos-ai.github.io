@@ -23,7 +23,7 @@ macOS 安装包提供 Apple Silicon 和 Intel 两个版本。其他平台暂未�
   <Card title="系统架构与 Clef 协议" href="/zh/docs/solir/architecture">
     深入理解 Stave × Clef 双层架构、5 字节二进制帧、零端口握手与零 SQLite 存储布局。
   </Card>
-  <Card title="架构不变量与企业版升级" href="/zh/docs/solir/invariants-and-gates">
+  <Card title="架构不变量与 Harness 迁移" href="/zh/docs/solir/invariants-and-gates">
     查看 INV-01 – INV-13 自动化门禁、TLA+ 验证，以及通过 skybot.bundle/v1 升级 Harness。
   </Card>
 </Cards>
@@ -37,7 +37,7 @@ macOS 安装包提供 Apple Silicon 和 Intel 两个版本。其他平台暂未�
 - **OS 原生双边界沙箱与实时代理审批**：Mac 端使用 `sandbox-exec`（Seatbelt）、Linux 使用 `bubblewrap`、Windows 使用 Restricted Token 封锁敏感路径 `ProtectedPaths`，并通过内嵌 `NetworkProxy` 在未知外联域名 `CONNECT` 时原地挂起等待确认。
 - **非乐观双签安全门禁（`INV-09`）**：客户端无法自我放行高危操作；审批必须由设备钥匙串 / 生物识别 `Ed25519` 私钥签名，并由 `solird` 控制面复核签发单次 `ServerApprovedStamp` 后方可执行。
 - **后量子 P2P 直连与双签名更新**：内置局域网 mDNS 与 `iroh` 1.x QUIC 去中心化 P2P，采用 `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 端到端加密；软件更新强校验 `Ed25519 + NIST FIPS 204 ML-DSA-87` 双签名与 TUF 防回滚。
-- **零 SQLite 因果存储与资产平滑上云**：会话事件采用分片追加写 JSONL（`{epoch, seq}`）、可重建 `bbolt` 索引与 7 天 Zstd 冷归档；本地沉淀的员工与技能可通过 `skybot.bundle/v1` 脱敏导出至 **SkyMythos Harness**。
+- **零 SQLite 因果存储与 Harness 迁移**：会话事件采用分片追加写 JSONL（`{epoch, seq}`）、可重建 `bbolt` 索引与 7 天 Zstd 冷归档；本地员工与技能可通过 `skybot.bundle/v1` 脱敏导出至 **SkyMythos Harness**。迁移前请核对 [Harness 版本](/zh/docs/licensing-and-support#editions)和目标发行版本。
 
 ## 与独立终端使用 CLI 的区别 [#comparison]
 

@@ -1,105 +1,53 @@
 ---
-title: Deployment, Upgrades & Verification
-description: Deploy AI-Gateway with Docker Compose, Caddy automatic HTTPS, native local dev mode, immutable image digests, sequential 003–012 migrations, and settlement regression checks.
+title: Docker Compose deployment and backup
+description: Install a verified Lyra release, choose a layout, configure HTTPS and preserve data.
 ---
 
-A single Go and Rust source tree builds two independently deployable container images (with the React console compiled and embedded into the Go control-plane image). For production Helm orchestration, see the [Kubernetes Guide](/docs/lyra/kubernetes).
+Use the release archives for a **new installation**. They do not provide in-place migration or layout changes for an existing installation. For Kubernetes, see [Helm deployment](/docs/lyra/kubernetes).
 
-## Deployment & Development Modes [#deploy-modes]
+## Choose and install a layout [#deploy-modes]
 
-<Tabs items={["Docker Compose Local", "Single-Host Caddy HTTPS", "Native Local Dev (make dev)"]}>
-  <Tab value="Docker Compose Local">
-    Requires Docker (Compose v2+), Make, and Python 3.11+:
+The host needs Docker and Docker Compose v2.20 or later; the published images target Linux amd64 and arm64. Select one archive from the same [GitHub Release](https://github.com/skymythos/lyra/releases):
 
-    ```bash
-    make up
-    make smoke
-    make status
-    ```
+| Archive | Layout |
+| --- | --- |
+| `lyra-compose.tar.gz` | `all`: Gateway and Engine in one process; default. |
+| `lyra-compose-split.tar.gz` | `split`: separate Gateway and Engine containers. |
+| `lyra-compose-gateway-only.tar.gz` | `gateway-only`: inference gateway without Lyra orchestration. |
 
-    - `make up` creates `.env` if absent (or fills missing Lyra config without rotating existing secrets) and initializes `001_schema.sql` on an empty PostgreSQL volume.
-    - Back up `.env` alongside your database volumes; **do not run `docker compose down -v`** when preserving state.
-  </Tab>
-  <Tab value="Single-Host Caddy HTTPS">
-    Verify locally first, then run `make init` on your host and configure two public domains in `.env`:
-
-    ```dotenv
-    CONSOLE_DOMAIN=console.example.com
-    GATEWAY_DOMAIN=gateway.example.com
-    ```
-
-    Open ports `80`/`443`, keep `BIND_ADDR=127.0.0.1`, and launch Caddy automatic TLS with unbuffered streaming proxy support:
-
-    ```bash
-    docker compose --env-file .env \
-      -f deploy/compose.yaml -f deploy/compose.tls.yaml \
-      up -d --build --wait --wait-timeout 180
-    ```
-  </Tab>
-  <Tab value="Native Local Dev (make dev)">
-    Requires Go `1.26.10`, Rust `1.94.0`, Node.js `24+`, Python `3.11+`, Make, C toolchain, and CMake:
-
-    ```bash
-    make doctor
-    make build
-    make dev
-    ```
-
-    `make dev` runs PostgreSQL and Redis in containers while running Go control plane, Rust gateway, Lyra Engine, and Vite (`http://127.0.0.1:5173`) on the host. Stop full Compose deployments first to free ports; override individual components with `make dev-control-plane`, `make dev-gateway`, `python3 scripts/dev.py lyra-engine`, or `make dev-console`.
-  </Tab>
-</Tabs>
-
-## Port & Network Boundaries [#ports]
-
-| Port | Component | Exposure Boundary |
-| --- | --- | --- |
-| `18888` | Go Control Plane & Embedded Console | Public entrypoint (loopback locally or via Caddy / Ingress) |
-| `8080` | Rust Inference Gateway (`/v1/*`) | Public entrypoint (loopback locally or via Caddy / Ingress) |
-| `18889` | Internal Control-Plane API | **Private network only** (gateway & Lyra Engine only) |
-| `9090` | Gateway Metrics Endpoint | **Private network only** |
-| PostgreSQL / Redis | Authoritative DB & Routing Projections | **Private network only** |
-
-## Immutable Releases & Schema Upgrades (`003–012`) [#upgrades]
-
-<Steps>
-  <Step>
-    ### Build & Publish Immutable Digests
-
-    Run `make images` from a reviewed commit in CI, push to your registry, and pin `CONTROL_PLANE_IMAGE` and `GATEWAY_IMAGE` by `@sha256:...` digest in `.env`.
-  </Step>
-  <Step>
-    ### Back Up State & Sync Env
-
-    Back up PostgreSQL, Redis, `lyra-data`, and `.env`; run `make init` to populate any missing Lyra variables without rotating existing secrets. Drain pending usage on older gateways before replacement.
-  </Step>
-  <Step>
-    ### Apply Incremental Migrations Sequentially
-
-    ```bash
-    make migrate-upgrade
-    ```
-
-    Runs `003`–`012` sequentially in isolated transactions (stopping immediately on error). To preview or apply Lyra-specific tables alone, use `python3 scripts/upgrade_lyra.py` or `make upgrade-lyra`.
-
-    <Callout type="warn" title="Upgrade Order & Rollback Caveat">
-      Before enabling supply-reservation v2, **apply migrations 003–012 and upgrade the Control Plane before upgrading the Gateway** (new gateways require v2 and do not fall back to v1). Rolling back image digests does not roll back database schemas.
-    </Callout>
-  </Step>
-  <Step>
-    ### Pull Immutable Digests & Verify
-
-    ```bash
-    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml pull
-    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml \
-      up -d --no-build --wait --wait-timeout 180
-    make smoke
-    ```
-  </Step>
-</Steps>
-
-## Full Regression & Settlement Verification [#verification]
+All include the control plane and console and use the same default host ports. Download the chosen archive and `SHA256SUMS` from the **same release**. Compute its SHA-256 and compare it with the matching line in `SHA256SUMS` before extracting. For the default archive:
 
 ```bash
-make verify                     # Frontend checks + Go fmt/vet/test + Rust fmt/clippy/test + repo hygiene
-make verify-usage-settlement    # Isolated Postgres/Redis + mock-llm-provider testing dropped acks & idempotency
+sha256sum lyra-compose.tar.gz
 ```
+
+On macOS use `shasum -a 256 lyra-compose.tar.gz`. After confirming the values match:
+
+```bash
+tar -xzf lyra-compose.tar.gz
+cd lyra-compose
+docker compose up -d
+docker compose ps
+```
+
+For another layout, replace the archive name and enter the extracted directory with the same name minus `.tar.gz`. Wait for health, open [http://localhost:18888](http://localhost:18888), create the first administrator and follow [first use](/docs/lyra/quick-start#first-use). No administrator password is preconfigured. The package initializes a new empty database and generates private credentials on first start.
+
+Do not attach a release package to existing data, replace an older installation in place, or change an existing layout by extracting another archive. Source builds and upgrades are separate, version-sensitive procedures: see the repository's [deployment and upgrade guide](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md), selecting the documentation matching the installed version. For the older `v1.0.0-ALPHA.1` tag, open its [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md) to reach `docs/deployment.md`.
+
+## Ports and remote access [#ports]
+
+The local console listens on `127.0.0.1:18888`, and the gateway on `127.0.0.1:8080`. PostgreSQL, Redis, control-plane internal API `18889` and gateway metrics `9090` are not published as host ports by default; keep them private.
+
+For remote access, place an operator-managed HTTPS reverse proxy in front of the two loopback listeners. Configure DNS and certificates, support streaming without unwanted buffering, and restrict console access until the first administrator is created. Set `console.site_url` and `server.public_http.cors_allowed_origins` in `control-plane.yaml` to the public console origin. Configure trusted proxy CIDRs and hop counts for the actual topology before relying on forwarded client IPs. Recreate the affected service after editing YAML. The release package does not create a public proxy or issue certificates.
+
+## Configuration, backups and upgrades [#upgrades]
+
+The archive contains `compose.yaml`, `control-plane.yaml`, `gateway.yaml` and, for `split`, `engine.yaml`. Back up files before editing; recreate affected services to apply changes, for example `docker compose up -d --force-recreate`. Inspect `docker compose logs` and stop with `docker compose down`.
+
+Keep the extracted directory name and its default Compose project name unchanged across starts; do not override it with `-p` or `COMPOSE_PROJECT_NAME`. Securely back up the deployment files and all named volumes together: PostgreSQL, Redis, generated credentials including `source-secrets`, and Engine reports for `all` or `split`. If `source-secrets` is lost while other data remains, startup stops; restore the matching original volume. Losing the encryption key can make saved provider credentials unreadable. Plan and test a consistent restore. Never use `docker compose down -v` on data you need.
+
+For existing source deployments, preserve configuration, secrets and data; drain or reconcile older pending usage as required by that version. Follow the matching [source deployment and migration procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md). Database initialization is not an incremental migration and image rollback does not roll back schema.
+
+## Verify the installation [#verification]
+
+Check `docker compose ps` and `docker compose logs`, sign in, configure a provider and make a real model request. Confirm its usage in the console. Health checks establish process readiness, not real-provider inference, public HTTPS, SSO or settled billing. For monitoring setup and its limits, see [monitoring](/docs/lyra/monitoring).

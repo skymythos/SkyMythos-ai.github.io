@@ -1,49 +1,73 @@
 ---
-title: 平台集成、OIDC 与 Harness 接入
-description: 了解 AI-Gateway 如何通过 OpenID Connect（PKCE S256）与幂等 /api/v1/integrations/* 接口对接企业身份源、SkyMythos Harness 以及企业版托管 MaaS（apigo.ai）。
+title: 平台集成、OIDC 与 Harness
+description: 通过彼此独立的凭据配置受管登录和账号分配，或接入模型客户端。
 ---
 
-AI-Gateway 支持作为独立基础设施接入上游平台（如 **SkyMythos Harness**）与企业 OpenID Connect 身份提供方。集成双方**不共享身份提供方源码、数据库表、JWT 签名 Secret 或浏览器 Cookie**，供应商、逻辑模型与用量账单仍由 AI-Gateway 原生控制台权威管理（机器可读契约见仓库 `docs/integration.openapi.yaml`）。
+Lyra 可接入 OpenID Connect 身份提供方和按安装实例隔离的后台分配接口，无需共享身份数据库、签名密钥或浏览器 Cookie。供应商、模型、成员、项目和 Key 仍由原生控制台管理。
 
-## 三类 Token 严禁混用 [#token-separation]
+## 区分凭据用途 [#token-separation]
 
-| 凭据类型 | 作用范围 | 禁止用途 |
-| --- | --- | --- |
-| **`X-Platform-Authorization`（集成 Token）** | 仅授权匹配 `installation_id` 与 `issuer` 下的 `/api/v1/integrations/*` 五类管理操作 | 不可调用内部控制面接口或发起 `/v1/*` 模型推理。 |
-| **OIDC Token / 会话 Cookie** | 仅用于原生控制台“使用平台账号登录”的浏览器单点登录 | 不可作为 `GET /v1/models` 或 `/v1/chat/completions` 的模型密钥。 |
-| **个人 / 项目 API Key（`sk-apg-...`）** | 用于调用推理网关与 `GET /v1/models` 模型目录发现 | 与平台管理 Token 完全分离。 |
+| 凭据 | 用途 |
+| --- | --- |
+| `X-Platform-Authorization` 中的集成 Token | 仅用于配置的 installation 和 issuer 下公布的五个 `/api/v1/integrations/*` 操作。 |
+| OIDC Token 和原生浏览器会话 | 用户登录控制台，不用于模型推理。 |
+| 个人或项目 Lyra API Key | 模型调用和 `GET /v1/models`，不用于账号分配或内部管理。 |
 
-## 环境变量配置矩阵 [#env-vars]
+操作及请求字段以[集成 OpenAPI 契约](https://github.com/skymythos/lyra/blob/main/context-kg/technical/contracts/integration.openapi.yaml)为准。不要将交付的凭据写入日志、URL 或浏览器代码。
 
-### 1. 后台自动分配配置（`PLATFORM_INTEGRATION_*`）
+## 配置账号分配与 OIDC [#env-vars]
 
-- `PLATFORM_INTEGRATION_INSTALLATION_ID`：当前接入实例唯一标识。
-- `PLATFORM_INTEGRATION_ISSUER`：受信身份签发者 URL。
-- `PLATFORM_INTEGRATION_TOKEN_FILE` 或 `PLATFORM_INTEGRATION_TOKEN`：至少 32 字节（同时设置两者会报错）。未配置时自动关闭后台分配。
+使用 Compose 发布包时，将以下部分加入现有 `control-plane.yaml`，保留文件中其他配置。替换示例值，通过密钥管理系统分别创建密钥文件。集成 Token 和 OIDC Client Secret 均须至少 32 字节，服务账号必须能够读取挂载的文件。
 
-### 2. 原生 OIDC 单点登录配置（`PLATFORM_OIDC_*`）
+```yaml
+integration:
+  installation_id: team-example
+  issuer: https://identity.example.com
+  token_file: /run/lyra-extra/integration-token
+oidc:
+  issuer: https://identity.example.com
+  client_id: lyra-console
+  client_secret_file: /run/lyra-extra/oidc-secret
+  redirect_url: https://console.example.com/api/v1/auth/oidc/callback
+```
 
-- `PLATFORM_OIDC_ISSUER`：须与集成 `issuer` 保持一致。
-- `PLATFORM_OIDC_CLIENT_ID` 与 `PLATFORM_OIDC_CLIENT_SECRET_FILE`（或 `PLATFORM_OIDC_CLIENT_SECRET`，至少 32 字节）。
-- `PLATFORM_OIDC_REDIRECT_URL`：须以 `/api/v1/auth/oidc/callback` 结尾，在身份提供方登记授权码流程、`openid profile email`、`client-secret Basic` 认证、`PKCE S256`、`RS256` 与 `platform_role`（`admin` / `member`）Claim（Workspace 角色不能提升为平台管理员）。
-- `PLATFORM_OIDC_ALLOW_HTTP=true`：仅限本地测试允许回环 HTTP；生产必须使用 HTTPS，发现文档中的 Token 与 JWKS 端点同样禁止降级或后台重定向。
+发布包不会创建这些外部密钥。例如，可将以下 Compose 覆盖配置保存为 `oidc.override.yaml`，在主机上安全准备 `private/integration-token` 和 `private/oidc-secret`，并限制文件访问。右侧目标路径与上面的容器内路径一致。
 
-## 身份绑定与幂等分配语义 [#provisioning-semantics]
+```yaml
+services:
+  control-plane:
+    volumes:
+      - type: bind
+        source: ./private/integration-token
+        target: /run/lyra-extra/integration-token
+        read_only: true
+      - type: bind
+        source: ./private/oidc-secret
+        target: /run/lyra-extra/oidc-secret
+        read_only: true
+```
 
-- **按 `(issuer, subject)` 绑定**：成员 ensure 接收稳定的 `issuer`、`subject` 与 `external_id`，**不按邮箱收编本地账号**（邮箱冲突时直接拒绝分配）。“先分配后登录”与“先登录后分配”解析为同一受管成员。
-- **首管初始化安全规则**：空数据库仅允许受信活跃管理员初始化原生平台设置，普通 SSO 成员不能抢占。受管账号无本地密码，并自动绑定唯一默认个人 Key。
-- **凭证分配与项目隔离（`platform-credential/ensure`）**：要求本 `installation` 已有活跃受管管理员；会创建或复用 `installation` 独占项目并生成独立项目 Key，响应强制附加 `Cache-Control: no-store`（网络超时重试不会意外轮换既有 Key）。停用普通成员会撤销其原生会话与个人 Key，但不影响 `installation` 独占项目 Key。
-- **Redis 投影容错（HTTP 503）**：PostgreSQL 提交成功后才刷新 Redis 投影；若 Redis 投影失败，接口返回 `HTTP 503`（不宣称同步完成），上游可通过重复调用幂等修复已提交的身份与 Key。
+在身份提供方登记完全一致的回调 URL，启用授权码流程、`openid profile email`、Client Secret Basic、PKCE S256 和 RS256，并提供 `platform_role` Claim（`admin` 或 `member`）。Workspace 角色不能提升为平台管理员。OIDC 依赖已启用且 issuer 相同的 integration。integration 可以单独启用，也可以将两者都关闭。生产必须使用 HTTPS；`oidc.allow_http: true` 仅允许在明确的本地环境测试回环 HTTP。发现、Token 和 JWKS 端点不得降级到任意 HTTP，后台请求也不得重定向。
 
-## 接入 SkyMythos Harness 与企业版 MaaS [#harness-integration]
+重新创建控制面，之后执行 Compose 操作时继续使用同一组文件：
 
-<Tabs items={["搭配 SkyMythos Harness 自部署", "使用企业版托管 MaaS (apigo.ai)"]}>
-  <Tab value="搭配 SkyMythos Harness 自部署">
-    1. 完成 AI-Gateway 部署（[Docker Compose](/zh/docs/lyra/deployment) 或 [Kubernetes](/zh/docs/lyra/kubernetes)）并配置供应商与逻辑模型。
-    2. 在 **SkyMythos Harness** 管理后台打开 **`Settings -> LLM Gateways`**。
-    3. 填入自建 AI-Gateway 的访问地址与个人/项目 API Key（`sk-apg-...`），保存后即可让研发 Tasks、云电脑与 Autopilot 智能体共用统一选路、Lyra 编排与美元上限治理。
-  </Tab>
-  <Tab value="使用企业版托管 MaaS (apigo.ai)">
-    如果团队希望零自建、开箱直接调用全球主流大模型与企业级 SLA 支持，可直接前往 **企业版托管 MaaS**：[apigo.ai](https://apigo.ai)。
-  </Tab>
-</Tabs>
+```bash
+docker compose -f compose.yaml -f oidc.override.yaml up -d --force-recreate control-plane
+docker compose -f compose.yaml -f oidc.override.yaml logs control-plane
+```
+
+打开原生登录页并选择平台账号登录，在身份提供方测试环境核对回调、用户角色和控制台会话。省略两个部分可关闭两者；只省略 OIDC 可单独使用 integration 而不启用 SSO。启动不会自动分配用户。Helm 配置见 [Kubernetes](/zh/docs/lyra/kubernetes#values-example)。
+
+## 身份与重试 [#provisioning-semantics]
+
+身份按 `(issuer, subject)` 绑定，不按邮箱匹配。成员 ensure 要求 `external_id` 与 subject 相同；邮箱冲突时拒绝自动接管。本地没有密码的新受管用户会复用唯一的默认个人 Key。只有可信的活跃管理员能够初始化空实例。
+
+`platform-credential/ensure` 要求活跃的受管管理员，创建或复用安装实例专属的项目 Key，与个人 Key 分离。Ensure 具备幂等性：响应丢失后重试不会轮换 Key，响应带有 `Cache-Control: no-store`。停用成员会撤销原生会话和个人 Key，但不影响安装实例的项目 Key。
+
+PostgreSQL 提交发生在 Redis 投影确认之前，因此 HTTP 503 可能表示变更已提交但投影待完成；应重试相同 ensure 并监控收敛。Redis 故障期间，已经缓存的模型 Key 可能在传播完成前继续可用；原生会话撤销使用 PostgreSQL 检查。
+
+## 接入 Harness 或托管 MaaS [#harness-integration]
+
+1. 使用 [Compose](/zh/docs/lyra/deployment) 或 [Kubernetes](/zh/docs/lyra/kubernetes) 部署 Lyra，配置供应商和模型。
+2. 在 SkyMythos Harness 配置 LLM Gateway，填入可访问的网关 URL 和个人或项目 Lyra API Key，选择模型并从目标客户端测试。
+3. 如需托管方案，参见 [apigo.ai](https://apigo.ai)。

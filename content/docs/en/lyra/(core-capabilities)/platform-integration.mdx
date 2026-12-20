@@ -1,48 +1,73 @@
 ---
-title: Platform Integration, OIDC & Harness
-description: Connect AI-Gateway to OpenID Connect identity providers (PKCE S256), idempotent /api/v1/integrations/* provisioning, SkyMythos Harness, and Enterprise MaaS (apigo.ai).
+title: Platform integration, OIDC and Harness
+description: Configure managed sign-in and provisioning with separate credentials, or connect a model client.
 ---
 
-AI-Gateway integrates cleanly with upstream platforms (such as **SkyMythos Harness**) and enterprise OpenID Connect identity providers without sharing database tables, JWT signing secrets, identity source code, or browser cookies. Providers, models, members, projects, and keys remain managed authoritatively inside AI-Gateway (`docs/integration.openapi.yaml`).
+Lyra can use an OpenID Connect provider and an installation-scoped backend provisioning API without sharing identity databases, signing secrets or browser cookies. The native console remains responsible for providers, models, members, projects and keys.
 
-## Strict Token Separation [#token-separation]
+## Separate the credentials [#token-separation]
 
-| Credential | Allowed Scope | Prohibited Uses |
-| --- | --- | --- |
-| **`X-Platform-Authorization` (Integration Token)** | Authorizes only the five `/api/v1/integrations/*` operations scoped to its configured `installation_id` and `issuer` | Never authorizes internal control-plane endpoints or `/v1/*` model inference. |
-| **OIDC Token / Browser Session** | Console "Sign in with platform account" SSO session | Never valid for `GET /v1/models` or `/v1/chat/completions`. |
-| **Personal / Project API Key (`sk-apg-...`)** | Model inference and `GET /v1/models` catalog discovery | Strictly separated from integration administration tokens. |
+| Credential | Purpose |
+| --- | --- |
+| Integration token in `X-Platform-Authorization` | Only the five advertised `/api/v1/integrations/*` operations for the configured installation and issuer. |
+| OIDC token and native browser session | User sign-in to the console; not model inference. |
+| Personal or project Lyra API key | Model calls and `GET /v1/models`; not provisioning or internal administration. |
 
-## Environment Configuration [#env-vars]
+The [integration OpenAPI contract](https://github.com/skymythos/lyra/blob/main/context-kg/technical/contracts/integration.openapi.yaml) specifies operations and request fields. Keep delivered credentials out of logs, URLs and browser code.
 
-### 1. Provisioning Integration (`PLATFORM_INTEGRATION_*`)
+## Configure provisioning and OIDC [#env-vars]
 
-- `PLATFORM_INTEGRATION_INSTALLATION_ID` and `PLATFORM_INTEGRATION_ISSUER`
-- `PLATFORM_INTEGRATION_TOKEN_FILE` or `PLATFORM_INTEGRATION_TOKEN` (minimum 32 bytes; setting both errors). Leaving these unset disables background provisioning cleanly.
+For a Compose release, add the following sections to the existing `control-plane.yaml` without removing its other settings. Replace the example values and create separate secret files through your secret manager. The integration token and OIDC client secret must each contain at least 32 bytes; the service account must be able to read the mounted files.
 
-### 2. Native OIDC Sign-In (`PLATFORM_OIDC_*`)
+```yaml
+integration:
+  installation_id: team-example
+  issuer: https://identity.example.com
+  token_file: /run/lyra-extra/integration-token
+oidc:
+  issuer: https://identity.example.com
+  client_id: lyra-console
+  client_secret_file: /run/lyra-extra/oidc-secret
+  redirect_url: https://console.example.com/api/v1/auth/oidc/callback
+```
 
-- `PLATFORM_OIDC_ISSUER` (must match the integration issuer)
-- `PLATFORM_OIDC_CLIENT_ID` and `PLATFORM_OIDC_CLIENT_SECRET_FILE` (or `PLATFORM_OIDC_CLIENT_SECRET`, ≥32 bytes)
-- `PLATFORM_OIDC_REDIRECT_URL`: Must end with `/api/v1/auth/oidc/callback`. Register Authorization Code flow, `openid profile email` scope, `client-secret` Basic auth, `PKCE S256`, `RS256`, and the `platform_role` (`admin` or `member`) claim (workspace roles cannot escalate to platform admin).
-- `PLATFORM_OIDC_ALLOW_HTTP=true`: Loopback HTTP testing only; production enforces HTTPS with no HTTP downgrade or back-channel redirects on discovery endpoints.
+The release package does not create these external secrets. For example, save this Compose override as `oidc.override.yaml`, provision `private/integration-token` and `private/oidc-secret` securely on the host, and restrict their access. Paths on the right are the same container paths referenced above.
 
-## Identity Binding & Idempotent Provisioning [#provisioning-semantics]
+```yaml
+services:
+  control-plane:
+    volumes:
+      - type: bind
+        source: ./private/integration-token
+        target: /run/lyra-extra/integration-token
+        read_only: true
+      - type: bind
+        source: ./private/oidc-secret
+        target: /run/lyra-extra/oidc-secret
+        read_only: true
+```
 
-- **Bound by `(issuer, subject)`**: Member `ensure` accepts stable `issuer`, `subject`, and `external_id`, **never matching or adopting local accounts by email** (email collisions are rejected). Both "provision before sign-in" and "sign-in before provision" resolve to the same managed member.
-- **First-Admin Safety**: Only a trusted active admin may initialize native platform settings on an empty database; ordinary SSO members cannot preempt initialization. Managed accounts have no local password and reuse one default personal key.
-- **Exclusive Project Key (`platform-credential/ensure`)**: Requires an active managed admin for the installation and creates/reuses an installation-exclusive project key returned with `Cache-Control: no-store` (safe to retry without key rotation). Disabling a member revokes their native session and personal key without affecting the installation project key.
-- **Redis Projection Failure (`HTTP 503`)**: Control plane commits PostgreSQL first, then propagates to Redis. Projection failure returns `HTTP 503` without claiming full sync; callers can safely retry `ensure` idempotently.
+Register the exact callback URL at the identity provider. Enable authorization-code flow, `openid profile email`, client-secret Basic, PKCE S256 and RS256, and provide the `platform_role` claim (`admin` or `member`). Workspace roles must not be promoted to platform administrator. OIDC requires integration to be enabled with the same issuer. Integration may be enabled without OIDC; both may also be disabled. Production requires HTTPS; `oidc.allow_http: true` permits loopback HTTP only in an explicitly local environment. Discovery, token and JWKS endpoints must not downgrade to arbitrary HTTP or redirect backchannel requests.
 
-## Connect SkyMythos Harness or Enterprise MaaS [#harness-integration]
+Recreate the control plane using the same file set for subsequent Compose operations:
 
-<Tabs items={["Self-Host with SkyMythos Harness", "Use Enterprise MaaS (apigo.ai)"]}>
-  <Tab value="Self-Host with SkyMythos Harness">
-    1. Deploy AI-Gateway via [Docker Compose](/docs/lyra/deployment) or [Kubernetes](/docs/lyra/kubernetes) and configure your upstream providers and logical models.
-    2. In **SkyMythos Harness**, open **`Settings -> LLM Gateways`**.
-    3. Enter your self-hosted AI-Gateway URL and personal/project API key (`sk-apg-...`) so Tasks, Cloud Computers, and Autopilot Managed Agents share unified routing, Lyra composition, and USD spend controls.
-  </Tab>
-  <Tab value="Use Enterprise MaaS (apigo.ai)">
-    If you prefer zero self-hosting with instant access to global frontier models and enterprise SLA support, connect directly to **Enterprise MaaS** at [apigo.ai](https://apigo.ai).
-  </Tab>
-</Tabs>
+```bash
+docker compose -f compose.yaml -f oidc.override.yaml up -d --force-recreate control-plane
+docker compose -f compose.yaml -f oidc.override.yaml logs control-plane
+```
+
+Open the native login page and select **Sign in with platform account**. Confirm the callback, user role and console session in your identity-provider test environment. Omit both sections to disable both features, or omit only OIDC to use integration without SSO; startup does not provision a user. For Helm settings, see [Kubernetes](/docs/lyra/kubernetes#values-example).
+
+## Identity and retries [#provisioning-semantics]
+
+Identity is bound by `(issuer, subject)`, not email. Member ensure requires matching `external_id` and subject; an email collision rejects automatic adoption. A new managed user has no local password and reuses the single default personal key. Only a trusted active administrator can initialize an empty installation.
+
+`platform-credential/ensure` requires an active managed administrator and creates or reuses an installation-owned project key, distinct from personal keys. Ensure is idempotent: a lost response can be retried without rotating the key, and responses use `Cache-Control: no-store`. Suspending a member revokes their native sessions and personal key, not the installation project key.
+
+PostgreSQL commits before Redis projection is acknowledged. HTTP 503 can therefore mean the change committed but projection is pending: retry the same ensure and monitor convergence. During a Redis outage an already cached model key can remain usable until propagation succeeds; native session revocation uses PostgreSQL checks.
+
+## Connect Harness or hosted MaaS [#harness-integration]
+
+1. Deploy Lyra using [Compose](/docs/lyra/deployment) or [Kubernetes](/docs/lyra/kubernetes), then configure a provider and model.
+2. In SkyMythos Harness open **Settings → LLM Gateways** and enter the reachable gateway URL and a personal or project Lyra API key. Select a model and run a test from the intended client.
+3. For a hosted option, see [apigo.ai](https://apigo.ai).

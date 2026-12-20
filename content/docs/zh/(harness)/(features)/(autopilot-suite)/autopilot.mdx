@@ -1,15 +1,15 @@
 ---
 title: Managed Agents 托管智能体
-description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agents，管理有状态多轮 Sessions、MCP 工具门禁（Allow/Ask/Deny）、企业 IM 运行时与兼容 OpenAPI 接入。
+description: 在自己的环境中用 Autopilot 构建、发布并运行 7×24 在线的 Managed Agents，管理有状态多轮 Sessions、MCP 工具门禁（Allow/Ask/Deny）、企业 IM 运行时与兼容 OpenAPI 接入。
 ---
 
-**Autopilot** 将企业级 **7×24 云端托管智能体服务（Managed Agents）**、**有状态多轮会话（Sessions）** 与 **自动化编排（Automations）** 提供为相互关联的工作面，并配合统一用量看板与共享沙箱环境资源。
+**Autopilot** 将企业级 **7×24 托管智能体服务（Managed Agents）**、**有状态多轮会话（Sessions）** 与 **自动化编排（Automations）** 提供为相互关联的工作面，并配合统一用量看板与共享沙箱环境资源。
 
 从一级栏进入 **托管代理**（`agents/managed`）或 **自动化**（`agents/flows`）；二级导航共享以下四个分组：
 
 | 分组名称 | 包含页面与路由 | 核心职责 |
 | --- | --- | --- |
-| **Managed Agents** | `Managed Agents`（`agents/managed`）、`Sessions`（`agents/sessions`） | 定义、发布与托管长期在线的云端智能体，承载多轮有状态会话、审批挂起恢复与对外渠道接入 |
+| **Managed Agents** | `Managed Agents`（`agents/managed`）、`Sessions`（`agents/sessions`） | 定义、发布与托管长期在线的智能体，承载多轮有状态会话、审批挂起恢复与对外渠道接入 |
 | **Automation** | `Automations`（`agents/flows`）、`轨迹`（`agents/runs`） | 面向定时/事件触发的单/多 Agent 自动化流程、内联试运行工作台与运行轨迹 |
 | **观测** | `用量`（`cowork/dashboard`） | 统一观测 Autopilot 下 Managed Agents 与 Automations 的模型消耗、Session 活跃度与 Trace 明细 |
 | **共享资源** | `环境`（`agents/environments`）、`Webhooks`（`agents/connections`） | 管理显式绑定运行时镜像（`runtimeImageId`）的共享沙箱环境与结果通知连接 |
@@ -17,7 +17,7 @@ description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agen
 <DocScreenshot
   name="autopilot-managed-agents"
   alt="Autopilot Managed Agents 控制台：展示四组左侧导航、新建 Managed Agent 入口及服务列表（含发布版本、7 天会话数、Token 用量与 OpenAPI/IM 渠道）"
-  caption="Managed Agents 控制台：统一管理云端托管智能体、发布版本、7 天会话活跃度与多渠道接入"
+  caption="Managed Agents 控制台：统一管理托管智能体、发布版本、7 天会话活跃度与多渠道接入"
   annotations={[
     { step: "1", title: "托管代理与会话", description: "从二级栏进入 Managed Agents 或 Sessions。" },
     { step: "2", title: "新建 Managed Agent 入口", description: "点击新建 Managed Agent 开始配置。" },

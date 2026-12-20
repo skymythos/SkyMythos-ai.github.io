@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Bot,
   Check,
-  Clock3,
   Cpu,
   Layers3,
   ShieldCheck,
@@ -86,8 +85,6 @@ function ComparisonCellView({ cell }: { cell: ComparisonCell }) {
       <Check size={15} className={styles.checkIcon} aria-hidden="true" />
     ) : cell.status === "excluded" ? (
       <X size={15} className={styles.crossIcon} aria-hidden="true" />
-    ) : cell.status === "incoming" ? (
-      <Clock3 size={15} className={styles.incomingIcon} aria-hidden="true" />
     ) : (
       <SlidersHorizontal size={15} className={styles.customIcon} aria-hidden="true" />
     );
@@ -108,8 +105,8 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
   const copy = getPricingCopy(locale);
 
   const tableStyle = {
-    "--label-byoc": JSON.stringify(copy.comparison.byocColLabel),
-    "--label-saas": JSON.stringify(copy.comparison.saasColLabel),
+    "--label-community": JSON.stringify(copy.comparison.communityColLabel),
+    "--label-enterprise": JSON.stringify(copy.comparison.enterpriseColLabel),
   } as CSSProperties;
 
   return (
@@ -138,7 +135,7 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
               {copy.plans.map((plan) => (
                 <article
                   key={plan.id}
-                  className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""} ${plan.incoming ? styles.incomingPlanCard : ""}`}
+                  className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""}`}
                   aria-labelledby={`plan-${plan.id}-title`}
                 >
                   <header className={styles.planHeader}>
@@ -169,7 +166,7 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                       className={`${styles.primaryCta} ${
                         plan.featured
                           ? styles.primaryCtaFeatured
-                          : styles.primaryCtaIncoming
+                          : styles.primaryCtaSecondary
                       }`}
                     >
                       <span>{plan.primaryCta}</span>
@@ -222,20 +219,20 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                       <th scope="col" className={styles.colFeature}>
                         {copy.comparison.featureColLabel}
                       </th>
-                      <th scope="col" className={styles.colByoc}>
+                      <th scope="col" className={styles.colCommunity}>
                         <span className={styles.colHeadTitle}>
-                          {copy.comparison.byocColLabel}
+                          {copy.comparison.communityColLabel}
                         </span>
                         <span className={styles.colHeadSub}>
-                          {copy.comparison.byocColSub}
+                          {copy.comparison.communityColSub}
                         </span>
                       </th>
-                      <th scope="col" className={styles.colSaas}>
+                      <th scope="col" className={styles.colEnterprise}>
                         <span className={styles.colHeadTitle}>
-                          {copy.comparison.saasColLabel}
+                          {copy.comparison.enterpriseColLabel}
                         </span>
                         <span className={styles.colHeadSub}>
-                          {copy.comparison.saasColSub}
+                          {copy.comparison.enterpriseColSub}
                         </span>
                       </th>
                     </tr>
@@ -258,11 +255,11 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                             <th scope="row" className={styles.featureCell}>
                               {row.feature}
                             </th>
-                            <td className={styles.cellByoc}>
-                              <ComparisonCellView cell={row.byoc} />
+                            <td className={styles.cellCommunity}>
+                              <ComparisonCellView cell={row.community} />
                             </td>
-                            <td className={styles.cellSaas}>
-                              <ComparisonCellView cell={row.saas} />
+                            <td className={styles.cellEnterprise}>
+                              <ComparisonCellView cell={row.enterprise} />
                             </td>
                           </tr>
                         ))}

@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { lyraRepositoryUrl } from "./products-data";
 
 export type PlanChecklistItem = {
   label: string;
@@ -6,12 +7,11 @@ export type PlanChecklistItem = {
 };
 
 export type PricingPlanCard = {
-  id: "byoc" | "saas";
+  id: "community" | "enterprise";
   name: string;
   availabilityLabel: string;
   modeSubtitle: string;
   featured?: boolean;
-  incoming?: boolean;
   priceLabel: string;
   priceUnit: string;
   tagline: string;
@@ -22,7 +22,7 @@ export type PricingPlanCard = {
   primaryItems: PlanChecklistItem[];
 };
 
-export type ComparisonCellStatus = "included" | "excluded" | "incoming" | "custom";
+export type ComparisonCellStatus = "included" | "excluded" | "custom";
 
 export type ComparisonCell = {
   status: ComparisonCellStatus;
@@ -31,8 +31,8 @@ export type ComparisonCell = {
 
 export type ComparisonRow = {
   feature: string;
-  byoc: ComparisonCell;
-  saas: ComparisonCell;
+  community: ComparisonCell;
+  enterprise: ComparisonCell;
 };
 
 export type ComparisonGroup = {
@@ -45,10 +45,10 @@ export type ComparisonMatrix = {
   title: string;
   subtitle: string;
   featureColLabel: string;
-  byocColLabel: string;
-  byocColSub: string;
-  saasColLabel: string;
-  saasColSub: string;
+  communityColLabel: string;
+  communityColSub: string;
+  enterpriseColLabel: string;
+  enterpriseColSub: string;
   groups: ComparisonGroup[];
 };
 
@@ -101,9 +101,8 @@ export type PricingCopy = {
 };
 
 const zhPricing: PricingCopy = {
-  title: "开源免费自托管，企业版按需授权",
-  subtitle:
-    "Solir 与 AI-Gateway 永久开源免费；SkyMythos Harness 提供 BYOC 私有云授权与全托管 SaaS。",
+  title: "选择适合团队的版本",
+  subtitle: "在自己的环境中运行 Harness，或单独使用开源的 Solir 和 Lyra 网关。",
   openSource: {
     title: "开源产品",
     subtitle: "无席位与节点限制，直接从 GitHub 获取完整源码自托管运行。",
@@ -140,7 +139,7 @@ const zhPricing: PricingCopy = {
           "Docker Compose 快速部署，开箱可用",
         ],
         primaryLabel: "GitHub 获取源码",
-        primaryHref: "https://github.com/apigo-labs/ai-gateway",
+        primaryHref: lyraRepositoryUrl,
         secondaryLabel: "了解 AI-Gateway",
         secondaryHref: "/ai-gateway",
         tertiaryLabel: "MaaS (apigo.ai)",
@@ -148,253 +147,136 @@ const zhPricing: PricingCopy = {
       },
     ],
   },
-  enterpriseHeading: "SkyMythos Harness 企业版",
-  enterpriseSubtitle:
-    "提供 7×24 托管智能体、隔离沙箱、企业知识库与统一审计治理。",
+  enterpriseHeading: "SkyMythos Harness",
+  enterpriseSubtitle: "两个版本都部署在你的基础设施上。模型调用和算力费用由你与供应商结算。",
   plans: [
     {
-      id: "byoc",
-      name: "BYOC 模式",
-      availabilityLabel: "现已开放",
-      modeSubtitle: "客户自有云部署",
-      featured: true,
-      priceLabel: "年度软件授权",
-      priceUnit: "零算力与模型溢价",
-      tagline:
-        "控制面、知识库与沙箱运行在企业自有云，仅收软件授权费，算力与大模型在自有账户独立结算。",
-      primaryCta: "获取 BYOC 授权报价",
-      primaryHref: "/poc?enquiry=enterprise",
-      secondaryAction: { label: "申请 POC 场景验证", href: "/poc" },
-      primaryGroupTitle: "核心交付与边界",
+      id: "community",
+      name: "Skyloom 社区版",
+      availabilityLabel: "源码可用",
+      modeSubtitle: "由团队自行部署和维护",
+      priceLabel: "免费自用",
+      priceUnit: "限许可允许的用途",
+      tagline: "适合从一个代码仓库开始，把需求拆成可复用的研发流程，在隔离沙箱中运行并审查结果。",
+      primaryCta: "查看社区版使用范围",
+      primaryHref: "/docs/licensing-and-support#editions",
+      secondaryAction: { label: "阅读使用指南", href: "/docs" },
+      primaryGroupTitle: "社区版包含",
       primaryItems: [
-        {
-          label: "纯软件年度授权，不捆绑算力与 Token 溢价",
-          included: true,
-        },
-        {
-          label: "控制面、存储与沙箱运行于客户自有云 VPC",
-          included: true,
-        },
-        {
-          label: "内置 SkyBot、8 大岗位员工与知识库 RAG",
-          included: true,
-        },
-        {
-          label: "直连企业内网自部署大模型与私有代码仓",
-          included: true,
-        },
-        {
-          label: "OTel 审计日志导出至自有栈与架构师支持",
-          included: true,
-        },
+        { label: "研发任务、版本化流程与交付检查", included: true },
+        { label: "独立沙箱、执行快照与阶段恢复", included: true },
+        { label: "托管智能体、自动化与一对一消息接入", included: true },
+        { label: "项目知识、个人记忆、技能与 MCP 连接器", included: true },
       ],
     },
     {
-      id: "saas",
-      name: "SaaS 模式",
-      availabilityLabel: "即将推出",
-      modeSubtitle: "官方全托管云",
-      incoming: true,
-      priceLabel: "全托管订阅",
-      priceUnit: "含计算与存储资源",
-      tagline:
-        "开箱即用的云端工作空间，运行集群、隔离沙箱与版本升级均由官方托管运维，免自建基础设施。",
-      primaryCta: "登记 SaaS 上线通知",
-      primaryHref: "/poc",
-      secondaryAction: {
-        label: "现阶段咨询 BYOC 交付",
-        href: "/poc?enquiry=enterprise",
-      },
-      primaryGroupTitle: "核心交付与边界",
+      id: "enterprise",
+      name: "Skyloom 企业版",
+      availabilityLabel: "商业授权",
+      modeSubtitle: "私有化部署与定制开发",
+      featured: true,
+      priceLabel: "按项目报价",
+      priceUnit: "商业授权与定制服务",
+      tagline: "适合需要跨团队协作、凭据治理和审计的组织。我们根据内网环境、业务系统和工作流程定制交付。",
+      primaryCta: "咨询私有化部署与定制",
+      primaryHref: "/poc?enquiry=enterprise",
+      secondaryAction: { label: "申请场景试点", href: "/poc" },
+      primaryGroupTitle: "包含社区版能力，另提供",
       primaryItems: [
-        {
-          label: "平台与底层计算存储资源一体化订阅",
-          included: true,
-        },
-        {
-          label: "控制面、存储与沙箱由官方全托管运维",
-          included: true,
-        },
-        {
-          label: "内置 SkyBot、8 大岗位员工与知识库 RAG",
-          included: true,
-        },
-        {
-          label: "不支持内网自部署模型与私有网络直连",
-          included: false,
-        },
-        {
-          label: "仅提供云端审计视图与标准工单支持",
-          included: false,
-        },
+        { label: "KMS 凭据托管与出站域名控制", included: true },
+        { label: "多智能体群聊协作与群组调度", included: true },
+        { label: "执行链路审计、质量分析与成本归因", included: true },
+        { label: "外部知识同步、质量治理与数字员工经验训练", included: true },
       ],
     },
   ],
   comparison: {
-    title: "BYOC 与 SaaS 功能对比",
-    subtitle:
-      "核心智能体与知识协作能力一致，差异集中在资源托管边界、内网连接与治理支持。",
-    featureColLabel: "对比维度",
-    byocColLabel: "BYOC 模式",
-    byocColSub: "年度软件授权 · 客户自有云",
-    saasColLabel: "SaaS 模式",
-    saasColSub: "即将推出 · 官方全托管",
+    title: "Harness 版本对比",
+    subtitle: "从部署、协作和治理需求判断是否需要企业版。",
+    featureColLabel: "功能与服务",
+    communityColLabel: "社区版",
+    communityColSub: "Skyloom Community",
+    enterpriseColLabel: "企业版",
+    enterpriseColSub: "Skyloom Enterprise",
     groups: [
       {
         id: "delivery",
-        title: "交付架构与资源托管",
+        title: "授权与部署",
         rows: [
           {
-            feature: "当前开放状态",
-            byoc: { status: "included", text: "现已开放 · 支持 POC 验证" },
-            saas: { status: "incoming", text: "即将推出 · 可预约通知" },
+            feature: "许可",
+            community: { status: "included", text: "源码可用，适用附加商业条款" },
+            enterprise: { status: "included", text: "按约定的团队规模和授权范围报价" },
           },
           {
-            feature: "计费方式",
-            byoc: { status: "included", text: "年度软件授权" },
-            saas: { status: "incoming", text: "全托管服务订阅" },
-          },
-          {
-            feature: "控制面与数据库",
-            byoc: { status: "included", text: "客户自有云 VPC / 本地集群" },
-            saas: { status: "included", text: "官方全托管云" },
-          },
-          {
-            feature: "沙箱算力与存储",
-            byoc: { status: "included", text: "客户自有云运行并结算" },
-            saas: { status: "included", text: "官方托管弹性供给" },
-          },
-          {
-            feature: "运维与版本升级",
-            byoc: { status: "custom", text: "客户自主管控 + 升级包指导" },
-            saas: { status: "included", text: "官方持续运维与升级" },
+            feature: "部署与集成",
+            community: { status: "included", text: "自行部署、配置和升级" },
+            enterprise: { status: "custom", text: "私有化部署，按项目定制内网和业务系统集成" },
           },
         ],
       },
       {
         id: "suite",
-        title: "核心智能体与知识套件",
+        title: "任务与协作",
         rows: [
           {
-            feature: "SkyBot 项目空间与多轮 Thread",
-            byoc: { status: "included", text: "完整支持" },
-            saas: { status: "included", text: "完整支持" },
+            feature: "研发流程",
+            community: { status: "included", text: "任务、版本化流程、产物与检查" },
+            enterprise: { status: "included", text: "包含社区版全部能力" },
           },
           {
-            feature: "8 大岗位数字员工与记忆召回",
-            byoc: { status: "included", text: "全部 8 大岗位" },
-            saas: { status: "included", text: "全部 8 大岗位" },
+            feature: "智能体协作",
+            community: { status: "included", text: "一对一消息和自动化任务" },
+            enterprise: { status: "included", text: "增加多智能体群聊和群组调度" },
           },
           {
-            feature: "阶段化 Tasks & Flows（可核查产物）",
-            byoc: { status: "included", text: "完整支持" },
-            saas: { status: "included", text: "完整支持" },
-          },
-          {
-            feature: "三级知识库、双模检索与 LightRAG",
-            byoc: { status: "included", text: "完整支持（数据不出自有云）" },
-            saas: { status: "included", text: "完整支持（云端托管存储）" },
-          },
-          {
-            feature: "Autopilot（托管 Agents、Sessions 与 Trace）",
-            byoc: { status: "included", text: "完整支持" },
-            saas: { status: "included", text: "完整支持" },
-          },
-          {
-            feature: "内部 Skill / MCP / Flow 能力市场",
-            byoc: { status: "included", text: "组织级跨部门共享治理" },
-            saas: { status: "included", text: "工作空间内共享复用" },
-          },
-        ],
-      },
-      {
-        id: "connectivity",
-        title: "模型接入与内网连接",
-        rows: [
-          {
-            feature: "公网商业大模型 API",
-            byoc: { status: "included", text: "自带 API Key（零算力溢价）" },
-            saas: { status: "included", text: "托管模型配额或自有 Key" },
-          },
-          {
-            feature: "内网自部署 / 私有大模型直连",
-            byoc: { status: "included", text: "原生直连（BYOC 独享）" },
-            saas: { status: "excluded", text: "不支持内网模型直连" },
-          },
-          {
-            feature: "飞书 / 企微 / 钉钉 / Slack 协同",
-            byoc: { status: "included", text: "自建应用与私有回调" },
-            saas: { status: "included", text: "官方托管应用授权" },
-          },
-          {
-            feature: "离线部署与私有 Git / ERP 直连",
-            byoc: { status: "included", text: "支持纯内网与离线部署" },
-            saas: { status: "excluded", text: "仅限公网 API / Webhook" },
+            feature: "知识与经验",
+            community: { status: "included", text: "项目知识与个人记忆" },
+            enterprise: { status: "included", text: "增加外部同步、知识质量治理与经验训练" },
           },
         ],
       },
       {
         id: "governance",
-        title: "安全治理与技术支持",
+        title: "安全与治理",
         rows: [
           {
-            feature: "云电脑、本机连接器与 E2B 沙箱",
-            byoc: { status: "included", text: "客户集群 + Vault Gateway" },
-            saas: { status: "included", text: "托管多租户隔离沙箱" },
+            feature: "执行与凭据",
+            community: { status: "included", text: "按任务隔离沙箱" },
+            enterprise: { status: "included", text: "增加 Vault 凭据代理、短期租约与出站白名单" },
           },
           {
-            feature: "统一身份认证（OIDC / SSO）与权限",
-            byoc: { status: "included", text: "内网 IdP 对接与跨部门 RBAC" },
-            saas: { status: "included", text: "标准 OIDC / SSO 与空间角色" },
-          },
-          {
-            feature: "OpenTelemetry 审计导出至自有栈",
-            byoc: { status: "included", text: "实时导出至自有 SIEM / APM" },
-            saas: { status: "excluded", text: "仅提供云端审计视图" },
-          },
-          {
-            feature: "解决方案架构师与 POC 支持",
-            byoc: { status: "included", text: "专属架构师拓扑评估与陪跑" },
-            saas: { status: "excluded", text: "在线文档与标准工单" },
+            feature: "可观测性",
+            community: { status: "included", text: "OpenTelemetry 与运行摘要" },
+            enterprise: { status: "included", text: "增加内容审计、质量分析与成本归因" },
           },
         ],
       },
     ],
   },
   privateBanner: {
-    title: "BYOC 私有云评估与场景试点",
-    description:
-      "支持围绕 1–2 个真实业务场景开展 POC 验证，解决方案架构师协助核对网络边界、SSO 与资源规划。",
-    primaryLabel: "咨询 BYOC 与试点",
+    title: "规划私有化部署与定制",
+    description: "带上一项真实任务，一起评估网络、身份系统和业务流程，确定试点范围与交付报价。",
+    primaryLabel: "咨询部署方案",
     primaryHref: "/poc?enquiry=enterprise",
-    secondaryLabel: "私有化部署前置清单",
-    secondaryHref: "/docs/private-deployment",
+    secondaryLabel: "查看安全合规",
+    secondaryHref: "/security",
   },
   overview: {
-    titleLine1: "开源工具免费自托管",
-    titleLine2: "企业平台按需授权",
-    linkLabel: "比较部署方式与定价",
+    titleLine1: "在自有环境中",
+    titleLine2: "运行 Harness",
+    linkLabel: "对比版本与授权",
     items: [
-      {
-        name: "Solir 与 AI-Gateway",
-        basis: "Apache-2.0 / AGPL-3.0 · 自行部署",
-      },
-      {
-        name: "Harness · 企业自有云",
-        basis: "客户自有云部署 · 仅收取软件授权费用",
-      },
-      {
-        name: "Harness · SaaS（筹备中）",
-        basis: "由 SkyMythos 托管基础设施和运行环境",
-      },
+      { name: "Solir 与 Lyra", basis: "开源，自行部署" },
+      { name: "Skyloom 社区版", basis: "源码可用，按许可自行部署" },
+      { name: "Skyloom 企业版", basis: "私有化部署与定制开发" },
     ],
   },
 };
 
 const enPricing: PricingCopy = {
-  title: "Free open-source core. Flexible enterprise licensing.",
-  subtitle:
-    "Self-host Solir and AI-Gateway free forever, or deploy SkyMythos Harness via BYOC licensing or managed SaaS.",
+  title: "Choose an edition for your team",
+  subtitle: "Run Harness on your infrastructure, or use the open-source Solir workbench and Lyra gateway independently.",
   openSource: {
     title: "Open-source products",
     subtitle:
@@ -432,7 +314,7 @@ const enPricing: PricingCopy = {
           "Ready to self-host with Docker Compose",
         ],
         primaryLabel: "View on GitHub",
-        primaryHref: "https://github.com/apigo-labs/ai-gateway",
+        primaryHref: lyraRepositoryUrl,
         secondaryLabel: "Explore AI-Gateway",
         secondaryHref: "/ai-gateway",
         tertiaryLabel: "MaaS (apigo.ai)",
@@ -440,245 +322,129 @@ const enPricing: PricingCopy = {
       },
     ],
   },
-  enterpriseHeading: "SkyMythos Harness Enterprise",
-  enterpriseSubtitle:
-    "7×24 managed agents, isolated sandboxes, enterprise RAG, and unified audit governance.",
+  enterpriseHeading: "SkyMythos Harness",
+  enterpriseSubtitle: "Both editions run on your infrastructure. You pay your providers directly for compute and model usage.",
   plans: [
     {
-      id: "byoc",
-      name: "BYOC Mode",
-      availabilityLabel: "Available now",
-      modeSubtitle: "Deployed in your cloud",
-      featured: true,
-      priceLabel: "Annual Software License",
-      priceUnit: "Zero compute or token markup",
-      tagline:
-        "Run the control plane, knowledge base, and sandboxes in your own VPC. Pay only for the software license while settling compute and models directly.",
-      primaryCta: "Request BYOC quote",
-      primaryHref: "/poc?enquiry=enterprise",
-      secondaryAction: { label: "Request a scoped POC", href: "/poc" },
-      primaryGroupTitle: "Delivery & boundaries",
+      id: "community",
+      name: "Skyloom Community",
+      availabilityLabel: "Source available",
+      modeSubtitle: "Deploy and maintain it yourself",
+      priceLabel: "Free for internal use",
+      priceUnit: "Subject to license terms",
+      tagline: "Start with one repository. Turn requirements into repeatable workflows, run tasks in isolated sandboxes and review the changes.",
+      primaryCta: "Check the Community license",
+      primaryHref: "/docs/licensing-and-support#editions",
+      secondaryAction: { label: "Read the guide", href: "/docs" },
+      primaryGroupTitle: "Included in Community",
       primaryItems: [
-        {
-          label: "Annual software license with zero compute or token markup",
-          included: true,
-        },
-        {
-          label: "Control plane, storage, and sandboxes stay in your VPC",
-          included: true,
-        },
-        {
-          label: "Full SkyBot, 8 role AI employees, and enterprise RAG",
-          included: true,
-        },
-        {
-          label: "Direct links to intranet self-hosted LLMs and private Git",
-          included: true,
-        },
-        {
-          label: "OTel audit export to your SIEM and dedicated architect review",
-          included: true,
-        },
+        { label: "Tasks, versioned flows and delivery checks", included: true },
+        { label: "Isolated sandboxes, snapshots and stage recovery", included: true },
+        { label: "Managed agents, automations and direct messaging", included: true },
+        { label: "Project knowledge, personal memory, skills and MCP", included: true },
       ],
     },
     {
-      id: "saas",
-      name: "SaaS Mode",
-      availabilityLabel: "Coming soon",
-      modeSubtitle: "Fully managed cloud",
-      incoming: true,
-      priceLabel: "Managed Subscription",
-      priceUnit: "Compute and storage included",
-      tagline:
-        "Turnkey cloud workspaces where runtime clusters, isolated sandboxes, and upgrades are fully operated by SkyMythos with zero infra to manage.",
-      primaryCta: "Join SaaS waitlist",
-      primaryHref: "/poc",
-      secondaryAction: {
-        label: "Deploy now via BYOC",
-        href: "/poc?enquiry=enterprise",
-      },
-      primaryGroupTitle: "Delivery & boundaries",
+      id: "enterprise",
+      name: "Skyloom Enterprise",
+      availabilityLabel: "Commercial license",
+      modeSubtitle: "Private deployment and customization",
+      featured: true,
+      priceLabel: "Custom quote",
+      priceUnit: "Commercial license and services",
+      tagline: "For teams that need shared workflows, credential controls and auditing. We tailor deployment to your network, business systems and processes.",
+      primaryCta: "Discuss a custom deployment",
+      primaryHref: "/poc?enquiry=enterprise",
+      secondaryAction: { label: "Request a pilot", href: "/poc" },
+      primaryGroupTitle: "Everything in Community, plus",
       primaryItems: [
-        {
-          label: "Unified subscription covering platform and cloud compute",
-          included: true,
-        },
-        {
-          label: "Control plane, storage, and sandboxes operated by us",
-          included: true,
-        },
-        {
-          label: "Full SkyBot, 8 role AI employees, and enterprise RAG",
-          included: true,
-        },
-        {
-          label: "No direct link to intranet LLMs or private VPC networks",
-          included: false,
-        },
-        {
-          label: "Cloud workspace audit views and standard ticket support only",
-          included: false,
-        },
+        { label: "KMS-backed credentials and outbound domain controls", included: true },
+        { label: "Multi-agent group chats and group scheduling", included: true },
+        { label: "Trace audits, quality analysis and cost attribution", included: true },
+        { label: "Knowledge sync, quality controls and employee training", included: true },
       ],
     },
   ],
   comparison: {
-    title: "BYOC vs. SaaS comparison",
-    subtitle:
-      "Both models share the core agent and knowledge suite, differing in hosting ownership, intranet connectivity, and governance.",
-    featureColLabel: "Capability",
-    byocColLabel: "BYOC Mode",
-    byocColSub: "Annual license · Your cloud",
-    saasColLabel: "SaaS Mode",
-    saasColSub: "Coming soon · Managed cloud",
+    title: "Compare Harness editions",
+    subtitle: "See how each edition handles deployment, collaboration and governance.",
+    featureColLabel: "Features and services",
+    communityColLabel: "Community",
+    communityColSub: "Source available",
+    enterpriseColLabel: "Enterprise",
+    enterpriseColSub: "Commercial license",
     groups: [
       {
         id: "delivery",
-        title: "Delivery & hosting",
+        title: "Licensing and deployment",
         rows: [
           {
-            feature: "Availability",
-            byoc: { status: "included", text: "Available now · Supports POC" },
-            saas: { status: "incoming", text: "Coming soon · Waitlist open" },
+            feature: "License",
+            community: { status: "included", text: "Source available with additional commercial terms" },
+            enterprise: { status: "included", text: "Quoted by team size and license scope" },
           },
           {
-            feature: "Billing model",
-            byoc: { status: "included", text: "Annual software license" },
-            saas: { status: "incoming", text: "Managed subscription" },
-          },
-          {
-            feature: "Control plane & database",
-            byoc: { status: "included", text: "Customer VPC or on-prem cluster" },
-            saas: { status: "included", text: "Fully hosted by SkyMythos" },
-          },
-          {
-            feature: "Sandbox compute & storage",
-            byoc: { status: "included", text: "Runs & billed in your cloud" },
-            saas: { status: "included", text: "Managed elastic provisioning" },
-          },
-          {
-            feature: "Operations & upgrades",
-            byoc: { status: "custom", text: "Customer-operated + release guide" },
-            saas: { status: "included", text: "Managed ops, backup & upgrades" },
+            feature: "Deployment and integration",
+            community: { status: "included", text: "Install, configure and upgrade in-house" },
+            enterprise: { status: "custom", text: "Private deployment with custom network and application integrations" },
           },
         ],
       },
       {
         id: "suite",
-        title: "Core agent & knowledge suite",
+        title: "Tasks and collaboration",
         rows: [
           {
-            feature: "SkyBot workspaces & isolated threads",
-            byoc: { status: "included", text: "Full support" },
-            saas: { status: "included", text: "Full support" },
+            feature: "Engineering workflows",
+            community: { status: "included", text: "Tasks, versioned flows, artifacts and checks" },
+            enterprise: { status: "included", text: "All Community features" },
           },
           {
-            feature: "8 role AI employees & memory recall",
-            byoc: { status: "included", text: "All 8 roles" },
-            saas: { status: "included", text: "All 8 roles" },
+            feature: "Agent collaboration",
+            community: { status: "included", text: "Direct messages and automations" },
+            enterprise: { status: "included", text: "Adds multi-agent group chats and group schedules" },
           },
           {
-            feature: "Staged Tasks & Flows with reviewable artifacts",
-            byoc: { status: "included", text: "Full support" },
-            saas: { status: "included", text: "Full support" },
-          },
-          {
-            feature: "3-tier RAG & LightRAG citations",
-            byoc: { status: "included", text: "Full support (stays in your cloud)" },
-            saas: { status: "included", text: "Full support (hosted storage)" },
-          },
-          {
-            feature: "Autopilot (Managed Agents, Sessions & Trace)",
-            byoc: { status: "included", text: "Full support" },
-            saas: { status: "included", text: "Full support" },
-          },
-          {
-            feature: "Internal Skill, MCP & Flow marketplace",
-            byoc: { status: "included", text: "Org-wide cross-team governance" },
-            saas: { status: "included", text: "Workspace-scoped sharing" },
-          },
-        ],
-      },
-      {
-        id: "connectivity",
-        title: "Model & intranet connectivity",
-        rows: [
-          {
-            feature: "Commercial cloud LLM APIs",
-            byoc: { status: "included", text: "BYO API key (zero markup)" },
-            saas: { status: "included", text: "Hosted quota or BYO API key" },
-          },
-          {
-            feature: "Intranet self-hosted / private LLMs",
-            byoc: { status: "included", text: "Native direct link (BYOC only)" },
-            saas: { status: "excluded", text: "No intranet model direct link" },
-          },
-          {
-            feature: "Lark, WeCom, DingTalk & Slack",
-            byoc: { status: "included", text: "Self-hosted app & private callbacks" },
-            saas: { status: "included", text: "Managed OAuth app connection" },
-          },
-          {
-            feature: "Air-gapped & intranet Git / ERP access",
-            byoc: { status: "included", text: "Air-gapped & direct intranet link" },
-            saas: { status: "excluded", text: "Public HTTPS APIs & webhooks only" },
+            feature: "Knowledge and experience",
+            community: { status: "included", text: "Project knowledge and personal memory" },
+            enterprise: { status: "included", text: "Adds external sync, quality controls and experience training" },
           },
         ],
       },
       {
         id: "governance",
-        title: "Security governance & support",
+        title: "Security and governance",
         rows: [
           {
-            feature: "Cloud Computer, connector & E2B sandboxes",
-            byoc: { status: "included", text: "Your cluster + Vault Gateway" },
-            saas: { status: "included", text: "Managed multi-tenant sandboxes" },
+            feature: "Execution and credentials",
+            community: { status: "included", text: "Isolated sandbox per task" },
+            enterprise: { status: "included", text: "Adds Vault proxying, short-lived leases and outbound allowlists" },
           },
           {
-            feature: "Enterprise OIDC / SSO & RBAC",
-            byoc: { status: "included", text: "Internal IdP & cross-team RBAC" },
-            saas: { status: "included", text: "Standard OIDC / SSO & roles" },
-          },
-          {
-            feature: "OpenTelemetry audit export to SIEM",
-            byoc: { status: "included", text: "Real-time export to your SIEM" },
-            saas: { status: "excluded", text: "Cloud workspace audit views only" },
-          },
-          {
-            feature: "Solutions architect & POC support",
-            byoc: { status: "included", text: "Dedicated topology & POC review" },
-            saas: { status: "excluded", text: "Docs & standard ticket support" },
+            feature: "Observability",
+            community: { status: "included", text: "OpenTelemetry and run summaries" },
+            enterprise: { status: "included", text: "Adds content audits, quality analysis and cost attribution" },
           },
         ],
       },
     ],
   },
   privateBanner: {
-    title: "BYOC architecture review & scoped POC",
-    description:
-      "Validate 1–2 real workflows in your own cloud with our solutions architects covering VPC boundaries, SSO, and sizing.",
-    primaryLabel: "Discuss BYOC & POC",
+    title: "Plan a private deployment",
+    description: "Bring a real task. We’ll review your network, identity provider and workflows to scope a pilot and estimate customization costs.",
+    primaryLabel: "Discuss deployment",
     primaryHref: "/poc?enquiry=enterprise",
-    secondaryLabel: "Private deployment checklist",
-    secondaryHref: "/docs/private-deployment",
+    secondaryLabel: "Explore security",
+    secondaryHref: "/security",
   },
   overview: {
-    titleLine1: "Self-host for free",
-    titleLine2: "or license Harness",
-    linkLabel: "Compare open source, BYOC & SaaS",
+    titleLine1: "Run Harness",
+    titleLine2: "on your infrastructure",
+    linkLabel: "Compare editions and licensing",
     items: [
-      {
-        name: "Solir and AI-Gateway",
-        basis: "Apache-2.0 / AGPL-3.0 · Free to self-host",
-      },
-      {
-        name: "Harness · BYOC",
-        basis: "Deployed in your cloud · Software license fee only",
-      },
-      {
-        name: "Harness · SaaS (planned)",
-        basis: "Infrastructure managed by SkyMythos",
-      },
+      { name: "Solir and Lyra", basis: "Open source and self-hosted" },
+      { name: "Skyloom Community", basis: "Self-hosted under the source-available license" },
+      { name: "Skyloom Enterprise", basis: "Private deployment and customization" },
     ],
   },
 };

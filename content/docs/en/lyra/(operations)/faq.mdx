@@ -1,50 +1,49 @@
 ---
-title: AI-Gateway & Lyra FAQ
-description: Answers to frequent questions on default credentials, supplier balance gates, Lyra double-billing prevention, streaming settlement, upgrade ordering, and Harness integration.
+title: Lyra frequently asked questions
+description: Troubleshoot setup, protocol access, costs, deployment layouts and integration.
 ---
 
-Common operational and integration questions for self-hosted teams.
-
-## Setup & Model Routing [#setup-and-routing]
+## Setup and model routing [#setup-and-routing]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-default-password" title="Are there any default administrator credentials after deployment?">
-    No. For security, AI-Gateway ships **zero default passwords**. Opening `http://127.0.0.1:18888` on a fresh database presents a mandatory one-time administrator initialization card (or automatic initialization via a trusted managed OIDC admin).
+  <Accordion id="lyra-faq-default-password" title="Are there default administrator credentials?">
+    No. Open the console after a new installation and complete the one-time administrator setup. A trusted active managed administrator can also initialize an empty instance through OIDC.
   </Accordion>
-
-  <Accordion id="lyra-faq-model-not-routable" title="Why doesn't an imported model appear in GET /v1/models or route requests?">
-    Discovery and routing require **all** of: an enabled logical model, an enabled offer with **weight &gt; 0**, an enabled provider with valid credentials and protocol URL, and a **positive recorded procurement credit balance**.
+  <Accordion id="lyra-faq-model-not-routable" title="Why is my model absent from /v1/models or unable to route?">
+    Check member/key access, an enabled model, an enabled offer with positive weight, and an enabled provider with credentials, a matching protocol URL and a positive procurement balance. A previously listed model may become unavailable if supply changes. See [model discovery](/docs/lyra/model-catalog#supply-gates).
   </Accordion>
-
-  <Accordion id="lyra-faq-owned-by" title="Does owned_by in /v1/models tell me which supplier served the request?">
-    No. `owned_by` identifies the logical model's configured vendor (`unknown` if unset), never the dynamic procurement provider chosen for a given request.
+  <Accordion id="lyra-faq-owned-by" title="Does owned_by identify the supplier used for a request?">
+    No. It is the logical model's configured vendor, or `unknown` if unset. Inspect the request and provider records for the actual route.
+  </Accordion>
+  <Accordion id="lyra-faq-protocol" title="Why did a model listed for my API reject a request?">
+    A capability flag does not guarantee every option. Check that the endpoint matches the flag and that the chosen native or translated route supports your tools, reasoning settings and schema. For streaming, wait for the successful terminal event. See [protocol compatibility](/docs/lyra/model-catalog#protocol-translation).
   </Accordion>
 </Accordions>
 
-## Lyra Orchestration & Billing [#lyra-and-settlement]
+## Lyra and settlement [#lyra-and-settlement]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-double-billing" title="Does Lyra Composition charge twice when combining candidate models?">
-    No. Each underlying upstream attempt settles once through standard Gateway quota reservation and synchronous usage reporting into `usage_records`. Lyra Engine execution reports in `lyra-data` only summarize orchestration steps and linked costs—they **never double-bill**.
+  <Accordion id="lyra-faq-double-billing" title="Does Composition charge twice?">
+    Each actual underlying model attempt can incur a charge. The Lyra execution report summarizes those calls and does not create another charge. A zero shown on a report can mean settlement is still pending. Compare the execution with usage and upstream records.
   </Accordion>
-
-  <Accordion id="lyra-faq-hard-cap" title="Why are requests with lyra.hard_cost_cap_usd rejected?">
-    Per-request `lyra.hard_cost_cap_usd` overrides are rejected before any model call. Configure **Member or API Key USD spend caps** in the console instead.
+  <Accordion id="lyra-faq-hard-cap" title="Why is lyra.hard_cost_cap_usd rejected?">
+    This request field is not supported and is rejected before a model call. Configure member or API key USD spending limits in the console instead.
   </Accordion>
-
-  <Accordion id="lyra-faq-combined-mode" title="Can I set AI_GATEWAY_MODE=combined to merge Gateway and Lyra Engine into one process?">
-    No. `AI_GATEWAY_MODE=combined` is not exposed in this release; run Lyra Engine as its own service process sharing the `tclaw-gateway` image and keep `lyra-data` mounted.
+  <Accordion id="lyra-faq-combined-mode" title="Can Gateway and Engine run in one process?">
+    Yes. The release package defaults to the `all` layout, which embeds Engine in Gateway. `split` uses separate containers and `gateway-only` omits orchestration. Select the layout before a new installation; old environment-variable instructions are not current configuration. See [deployment](/docs/lyra/deployment#deploy-modes).
+  </Accordion>
+  <Accordion id="lyra-faq-billing" title="Why is my Chat or API cost missing or pending?">
+    Chat with a regular provider model consumes upstream credits but does not create a gateway billing record. API reporting requires confirmation, while final settlement can still be pending. Check call logs, supply prices, usage evidence and upstream records before retrying. See [billing troubleshooting](/docs/lyra/console-and-billing#settlement-guarantees).
   </Accordion>
 </Accordions>
 
-## Upgrades & Integration [#upgrades-and-integration]
+## Upgrades and integration [#upgrades-and-integration]
 
 <Accordions type="multiple">
-  <Accordion id="lyra-faq-upgrade-order" title="Is there a required upgrade order between the Control Plane and Gateway?">
-    Yes. Back up PostgreSQL first, apply **003–012 migrations (`make migrate-upgrade` or Helm upgrade job), upgrade the Control Plane, and then upgrade the Gateway**. New gateways require v2 reservation endpoints and do not fall back to v1.
+  <Accordion id="lyra-faq-upgrade-order" title="How do I upgrade an existing installation?">
+    The Compose release package is for new installations only. Back up the existing data, secrets and report storage, and follow the version-matched [source deployment procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md) or [Kubernetes procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.md). Image rollback does not undo schema changes.
   </Accordion>
-
-  <Accordion id="lyra-faq-enterprise-maas" title="Is there a managed cloud option if we don't want to operate Postgres, Redis, and upstream credits ourselves?">
-    Yes—connect directly to **Enterprise MaaS** at [apigo.ai](https://apigo.ai), which works seamlessly with **SkyMythos Harness** and Solir.
+  <Accordion id="lyra-faq-enterprise-maas" title="Is a hosted option available?">
+    Yes. See [apigo.ai](https://apigo.ai) for hosted MaaS, or [connect Harness](/docs/lyra/platform-integration#harness-integration) to your own gateway.
   </Accordion>
 </Accordions>
