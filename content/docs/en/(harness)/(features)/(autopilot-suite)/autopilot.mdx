@@ -11,7 +11,7 @@ Open **Managed Agents** (`agents/managed`) or **Automations** from the primary n
 | --- | --- | --- |
 | **Managed Agents** | `Managed Agents` (`agents/managed`), `Sessions` (`agents/sessions`) | Define, publish, and host stateful agents on your infrastructure for multi-turn OpenAPI, IM, and Console sessions |
 | **Automation** | `Automations` (`agents/flows`), `Traces` (`agents/runs`) | Configure scheduled/event-driven single or multi-agent flows, inline trials, and run logs |
-| **Observe** | `Usage` (`cowork/dashboard`) | Track unified tokens, estimated spend, high-usage Sessions, and Trace metrics across Autopilot |
+| **Observe** | `Usage` (`cowork/dashboard`) | Track unified tokens, estimated spend, high-usage Sessions, and duration across Autopilot |
 | **Shared Resources** | `Environments` (`agents/environments`), `Webhooks` (`agents/connections`) | Manage shared sandboxes pinned to explicit `runtimeImageId`s and outbound webhook connections |
 
 <DocScreenshot
@@ -50,6 +50,8 @@ Open a **Managed Agent** from the list. The detail page has three tabs.
 ## Stateful Sessions & Pinned Runtime Images [#stateful-sessions-and-image-pinning]
 
 - **DomainSession Lifecycle**: Every API, IM, or Console conversation runs inside an isolated `DomainSession` supporting `idle_warm` resume, `idle_cold` snapshots, and durable MCP `Ask` approval waits—inspectable end-to-end in [Managed Agent Sessions & Unified Usage](/docs/managed-sessions) (`agents/sessions` & `cowork/dashboard`).
+
+<Enterprise /> Open the trace waterfall in [session details](/docs/managed-sessions#session-detail-approvals-and-trace) to see how much time went to model responses and tool calls.
 - **Memory Policy**: Keeps per-user session history isolated by default (`keepPerUserHistory`) with an explicit toggle for extracting shared insights (`extractSharedInsights`).
 - **Explicit Runtime Image Pinning**: Shared environments (`agents/environments`) bind directly to an explicit `runtimeImageId`, blocking silent template fallback so managed sessions always run on a verified runtime image.
 - **Scheduled & Event Flows**: For Cron schedules, webhooks, and connector-triggered workflows, switch to the [Autopilot Flows & Event Runs](/docs/automations) guide inside this group.

@@ -11,7 +11,7 @@ SkyMythos Harness is available as **Skyloom Community Edition** and **Skyloom En
 | --- | --- | --- |
 | **Product and license** | Skyloom Community Edition under the **SkyMythos Source-Available License**, with Additional Commercial Terms. | Skyloom Enterprise Edition is proprietary software under a separate written commercial agreement. |
 | **Deployment and use** | Self-host and manage it yourself. The license permits free personal, academic, evaluation, and internal organizational use within its terms. | Private deployment and customization for the organization; an executed agreement is required for evaluation, staging, and production use. |
-| **Capabilities** | Core Flows and Tasks, Managed Agents, isolated sandboxes, artifacts, knowledge, and connectors. | Community capabilities plus enterprise security gateway, group collaboration, extended observability, and knowledge governance. |
+| **Capabilities** | Engineering tasks, managed agents, schedules, isolated sandboxes, knowledge search and personal employee training. | All Community features plus [group collaboration](/docs/im-integration), [credential proxying](/docs/security-sandbox), [execution audits](/docs/observability), [team cost analysis](/docs/administration#workspace-team-settings), [knowledge sync and quality checks](/docs/knowledge-sync) and [training from employee assets](/docs/employees#train-existing-employees-and-boundaries). |
 | **Support and start** | Follow the included documentation and [self-hosting steps](#community-self-hosting). | Delivery and support are agreed per project. [Discuss an enterprise project](/poc?enquiry=enterprise#main-content). |
 
 Capabilities may vary by release and, for Enterprise Edition, by agreement. Model and infrastructure costs are separate from software licensing.
@@ -44,14 +44,14 @@ Enterprise Edition is delivered through **private deployment and customization**
 Members and administrators track usage through two role-appropriate Console views:
 
 - **Execution-Level View (`Observability → Usage & Cost`)**: Members inspect input/output tokens and known costs (where model pricing metadata is configured) across authorized SkyBot Turns, Tasks, and Automation Runs (see [Observability](/docs/observability)).
-- **Team Attribution View (`Team → Member Usage & Cost`)**: Workspace Admins monitor per-member activity and spend breakdown across the workspace (see [Team & System Settings](/docs/administration)).
+- <Enterprise /> **Team cost analysis** under `Team → Cost Analysis` breaks down model spend by member for workspace admins. Both editions include [member usage](/docs/administration#workspace-team-settings).
 
 <DocScreenshot
   name="team-settings"
   alt="Team Settings navigation showing Member Usage, Cost Analysis, and Model Quotas entries alongside workspace settings"
-  caption="Workspace Admins inspect team usage, cost breakdowns, and model quotas under Team Settings"
+  caption="Workspace Admins inspect team usage, cost breakdowns (Enterprise), and model quotas under Team Settings"
   annotations={[
-    { step: "1", title: "Team navigation", description: "Open members, usage, cost, quotas and OpenAPI Keys." },
+    { step: "1", title: "Team navigation", description: "Open members, usage, quotas and OpenAPI keys. Cost analysis requires Enterprise." },
     { step: "2", title: "Workspace identity", description: "Edit the workspace name and description." },
     { step: "3", title: "Save settings", description: "Save workspace details." },
   ]}

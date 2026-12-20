@@ -11,7 +11,7 @@ description: 使用绑定独立持久卷的个人云电脑（Cloud Computer）�
 | --- | --- | --- | --- |
 | 个人云电脑（Cloud Computer） | `云电脑 → 我的云电脑`（`development-environments`） | 按 `User` 全局唯一，跨工作空间共享同一台个人云电脑 | 绑定独立持久化云盘与共享 NFS（`/workspace` 与 `/home/fusion`），支持闲置休眠、按需唤醒、伴随配额规格切换与 Pod 重建数据保留 |
 | 本机连接器（Local Connector） | `云电脑 → 我的云电脑 → 本机连接`（`development-environments?tab=connector`） | 绑定至当前登录成员自己的 macOS / Windows 桌面客户端 | 在可控授权目录、桌面 VS Code / `code-server`、本机浏览器后台标签页与桌面 GUI 操作之间建立可审计双向通道 |
-| 群聊协作沙箱（Group Sandboxes） | `云电脑 → Group Sandbox`（`group-chats`） | 围绕特定多人或企业 IM 群组协作场景创建的共享环境 | 按群组会话生命周期治理，供群内成员协同排查或执行共同任务 |
+| 群聊协作沙箱 <Enterprise /> | `云电脑 → Group Sandbox`（`group-chats`） | 围绕特定多人或企业 IM 群组协作场景创建的共享环境 | 按群组会话生命周期治理，供群内成员协同排查或执行共同任务 |
 | 研发任务沙箱（Task Sandbox） | 由 `Tasks` 自动调度（无需人工预先建机） | 一 Task 一隔离沙箱 Pod，与个人云电脑互相独立 | 执行期保存节点日志与运行期 Artifact，代码成果通过 Git 变更与产物交付 |
 
 ## 个人云电脑的核心机制 [#personal-dev-machine-mechanics]

@@ -12,7 +12,7 @@ When a conversation Turn, Engineering Task, or Automation Run finishes, never re
 | **Deliverables (Artifacts)** | SkyBot / Tasks / Autopilot | Contractual Markdown reports, `result.md`, `artifacts.json` manifests, and downloadable output files |
 | **Workspace & Project Files** | SkyBot Projects / Cloud Computer & Local | Files created or edited inside shared project directories, `/workspace`, or consented local folders |
 | **Code Changes (Diff) & Gate Logs** | Engineering Tasks | Git diffs against the target `Repository` and `Base branch`, real `Unit Gate` test/lint output logs, and MR/PR links |
-| **Knowledge Citations & Traces** | All Surfaces / Observability | Matched passages linked to their exact published revision, plus OpenTelemetry Trace/Span tool records |
+| **Knowledge Citations & Traces** | All Surfaces / Observability | Matched passages linked to their exact published revision, plus the associated trace ID |
 
 <DocScreenshot
   name="tasks-list"
@@ -40,8 +40,9 @@ When a conversation Turn, Engineering Task, or Automation Run finishes, never re
     4. Complete human code review in your Git host before merging.
   </Tab>
   <Tab value="Autopilot (Sessions & Flows)">
-    1. For `Automation Runs`, inspect actual inputs, step outputs, and notification targets; for `Managed Agent Sessions` (`agents/sessions`), inspect the live event stream and **Trace waterfall**.
-    2. Keep human confirmation intact for pending MCP `Ask` tool approvals or external sends before resuming downstream actions.
+    1. For an `Automation Run`, verify inputs, step outputs and notification targets. For a `Managed Agent Session`, check conversation events and usage.
+    2. <Enterprise /> To identify slow calls, open the trace waterfall in [session details](/docs/managed-sessions#session-detail-approvals-and-trace).
+    3. Keep human confirmation intact for pending MCP `Ask` tool approvals or external sends before resuming downstream actions.
   </Tab>
 </Tabs>
 

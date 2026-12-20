@@ -56,7 +56,8 @@ Open **Overview → Channels → OpenAPI** on the agent detail page and select *
 
     After launch, open **`Managed Agents → Observe → Usage`** (`cowork/dashboard`) and switch to the **`Managed Agents`** view:
     - Track total tokens, estimated model spend, and pending approvals across `24h`, `7d`, and `30d` windows per agent;
-    - Click any entry in **High-Usage Sessions** to open `Session detail` and drill into its OpenTelemetry **Trace waterfall**, checking whether long turns came from unpruned context or repeated MCP tool calls, then click back to Usage with filters intact.
+    - Open a high-usage session and check token usage and elapsed time. Return to Usage to keep your filters.
+    - <Enterprise /> Check the trace waterfall for repeated MCP calls or slow model requests.
 
     <DocScreenshot
       name="autopilot-usage"
@@ -65,7 +66,7 @@ Open **Overview → Channels → OpenAPI** on the agent detail page and select *
       annotations={[
     { step: "1", title: "Workload and time filters", description: "Choose all Autopilot, Managed Agents or Automations and a time range." },
     { step: "2", title: "Unified usage metrics", description: "Review total tokens, estimated cost, sessions and runs." },
-    { step: "3", title: "High-usage sessions and agents", description: "Inspect session and Agent usage and open details or Trace." },
+    { step: "3", title: "High-usage sessions and agents", description: "Review session and agent usage. Enterprise also shows a trace waterfall." },
   ]}
     />
   </Step>

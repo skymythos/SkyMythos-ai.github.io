@@ -12,7 +12,7 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
 | 组织级（Organization） | `Admin` | 成员账户生命周期、工作空间创建与分配、沙箱集群/镜像、AI Gateway、企业 IM 与连接目录 | 平台级管理权不自动授予读取普通工作空间私有对话与项目内容的权限 |
 | 组织级（Organization） | `Operations` | 与 `Admin` 拥有同等基础设施运维权限（网关、沙箱集群、镜像、运行监控） | 不承担组织成员账号分配与工作空间权限变更治理职责 |
 | 组织级（Organization） | `Member` | 参与所属工作空间的日常业务与研发工作，管理个人凭据与个人开发机 | 自动加入全员共享的 `Public Workspace` |
-| 工作空间级（Workspace） | `Workspace Admin` | 管理本工作空间成员、模型配额、共享凭据、安全策略及拉取授权的外部文档 | 仅作用于当前工作空间内部 |
+| 工作空间级（Workspace） | `Workspace Admin` | 管理本工作空间成员、模型配额、共享凭据、安全策略，在企业版中还可同步已授权的外部文档 | 仅作用于当前工作空间内部 |
 | 工作空间级（Workspace） | `Member` / `Viewer` | `Member` 可创建并协作推进项目、任务、资产与知识库；`Viewer` 按只读范围查阅 | 严格遵循各资源的授权范围与个人凭据隔离 |
 
 <Callout type="info" title="成员账户禁用与删除语义">
@@ -24,7 +24,8 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
 工作空间管理员可通过一级导航 **团队**管理日常团队协作规则：
 
 - **成员管理与移出**：邀请或调整成员的 `Admin` / `Member` / `Viewer` 角色；将成员移出某个工作空间仅撤销其在该工作空间的访问权，不影响其平台账户及其他工作空间。
-- **成员用量与成本分析**：查看本工作空间内各成员的调用活跃度、Token 消耗与已知模型费用明细（`team-members` / `team-cost`）。
+- **成员用量**（`team-members`）显示成员活跃度和 Token 消耗。
+- <Enterprise /> **成本分析**（`team-cost`）按成员汇总已知模型费用，方便管理员核对团队开支。
 - **统一 OpenAPI Keys（`openapi-keys`）**：通过权限范围工作台（Scope Workbench）按工作空间签发统一 API Key，统一覆盖 Autopilot 执行、Automation Flow、知识同步与已发布知识检索，替代历史零散单点 Token。详见[统一 OpenAPI Keys](/zh/docs/openapi-keys)。
 - **模型配额与共享凭据**：配置当前工作空间允许使用的模型列表与配额策略（`workspace-settings?section=models`），维护工作空间受控共享凭据与安全策略（个人默认空间显示为 `Default`）。
 
@@ -33,7 +34,7 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
   alt="工作空间团队设置与管理控制台界面：左侧成员/用量/成本/配额导航与基本信息保存表单"
   caption="工作空间团队设置（Team & Workspace Settings）：成员权限、用量成本与工作策略治理入口"
   annotations={[
-    { step: "1", title: "团队管理导航", description: "进入成员、用量、成本、配额及 OpenAPI 密钥等页面。" },
+    { step: "1", title: "团队管理导航", description: "管理成员、用量、配额和 OpenAPI 密钥。企业版另有成本分析。" },
     { step: "2", title: "工作空间基本信息", description: "编辑工作空间名称与描述。" },
     { step: "3", title: "保存设置", description: "保存工作空间基本信息。" },
   ]}

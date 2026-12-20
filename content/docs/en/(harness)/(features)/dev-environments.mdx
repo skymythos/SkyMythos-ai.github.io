@@ -11,7 +11,7 @@ To support continuous engineering, controlled collaboration with local desktop t
 | --- | --- | --- | --- |
 | Cloud Computer | `Cloud PC → My Cloud Computer` (`development-environments`) | Globally unique per `User` across workspaces | Persistent PVC & shared NFS cloud drive (`/workspace`, `/home/fusion`) surviving hibernation, cold-wake, tier changes, and pod rebuilds |
 | Local Connector | `Cloud PC → My Cloud Computer → Local connection` (`development-environments?tab=connector`) | Paired with the user's own macOS or Windows tray app | Bridges explicitly consented local folders, desktop VS Code / `code-server`, background browser tabs, and guarded desktop GUI actions with full job auditing |
-| Group Sandboxes | `Cloud PC → Group Sandbox` (`group-chats`) | Shared environment bound to collaborative or IM group threads | Lifecycle scoped to group collaboration sessions |
+| Group Sandboxes <Enterprise /> | `Cloud PC → Group Sandbox` (`group-chats`) | Shared environment bound to collaborative or IM group threads | Lifecycle scoped to group collaboration sessions |
 | Task Sandbox | Provisioned automatically by `Tasks` | One isolated sandbox pod per Task, separate from Cloud Computer | Holds runtime stage journals and artifacts; durable code outputs hand over via Git diffs and deliverables |
 
 ## Core Mechanics of Cloud Computer [#personal-dev-machine-mechanics]

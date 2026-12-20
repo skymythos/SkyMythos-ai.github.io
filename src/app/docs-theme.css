@@ -69,6 +69,27 @@
   color: var(--f-accent);
   font-weight: 550;
 }
+.docsEditionTag {
+  display: none;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) .docsEditionTag {
+  display: inline-block;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--f-accent);
+  color: var(--f-bg);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 18px;
+  white-space: nowrap;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) .docsEditionTag[data-edition="mixed"] {
+  box-shadow: inset 0 0 0 1px var(--f-line);
+  background: var(--f-bg);
+  color: var(--f-muted);
+}
 .fusionDocs #nd-toc {
   padding-top: 72px;
 }
@@ -158,6 +179,24 @@
 .fusionDocs .prose h2[id] {
   font-size: clamp(22px, 3cqi, 27px);
   font-weight: 600;
+}
+.fusionDocs .prose a.docsEnterprise {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--f-accent) 25%, transparent);
+  border-radius: 5px;
+  color: var(--f-accent);
+  background: var(--f-accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: .08em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.fusionDocs .prose a.docsEnterprise:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  text-decoration: underline;
 }
 .fusionDocs .prose [data-card="true"] {
   background: transparent;

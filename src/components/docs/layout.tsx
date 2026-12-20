@@ -5,6 +5,65 @@ import { getDocsSource } from "@/lib/docs-source";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { SidebarFocusDismiss } from "@/components/docs/sidebar-focus-dismiss";
 import type { Translations } from "fumadocs-ui/i18n";
+import type * as PageTree from "fumadocs-core/page-tree";
+
+const harnessEditions: Partial<Record<string, "enterprise" | "mixed">> = {
+  "/docs/knowledge-sync": "enterprise",
+  "/docs/practice-lark-knowledge": "enterprise",
+  "/docs/private-deployment": "enterprise",
+  "/docs/results": "mixed",
+  "/docs/employees": "mixed",
+  "/docs/autopilot": "mixed",
+  "/docs/managed-sessions": "mixed",
+  "/docs/automations": "mixed",
+  "/docs/knowledge": "mixed",
+  "/docs/dev-environments": "mixed",
+  "/docs/security-sandbox": "mixed",
+  "/docs/observability": "mixed",
+  "/docs/administration": "mixed",
+  "/docs/im-integration": "mixed",
+  "/docs/im-integration/feishu": "mixed",
+  "/docs/im-integration/lark": "mixed",
+  "/docs/im-integration/slack": "mixed",
+  "/docs/practice-managed-agents-im": "mixed",
+  "/docs/practice-managed-agents-openapi": "mixed",
+  "/docs/playbooks": "mixed",
+  "/docs/architecture": "mixed",
+  "/docs/domain-model": "mixed",
+  "/docs/licensing-and-support": "mixed",
+};
+
+function sidebarTree(tree: PageTree.Root, locale: Locale): PageTree.Root {
+  const labels = locale === "zh"
+    ? { enterprise: "企业版", mixed: "含企业版" }
+    : { enterprise: "EE only", mixed: "Includes EE" };
+  const hints = locale === "zh"
+    ? { enterprise: "主要操作需要企业版", mixed: "部分功能需要企业版，详见正文标记" }
+    : {
+        enterprise: "The main workflow requires Enterprise Edition",
+        mixed: "Some features require Enterprise Edition. See labels in the guide.",
+      };
+
+  function decorate(node: PageTree.Node): PageTree.Node {
+    if (node.type === "separator") return node;
+    if (node.type === "folder") return { ...node, children: node.children.map(decorate) };
+    const edition = harnessEditions[localizeHref(node.url, "en")];
+    if (!edition) return node;
+    return {
+      ...node,
+      name: (
+        <>
+          {node.name}
+          <span className="docsEditionTag" data-edition={edition} title={hints[edition]}>
+            {labels[edition]}
+          </span>
+        </>
+      ),
+    };
+  }
+
+  return { ...tree, children: tree.children.map(decorate) };
+}
 
 const translations: Partial<Translations> = {
   "Search(search trigger)": "搜索文档",
@@ -52,7 +111,7 @@ export function LocalizedDocumentationLayout({
           <SiteHeader />
         </div>
         <DocsLayout
-          tree={getDocsSource(locale).pageTree}
+          tree={sidebarTree(getDocsSource(locale).pageTree, locale)}
           nav={{ title: zh ? "产品文档" : "Documentation", url: href("/docs") }}
           tabMode="top"
           themeSwitch={{ enabled: false }}

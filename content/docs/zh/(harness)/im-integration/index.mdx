@@ -11,12 +11,14 @@ SkyMythos 支持接入 **飞书（Feishu）**、**国际版 Lark**、**Slack**�
 
 ## 五大渠道能力对比总表 [#channel-capability-matrix]
 
-不同 IM 平台在企业统一登录（SSO）、平台共享 Bot、Managed Agent IM 独立机器人与外部文档授权上的能力边界如下表所示，请按组织实际使用的办公软件选择对应接入路径：
+两个版本都支持托管智能体的一对一消息。单个机器人能否接收群里的 `@` 消息，取决于渠道和事件订阅。
+
+<Enterprise /> **群组协作**支持绑定多个智能体、在群内定时执行任务并推送报告，还可以使用[群聊协作沙箱](/zh/docs/dev-environments)。
 
 | IM 渠道 | 开放平台入口 | 企业统一登录（SSO） | 平台共享 Bot | Managed Agent 独立机器人（接入协议） | 个人内容授权 / 知识同步 | 内置飞书 / Lark MCP 授权 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **飞书（Feishu）** | `open.feishu.cn` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持（指定 Docx URL 拉取） | 支持（成员授权） |
-| **国际版 Lark** | `open.larksuite.com` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持（指定 Docx URL 拉取） | 支持（成员授权） |
+| **飞书（Feishu）** | `open.feishu.cn` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持个人授权。指定 Docx 同步 <Enterprise /> | 支持（成员授权） |
+| **国际版 Lark** | `open.larksuite.com` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持个人授权。指定 Docx 同步 <Enterprise /> | 支持（成员授权） |
 | **Slack** | `api.slack.com/apps` | 支持（含自动开户策略） | 不适用（使用 Managed Agent 独立 Bot） | 支持（HTTP Events API：`App ID` + `Bot Token` + `Signing Secret`） | 支持个人授权与 Canvas MCP | 不适用 |
 | **企业微信（WeCom）** | 企业微信管理后台 | 不支持（仅开放 IM 协同） | 不适用（使用 Managed Agent 独立 Bot） | 支持（智能机器人 WebSocket：`Bot ID` + `Secret`） | 不支持 | 不适用 |
 | **钉钉（DingTalk）** | `open.dingtalk.com` | 不支持（仅开放 IM 协同） | 不适用（使用 Managed Agent 独立 Bot） | 支持（企业内部应用 Stream：`AppKey` + `AppSecret` + `RobotCode`） | 不支持 | 不适用 |

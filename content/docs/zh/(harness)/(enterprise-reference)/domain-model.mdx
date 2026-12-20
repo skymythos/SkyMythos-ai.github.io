@@ -26,7 +26,9 @@ SkyMythos 提供四类互补的工作与调度对象，分别对应不同的协�
 4. **自动化（Automation Definition & Run）**：将重复性任务组织为版本化自动化流程与触发规则（手动、定时、Webhook、连接器事件）。`Automation Definition` 描述工作方法与配置，每次实际触发产生的记录是独立的 `Automation Run`，二者在界面与审计上严格分离。
 
 <Callout type="info" title="注意区分执行对象与观测对象">
-  SkyBot 对话（Turn）、研发任务（Task）与自动化运行（Automation Run）都是彼此独立的业务对象。在可观测性视图中，请先定位原业务对象，再下钻查看其关联的 OpenTelemetry `Trace` 与 `Span` 执行证据。
+  SkyBot 对话（Turn）、研发任务（Task）与自动化运行（Automation Run）是独立的业务对象。先找到相应的执行摘要和 Trace ID。
+
+  <Enterprise /> 在[执行详情](/zh/docs/observability#drill-down-from-business-objects)中可展开关联的 OpenTelemetry Trace 和 Span。
 </Callout>
 
 ## 第三层：可复用能力资产（Reusable Capabilities） [#reusable-capabilities]

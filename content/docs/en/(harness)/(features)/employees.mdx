@@ -45,7 +45,7 @@ Describe the role, inputs, steps, deliverable format and human approval boundari
 
 ## Training Existing Employees & Boundaries [#train-existing-employees-and-boundaries]
 
-For an existing AI employee, open its detail page and use **Train Employee Definition** to refine its instructions over time:
+Both editions let you select **Train Employee Definition** on a personal AI employee’s detail page to refine its instructions using verified experience.
 
 <Steps>
   <Step>
@@ -64,6 +64,8 @@ For an existing AI employee, open its detail page and use **Train Employee Defin
     Click **Confirm Training & Save Results** to commit the updated configuration to the employee definition.
   </Step>
 </Steps>
+
+<Enterprise /> **Training from an asset.** If you created the AI employee asset and have permission to maintain it, you can also start training from its asset page.
 
 <Callout type="warn" title="What Training Means Under the Hood">
   Employee training distills effective working methods into updated prompts, rules, and capability bindings—it **does not modify underlying LLM weights**. Furthermore, active in-flight jobs preserve their launch-time configuration snapshots and are never silently mutated mid-run.

@@ -40,7 +40,8 @@ Rather than baking static knowledge dumps into sandbox containers, SkyMythos spl
 
 - **Cloud Computer & Local Connector vs. Ephemeral Task Sandboxes**: Personal Cloud Computers mount persistent PVCs and shared NFS storage behind governed gateway endpoints (`Workspace API`, `Web Terminal`) with idle hibernation and cold-wake; Local Connector pairs macOS/Windows desktop clients for consented folder, browser, and guarded desktop GUI actions; Engineering Tasks launch isolated sandboxes per task.
 - **Container Runtime Options**: Local setups default to the Kubernetes `agent-sandbox` controller with standard OCI runtime (`default`). Clusters requiring kernel-level isolation can deploy verified **gVisor** (`runsc`) node handlers or connect **OpenKruise Agents 0.6.0** stateless cloud sandbox pools via the standard **E2B** protocol.
-- **Zero-Plaintext Egress Vault Gateway & Approval Hygiene**: Cluster `NetworkPolicy` enforcement plus the egress **Vault Gateway** (`allowedHosts`) inject credentials strictly at authorized proxy boundaries so sandboxes hold zero plaintext secrets; MCP `Allow / Ask / Deny` policies and `smart_approval` gate sensitive calls with durable `RunJournal v2` pause/resume.
+- **Network isolation and approvals** use cluster `NetworkPolicy` and tool-level `Allow / Ask / Deny` policies. `RunJournal v2` resumes execution after a disconnect or approval.
+- <Enterprise /> **Vault Gateway** injects credentials outside the sandbox and checks each destination against the key’s `allowedHosts`. See [sandbox security](/docs/security-sandbox#four-platform-security-layers).
 
 <Callout type="info" title="Next Steps for Evaluation & Architecture">
   Review [Enterprise Readiness & POC Acceptance](/docs/private-deployment) to map real data flows and pilot checks, or proceed to the [Product Whitepaper](/docs/whitepaper) for the broader product design overview.

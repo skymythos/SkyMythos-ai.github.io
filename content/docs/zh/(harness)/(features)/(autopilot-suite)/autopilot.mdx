@@ -11,7 +11,7 @@ description: 在自己的环境中用 Autopilot 构建、发布并运行 7×24 �
 | --- | --- | --- |
 | **Managed Agents** | `Managed Agents`（`agents/managed`）、`Sessions`（`agents/sessions`） | 定义、发布与托管长期在线的智能体，承载多轮有状态会话、审批挂起恢复与对外渠道接入 |
 | **Automation** | `Automations`（`agents/flows`）、`轨迹`（`agents/runs`） | 面向定时/事件触发的单/多 Agent 自动化流程、内联试运行工作台与运行轨迹 |
-| **观测** | `用量`（`cowork/dashboard`） | 统一观测 Autopilot 下 Managed Agents 与 Automations 的模型消耗、Session 活跃度与 Trace 明细 |
+| **观测** | `用量`（`cowork/dashboard`） | 统一观测 Autopilot 下 Managed Agents 与 Automations 的模型消耗、Session 活跃度与耗时 |
 | **共享资源** | `环境`（`agents/environments`）、`Webhooks`（`agents/connections`） | 管理显式绑定运行时镜像（`runtimeImageId`）的共享沙箱环境与结果通知连接 |
 
 <DocScreenshot
@@ -49,7 +49,9 @@ description: 在自己的环境中用 Autopilot 构建、发布并运行 7×24 �
 
 ## 有状态 Sessions 与运行环境镜像锁定 [#stateful-sessions-and-image-pinning]
 
-- **DomainSession 生命周期**：每个外部调用、IM 对话或控制台测试会话均映射为独立的 `DomainSession`（支持 `idle_warm` 热恢复、`idle_cold` 冷唤醒快照及 MCP `Ask` 工具审批等待挂起），并可在 [Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)（`agents/sessions` 与 `cowork/dashboard`）查看事件流、审批放行与 Trace 瀑布图。
+- **DomainSession 生命周期**：每个外部调用、IM 对话或控制台测试会话均映射为独立的 `DomainSession`（支持 `idle_warm` 热恢复、`idle_cold` 冷唤醒快照及 MCP `Ask` 工具审批等待挂起），并可在 [Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)（`agents/sessions` 与 `cowork/dashboard`）查看事件流、审批记录与用量摘要。
+
+<Enterprise /> 在[会话详情](/zh/docs/managed-sessions#session-detail-approvals-and-trace)中打开 Trace 瀑布图，可分辨耗时来自模型响应还是工具调用。
 - **记忆隔离策略**：默认启用按调用方隔离的用户历史（`keepPerUserHistory`），并可按需开关“提炼跨会话共享洞察”（`extractSharedInsights`）。
 - **显式运行时镜像绑定**：工作区环境（`agents/environments`）支持直接绑定平台登记的 `runtimeImageId`，控制面严禁静默回退到未声明的默认模板，确保每次托管会话运行在可验证的镜像版本上。
 - **周期与事件编排补充**：若任务属于固定 Cron 调度、Webhook 或连接器事件触发的确定性步骤流，请从一级栏切换至 [Autopilot 自动化编排（Flows & Runs）](/zh/docs/automations)。

@@ -539,8 +539,8 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
                 <p className={styles.nodeTitle}>Zero-Plaintext Vault & Runtime</p>
                 <p className={styles.nodeDesc}>
                   {zh
-                    ? "零明文出网凭据网关（allowedHosts 白名单）、MCP 门禁与 OCI/gVisor 运行时隔离。"
-                    : "Zero-plaintext egress vault (allowedHosts allowlist), MCP gates, and OCI/gVisor isolation."}
+                    ? "两版都有 MCP 门禁和 OCI/gVisor 隔离。企业版网关另按密钥限制出站域名。"
+                    : "Both editions support MCP approvals and OCI/gVisor isolation. Enterprise adds a credential proxy with per-key domain rules."}
                 </p>
               </div>
             </div>
@@ -568,8 +568,8 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
                 <p className={styles.nodeTitle}>Git · S3 · OTel / GreptimeDB</p>
                 <p className={styles.nodeDesc}>
                   {zh
-                    ? "代码事实、大对象产物与端到端链路用量证据分别持久保存。"
-                    : "Persists Git refs, large artifacts, and OpenTelemetry trace/cost data."}
+                    ? "Git 保存代码，S3 存放产物。两版都可接入 OpenTelemetry，企业版通过 GreptimeDB 分析执行链路。"
+                    : "Git stores code and S3 stores artifacts. Both editions support OpenTelemetry. Enterprise uses GreptimeDB for trace analysis."}
                 </p>
               </div>
             </div>
@@ -593,7 +593,7 @@ export function KnowledgeLifecycleDiagram({ locale }: DiagramProps) {
         {
           code: "01 / 资料接入",
           title: "多源录入与起草",
-          desc: "支持在线新建、上传文本/PDF/图片，或按明确 URL 单篇拉取飞书/Lark 文档。",
+          desc: "可在线起草或上传文本、PDF 和图片。企业版还可按链接同步指定的飞书或 Lark 文档。",
           tags: ["Draft", "Upload", "Lark Sync"],
         },
         {
@@ -627,7 +627,7 @@ export function KnowledgeLifecycleDiagram({ locale }: DiagramProps) {
         {
           code: "01 / Ingestion",
           title: "Create or Import",
-          desc: "Author drafts inline, upload text/PDF/images, or import specific Lark/Feishu Docx URLs.",
+          desc: "Write a draft or upload text, PDFs and images. Enterprise also imports selected Feishu or Lark documents by URL.",
           tags: ["Draft", "Upload", "Lark Sync"],
         },
         {
@@ -1003,8 +1003,8 @@ export function IMIntegrationDiagram({ locale }: DiagramProps) {
               </p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "成员在 Connectors 完成本人 OAuth 授权后，方可执行指定飞书/Lark Docx 拉取或官方 Lark CLI 操作。"
-                  : "Members authorize individually in Connectors before running scoped Docx imports or official Lark CLI actions."}
+                  ? "成员在连接器中完成个人 OAuth 授权后可使用 Lark CLI。企业版还支持同步指定的飞书或 Lark 文档。"
+                  : "Authorize your account in Connectors to use the Lark CLI. Enterprise also supports syncing selected Feishu and Lark documents."}
               </p>
             </div>
           </div>

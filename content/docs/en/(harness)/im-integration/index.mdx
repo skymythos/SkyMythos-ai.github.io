@@ -11,12 +11,14 @@ One Managed Agent can configure multiple IM platforms. Binding, unbinding, and c
 
 ## Five-Channel Capability Matrix [#channel-capability-matrix]
 
-Each IM platform supports a distinct combination of Enterprise SSO, shared Platform Bot, Managed Agent independent IM bots, and user-authorized document access. Choose the guide matching your organization's messaging platform:
+Both editions support direct messages with a managed agent. Whether a single bot receives group mentions depends on the channel and event subscriptions.
+
+<Enterprise /> **Group collaboration** lets you bind multiple agents to a group, schedule group tasks and reports, and share a [group sandbox](/docs/dev-environments).
 
 | IM Channel | Developer Console | Enterprise SSO | Shared Platform Bot | Managed Agent IM Bot (Transport & Credentials) | Personal Doc Grants / Sync | Built-in Feishu / Lark MCP |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (personal authorization) |
-| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (personal authorization) |
+| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Personal grants supported. Docx sync <Enterprise /> | Supported (personal authorization) |
+| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Personal grants supported. Docx sync <Enterprise /> | Supported (personal authorization) |
 | **Slack** | `api.slack.com/apps` | Supported (with auto-provisioning) | Not applicable (use Managed Agent bots) | Supported (HTTP Events API: `App ID` + `Bot Token` + `Signing Secret`) | Supported (personal grants & Canvas MCP) | Not applicable |
 | **WeCom** | WeCom Admin Console | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Smart Bot WebSocket: `Bot ID` + `Secret`) | Not supported | Not applicable |
 | **DingTalk** | `open.dingtalk.com` | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Stream mode: `AppKey` + `AppSecret` + `RobotCode`) | Not supported | Not applicable |

@@ -15,7 +15,7 @@ description: Configure a Feishu custom enterprise app, single OAuth callback, We
 | --- | --- |
 | **Enterprise SSO** | Uses `/auth/enterprise/feishu/callback` for Web Console sign-in with configurable bound-only or `Public Workspace` auto-provisioning rules. |
 | **Shared Platform Bot** | Receives DMs, `@` mentions, and interactive cards via WebSocket long connection—no public inbound message webhook required. |
-| **Personal Grants & Knowledge Sync** | After members authorize in `Connectors`, Workspace Admins can import explicit Feishu Docx URLs into Knowledge Bases without crawling entire drives. |
+| **Knowledge sync** <Enterprise /> | After a member grants access in Connectors, workspace admins can import a selected Feishu Docx document into a knowledge base. |
 | **Built-in Feishu / Lark MCP** | Allows Agents to invoke Feishu user-scoped APIs under the member's own OAuth grant, recording exact granted scopes returned by Feishu. |
 
 ## Step 1: Create a Feishu Custom Enterprise App [#create-feishu-custom-app]
@@ -80,7 +80,8 @@ https://<your-domain>/auth/enterprise/feishu/callback
 ## Step 4: Enable Enterprise Login & Personal Content Grants [#enable-sso-doc-sync-and-cli]
 
 - **Enterprise Login & First-Login Policy**: Toggle **Enterprise Login** and choose `Allow bound identities only (default)` or `Create organization member on first login` (creates a `Member` solely in `Public Workspace`; never merges accounts by matching email).
-- **Personal Document Grants & Knowledge Sync**: Enable **Personal document authorization** and its sub-toggle **Allow document sync** (`docs:document.content:read` and `offline_access` required in Feishu). Members then open **Connectors** (`connectors`) to authorize their own account before admins run explicit Docx imports per [External Sync & Quality Governance](/docs/knowledge-sync).
+- **Personal document access.** Check that Feishu grants `docs:document.content:read` and `offline_access` before enabling **Personal document authorization** and **Allow document sync**. Members then authorize their accounts in **Connectors**.
+- <Enterprise /> Once authorized, workspace admins can import a specific Feishu Docx URL in [Knowledge Sync](/docs/knowledge-sync).
 - **Built-in Feishu / Lark MCP**: Enable **Allow Agents to use built-in Feishu / Lark MCP** as needed and have members authorize their own accounts under **Connectors**. Reading app metadata requires `application:application:self_manage`; ask members to re-authorize whenever app scopes change.
 - **Bootstrap / Disaster Recovery Env Vars**: Initial deployments may seed config via `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` (overridden once an admin saves a database revision).
 
@@ -104,7 +105,7 @@ To let a Managed Agent (including one bound to an existing Employee role) join c
 3. Enter the bot name, `App ID`, and `App Secret`, choose whether IM tracks the latest published version or a pinned release, click **Verify & bind channel**, and toggle the bot on so teammates can `@mention` it in Feishu chats.
 
 <Callout type="info" title="Platform Bot & Web Collaboration Boundaries">
-  Legacy per-employee Role IM Bots have been consolidated into the Managed Agent IM Runtime, while Web multi-role collaboration, the Feishu Platform Bot, and GroupChats remain unchanged.
+  Configure independent IM bots under Managed Agents. Binding multiple agents to the same group through the platform bot requires Enterprise group collaboration.
 </Callout>
 
 ## Verification & Troubleshooting [#verification-and-troubleshooting]

@@ -5,6 +5,8 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
 
 当团队需要在飞书、Lark、Slack、企业微信或钉钉群/私聊里提供长期在线、具备工具执行与多轮上下文记忆的智能体服务（如 IT 一线答疑、工单分诊、发布巡检助手）时，应选择 **Managed Agents**，而不是一次性对话或固定定时任务。
 
+<Enterprise /> 如果需要在同一个群里协调多个智能体或安排群内定时报告，请先确认已启用[群组协作](/zh/docs/im-integration#channel-capability-matrix)。单个机器人的私聊接入与测试可按下文继续。
+
 ## 适用场景与选型原则 [#when-to-use]
 
 | 维度 | **Managed Agents**（本实践） | **Automations Flows**（[案例 4](/zh/docs/practice-daily-briefing)） |
@@ -72,11 +74,11 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
 <DocScreenshot
   name="autopilot-session-detail"
   alt="Managed Agent Session 详情页展示待审批 MCP 工具门禁放行/拒绝操作与 Trace 绑定信息"
-  caption="在 Session 详情页审阅参数并放行/拒绝 MCP Ask 工具调用，支持查看 Trace 瀑布图与续发对话"
+  caption="在 Session 详情页审阅参数并放行/拒绝 MCP Ask 工具调用，支持查看 Trace 瀑布图（企业版）与续发对话"
   annotations={[
     { step: "1", title: "会话与运行环境", description: "查看 Agent 版本、接入通道、环境与 Trace 标识。" },
     { step: "2", title: "MCP Ask 工具审批", description: "核对待审批工具及参数后选择放行或拒绝。" },
-    { step: "3", title: "会话与排查视图", description: "在对话与工具、Trace 瀑布图和原始 JSON 间切换。" },
+    { step: "3", title: "会话与排查视图", description: "在对话与工具、Trace 瀑布图（企业版）和原始 JSON 间切换。" },
   ]}
 />
 
@@ -85,4 +87,5 @@ description: 在 Autopilot 中搭建面向飞书、Lark、Slack、企业微信�
 - [ ] **权限复核**：所有写工具至少设为 `Ask` 或基于 `OBO` 个人委托授权，不存在高危工具无门禁直通。
 - [ ] **记忆策略**：企业外部客户或跨部门共用频道保持开启 `keepPerUserHistory`（按调用方隔离），确认 `extractSharedInsights` 是否经过团队隐私评审。
 - [ ] **版本冻结**：面向全员的 IM 值守通道使用固定发布版本（`pinned`），保留可随时回滚的上一可用版本。
-- [ ] **Trace 可追踪**：至少完成一次控制台测试会话，确认能从 `Sessions` 详情顺畅打开 `Trace 瀑布图` 并核对 Token 与延迟。
+- [ ] **用量核对**。完成一次控制台测试会话，核对 Token 用量和耗时。
+- [ ] <Enterprise /> **调用追踪**。从会话详情打开 Trace 瀑布图，核对模型和工具调用延迟。

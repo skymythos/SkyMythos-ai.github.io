@@ -5,6 +5,10 @@ description: Package recurring work inside Automations into versioned workflows 
 
 **Automations** (`agents/flows`) is the scheduled and event-driven workflow surface inside **Autopilot**—ideal for weekly feedback digests, scheduled audit summaries, or webhook-driven triage. SkyMythos separates the **Automation Definition** (rules and steps) from each **Automation Run** (a single triggered execution with its own inputs, logs, and outputs).
 
+Both editions support schedules and webhook triggers.
+
+<Enterprise /> Use group scheduling to run tasks in a [multi-agent chat](/docs/im-integration#channel-capability-matrix) and deliver reports to that group.
+
 <Callout type="info" title="Boundaries Across Managed Agents, Sessions & Engineering Tasks">
   Autopilot Automations (`agents/flows`) handle scheduled, webhook, and event-triggered workflows. For always-on 7×24 IM channel bots, OpenAPI agents, and multi-turn stateful sessions, see [Autopilot & Managed Agents](/docs/autopilot) and [Managed Agent Sessions & Unified Usage](/docs/managed-sessions); for deterministic code delivery, use Engineering Tasks (`tasks` / `flows`). Start new workflows with the inline trial workbench before enabling unattended triggers.
 </Callout>

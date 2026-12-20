@@ -1,6 +1,6 @@
 ---
 title: Sessions & Usage
-description: Operate multi-turn stateful cloud sessions in Managed Agents → Sessions and the Unified Usage Dashboard, including warm/cold resume, inline MCP Ask tool approvals, and Trace waterfalls.
+description: Operate multi-turn stateful cloud sessions in Managed Agents → Sessions and the Unified Usage Dashboard, including warm/cold resume, inline MCP Ask tool approvals, and Enterprise trace waterfalls.
 ---
 
 Inside **Autopilot**, every live **Managed Agent** can serve hundreds of concurrent, multi-turn stateful conversations across callers and channels—modeled as **Managed Agent Sessions (`DomainSession`)**. SkyMythos unifies each session's durable state snapshot, event timeline, MCP approval gates (`waitRevision`), token metrics, and OpenTelemetry `Trace` inside a single closed loop.
@@ -28,7 +28,7 @@ Open **`Managed Agents → Sessions`** (`agents/sessions`) to filter sessions ac
 | `idle_cold` | Inactivity timeout reached; compute released with state saved as **cold snapshot** | Any new follow-up message wakes and restores session state cleanly |
 | `waiting_approval` | Hit an MCP **`Ask`** policy gate; sandbox released compute awaiting decision | Click **Approve** or **Deny** in Session detail to resume immediately |
 | `waiting` | Waiting for an external async dependency or callback | Hold until resolved |
-| `succeeded` / `failed` / `canceled` | Terminal states | Inspect Conversation history, Trace waterfall, and token metrics |
+| `succeeded` / `failed` / `canceled` | Terminal states | Inspect conversation history and token metrics |
 
 <DocScreenshot
   name="autopilot-sessions"
@@ -37,7 +37,7 @@ Open **`Managed Agents → Sessions`** (`agents/sessions`) to filter sessions ac
   annotations={[
     { step: "1", title: "Managed Agents → Sessions", description: "Open the workspace session list from Managed Agents." },
     { step: "2", title: "Start session and filters", description: "Filter by status or Agent, or start a test session." },
-    { step: "3", title: "Sessions and Trace", description: "Inspect status, turns, tokens and Trace links." },
+    { step: "3", title: "Sessions and Trace", description: "Review status, turns and tokens. Enterprise adds trace links." },
   ]}
 />
 
@@ -47,19 +47,19 @@ Select any row to open **`Managed Agents → Sessions → Session detail`** (`ag
 
 - **KPI Strip & Metadata Binding**: View total tokens (input, output, cache reads/writes), turns, active elapsed duration, model, plus pinned `environmentId`, `imageDigest`, `managedRunId`, `traceId`, and `waitRevision`.
 - **Inline MCP `Ask` Approval Panel**: Whenever a tool call matches an `Ask` gate policy, the session suspends cleanly without wasting sandbox compute and surfaces an approval panel displaying the tool name, approval ID, and arguments. Decisions validate `expectedWaitRevision` and resume downstream execution right after clicking **Approve** or **Deny**.
-- **Three Inspection Tabs & Follow-Up Composer**:
+- **Session timeline and follow-up messages**
   1. **Conversation & tools**: Chronological timeline of user messages, tool calls, tool results, assistant replies, and live SSE stream events—plus an inline composer to wake `idle_warm` or `idle_cold` sessions.
-  2. **Trace waterfall**: Links `managedRunId` directly into the `TraceExplorer` waterfall (with a shortcut to Open in Run Explorer) and gracefully falls back to input/output/cache token metrics if span trees are still arriving.
+  2. <Enterprise /> **Trace waterfall** links model and tool calls by `managedRunId` and opens [execution details](/docs/observability#drill-down-from-business-objects). Community shows a token and timing summary. Enterprise also shows this summary while spans are pending.
   3. **Raw event JSON**: Inspect verbatim serialized payloads during integration debugging.
 
 <DocScreenshot
   name="autopilot-session-detail"
   alt="Managed Agent Session detail showing KPI metrics, metadata bindings, Pending MCP Tool Approval Gate panel, and Conversation/Trace/Raw tabs"
-  caption="Session detail: audit metadata bindings, resolve MCP Ask tool approvals, and switch into Trace waterfall"
+  caption="Session detail: audit metadata bindings, resolve MCP Ask tool approvals, and switch into trace waterfall (Enterprise)"
   annotations={[
     { step: "1", title: "Session and runtime", description: "Review the Agent version, channel, environment and Trace identifiers." },
     { step: "2", title: "Pending MCP tool approval", description: "Review the tool and arguments before approving or denying." },
-    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, Trace waterfall and raw JSON." },
+    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, trace waterfall (Enterprise) and raw JSON." },
   ]}
 />
 
@@ -69,7 +69,7 @@ Open **`Managed Agents → Observe → Usage`** (`cowork/dashboard`) for unified
 
 1. **Workload & Time-Window Filters**: Switch across **`All Autopilot`**, **`Managed Agents`**, and **`Automations`**, filtering by target agent, model, and period (`24h`, `7d`, `30d`).
 2. **Unified KPI Strip**: Track total tokens, estimated model cost, Managed Sessions count (with pending approval / active counts), and Automation run totals and success rate.
-3. **Leaderboard & Round-Trip Trace Loop**: Drill down from **Recent & high-usage Managed Agent Sessions** or the **Managed Agents usage breakdown** directly into Session detail and Trace—returning to Usage with all filters preserved (`from=usage`).
+3. **High-usage sessions.** Select an agent and open a session to check tokens and duration. Enterprise also provides the trace waterfall. Return to Usage with your filters intact (`from=usage`).
 
 <DocScreenshot
   name="autopilot-usage"
@@ -78,7 +78,7 @@ Open **`Managed Agents → Observe → Usage`** (`cowork/dashboard`) for unified
   annotations={[
     { step: "1", title: "Workload and time filters", description: "Choose all Autopilot, Managed Agents or Automations and a time range." },
     { step: "2", title: "Unified usage metrics", description: "Review total tokens, estimated cost, sessions and runs." },
-    { step: "3", title: "High-usage sessions and agents", description: "Inspect session and Agent usage and open details or Trace." },
+    { step: "3", title: "High-usage sessions and agents", description: "Review session and agent usage. Enterprise also shows a trace waterfall." },
   ]}
 />
 

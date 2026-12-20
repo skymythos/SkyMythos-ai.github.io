@@ -26,7 +26,9 @@ SkyMythos offers four complementary work surfaces tailored to different levels o
 4. **Automation Definition & Run**: Organizes recurring work into saved workflow definitions and trigger rules (manual, cron schedule, webhook, or connector events). The `Automation Definition` stores configuration, whereas each actual execution produces an independent `Automation Run`.
 
 <Callout type="info" title="Keep Execution Objects Distinct from Traces">
-  SkyBot Turns, Engineering Tasks, and Automation Runs remain distinct business entities. In Observability, always navigate from the originating business object to inspect its correlated OpenTelemetry `Trace` and `Span` records.
+  SkyBot turns, engineering tasks and automation runs are distinct objects. Find the corresponding execution summary and trace ID first.
+
+  <Enterprise /> Open [execution details](/docs/observability#drill-down-from-business-objects) to inspect the associated OpenTelemetry trace and spans.
 </Callout>
 
 ## Layer 3: Reusable Capabilities [#reusable-capabilities]

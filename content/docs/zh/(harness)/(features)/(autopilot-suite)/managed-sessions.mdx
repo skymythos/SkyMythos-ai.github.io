@@ -1,6 +1,6 @@
 ---
 title: Sessions 会话与用量
-description: 在托管代理 → Sessions 与统一用量工作台管理多轮有状态云端会话，处理 idle_warm / idle_cold 恢复、MCP Ask 工具审批放行与全链路 Trace 瀑布图下钻。
+description: 在托管代理 → Sessions 与统一用量工作台管理多轮有状态云端会话，处理 idle_warm / idle_cold 恢复、MCP Ask 工具审批放行与企业版 Trace 瀑布图。
 ---
 
 在 **Autopilot** 中，每一个对外提供服务的 **Managed Agent** 都可以承载成百上千条跨调用方、跨渠道并发的多轮有状态会话——即 **Managed Agent Session（`DomainSession`）**。平台将每次对话的状态快照、工具调用流、MCP 审批等待（`waitRevision`）、Token 用量及 OpenTelemetry `Trace` 串联在同一追踪闭环中。
@@ -28,7 +28,7 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
 | `idle_cold` | 长时间无后续输入，已释放热计算资源并落盘为**冷休眠快照** | 发送新轮次消息时控制面按快照自动冷唤醒恢复 |
 | `waiting_approval` | 命中工具策略 **`Ask`**（或高敏授权门禁），**已挂起释放算力等待人审** | 责任人在 Sessions 详情页点击**批准放行**或**拒绝调用**后立即续跑 |
 | `waiting` | 等待外部异步回调或前置条件就绪 | 保持等待，勿手动重复新建冲突会话 |
-| `succeeded` / `failed` / `canceled` | 终态（已完成 / 已失败 / 手动终止） | 可回看对话事件、`Trace 瀑布图` 与费用明细 |
+| `succeeded` / `failed` / `canceled` | 终态（已完成 / 已失败 / 手动终止） | 可回看对话事件与费用明细 |
 
 <DocScreenshot
   name="autopilot-sessions"
@@ -37,7 +37,7 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
   annotations={[
     { step: "1", title: "托管代理 → Sessions", description: "从托管代理二级栏进入会话列表。" },
     { step: "2", title: "发起测试会话与筛选", description: "按状态或 Agent 筛选，或发起测试会话。" },
-    { step: "3", title: "多通道会话与 Trace", description: "查看会话状态、轮次、Token 用量并进入 Trace。" },
+    { step: "3", title: "多通道会话与 Trace", description: "查看会话状态、轮次和 Token 用量。企业版还可查看调用链。" },
   ]}
 />
 
@@ -47,19 +47,19 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
 
 - **顶部 KPI 与绑定元数据**：展示总 Tokens（含未缓存输入 / 输出 / 缓存读写）、累计轮次、活跃执行耗时、默认模型，以及关联的 `Environment & imageDigest`、`Managed Run ID`、`Trace ID` 与 `Wait Revision`。
 - **行内工具门禁审批（MCP `Ask` Policy）**：当智能体尝试调用被标记为 `Ask` 的高敏工具（例如修改外部工单状态或写入配置）时，页面自动呈现**待审批工具门禁**面板，展示工具名称、审批 ID 与调用参数；审批时控制面校验 `expectedWaitRevision` 防并发错乱，点击**批准放行**或**拒绝调用**并附带可选原因后，Session 沿断点恢复执行。
-- **三视图时间线与多轮续聊**：
+- **会话时间线与多轮续聊**
   1. **对话与工具**：按序号展示 `用户输入`、`工具调用`、`工具结果`、`智能体回复` 与实时 SSE 事件流；非终态会话可直接在底部继续发送下一轮消息（无缝唤醒 `idle_warm` / `idle_cold` 会话）。
-  2. **Trace 瀑布图**：基于 `managedRunId` 自动关联 OpenTelemetry `TraceExplorer` 瀑布图，点击“在 Run 观测页打开”可跳入完整观测视图；若 Span 树暂未采集齐全，则平稳降级展示精确的输入/输出、缓存读写 Token 与耗时汇总。
+  2. <Enterprise /> **Trace 瀑布图**按 `managedRunId` 关联模型与工具调用，可跳至[执行详情](/zh/docs/observability#drill-down-from-business-objects)。社区版和追踪数据尚未到齐的会话显示 Token 与耗时摘要。
   3. **原始事件 JSON**：面向研发联调，查看未经摘要处理的完整事件 Payload。
 
 <DocScreenshot
   name="autopilot-session-detail"
   alt="Managed Agent Session 详情页：会话指标与绑定信息、待审批 MCP 工具门禁放行/拒绝操作区以及三标签页事件视图"
-  caption="Session 详情页：查看完整元数据绑定、处理 MCP Ask 工具审批门禁并切换 Trace 瀑布图"
+  caption="Session 详情页：查看完整元数据绑定、处理 MCP Ask 工具审批门禁并切换 Trace 瀑布图（企业版）"
   annotations={[
     { step: "1", title: "会话与运行环境", description: "查看 Agent 版本、接入通道、环境与 Trace 标识。" },
     { step: "2", title: "MCP Ask 工具审批", description: "核对待审批工具及参数后选择放行或拒绝。" },
-    { step: "3", title: "会话与排查视图", description: "在对话与工具、Trace 瀑布图和原始 JSON 间切换。" },
+    { step: "3", title: "会话与排查视图", description: "在对话与工具、Trace 瀑布图（企业版）和原始 JSON 间切换。" },
   ]}
 />
 
@@ -69,7 +69,7 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
 
 1. **工作负载视角切换**：支持在 **`全部 Autopilot`**、**`Managed Agents`** 与 **`Automations`** 三个分段间自由切换，并叠加对象 Agent、模型与时间窗（24 小时 / 7 天 / 30 天）过滤。
 2. **统一 KPI 指标带**：实时汇总总 Tokens、估算模型成本、Managed Sessions 活跃/待审批分布与 Automation 运行数及成功率。
-3. **Managed Agents 用量分布表 & 高消耗 Sessions 表**：支持点击任意 Agent 聚焦查看其专属会话清单，并可从“高消耗与最近 Sessions”表格直达 `Session 详情` 或 `Trace 瀑布图`——详情页顶部提供保留筛选参数的一键“返回 用量”路径（`from=usage`），实现**列表 → 用量看板 → Session 详情 → Trace** 的完整排查闭环。
+3. **高消耗会话**。选择智能体，打开对应的会话详情，核对 Token 用量与耗时。企业版还可查看 Trace 瀑布图。点击“返回用量”可保留原筛选条件（`from=usage`）。
 
 <DocScreenshot
   name="autopilot-usage"
@@ -78,7 +78,7 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
   annotations={[
     { step: "1", title: "工作负载与时间筛选", description: "切换全部 Autopilot、Managed Agents 或 Automations，并选择时间范围。" },
     { step: "2", title: "统一用量指标", description: "查看总 Tokens、估算成本、Sessions 与运行数。" },
-    { step: "3", title: "高消耗会话与智能体分布", description: "查看会话明细和 Agent 用量并下钻详情或 Trace。" },
+    { step: "3", title: "高消耗会话与智能体分布", description: "查看会话与用量。企业版可进一步查看 Trace 瀑布图。" },
   ]}
 />
 

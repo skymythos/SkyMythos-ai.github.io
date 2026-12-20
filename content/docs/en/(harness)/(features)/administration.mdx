@@ -12,7 +12,7 @@ SkyMythos divides governance into **Workspace Team Settings** and **Organization
 | Organization | `Admin` | User lifecycle, workspace provisioning, sandbox clusters/images, AI Gateways, enterprise IM & connectors | Platform admin status does not automatically grant read access to private workspace sessions or projects |
 | Organization | `Operations` | Full infrastructure ops parity with `Admin` (gateways, clusters, images, runtime monitoring) | Does not manage user account provisioning or workspace membership assignments |
 | Organization | `Member` | Participates in authorized workspaces; manages personal credentials and Personal Dev Machine | Automatically joins the system-wide `Public Workspace` |
-| Workspace | `Workspace Admin` | Manages workspace members, model quotas, shared credentials, policies, and explicit doc imports | Scoped strictly to the assigned workspace |
+| Workspace | `Workspace Admin` | Manages workspace members, model quotas, shared credentials, policies, and, in Enterprise, imports from external documents | Scoped strictly to the assigned workspace |
 | Workspace | `Member` / `Viewer` | `Member` builds and runs projects, tasks, knowledge, and assets; `Viewer` holds read access | Bound by individual resource grants and private credential isolation |
 
 <Callout type="info" title="Account Disable vs. Permanent Deletion">
@@ -24,16 +24,17 @@ SkyMythos divides governance into **Workspace Team Settings** and **Organization
 Workspace Admins open **Team** from the primary rail to manage day-to-day collaboration:
 
 - **Member Management**: Assign `Admin`, `Member`, or `Viewer` roles inside the workspace. Removing a member from a workspace only revokes that workspace's membership without affecting their organization account.
-- **Usage & Cost Attribution**: Inspect per-member activity, token volume, and known model spend (`team-members` / `team-cost`).
+- **Member usage** (`team-members`) shows activity and token usage by member.
+- <Enterprise /> **Cost analysis** (`team-cost`) shows workspace admins how much each member spent on models with known rates.
 - **Unified OpenAPI Keys (`openapi-keys`)**: Manage workspace-scoped keys with the Scope Workbench across Autopilot execution, Automation Flows, Knowledge sync, and published Knowledge retrieval—replacing legacy point tokens. See [Unified OpenAPI Keys](/docs/openapi-keys).
 - **Model Quotas & Policies**: Control workspace-approved models, quotas (`workspace-settings?section=models`), shared workspace credentials, and security policies (personal default workspaces appear as `Default`).
 
 <DocScreenshot
   name="team-settings"
   alt="Workspace Team Settings page showing members/usage/cost/quotas sidebar and workspace identity settings form"
-  caption="Workspace Team Settings: govern members, token usage, cost breakdowns, model quotas, and policies"
+  caption="Workspace Team Settings: govern members, token usage, cost breakdowns (Enterprise), model quotas, and policies"
   annotations={[
-    { step: "1", title: "Team navigation", description: "Open members, usage, cost, quotas and OpenAPI Keys." },
+    { step: "1", title: "Team navigation", description: "Open members, usage, quotas and OpenAPI keys. Cost analysis requires Enterprise." },
     { step: "2", title: "Workspace identity", description: "Edit the workspace name and description." },
     { step: "3", title: "Save settings", description: "Save workspace details." },
   ]}

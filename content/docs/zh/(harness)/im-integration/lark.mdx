@@ -13,7 +13,7 @@ description: 配置国际版 Lark（larksuite.com）自建应用、独立 OAuth 
 
 - **企业统一登录（SSO）**：支持 Lark 账号单点登录及 `Public Workspace` 自动开户策略配置。
 - **平台共享 Bot**：通过 Lark WebSocket 长连接实时接收私聊、群聊 `@` 消息与卡片交互回调（`card.action.trigger`），无需暴露公网入站消息 Webhook。
-- **知识库 Docx 受控同步**：Workspace Admin 可粘贴指定 Lark Docx URL 拉取正文至知识库，不自动爬取整个云盘空间。
+- <Enterprise /> **知识库 Docx 受控同步**：Workspace Admin 可粘贴指定 Lark Docx URL 拉取正文至知识库，不自动爬取整个云盘空间。
 - **内置 MCP 与托管代理独立机器人**：成员可通过个人 OAuth 授权内置飞书 / Lark MCP，也支持在 **Managed Agents → 概览 → 接入通道 → 配置** 为托管智能体绑定独立 Lark 机器人应用。
 
 ## 第一步：在 Lark Developer Console 创建自建应用 [#create-lark-custom-app]
@@ -80,6 +80,7 @@ https://<your-domain>/auth/enterprise/lark/callback
 
 - **登录策略**：可选择「仅允许已绑定身份登录」或「首次登录自动创建组织成员（仅加入 `Public Workspace`）」，平台不会因邮箱相同自动合并本地已有账号。
 - **成员个人授权**：开启「个人内容授权」，并按需开启「允许文档同步」和「允许 Agent 使用内置飞书 / Lark MCP」后，成员需前往 **连接器**（`connectors`）完成本人 Lark OAuth 授权。权限清单以 Lark 后台实际批准的用户权限为准；若需读取应用自身元信息，需开通 `application:application:self_manage`，变更权限后请成员重新授权。
+- <Enterprise /> 授权完成后，工作空间管理员可在[知识库同步](/zh/docs/knowledge-sync)中输入指定的 Lark Docx 链接，拉取文档。
 - **灾备初始化变量**：首次启动可使用 `FUSION_LARK_APP_ID`、`FUSION_LARK_APP_SECRET`、`FUSION_PUBLIC_BASE_URL` 与 `FUSION_LARK_AUTO_PROVISION` 预置配置，数据库已有管理员修订时不会被覆盖。
 
 <DocScreenshot

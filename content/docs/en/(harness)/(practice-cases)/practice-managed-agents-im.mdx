@@ -5,6 +5,8 @@ description: Deploy a 7×24 Managed Agent for Feishu, Lark, Slack, WeCom, or Din
 
 When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingTalk that retains multi-turn context and calls approved tools safely—such as first-line IT support, ticket triage, or release checks—use **Managed Agents** rather than ad-hoc chats or scheduled cron jobs.
 
+<Enterprise /> Check [group collaboration](/docs/im-integration#channel-capability-matrix) before coordinating several agents or scheduling reports in a group. For a single bot in direct messages, continue below.
+
 ## Choosing Managed Agents vs. Automation Flows [#when-to-use]
 
 | Dimension | **Managed Agents** (this guide) | **Automation Flows** ([Case 4](/docs/practice-daily-briefing)) |
@@ -72,11 +74,11 @@ Before enabling a production IM group—and during day-to-day operations—manag
 <DocScreenshot
   name="autopilot-session-detail"
   alt="Managed Agent Session detail showing Pending MCP Tool Approval Gate, metadata bindings, and Trace link"
-  caption="Session detail: inspect arguments and Approve or Deny MCP Ask gates, then switch into Trace waterfall"
+  caption="Session detail: inspect arguments and Approve or Deny MCP Ask gates, then switch into trace waterfall (Enterprise)"
   annotations={[
     { step: "1", title: "Session and runtime", description: "Review the Agent version, channel, environment and Trace identifiers." },
     { step: "2", title: "Pending MCP tool approval", description: "Review the tool and arguments before approving or denying." },
-    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, Trace waterfall and raw JSON." },
+    { step: "3", title: "Conversation and diagnostics", description: "Switch between conversation and tools, trace waterfall (Enterprise) and raw JSON." },
   ]}
 />
 
@@ -85,4 +87,5 @@ Before enabling a production IM group—and during day-to-day operations—manag
 - [ ] **Gate audit**: Every state-mutating tool uses at least `Ask` or `OBO` user delegation; destructive tools remain `Deny`.
 - [ ] **Caller isolation**: `keepPerUserHistory` stays enabled across multi-user channels, and `extractSharedInsights` is only turned on after privacy review.
 - [ ] **Version pinning**: Production IM bots point to a `pinned` published release with a known rollback version.
-- [ ] **End-to-end trace**: At least one Console test session confirms clean handoff from `Session detail` to `Trace waterfall` and token reporting.
+- [ ] **Usage check.** Run a console test session and verify token usage and duration.
+- [ ] <Enterprise /> **Call tracing.** Open the trace waterfall from session details and check model and tool latency.

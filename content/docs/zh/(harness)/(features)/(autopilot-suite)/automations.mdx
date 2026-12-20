@@ -5,6 +5,10 @@ description: 在 Automations 中将重复性工作组织为可保存的流程定
 
 **Automations**（`agents/flows`）是 **Autopilot** 平台下专注于**周期性或事件驱动流程编排**的工作面（如每日反馈汇总、定时巡检简报、Webhook 触发预处理等）。平台严格区分**自动化流程定义（Definition）**与每次触发产生的**实际运行实例（Run）**——前者描述规则与方法，后者记录当次输入、执行步骤与真实输出。
 
+两个版本都支持定时任务和 Webhook 触发。
+
+<Enterprise /> 如需在[多智能体群聊](/zh/docs/im-integration#channel-capability-matrix)中定时执行任务并向该群推送报告，使用群组调度。
+
 <Callout type="info" title="与 Managed Agents Sessions、研发 Tasks Flow 的边界">
   Autopilot 内的 **Automations**（`agents/flows`）主打定时/Webhook/连接器驱动的流程编排；需要 7×24 对话式多轮服务、企业 IM 频道交互与会话 Trace 追踪的场景请使用 **Managed Agents & Sessions**（`agents/managed` / `agents/sessions`，见[Autopilot 与托管智能体](/zh/docs/autopilot)与[Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)）；研发代码门禁交付则由研发任务（`tasks` / `flows`）承担。首次接入某类重复任务，建议先在编辑器底部的内联试运行工作台验证产出，确认稳定后再开启定时或外部事件触发。
 </Callout>

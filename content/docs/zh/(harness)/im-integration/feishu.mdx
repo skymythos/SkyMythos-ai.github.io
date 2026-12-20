@@ -15,7 +15,7 @@ description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调
 | --- | --- |
 | **企业统一登录（SSO）** | 使用唯一回调 `/auth/enterprise/feishu/callback` 登录控制台；支持切换「仅允许已绑定身份」或「首次登录自动开户至 Public Workspace」。 |
 | **平台共享 Bot** | 基于飞书长连接（WebSocket）收发消息与交互卡片，无需在公网暴露消息 Webhook 端口；全组织同时仅启用一个平台 Bot。 |
-| **个人内容授权与知识同步** | 成员在 `连接器` 完成个人 OAuth 授权后，Workspace Admin 可输入明确的飞书 Docx URL 拉取受控正文至知识库（不扫描整个云盘）。 |
+| **知识库同步** <Enterprise /> | 成员在连接器完成个人授权后，工作空间管理员可将指定的飞书 Docx 文档拉取到知识库。 |
 | **内置飞书 / Lark MCP** | 启用后 Agent 可在受控会话中以当前成员授权调用飞书开放能力，平台仅忠实记录 OAuth 返回的真实权限范围。 |
 
 ## 第一步：在飞书开放平台创建企业自建应用 [#create-feishu-custom-app]
@@ -80,7 +80,8 @@ https://<your-domain>/auth/enterprise/feishu/callback
 ## 第四步：启用企业登录与个人内容授权 [#enable-sso-doc-sync-and-cli]
 
 - **企业登录与首次登录策略**：开启「企业登录」后，可在下方选择 `仅允许已绑定身份登录（默认）` 或 `首次登录自动创建组织成员`。开启自动开户时，新成员仅自动加入 `Public Workspace`（`Member` 角色），不会自动合并同邮箱本地账号。
-- **个人内容授权与知识库文档同步**：开启「个人内容授权」及其子开关「允许文档同步」前，请确认飞书应用已开通 `docs:document.content:read` 与 `offline_access` 用户权限。启用后，成员需前往一级导航 **连接器**（`connectors`）完成本人飞书 OAuth 授权，随后即可按[外部文档同步与协作治理](/zh/docs/knowledge-sync)拉取指定 Docx 文档。
+- **个人内容授权**。开启「个人内容授权」和「允许文档同步」前，确认飞书应用已开通 `docs:document.content:read` 和 `offline_access`。成员需前往 **连接器** 完成本人飞书 OAuth 授权。
+- <Enterprise /> 授权完成后，工作空间管理员可在[知识库同步](/zh/docs/knowledge-sync)中输入指定的飞书 Docx 链接，拉取文档。
 - **允许 Agent 使用内置飞书 / Lark MCP**：按需开启同名子开关，并在 `连接器` 完成成员个人授权。如需读取应用元信息，请在飞书后台开通 `application:application:self_manage`；权限调整后请通知成员重新授权。
 - **首次启动或灾难恢复初始化**：支持通过环境变量 `FUSION_LARK_APP_ID`、`FUSION_LARK_APP_SECRET`、`FUSION_PUBLIC_BASE_URL` 与 `FUSION_LARK_AUTO_PROVISION` 预置初始配置（数据库已有管理员保存的修订版本时，环境变量不会覆盖）。
 
@@ -104,7 +105,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 3. 填入该独立飞书应用的机器人名称、`App ID` 与 `App Secret`，选择生效版本模式（始终跟随最新发布版本或固定版本），点击**校验并绑定通道**并开启启用开关即可在飞书群聊 `@该智能体` 对话。
 
 <Callout type="info" title="平台 Bot、群聊协作与 Web 端协同边界">
-  旧版 Employee 详情页独立 IM Bot 已统一收口至 Managed Agent IM 运行时；原有的 Web 端多数字员工自动协作、飞书平台共享 Bot 与 GroupChat 能力保持不变。
+  独立 IM 机器人在 Managed Agent 中配置。使用平台 Bot 接收消息时，如需在同一群组绑定多个智能体，还需启用企业版群组协作。
 </Callout>
 
 ## 验收与常见排障 [#verification-and-troubleshooting]

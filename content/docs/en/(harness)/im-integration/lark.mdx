@@ -13,7 +13,7 @@ description: Configure Lark International (larksuite.com) custom apps, OAuth cal
 
 - **Enterprise SSO**: Sign in to SkyMythos with Lark accounts and configure bound-only or `Public Workspace` auto-provisioning rules.
 - **Shared Platform Bot**: Receives DMs, group `@` mentions, and interactive card triggers (`card.action.trigger`) over Lark's persistent WebSocket connection—no public inbound message webhook required.
-- **Explicit Docx Knowledge Sync**: Workspace Admins import specified Lark Docx URLs into Knowledge Bases without crawling entire drives.
+- <Enterprise /> **Explicit Docx Knowledge Sync**: Workspace Admins import specified Lark Docx URLs into Knowledge Bases without crawling entire drives.
 - **Built-in MCP and Managed Agent bots**: Supports personal OAuth grants for built-in Feishu / Lark MCP as well as dedicated Lark bots bound under **Managed Agents → Overview → Channels → Configure**.
 
 ## Step 1: Create a Custom App in Lark Developer Console [#create-lark-custom-app]
@@ -80,6 +80,7 @@ https://<your-domain>/auth/enterprise/lark/callback
 
 - **Login Policy**: Choose bound-only identities or automatic `Public Workspace` member creation on first login; accounts never auto-merge by matching email.
 - **Personal OAuth Grants**: Enable **Personal document authorization**, then enable **Allow document sync** and **Allow Agents to use built-in Feishu / Lark MCP** as needed. Members authorize individually under **Connectors** (`connectors`). Reading app metadata requires `application:application:self_manage`; re-authorize members whenever app scopes are updated.
+- <Enterprise /> Once authorized, workspace admins can import a specific Lark Docx URL in [Knowledge Sync](/docs/knowledge-sync).
 - **Seed Environment Variables**: `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` seed initial setups only when no admin database revision exists.
 
 <DocScreenshot

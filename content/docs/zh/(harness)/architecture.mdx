@@ -40,7 +40,8 @@ SkyMythos 在架构设计上遵循**控制面与执行面分离、能力定义�
 
 - **个人云电脑 & 本机连接器 vs 临时任务沙箱**：个人云电脑通过受治理的网关端点（Workspace API、Web Terminal）挂载独立 PVC 与共享 NFS 云盘，支持闲置休眠与冷启动自动唤醒；本机连接器通过桌面客户端接入显式授权的本机目录、后台浏览器与带红线保护的桌面 CUA；研发 Task 每次调度一任务一隔离沙箱。
 - **运行时路线**：本地默认采用 Kubernetes `agent-sandbox` 控制器配合节点标准 OCI 运行时（`default`）；对强内核隔离有要求的环境，支持在节点预先部署并验证 `runsc` 后切换至 **gVisor** 运行时，或通过标准 **E2B** 协议接入基于 OpenKruise Agents 0.6.0 的无状态多集群云沙箱池。
-- **零明文 Vault Gateway 与人工门禁边界**：依赖集群网络层实际执行 `NetworkPolicy`，并配合出口 **Vault Gateway**（`allowedHosts` 白名单）在代理边界受控注入密钥，使沙箱容器内零明文 Secret；敏感 MCP 调用受 `Allow / Ask / Deny` 策略与 `smart_approval` 保护，配合 `RunJournal v2` 实现断线与人工审批后的自动恢复。
+- **网络隔离与人工审批**由集群的 `NetworkPolicy` 和工具的 `Allow / Ask / Deny` 策略分别控制。`RunJournal v2` 支持在断线或人工审批后恢复执行。
+- <Enterprise /> **Vault Gateway** 在沙箱外代为注入密钥，按每个密钥的 `allowedHosts` 校验目标域名。详见[权限与安全沙箱](/zh/docs/security-sandbox#four-platform-security-layers)。
 
 <Callout type="info" title="继续了解接入与白皮书">
   如果你正在评估企业 POC 试点的数据流与验收准备，请阅读[企业接入准备与 POC 验收](/zh/docs/private-deployment)；如需了解完整产品架构设计理念，请前往[产品白皮书](/zh/docs/whitepaper)。

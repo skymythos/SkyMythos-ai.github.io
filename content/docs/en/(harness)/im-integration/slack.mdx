@@ -60,7 +60,7 @@ Once Slack is configured at the organization level, bind dedicated Slack bots to
 
     In the agent's Slack App, add **Bot Token Scopes** and install to your workspace to obtain a **Bot User OAuth Token** starting with `xoxb-`:
     - **Messaging & Channel Read**: Grant `chat:write` and appropriate history scopes (`channels:history`, `groups:history`, `im:history`, `mpim:history`).
-    - **Important**: Under **Event Subscriptions**, subscribe to channel message events (`message.channels`, `message.groups`, `message.im`) in addition to `app_mention`—subscribing only to `app_mention` prevents capturing surrounding discussion context.
+    - <Enterprise /> **Shared channel context.** To include discussions that do not mention the bot, subscribe to `message.channels` and `message.groups` as needed alongside `app_mention` under **Event Subscriptions**. Use `message.im` for direct messages.
     - **Group File Capture**: Grant `files:read` if members share files in channels; SkyMythos verifies channel and message ownership via `files.info` before downloading and rejects external redirects or oversized files.
   </Step>
   <Step>

@@ -56,7 +56,8 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
 
     集成上线后，定期在 **`托管代理 → 观测 → 用量`**（`cowork/dashboard`）切换 **`Managed Agents`** 视角核查运行表现：
     - 对比各 `Slug` 在 `24h` / `7d` / `30d` 内的总 Tokens、估算模型成本及待审批积压情况；
-    - 对耗时异常或 Token 陡增的调用，从“高消耗 Sessions”列表一键下钻至 `Session 详情` 与 `Trace 瀑布图`，确认究竟是长上下文未收口还是某个 MCP 工具触发了多次重试，排查完点击“返回用量”继续查看趋势。
+    - 打开高消耗会话，核对 Token 与耗时摘要。点击“返回用量”保留筛选条件。
+    - <Enterprise /> 在 Trace 瀑布图中检查是否有重复的 MCP 调用或耗时过长的模型请求。
 
     <DocScreenshot
       name="autopilot-usage"
@@ -65,7 +66,7 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
       annotations={[
     { step: "1", title: "工作负载与时间筛选", description: "切换全部 Autopilot、Managed Agents 或 Automations，并选择时间范围。" },
     { step: "2", title: "统一用量指标", description: "查看总 Tokens、估算成本、Sessions 与运行数。" },
-    { step: "3", title: "高消耗会话与智能体分布", description: "查看会话明细和 Agent 用量并下钻详情或 Trace。" },
+    { step: "3", title: "高消耗会话与智能体分布", description: "查看会话与用量。企业版可进一步查看 Trace 瀑布图。" },
   ]}
     />
   </Step>
