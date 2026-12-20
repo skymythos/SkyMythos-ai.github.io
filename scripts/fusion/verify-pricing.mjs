@@ -39,13 +39,37 @@ async function verifyComparison(prefix) {
       rect: card.getBoundingClientRect().toJSON(),
       actions: [...card.querySelectorAll("a")].map((link) => link.getBoundingClientRect().top),
       rows: [...card.querySelectorAll("h3, li")].map((row) => ({
-        label: row.lastChild.textContent,
+        label: (row.querySelector("a span:last-child") ?? row).textContent,
         top: row.getBoundingClientRect().top,
       })),
     })));
     assert(left.rect.right < right.rect.left && right.rect.right <= width);
     assert.deepEqual(left.actions, right.actions);
     assert.deepEqual(left.rows, right.rows, `Comparison alignment at ${prefix || "en"} ${width}px`);
+  }
+
+  const links = await cards.evaluateAll((nodes) => nodes.map((card) =>
+    [...card.querySelectorAll("li a")].map((link) => link.href)
+  ));
+  assert.equal(links[0].length, 27);
+  assert.deepEqual(links[0], links[1]);
+  const openSource = await page.locator('[aria-labelledby="oss-pricing-title"] li a')
+    .evaluateAll((nodes) => nodes.map((link) => link.href));
+  assert.equal(openSource.length, 6);
+  const targets = new Map();
+  for (const href of [...links[0], ...openSource]) {
+    const url = new URL(href);
+    assert.equal(url.origin, origin);
+    assert(url.pathname.startsWith(`${prefix}/docs/`) && url.hash, href);
+    if (!targets.has(url.pathname)) targets.set(url.pathname, new Set());
+    targets.get(url.pathname).add(url.hash);
+  }
+  for (const [path, hashes] of targets) {
+    const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    assert.equal(response.status(), 200, path);
+    for (const hash of hashes) {
+      assert.equal(await page.locator(`#nd-page ${hash}`).count(), 1, path + hash);
+    }
   }
 }
 

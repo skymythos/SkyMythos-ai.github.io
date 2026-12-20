@@ -34,6 +34,26 @@ Both editions support direct messages with a managed agent. Whether a single bot
   ]}
 />
 
+## Open a shared group sandbox [#group-sandbox]
+
+<Enterprise /> Go to **Cloud PC → Group Sandbox → My groups** and select a connected IM group. Open **Group memories** for shared context or **Linked work** to find ongoing tasks. Send messages and discuss results in the original IM group.
+
+## Set up multi-agent group chats [#multi-agent-group-chats]
+
+<Enterprise /> Open the [group sandbox](#group-sandbox) with an account that can manage the group. If the group has no workspace yet, select **Bind current workspace** in **Group overview**.
+
+1. Open **Resident agents → Manage agents → Register agent**. Add each published agent or the platform default assistant.
+2. Allow the sender to delegate and the recipient to accept delegations. Save, then select the responding agent under **Group message handling**.
+3. Mention the bot in the IM group to start a task. In **Group overview**, select **View delegations** to see which agent took over.
+
+## Schedule tasks and deliver group reports [#group-schedules]
+
+<Enterprise /> Open a [group sandbox](#group-sandbox) bound to a workspace. In **Group overview**, select **Scheduled tasks → Manage schedules → New schedule**.
+
+1. Name the task and select the platform default assistant or an active resident agent. Managed agents need a published version and an active IM connection. MCP tools that depend on per-user delegated credentials (OBO) cannot run unattended.
+2. Set a cron expression, time zone and prompt. For example, use `0 9 * * 1-5` with `Asia/Shanghai` and ask the agent to post a summary of open tickets at 9 a.m. Monday through Friday.
+3. Save and select **Run now**. Check **Run history** and confirm that the report arrived in the original IM group.
+
 ## Security & Identity Governance Boundaries [#security-and-identity-boundaries]
 
 - **PostgreSQL Persistence Requirement**: Enterprise IM integrations require PostgreSQL-backed identity persistence. One `Organization` can store configurations for multiple channels, while **only one channel is active** as the organization identity provider or IM channel at any given time.

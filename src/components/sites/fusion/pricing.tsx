@@ -76,17 +76,23 @@ function PlanFeatures({
           <section key={id} className={styles.featureGroup}>
             <h3>
               <Icon size={17} aria-hidden="true" />
-              {title}
+              {title[locale]}
             </h3>
             <ul className={styles.checklist}>
-              {[...shared, ...enterpriseOnly].map((label, index) => {
+              {[...shared, ...enterpriseOnly].map((feature, index) => {
                 const available = enterprise || index < shared.length;
                 const Mark = available ? Check : X;
                 return (
-                  <li key={label} className={available ? styles.itemIncluded : styles.itemMuted}>
-                    <Mark size={15} aria-hidden="true" />
-                    <span className={styles.srOnly}>{available ? included : excluded} </span>
-                    <span>{label}</span>
+                  <li key={feature.en} className={available ? styles.itemIncluded : styles.itemMuted}>
+                    <Link
+                      className={styles.featureLink}
+                      href={localizeHref(feature.href, locale)}
+                      prefetch={false}
+                    >
+                      <Mark size={15} aria-hidden="true" />
+                      <span className={styles.srOnly}>{available ? included : excluded} </span>
+                      <span>{feature[locale]}</span>
+                    </Link>
                   </li>
                 );
               })}
@@ -207,10 +213,16 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                   </div>
 
                   <ul className={styles.ossHighlights}>
-                    {card.highlights.map((item) => (
-                      <li key={item}>
-                        <Check size={15} aria-hidden="true" />
-                        <span>{item}</span>
+                    {card.highlights.map((feature) => (
+                      <li key={feature.href}>
+                        <Link
+                          className={styles.featureLink}
+                          href={localizeHref(feature.href, locale)}
+                          prefetch={false}
+                        >
+                          <Check size={15} aria-hidden="true" />
+                          <span>{feature[locale]}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>

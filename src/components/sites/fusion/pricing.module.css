@@ -208,10 +208,24 @@
   gap: 10px;
 }
 
-.ossHighlights li {
+.featureLink {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.featureLink span:last-child {
+  text-decoration: underline dotted color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+.page .featureLink:is(:hover, :focus-visible) span:last-child {
+  color: var(--f-accent);
+  text-decoration: underline solid;
+}
+
+.ossHighlights li {
   font-size: var(--p-text-md);
   line-height: 1.55;
   color: var(--f-text);
@@ -379,9 +393,6 @@
 }
 
 .checklist li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -624,7 +635,7 @@
     width: 15px;
   }
 
-  .checklist li {
+  .checklist .featureLink {
     gap: 4px;
     text-wrap: pretty;
   }

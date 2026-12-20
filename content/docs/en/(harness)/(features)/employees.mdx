@@ -45,7 +45,7 @@ Describe the role, inputs, steps, deliverable format and human approval boundari
 
 ## Training Existing Employees & Boundaries [#train-existing-employees-and-boundaries]
 
-Both editions let you select **Train Employee Definition** on a personal AI employee’s detail page to refine its instructions using verified experience.
+Both editions let you select **Train Employee Definition** on a personal AI employee’s detail page to refine its instructions using verified experience. To remember your own preferences, use [personal memory](/docs/memory#memory-scope-isolation).
 
 <Steps>
   <Step>
@@ -65,11 +65,13 @@ Both editions let you select **Train Employee Definition** on a personal AI empl
   </Step>
 </Steps>
 
-<Enterprise /> **Training from an asset.** If you created the AI employee asset and have permission to maintain it, you can also start training from its asset page.
-
 <Callout type="warn" title="What Training Means Under the Hood">
   Employee training distills effective working methods into updated prompts, rules, and capability bindings—it **does not modify underlying LLM weights**. Furthermore, active in-flight jobs preserve their launch-time configuration snapshots and are never silently mutated mid-run.
 </Callout>
+
+## Train an AI employee from its asset page [#asset-training]
+
+<Enterprise /> If you created the asset and have permission to maintain it, open training on its detail page. Select verified experience and review the proposed changes before saving.
 
 ## Starting Real Collaboration & FAQ [#start-collaboration-and-troubleshooting]
 
