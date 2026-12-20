@@ -3,9 +3,9 @@ title: Lyra OpenAPI
 description: Discover platform capabilities, provision members and keys, and choose the right credentials for OIDC sign-in and gateway requests.
 ---
 
-Lyra's OpenAPI 3.0.3 document describes platform identity provisioning and OIDC. Import the [integration OpenAPI YAML](https://raw.githubusercontent.com/skymythos/lyra/main/context-kg/technical/contracts/integration.openapi.yaml) into an OpenAPI client. Its contract version is `v1`.
+<a href="/openapi/lyra.yaml" download="lyra.yaml">Download the Lyra OpenAPI 3.0.3 YAML</a> to import the `v1` platform integration contract into your API client. Replace the example host `https://lyra.example.com` with your control plane URL.
 
-The URL follows the repository's `main` branch. Compare it with the contract in the release deployed by your team before integrating. For example, [v1.0.0-ALPHA.1](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/docs/integration.openapi.yaml) stores the same contract at an earlier path.
+The [upstream specification](https://raw.githubusercontent.com/skymythos/lyra/main/context-kg/technical/contracts/integration.openapi.yaml) follows Lyra’s `main` branch. Check it against your deployed release. For example, [v1.0.0-ALPHA.1](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/docs/integration.openapi.yaml) stores the same contract at an earlier path.
 
 The YAML covers five integration operations and three OIDC browser routes. To call a model directly, skip to [model gateway APIs](#model-gateway). These endpoints use separate credentials and fall outside this YAML.
 

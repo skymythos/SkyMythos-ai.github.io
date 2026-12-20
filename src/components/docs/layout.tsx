@@ -1,10 +1,14 @@
+import { getLayoutTabs } from "fumadocs-ui/layouts/shared";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocumentationProvider } from "@/components/docs/provider";
 import { SiteHeader } from "@/components/sites/fusion/site-shell";
 import { getDocsSource } from "@/lib/docs-source";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import { OpenAPISidebar } from "./openapi-sidebar";
+import { Method } from "./openapi-index";
 import { SidebarFocusDismiss } from "@/components/docs/sidebar-focus-dismiss";
 import type { Translations } from "fumadocs-ui/i18n";
+import type { Translations as APITranslations } from "fumadocs-openapi/i18n";
 import type * as PageTree from "fumadocs-core/page-tree";
 
 const harnessEditions: Partial<Record<string, "enterprise" | "mixed">> = {
@@ -36,6 +40,7 @@ const harnessEditions: Partial<Record<string, "enterprise" | "mixed">> = {
 };
 
 function sidebarTree(tree: PageTree.Root, locale: Locale): PageTree.Root {
+  const source = getDocsSource(locale);
   const labels = locale === "zh"
     ? { enterprise: "企业版", mixed: "含企业版" }
     : { enterprise: "EE only", mixed: "Includes EE" };
@@ -48,7 +53,20 @@ function sidebarTree(tree: PageTree.Root, locale: Locale): PageTree.Root {
 
   function decorate(node: PageTree.Node): PageTree.Node {
     if (node.type === "separator") return node;
-    if (node.type === "folder") return { ...node, children: node.children.map(decorate) };
+    if (node.type === "folder") {
+      const children = node.children.map(decorate);
+      if (node.index?.url.endsWith("/openapi")) {
+        return { ...node, root: "openapi", name: decorate(node.index).name, children };
+      }
+      return { ...node, children };
+    }
+    const page = source.getNodePage(node);
+    if (page?.type === "operation") {
+      const method = page.data.getOpenAPIPageProps().operations?.[0]?.method;
+      if (method) {
+        return { ...node, name: <><Method method={method} />{" "}{node.name}</> };
+      }
+    }
     const edition = harnessEditions[localizeHref(node.url, "en")];
     if (!edition) return node;
     return {
@@ -67,7 +85,38 @@ function sidebarTree(tree: PageTree.Root, locale: Locale): PageTree.Root {
   return { ...tree, children: tree.children.map(decorate) };
 }
 
-const translations: Partial<Translations> = {
+const translations: Partial<Translations & APITranslations> = {
+  "Authorization(operation page)": "鉴权",
+  "Security scheme(operation page)": "鉴权方式",
+  "Header Parameters(operation page)": "请求头",
+  "Path Parameters(operation page)": "路径参数",
+  "Query Parameters(operation page)": "查询参数",
+  "Cookie Parameters(operation page)": "Cookie 参数",
+  "Request Body(operation page)": "请求体",
+  "Response Body(operation page)": "响应体",
+  "Example Request(operation page)": "请求示例",
+  "Example Response(operation page)": "响应示例",
+  "Example request(operation page)": "请求示例",
+  "Example(operation page)": "示例",
+  "Code language(operation page)": "示例语言",
+  "Media type(operation page)": "媒体类型",
+  "Response status(operation page)": "响应状态码",
+  "Schema(operation page)": "数据结构",
+  "Default(operation page)": "默认",
+  "Empty(operation page)": "无内容",
+  "Properties(schema UI)": "字段",
+  "Filter Properties(schema UI)": "筛选字段",
+  "No property matching(schema UI)": "没有匹配的字段",
+  "Copy Link(schema UI)(aria-label)": "复制字段链接",
+  "Copied Link(schema UI)(aria-label)": "已复制字段链接",
+  "Show Path(schema UI)(aria-label)": "显示字段路径",
+  "Format(schema UI)": "格式",
+  "Items(schema UI)": "元素",
+  "Length(schema UI)": "长度",
+  "Range(schema UI)": "范围",
+  "Example(schema UI)": "示例",
+  "Value in(schema UI)": "可选值",
+  "Default(schema UI)": "默认值",
   "Search(search trigger)": "搜索文档",
   "Open Search(search trigger)(aria-label)": "搜索文档",
   "Search(search dialog)": "搜索文档…",
@@ -105,6 +154,7 @@ export function LocalizedDocumentationLayout({
   locale: Locale;
 }) {
   const zh = locale === "zh";
+  const tree = sidebarTree(getDocsSource(locale).pageTree, locale);
   const href = (path: string) => localizeHref(path, locale);
   return (
     <DocumentationProvider translations={zh ? translations : {}}>
@@ -113,12 +163,14 @@ export function LocalizedDocumentationLayout({
           <SiteHeader />
         </div>
         <DocsLayout
-          tree={sidebarTree(getDocsSource(locale).pageTree, locale)}
+          tree={tree}
+          tabs={getLayoutTabs(tree).filter((tab) => tab.$folder?.root !== "openapi")}
           nav={{ title: zh ? "产品文档" : "Documentation", url: href("/docs") }}
           tabMode="top"
           themeSwitch={{ enabled: false }}
           sidebar={{
             collapsible: false,
+            banner: <OpenAPISidebar key="openapi" />,
             footer: <SidebarFocusDismiss key="focus-dismiss" />,
           }}
           links={[]}

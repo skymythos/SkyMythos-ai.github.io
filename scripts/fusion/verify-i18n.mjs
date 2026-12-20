@@ -1,5 +1,26 @@
 import assert from "node:assert/strict";
-import { readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { parse } from "yaml";
+
+async function openAPIRoutes(locale) {
+  const routes = [];
+  for (const [product, dir] of [["harness", "openapi"], ["lyra", "lyra/openapi"]]) {
+    const spec = parse(await readFile(`public/openapi/${product}.yaml`, "utf8"));
+    const entries = await readdir(`out/${locale === "zh" ? "zh/" : ""}docs/${dir}`, { recursive: true });
+    const paths = entries.map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => file.endsWith("/index.html"))
+      .map((file) => file.slice(0, -"/index.html".length));
+    const operations = Object.values(spec.paths).flatMap((item) =>
+      Object.values(item).filter((op) => op.operationId).map((op) => op.operationId));
+    const names = paths.filter((slug) => slug.includes("/") && !slug.startsWith("schemas/"))
+      .map((slug) => slug.split("/").at(-1));
+    assert.deepEqual(names.sort(), operations.sort(), `${locale} ${product} 操作页不完整`);
+    const schemas = paths.filter((slug) => slug.startsWith("schemas/")).map((slug) => slug.slice(8));
+    assert.deepEqual(schemas.sort(), Object.keys(spec.components.schemas).sort(), `${locale} ${product} 数据结构页不完整`);
+    routes.push(...paths.map((slug) => `${dir}/${slug}`));
+  }
+  return routes;
+}
 
 // 在静态服务器上验证；共享给Pages检查，不能用开发服务器代替静态能力。
 export async function verifyBilingual(page, baseURL, report) {
@@ -18,6 +39,7 @@ export async function verifyBilingual(page, baseURL, report) {
       .map(entry => String(entry).replaceAll("\\", "/"))
       .filter(file => file.endsWith(".mdx"))
       .map(file => file.slice(0, -4).split("/").filter(seg => !/^\(.+\)$/.test(seg)).join("/").replace(/(?:^|\/)index$/, ""));
+    docs.push(...await openAPIRoutes(locale));
     const roles = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
     const routes = ["/", "/solir/", "/ai-gateway/", "/harness/", "/solutions/", "/pricing/", "/security/", "/poc/", "/privacy/",
       ...roles.map(role => `/solutions/${role}/`),

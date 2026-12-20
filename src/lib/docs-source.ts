@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { loader } from "fumadocs-core/source";
 import { Layers, Network, Terminal } from "lucide-react";
+import { englishAPI, chineseAPI } from "./openapi-source";
 import type { Locale } from "./i18n";
 
 const english = defineDocs({ dir: "content/docs/en" });
@@ -22,13 +23,13 @@ function resolveDocIcon(icon?: string) {
 
 export const docsSource = loader({
   baseUrl: "/docs",
-  source: english.toFumadocsSource(),
+  source: { docs: english.toFumadocsSource(), ...englishAPI },
   icon: resolveDocIcon,
 });
 
 const chineseDocsSource = loader({
   baseUrl: "/zh/docs",
-  source: chinese.toFumadocsSource(),
+  source: { docs: chinese.toFumadocsSource(), ...chineseAPI },
   icon: resolveDocIcon,
 });
 

@@ -27,8 +27,10 @@ Lyra 面向用户的教程统一维护在 `content/docs/{en,zh}/lyra/`。产品�
 
 ### OpenAPI 参考
 
+`src/lib/openapi-source.ts` 使用 Fumadocs OpenAPI 从本地 YAML 生成中英文分组、单个操作和数据结构页面。分组路径来自英文标签，接口路径来自 `operationId`，语言切换保持同一路径。更新规范时同步校对 `src/lib/openapi-copy.ts` 的译文、Lyra 分组和 `src/lib/openapi-examples.ts` 的示例。示例和翻译只用于展示，不写回下载文件。静态页面不接收密钥，也不发送调试请求。
+
 - `/docs/openapi/` 提供 Harness 工作区密钥的[原生接口参考文件](public/openapi/harness.yaml)。更新时将 Skyloom 的 `api/openapi/bundle/openapi.yaml` 中声明 `openApiKey` 的操作与控制面 `internal/transport/httpapi/openapikey/middleware.go` 的开放路由逐项核对，保留对外请求字段和主要响应字段。控制台专用操作不收录，兼容协议按适配器实现单独写在正文中。
-- `/docs/lyra/openapi/` 引用 Lyra 仓库的 `context-kg/technical/contracts/integration.openapi.yaml`。核对发布版时留意文件路径变化。平台集成、OIDC 与网关模型接口使用不同凭据，只有前两者收录在该规范中。
+- `/docs/lyra/openapi/` 使用[集成规范快照](public/openapi/lyra.yaml)，更新时从 Lyra 仓库的 `context-kg/technical/contracts/integration.openapi.yaml` 同步，核对发布版时留意文件路径变化。平台集成、OIDC 与网关模型接口使用不同凭据，只有前两者收录在该规范中。
 
 ## 中英文
 

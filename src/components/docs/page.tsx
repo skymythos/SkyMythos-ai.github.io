@@ -9,6 +9,8 @@ import {
   DocsTitle,
 } from "fumadocs-ui/page";
 import { getMDXComponents } from "@/components/docs/mdx";
+import { OpenAPISchema, OperationPage } from "./openapi";
+import { OpenAPIIndex } from "./openapi-index";
 import { DocFeedback } from "@/components/docs/doc-feedback";
 import { ScreenshotZoom } from "@/components/docs/screenshot-zoom";
 import { ProductVisual } from "@/components/sites/fusion/product-visual";
@@ -25,7 +27,7 @@ export function getDocumentationMetadata({
   locale,
 }: PageProps): Metadata {
   const page = getDocsSource(locale).getPage(slug);
-  if (!page) notFound();
+  if (!page?.data.title) notFound();
   return localizedMetadata(
     locale,
     `/docs${slug?.length ? `/${slug.join("/")}` : ""}`,
@@ -65,8 +67,10 @@ function OverviewActions({ product, locale }: { product: FlagshipProduct; locale
 
 export function DocumentationPageContent({ slug, locale }: PageProps) {
   const page = getDocsSource(locale).getPage(slug);
-  if (!page) notFound();
-  const Content = page.data.body;
+  if (!page?.data.title) notFound();
+  const Content = page.type === "docs" ? page.data.body : null;
+  const apiHome = page.type === "docs" && page.slugs.at(-1) === "openapi";
+  const index = apiHome || (page.type === "reference" && page.data.kind === "group");
   const pagePath = localizeHref(
     `/docs${slug?.length ? `/${slug.join("/")}` : ""}`,
     locale,
@@ -79,9 +83,12 @@ export function DocumentationPageContent({ slug, locale }: PageProps) {
   const overview = pagePath === docsHome;
   return (
     <DocsPage
-      toc={page.data.toc}
-      full={page.data.full}
-      breadcrumb={{ enabled: !overview, includeRoot: { url: docsHome } }}
+      toc={page.type === "docs" ? page.data.toc : []}
+      full={page.type === "docs" ? page.data.full : true}
+      breadcrumb={{
+        enabled: !overview && !apiHome,
+        includeRoot: page.type === "docs" ? { url: docsHome } : true,
+      }}
     >
       <header className={overview ? "docsOverview" : "docsArticleHeading"}>
         <div>
@@ -97,7 +104,7 @@ export function DocumentationPageContent({ slug, locale }: PageProps) {
             </Link>
           )}
           <DocsTitle>{page.data.title}</DocsTitle>
-          <DocsDescription>{page.data.description}</DocsDescription>
+          {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
           {overview && <OverviewActions product={product} locale={locale} />}
         </div>
         {overview && (
@@ -107,7 +114,16 @@ export function DocumentationPageContent({ slug, locale }: PageProps) {
         )}
       </header>
       <DocsBody data-doc-selection-root="">
-        <Content components={getMDXComponents(locale)} />
+        {index && <OpenAPIIndex locale={locale} url={page.url} />}
+        {Content && <Content components={getMDXComponents(locale)} />}
+        {page.type === "operation" && (
+          <div className="docsApiOperation">
+            <OperationPage {...page.data.getOpenAPIPageProps()} showDescription={false} />
+          </div>
+        )}
+        {page.type === "reference" && page.data.kind === "schema" && (
+          <OpenAPISchema name={page.data.name} document={page.data.document} />
+        )}
       </DocsBody>
       <DocFeedback
         key={pagePath}
