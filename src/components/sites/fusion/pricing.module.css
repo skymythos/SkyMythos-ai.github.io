@@ -18,40 +18,36 @@
   border: 0;
 }
 
-.heroBand {
-  padding: 128px 0 48px;
+.page .pricingContainer {
+  max-width: 1040px;
+  padding-top: 116px;
 }
 
 .heading {
-  max-width: 860px;
+  margin: 0 auto 32px;
+  text-align: center;
 }
 
 .heading h1 {
-  margin: 0 0 14px;
-  font-size: clamp(34px, 4vw, 56px);
-  line-height: 1.18;
+  margin: 0 0 12px;
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.2;
   letter-spacing: -0.03em;
   font-weight: 600;
   color: var(--f-text);
-  text-wrap: balance;
 }
 
 .heading > p {
-  margin: 0;
+  margin: 0 auto;
+  max-width: 80ch;
   color: var(--f-muted);
-  font-size: 17px;
-  line-height: 1.7;
-  max-width: 65ch;
-  text-wrap: pretty;
+  font-size: 16px;
+  line-height: 1.65;
+  text-wrap: balance;
 }
 
-.ossSection,
-.enterpriseSection {
+.ossSection {
   margin: clamp(56px, 6.4vw, 100px) auto 0;
-}
-
-.enterpriseSection {
-  margin-top: 0;
 }
 
 .sectionDividerHead {
@@ -77,6 +73,7 @@
   text-wrap: pretty;
 }
 
+.editions,
 .plansGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -97,13 +94,21 @@
   min-width: 0;
 }
 
+.planCard {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  gap: 14px;
+  padding: clamp(20px, 2.2vw, 28px);
+  border-radius: 14px;
+}
+
 .featuredPlanCard {
-  border-color: color-mix(in oklab, var(--f-accent) 48%, var(--f-line));
+  border-color: color-mix(in oklab, var(--f-accent) 58%, var(--f-line));
 }
 
 @media (min-width: 769px) {
-  .ossCard,
-  .planCard {
+  .ossCard {
     grid-row: span 4;
     display: grid;
     grid-template-rows: auto auto 1fr auto;
@@ -129,7 +134,7 @@
 }
 
 .cardHeader h3,
-.planHeader h3 {
+.planHeader h2 {
   margin: 0;
   font-size: 20px;
   font-weight: 600;
@@ -234,11 +239,33 @@
   gap: 8px 16px;
 }
 
+.planCard .priceRow {
+  margin: 0;
+}
+
+.planCard .priceLabel {
+  font-size: clamp(24px, 2.5vw, 32px);
+}
+
 .planCtaGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 8px;
+}
+
+.page .planCtaGroup a {
+  border-radius: 8px;
+}
+
+.page .planCtaGroup .secondaryTextLink {
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid var(--f-line);
+}
+
+.page .planCtaGroup .secondaryTextLink:hover {
+  background: var(--f-raised);
 }
 
 .page a.ossPrimaryBtn,
@@ -250,7 +277,6 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 18px;
-  border-radius: 0;
   font-size: var(--p-text-md);
   font-weight: 600;
   line-height: 1.3;
@@ -323,320 +349,76 @@
   transform: translateX(2px);
 }
 
-.planBody {
-  padding-top: 16px;
+.featureGroup {
+  padding-top: 20px;
+  margin-top: 6px;
   border-top: 1px solid var(--f-line-soft);
 }
 
-.checklistTitle {
+.featureGroup + .featureGroup {
+  margin-top: 20px;
+}
+
+.featureGroup h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 12px;
-  font-size: var(--p-text-sm);
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--f-text);
 }
 
 .checklist {
+  display: grid;
+  gap: 10px;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 10px;
 }
 
 .checklist li {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  font-size: var(--p-text-md);
+  gap: 8px;
+  font-size: 14px;
   line-height: 1.55;
-  min-width: 0;
+}
+
+.checklist svg {
+  margin-top: 3px;
+  stroke-width: 2.25;
 }
 
 .itemIncluded {
   color: var(--f-text);
 }
 
-.itemMuted {
-  color: var(--f-muted);
-}
-
-.checkIcon,
-.crossIcon {
-  margin-top: 4px;
-  flex-shrink: 0;
-}
-
-.checkIcon {
+.featuredPlanCard .itemIncluded svg {
   color: var(--f-accent);
 }
 
-.crossIcon {
+.itemMuted {
+  color: color-mix(in oklab, var(--f-muted) 88%, var(--f-surface));
+}
+
+.pricingNote {
+  margin: 20px auto 0;
+  font-size: 14px;
   color: var(--f-muted);
+  text-align: center;
 }
 
-/* Comparison Table */
-.comparisonSection {
-  margin: clamp(56px, 6.4vw, 100px) auto 0;
-  scroll-margin-top: 96px;
-}
-
-.comparisonHeader {
-  margin: 0 0 28px;
-}
-
-.comparisonHeader h2 {
-  margin: 0 0 8px;
-  font-size: clamp(30px, 3.2vw, 46px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--f-text);
-  text-wrap: balance;
-}
-
-.comparisonHeader p {
-  margin: 0;
-  font-size: var(--p-text-md);
-  line-height: 1.65;
-  color: var(--f-muted);
-  text-wrap: pretty;
-}
-
-.comparisonCard {
-  border-radius: 8px;
-  border: 1px solid var(--f-line);
-  background: var(--f-surface);
-}
-
-.comparisonScroll {
-  overflow-x: auto;
-  max-inline-size: 100%;
-  container-type: inline-size;
-  border-radius: inherit;
-}
-
-@media (min-width: 900px) {
-  .comparisonScroll {
-    overflow: visible;
-  }
-}
-
-.comparisonTable {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
-}
-
-.comparisonTable thead th {
-  position: sticky;
-  inset-block-start: 68px;
-  z-index: 2;
-  padding: 16px 20px;
-  background: var(--f-surface);
-  border-bottom: 1px solid var(--f-line);
-  vertical-align: middle;
-  font-weight: 600;
-}
-
-.comparisonTable thead th:first-child {
-  border-top-left-radius: 7px;
-}
-
-.comparisonTable thead th:last-child {
-  border-top-right-radius: 7px;
-}
-
-.colFeature {
-  width: 38%;
-  font-size: var(--p-text-sm);
-  color: var(--f-muted);
-}
-
-.colCommunity,
-.cellCommunity {
-  width: 31%;
-}
-
-.comparisonTable thead th.colEnterprise {
-  background: color-mix(in oklab, var(--f-accent-soft) 45%, var(--f-surface));
-}
-
-.cellEnterprise {
-  background: color-mix(in oklab, var(--f-accent-soft) 28%, transparent);
-}
-
-.colEnterprise,
-.cellEnterprise {
-  width: 31%;
-}
-
-.colHeadTitle {
-  display: block;
-  font-size: var(--p-text-md);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--f-text);
-}
-
-.colHeadSub {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--p-text-sm);
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--f-muted);
-}
-
-.groupRow th {
-  padding: 11px 20px;
-  background: var(--f-raised);
-  border-bottom: 1px solid var(--f-line-soft);
-  font-size: var(--p-text-sm);
-  font-weight: 600;
-  color: var(--f-text);
-}
-
-.groupRowInner {
+.page .pricingNote a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.groupRowInner svg {
-  color: var(--f-accent);
-  flex-shrink: 0;
-}
-
-.featureRow th,
-.featureRow td {
-  padding: 13px 20px;
-  border-bottom: 1px solid var(--f-line-soft);
-  vertical-align: top;
-  font-size: var(--p-text-sm);
-  line-height: 1.55;
-}
-
-.comparisonTable tbody:last-child tr:last-child th,
-.comparisonTable tbody:last-child tr:last-child td {
-  border-bottom: none;
-}
-
-.comparisonTable tbody:last-child tr:last-child td.cellCommunity {
-  border-bottom-left-radius: 0;
-}
-
-.comparisonTable tbody:last-child tr:last-child th {
-  border-bottom-left-radius: 7px;
-}
-
-.comparisonTable tbody:last-child tr:last-child td:last-child {
-  border-bottom-right-radius: 7px;
-}
-
-.featureCell {
-  font-weight: 500;
-  color: var(--f-text);
-}
-
-.cellInner {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.cellActive {
-  color: var(--f-text);
-}
-
-.cellExcluded {
-  color: var(--f-muted);
-}
-
-.customIcon {
-  margin-top: 3px;
-  flex-shrink: 0;
+  gap: 4px;
   color: var(--f-accent);
 }
 
-.cellInner .checkIcon,
-.cellInner .crossIcon {
-  margin-top: 3px;
-}
-
-@container (width < 600px) {
-  .comparisonTable,
-  .comparisonTable tbody,
-  .comparisonTable tr,
-  .comparisonTable th,
-  .comparisonTable td {
-    display: block;
-    width: 100%;
-  }
-
-  .comparisonTable thead {
-    display: none;
-  }
-
-  .groupRow th {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    padding: 10px 16px;
-  }
-
-  .featureRow {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--f-line-soft);
-  }
-
-  .comparisonTable tbody:last-child .featureRow:last-child {
-    border-bottom: none;
-  }
-
-  .featureRow th,
-  .featureRow td {
-    padding: 4px 0;
-    border-bottom: none;
-    background: transparent;
-  }
-
-  .featureRow th.featureCell {
-    font-size: var(--p-text-md);
-    font-weight: 600;
-    padding-bottom: 8px;
-    border-bottom-left-radius: 0;
-  }
-
-  .featureRow td.cellCommunity,
-  .featureRow td.cellEnterprise {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 10px;
-    align-items: baseline;
-    padding: 6px 10px;
-    border-radius: 8px;
-  }
-
-  .featureRow td.cellEnterprise {
-    background: color-mix(in oklab, var(--f-accent-soft) 36%, transparent);
-    margin-top: 4px;
-  }
-
-  .featureRow td.cellCommunity::before {
-    content: var(--label-community);
-    font-size: var(--p-text-sm);
-    font-weight: 600;
-    color: var(--f-muted);
-  }
-
-  .featureRow td.cellEnterprise::before {
-    content: var(--label-enterprise);
-    font-size: var(--p-text-sm);
-    font-weight: 600;
-    color: var(--f-accent);
-  }
+.page .pricingNote a:hover {
+  text-decoration: underline;
 }
 
 /* Closing Private Deployment Banner */
@@ -758,8 +540,7 @@
     gap: 18px;
   }
 
-  .ossCard,
-  .planCard {
+  .ossCard {
     grid-row: auto;
     display: flex;
     flex-direction: column;
@@ -769,13 +550,88 @@
 }
 
 @media (max-width: 640px) {
-  .heroBand {
-    padding: 112px 0 36px;
+  .page .pricingContainer {
+    width: calc(100% - 24px);
+    padding-top: 96px;
   }
 
-  .comparisonSection,
-  .ossSection {
-    margin-top: 56px;
+  .heading {
+    margin-bottom: 22px;
+  }
+
+  .heading > p {
+    font-size: 14px;
+  }
+
+  .editions {
+    gap: 8px;
+  }
+
+  .planCard {
+    gap: 12px;
+    padding: 16px clamp(9px, 3vw, 16px);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .planCard .planTitleRow,
+  .planCard .priceRow {
+    display: grid;
+    gap: 4px;
+  }
+
+  .planHeader h2 {
+    font-size: 17px;
+    text-wrap: balance;
+  }
+
+  .planCard .priceLabel {
+    font-size: 20px;
+    text-wrap: balance;
+  }
+
+  .planCard .tagline,
+  .checklist li {
+    font-size: 13px;
+  }
+
+  .planCard .modeSubtitle {
+    display: none;
+  }
+
+  .planCard .tagline {
+    text-wrap: balance;
+  }
+
+  .page .planCtaGroup a {
+    padding: 8px 4px;
+    font-size: 13px;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .planCtaGroup svg {
+    display: none;
+  }
+
+  .featureGroup h3 {
+    font-size: 14px;
+    gap: 5px;
+    text-wrap: balance;
+  }
+
+  .featureGroup h3 svg {
+    width: 15px;
+  }
+
+  .checklist li {
+    gap: 4px;
+    text-wrap: pretty;
+  }
+
+  .checklist svg {
+    width: 13px;
+    margin-top: 2px;
   }
 
   .privateBanner {

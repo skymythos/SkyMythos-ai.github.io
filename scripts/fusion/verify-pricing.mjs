@@ -17,7 +17,41 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const report = { baseURL, errors: [], viewports: [] };
 page.on("pageerror", (error) => report.errors.push(error.message));
+
+async function verifyComparison(prefix) {
+  await page.goto(`${origin}${prefix}/pricing/#comparison`, { waitUntil: "networkidle" });
+  const section = page.locator("#comparison");
+  const cards = section.getByRole("article");
+  assert.equal(await cards.count(), 2);
+  const community = cards.first();
+  const enterprise = cards.last();
+  const shared = prefix ? "一对一对话与多轮会话" : "Direct messages and multi-turn sessions";
+  const extra = prefix ? "多智能体群聊协作" : "Multi-agent group chats";
+  for (const card of [community, enterprise]) {
+    assert.equal(await card.locator("h3").count(), 5);
+    assert.match(await card.locator("li").filter({ hasText: shared }).innerText(), /^(包含|Included)/);
+  }
+  assert.match(await community.locator("li").filter({ hasText: extra }).innerText(), /^(不包含|Not included)/);
+  assert.match(await enterprise.locator("li").filter({ hasText: extra }).innerText(), /^(包含|Included)/);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    const [left, right] = await cards.evaluateAll((nodes) => nodes.map((card) => ({
+      rect: card.getBoundingClientRect().toJSON(),
+      actions: [...card.querySelectorAll("a")].map((link) => link.getBoundingClientRect().top),
+      rows: [...card.querySelectorAll("h3, li")].map((row) => ({
+        label: row.lastChild.textContent,
+        top: row.getBoundingClientRect().top,
+      })),
+    })));
+    assert(left.rect.right < right.rect.left && right.rect.right <= width);
+    assert.deepEqual(left.actions, right.actions);
+    assert.deepEqual(left.rows, right.rows, `Comparison alignment at ${prefix || "en"} ${width}px`);
+  }
+}
+
 try {
+  await verifyComparison("");
+  await verifyComparison("/zh");
   await page.goto(`${baseURL}/pricing`, { waitUntil: "networkidle" });
   assert(
     await page
@@ -27,11 +61,6 @@ try {
   assert(
     await page
       .getByRole("heading", { name: "Skyloom 企业版", exact: true })
-      .isVisible(),
-  );
-  assert(
-    await page
-      .getByRole("heading", { name: "SkyMythos Harness", exact: true })
       .isVisible(),
   );
   assert(
