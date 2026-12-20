@@ -71,8 +71,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       type="button"
       className={
         compact
-          ? `${styles.themeToggle} ${styles.themeToggleCompact}`
-          : styles.themeToggle
+          ? `${styles.iconControl} ${styles.themeToggleCompact}`
+          : styles.iconControl
       }
       onClick={handleToggle}
     >

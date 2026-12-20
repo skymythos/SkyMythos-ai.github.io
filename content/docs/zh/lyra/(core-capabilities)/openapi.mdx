@@ -1,0 +1,151 @@
+---
+title: Lyra OpenAPI
+description: 查询平台能力、分配成员和密钥，区分 OIDC 登录与网关模型调用。
+---
+
+Lyra 的 OpenAPI 3.0.3 文档描述平台身份分配和 OIDC。可将[集成 OpenAPI YAML](https://raw.githubusercontent.com/skymythos/lyra/main/context-kg/technical/contracts/integration.openapi.yaml) 导入 OpenAPI 客户端，契约版本为 `v1`。
+
+该地址跟随仓库的 `main` 分支。接入前请与团队实际部署版本中的契约核对。例如，[v1.0.0-ALPHA.1](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/docs/integration.openapi.yaml) 在旧路径保存了相同契约。
+
+YAML 包含五个集成操作和三个 OIDC 浏览器路由。要直接调用模型，请跳到[模型网关接口](#model-gateway)。这些接口使用独立凭据，未收录在该 YAML 中。
+
+## 凭据与基础地址 [#credentials]
+
+集成请求发往控制面。将 `LYRA_CONTROL_PLANE_URL` 设为控制面地址，本地安装可使用 `http://127.0.0.1:18888`。从密钥管理系统设置 `LYRA_INTEGRATION_TOKEN`。Token 绑定一个安装实例和 issuer，至少包含 32 字节。在 `X-Platform-Authorization` 中直接传入 Token 值，无需 `Bearer` 前缀。
+
+只在可信后端使用该 Token。它不能用于模型推理或内部管理。OIDC Token 和浏览器会话也不能用于推理。模型调用需要个人或项目 Lyra API Key。不要将凭据写入日志、URL 或浏览器代码。配置方法见[平台集成](/zh/docs/lyra/platform-integration#env-vars)。
+
+## 集成操作 [#integration-operations]
+
+所有操作均使用 `/api/v1/integrations` 前缀。
+
+| 操作 | 用途 |
+| --- | --- |
+| `GET /capabilities` | 查询契约和可用操作名称。 |
+| `POST /members/ensure` | 创建或更新绑定到安装实例的成员。 |
+| `GET /members?external_id=...` | 查询绑定到安装实例的成员。 |
+| `POST /credentials/ensure` | 交付成员当前的个人 Key。 |
+| `POST /platform-credential/ensure` | 创建或复用安装实例的项目 Key。 |
+
+以下只读请求用于检查集成访问，不会分配成员或凭据。
+
+```bash
+curl -sS --fail-with-body "$LYRA_CONTROL_PLANE_URL/api/v1/integrations/capabilities" \
+  -H "X-Platform-Authorization: $LYRA_INTEGRATION_TOKEN"
+```
+
+成功响应结构如下。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "version": "v1",
+    "catalog_version": "ai-gateway.v1",
+    "operations": [
+      "members.ensure",
+      "members.get",
+      "credentials.ensure",
+      "platform-credential.ensure"
+    ]
+  }
+}
+```
+
+查询 capabilities 本身是五个集成操作之一，不会在自己的 `operations` 数组中重复列出。`catalog_version` 标识模型发现的数据格式。供应商健康状态需要单独检查。
+
+## 成员与凭据 [#members-credentials]
+
+成员 ensure 会改变账号状态。发送前请替换示例字段，包括安装实例中配置的 issuer。通过此操作初始化空实例时，须先分配一个可信的活跃管理员。
+
+```bash
+curl -sS --fail-with-body "$LYRA_CONTROL_PLANE_URL/api/v1/integrations/members/ensure" \
+  -H "X-Platform-Authorization: $LYRA_INTEGRATION_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "external_id": "subject-123",
+    "issuer": "https://identity.example.com",
+    "subject": "subject-123",
+    "email": "member@example.com",
+    "name": "Example Member",
+    "role": "member",
+    "access_status": "active"
+  }'
+```
+
+`external_id` 必须等于 `subject`，`issuer` 必须与配置值完全一致。`role` 取 `admin` 或 `member`，`access_status` 取 `active` 或 `suspended`。身份按 issuer 和 subject 绑定。邮箱冲突时拒绝自动关联账号。
+
+成功响应将成员放在 `data.member` 中。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "member": {
+      "id": "123",
+      "external_id": "subject-123",
+      "issuer": "https://identity.example.com",
+      "subject": "subject-123",
+      "email": "member@example.com",
+      "name": "Example Member",
+      "role": "member",
+      "access_status": "active"
+    }
+  }
+}
+```
+
+调用 `POST /api/v1/integrations/credentials/ensure` 时，使用相同的集成请求头并发送 JSON `{"external_id":"subject-123"}`。成功响应包含 `data.key_id`、`data.api_key` 和 `data.generation`。API Key 是敏感密钥。`generation` 是 `int64`，解析时应避免精度丢失。
+
+调用 `POST /api/v1/integrations/platform-credential/ensure` 无需请求体。安装实例中必须有活跃的受管管理员。该操作返回实例专属的项目 Key，响应字段与个人 Key 相同。
+
+两个凭据接口都支持幂等重试。响应丢失时重试会返回当前 Key，不会轮换。若 Key 已停用，交付请求返回 HTTP `403`。响应包含 `Cache-Control: no-store`。
+
+通过 `members/ensure` 将成员设为 `suspended` 会撤销其会话并停用其个人 Key，实例的项目 Key 不受影响。将成员恢复为 `active` 时，只恢复因本次成员停用而冻结的个人 Key。
+
+## OIDC 浏览器路由 [#oidc]
+
+- `GET /api/v1/auth/oidc/config` 返回 OIDC 登录是否启用及登录地址。
+- `GET /api/v1/auth/oidc/login` 启动浏览器流程并重定向到身份提供方。
+- `GET /api/v1/auth/oidc/callback` 接收 `state` 和 `code`，建立原生会话并重定向到控制台。
+
+这些路由用于浏览器登录，不会将 OIDC Token 换成推理 API Key。issuer、回调地址和身份提供方要求见 [OIDC 配置](/zh/docs/lyra/platform-integration#env-vars)。
+
+## 错误与重试 [#errors]
+
+请同时检查 HTTP 状态和响应中的 `code`。集成 Token 缺失或无效时返回 HTTP 403。
+
+```json
+{"code":40301,"message":"integration authentication failed","data":null}
+```
+
+成员输入无效时可能返回 HTTP `422` 和 `code: 42201`。收到 HTTP `503` 时，数据库可能已提交变更，Redis 仍在等待同步。请重试同一份 ensure 请求，确认网关已收到变更。详见[身份与重试](/zh/docs/lyra/platform-integration#provisioning-semantics)。
+
+## 模型网关接口 [#model-gateway]
+
+模型请求发往网关，其地址可能与控制面不同。将 `LYRA_GATEWAY_URL` 设为网关地址，将 `LYRA_API_KEY` 设为个人或项目 Key。本地安装的网关地址通常为 `http://127.0.0.1:8080`。
+
+```bash
+curl -sS --fail-with-body "$LYRA_GATEWAY_URL/v1/models" \
+  -H "Authorization: Bearer $LYRA_API_KEY"
+```
+
+尚未配置或授权可用模型时，空列表是有效响应。
+
+```json
+{"object":"list","catalog_version":"ai-gateway.v1","data":[]}
+```
+
+根据目标接口选择声明了对应能力的模型。可用路由取决于模型、供应商和配置。
+
+| 协议 | 网关接口 |
+| --- | --- |
+| OpenAI Chat Completions | `POST /v1/chat/completions` |
+| OpenAI Responses | `POST /v1/responses` |
+| OpenAI Embeddings | `POST /v1/embeddings` |
+| Anthropic Messages | `POST /v1/messages` |
+| Gemini GenerateContent | `POST /v1beta/models/{model}:generateContent` |
+
+这些接口不属于集成 OpenAPI YAML。能力标记不保证支持所有请求字段。请求示例见[快速上手](/zh/docs/lyra/quick-start#client-apis)，发现和转换限制见[模型目录与协议](/zh/docs/lyra/model-catalog)。

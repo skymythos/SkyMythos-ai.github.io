@@ -1,0 +1,662 @@
+openapi: 3.1.0
+info:
+  title: Harness Workspace API
+  version: 1.0.0
+  description: >-
+    Reference subset of native Harness APIs that accept workspace OpenAPI keys.
+    Version 1.0.0 identifies the source API contract. Keys are scoped to a
+    workspace and to authorized resources. The installed edition and
+    configuration determine availability.
+servers:
+  - url: https://harness.example.com
+    description: Example URL. Replace it with the URL of your Harness deployment.
+security:
+  - bearerAuth: []
+tags:
+  - name: Automation
+    description: Request and inspect Automation Flow runs.
+  - name: Knowledge
+    description: Import, search, and read knowledge.
+  - name: Managed Agents
+    description: Create sessions and exchange events with Managed Agents.
+paths:
+  /api/v1/agent-flows/run-create:
+    post:
+      tags: [Automation]
+      operationId: agentFlowsRunCreate
+      summary: Request an Automation Flow run
+      description: >-
+        Requires automation:runs:create for the published Flow. A 202 response
+        acknowledges an asynchronous request. Check the receipt for progress.
+        Reusing the same idempotency key with the same request returns the existing receipt.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 200}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [workspaceId, definitionId]
+              properties:
+                workspaceId: {type: string}
+                definitionId: {type: string}
+                revision: {type: integer, minimum: 0}
+                inputs: {type: object, additionalProperties: true}
+      responses:
+        '202':
+          description: Request accepted. A replay returns Idempotency-Replayed as true.
+          headers:
+            Idempotency-Replayed:
+              schema: {type: boolean}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FlowReceiptEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/agent-flows/run-receipt:
+    get:
+      tags: [Automation]
+      operationId: agentFlowsRunReceipt
+      summary: Get a Flow run request receipt
+      description: Requires automation:runs:create for the Flow. requestId is the idempotency key used to create the request.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+        - name: requestId
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Current request receipt.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FlowReceiptEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/cowork/run-get:
+    get:
+      tags: [Automation]
+      operationId: coworkRunGet
+      summary: Get an Automation run
+      description: Requires automation:runs:read for the Flow.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+        - name: runId
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Run state and output.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/cowork/run-list:
+    get:
+      tags: [Automation]
+      operationId: coworkRunList
+      summary: List Automation runs
+      description: Requires automation:runs:read for the returned Flows. Use the returned nextCursor as before to request the next page.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceId'
+        - name: definitionId
+          in: query
+          schema: {type: string, maxLength: 100}
+        - name: status
+          in: query
+          style: form
+          explode: true
+          description: Repeat to select multiple statuses.
+          schema:
+            type: array
+            items: {type: string, enum: [queued, running, waiting, canceling, succeeded, failed, canceled]}
+        - name: limit
+          in: query
+          description: Page size. The server default is 200.
+          schema: {type: integer, minimum: 1, maximum: 200}
+        - name: before
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: Page of runs.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunListEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-sync/import:
+    post:
+      tags: [Knowledge]
+      operationId: knowledgeSyncImport
+      summary: Import a document into a knowledge sync task
+      description: >-
+        Requires knowledge:sync:import for an existing API-type knowledge sync
+        task. Knowledge sync tasks require the Enterprise edition and must be
+        configured and active. externalDocumentId identifies the source document
+        across updates. Idempotency keys are isolated by API key.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [workspaceId, taskId, externalDocumentId, title, content]
+              properties:
+                workspaceId: {type: string, minLength: 1}
+                taskId: {type: string, minLength: 1}
+                externalDocumentId: {type: string, minLength: 1}
+                title: {type: string, minLength: 1}
+                content: {type: string}
+                contentType: {type: string, enum: [text/markdown, text/plain]}
+                path: {type: string}
+                sourceRevision: {type: string}
+      responses:
+        '200':
+          description: Import run result.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SyncRunEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-base/search:
+    post:
+      tags: [Knowledge]
+      operationId: knowledgeBaseSearch
+      summary: Search knowledge
+      description: Requires knowledge:bases:search for the target knowledge base. Results are limited to the governed top-100 result window.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [query]
+              properties:
+                query: {type: string, minLength: 1}
+                knowledgeBaseId: {type: string, minLength: 1}
+                page: {type: integer, minimum: 1, default: 1}
+                size: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Search results and exact total within the result window.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KnowledgeListEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-base/list-workspace:
+    get:
+      tags: [Knowledge]
+      operationId: knowledgeBaseListWorkspace
+      summary: List authorized knowledge bases
+      description: Requires knowledge:bases:search. Returns the authorized knowledge bases.
+      parameters:
+        - name: workspaceId
+          in: query
+          required: true
+          schema: {type: string, minLength: 1}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Knowledge bases and total.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KnowledgeListEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-document/list:
+    get:
+      tags: [Knowledge]
+      operationId: knowledgeDocumentList
+      summary: List published documents
+      description: Requires knowledge:documents:read for the knowledge base.
+      parameters:
+        - $ref: '#/components/parameters/KnowledgeBaseId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Published documents and total.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentListEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-document/get:
+    get:
+      tags: [Knowledge]
+      operationId: knowledgeDocumentGet
+      summary: Get a published document
+      description: Requires knowledge:documents:read for the knowledge base.
+      parameters:
+        - $ref: '#/components/parameters/KnowledgeBaseId'
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Published document detail.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/knowledge-document/content:
+    get:
+      tags: [Knowledge]
+      operationId: knowledgeDocumentContent
+      summary: Download a published non-text file
+      description: >-
+        Requires knowledge:documents:read for the knowledge base. If supplied,
+        revisionId must match the current published revision. For text files
+        use knowledgeDocumentGet and read data.content.
+      parameters:
+        - $ref: '#/components/parameters/KnowledgeBaseId'
+        - $ref: '#/components/parameters/DocumentId'
+        - name: revisionId
+          in: query
+          schema: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Raw file bytes. The Content-Type header identifies the file's media type.
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+        '404':
+          description: Text file, missing document or unavailable published revision.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/autopilot/agents/{slug}/sessions:
+    post:
+      tags: [Managed Agents]
+      operationId: autopilotSessionsCreate
+      summary: Create a Managed Agent session
+      description: Requires autopilot:sessions:invoke for the published Managed Agent. If workspaceId is omitted, the key's workspace is used.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: {type: string, minLength: 1}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                workspaceId: {type: string}
+                agentVersion: {type: integer, minimum: 0}
+                channel: {type: string}
+                callerId: {type: string}
+                scopeKey: {type: string}
+                initialMessage: {type: string}
+                idempotencyKey:
+                  type: string
+                  maxLength: 200
+                  description: Reuse the same key and input to recover the original session creation receipt for this caller and agent.
+      responses:
+        '201':
+          description: Created session.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/autopilot/sessions:
+    get:
+      tags: [Managed Agents]
+      operationId: autopilotSessionsList
+      summary: List Managed Agent sessions
+      description: Requires autopilot:sessions:read for the Managed Agents. If workspaceId is omitted, the key's workspace is used.
+      parameters:
+        - $ref: '#/components/parameters/OptionalWorkspaceId'
+        - name: agentId
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: Authorized sessions.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionListEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/autopilot/sessions/{sessionId}:
+    get:
+      tags: [Managed Agents]
+      operationId: autopilotSessionsGet
+      summary: Get a Managed Agent session and events
+      description: Requires autopilot:sessions:read for the Managed Agent.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/OptionalWorkspaceId'
+      responses:
+        '200':
+          description: Session detail and event history.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionDetailEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/autopilot/sessions/{sessionId}/events:
+    post:
+      tags: [Managed Agents]
+      operationId: autopilotSessionsPostEvent
+      summary: Send a session event
+      description: Requires autopilot:sessions:invoke for the Managed Agent.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [type]
+              properties:
+                workspaceId: {type: string}
+                type: {type: string, enum: [user.message, tool.approval, session.terminate]}
+                text: {type: string}
+                approvalId: {type: string}
+                expectedWaitRevision: {type: integer, minimum: 0}
+                approved: {type: boolean}
+                reason: {type: string}
+      responses:
+        '200':
+          description: Updated session.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionEnvelope'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+  /api/v1/autopilot/sessions/{sessionId}/stream:
+    get:
+      tags: [Managed Agents]
+      operationId: autopilotSessionsStream
+      summary: Stream session events
+      description: Requires autopilot:sessions:read for the Managed Agent. The response is a Server-Sent Events stream.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/OptionalWorkspaceId'
+        - name: Last-Event-ID
+          in: header
+          schema: {type: string}
+      responses:
+        '200':
+          description: Session snapshot followed by live events.
+          content:
+            text/event-stream:
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: fok_<id>_<secret>
+      description: Workspace OpenAPI key with the required scope and resource grants.
+  parameters:
+    WorkspaceId:
+      name: workspaceId
+      in: query
+      required: true
+      schema: {type: string}
+    OptionalWorkspaceId:
+      name: workspaceId
+      in: query
+      required: false
+      schema: {type: string}
+    KnowledgeBaseId:
+      name: knowledgeBaseId
+      in: query
+      required: true
+      schema: {type: string, minLength: 1}
+    DocumentId:
+      name: documentId
+      in: query
+      required: true
+      schema: {type: string, minLength: 1}
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: {type: string, minLength: 1}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    Size:
+      name: size
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  responses:
+    Unauthorized:
+      description: Authentication is required or the supplied key is invalid.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    Forbidden:
+      description: The key lacks a required scope or resource grant, or its owner is inactive.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    Error:
+      description: >-
+        Request failed. Examples include 401 auth.unauthenticated, 403
+        openapikey.insufficient_scope, and 409 agent_flows.idempotency_conflict.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {type: object, additionalProperties: true}
+    FlowReceiptEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {$ref: '#/components/schemas/FlowReceipt'}
+    FlowReceipt:
+      type: object
+      required: [requestId, workspaceId, definitionId, revision, trigger, status, reason, runId, receiptUrl]
+      properties:
+        requestId: {type: string}
+        workspaceId: {type: string}
+        definitionId: {type: string}
+        revision: {type: integer, minimum: 1}
+        trigger: {type: string, enum: [api, manual]}
+        status: {type: string, enum: [accepted, routed, pending, admitted, rejected, skipped, canceled, expired]}
+        reason: {type: string}
+        runId: {type: string}
+        receiptUrl: {type: string}
+    Run:
+      type: object
+      description: Selected run fields. Additional run details may be returned.
+      required: [id, workspaceId, definitionId, revision, status]
+      properties:
+        id: {type: string}
+        workspaceId: {type: string}
+        definitionId: {type: string}
+        revision: {type: integer, minimum: 0}
+        status: {type: string}
+        nodes: {type: array, items: {type: object, additionalProperties: true}}
+        failure: {type: string}
+    RunEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {$ref: '#/components/schemas/Run'}
+    RunListEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {type: array, items: {$ref: '#/components/schemas/Run'}}
+        total: {type: integer, minimum: 0}
+        nextCursor: {type: string}
+    SyncRunEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data:
+          type: object
+          required: [id, rootId, status, startedAt, items]
+          properties:
+            id: {type: string}
+            rootId: {type: string}
+            status: {type: string, enum: [running, succeeded, partial, failed, authorization_failed, stopped]}
+            startedAt: {type: string, format: date-time}
+            finishedAt: {type: string, format: date-time}
+            items:
+              type: array
+              items:
+                type: object
+                required: [externalDocumentId, status]
+                properties:
+                  externalDocumentId: {type: string}
+                  documentId: {type: string}
+                  status: {type: string, enum: [imported, updated, unchanged, moved, quarantined, archived, failed]}
+                  reason: {type: string}
+    KnowledgeListEnvelope:
+      type: object
+      required: [code, info, data, total]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {type: array, items: {}}
+        total: {type: integer, minimum: 0}
+    Document:
+      type: object
+      description: Selected published document fields. Additional details may be returned.
+      required: [id, knowledgeBaseId, title]
+      properties:
+        id: {type: string}
+        knowledgeBaseId: {type: string}
+        title: {type: string}
+        contentType: {type: string}
+        publishedRevisionId: {type: string}
+        content: {type: string}
+    DocumentEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {$ref: '#/components/schemas/Document'}
+    DocumentListEnvelope:
+      type: object
+      required: [code, info, data, total]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {type: array, items: {$ref: '#/components/schemas/Document'}}
+        total: {type: integer, minimum: 0}
+    Session:
+      type: object
+      description: Selected session fields. Additional details may be returned.
+      required: [id, workspaceId, agentId, agentSlug, agentVersion, managedRunId, channel, status, turnCount, createdAt, updatedAt]
+      properties:
+        id: {type: string}
+        workspaceId: {type: string}
+        agentId: {type: string}
+        agentSlug: {type: string}
+        agentVersion: {type: integer}
+        managedRunId: {type: string}
+        traceId: {type: string}
+        channel: {type: string}
+        callerId: {type: string}
+        status: {type: string}
+        turnCount: {type: integer}
+        waitRevision: {type: integer}
+        pendingApproval:
+          type: object
+          properties:
+            approvalId: {type: string}
+            toolName: {type: string}
+            argumentsJson: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    SessionEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {$ref: '#/components/schemas/Session'}
+    SessionListEnvelope:
+      type: object
+      required: [code, info, data, total]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data: {type: array, items: {$ref: '#/components/schemas/Session'}}
+        total: {type: integer}
+    SessionDetailEnvelope:
+      type: object
+      required: [code, info, data]
+      properties:
+        code: {type: string}
+        info: {type: string}
+        data:
+          type: object
+          required: [session, events]
+          properties:
+            session: {$ref: '#/components/schemas/Session'}
+            events:
+              type: array
+              items:
+                type: object
+                required: [id, sessionId, seq, kind, createdAt]
+                properties:
+                  id: {type: string}
+                  sessionId: {type: string}
+                  seq: {type: integer}
+                  kind: {type: string}
+                  payload: {}
+                  createdAt: {type: string, format: date-time}

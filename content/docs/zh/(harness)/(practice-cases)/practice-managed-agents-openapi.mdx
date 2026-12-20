@@ -3,7 +3,7 @@ title: 案例 9：通过 OpenAPI 与兼容协议集成 Managed Agents
 description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口或 OpenAI / Anthropic 兼容协议，配置 callerId 记忆隔离、消费 SSE 事件流、处理 Wait Revision 审批并在用量工作台核算成本。
 ---
 
-如果你的业务系统（如内部工单门户、客服工作台、CLI 工具或自研应用）需要以编程方式调用托管在 SkyMythos 上的智能体，并保留多轮上下文、MCP 工具门禁与全链路成本审计，推荐使用 **Managed Agents 的 OpenAPI 与兼容协议接入**。
+以工单门户为例，业务后端可以创建智能体会话、接收实时事件，并把工具审批交给有权限的用户。请求字段和可复制的命令见 [Harness OpenAPI](/zh/docs/openapi#sessions)。
 
 ## 协议入口选型 [#choosing-protocol]
 
@@ -40,8 +40,8 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
   <Step>
     ### 2. 使用 `callerId` 严格隔离调用方会话与记忆
 
-    创建或推进多轮会话时，从业务后端透传稳定的 **`callerId`**（如企业员工工号或租户内用户 ID）：
-    - **默认开启 `keepPerUserHistory`**：确保用户 A 与用户 B 虽然访问同一个 `slug` 智能体，但历史上下文与工具运行记录完全隔离，不串话；
+    创建原生会话时，由后端填入稳定的 **`callerId`**（如包含租户标识的用户 ID），将返回的 `data.id` 绑定到当前用户和工单。续聊时先验证归属，再将会话 ID 放入[事件接口路径](/zh/docs/openapi#session-events)。
+    - 开启 `keepPerUserHistory` 后，按调用方区分个人记忆。仍需在业务后端控制谁能查看会话、读取事件和提交审批。
     - **审慎评估 `extractSharedInsights`**：仅在明确允许提炼共性排查经验的内部研发/运维场景，经过数据规范评估后再启用跨会话共享洞察；面向外部客户或多租户业务保持关闭。
   </Step>
   <Step>
@@ -75,6 +75,6 @@ description: 使用工作区 OpenAPI 密钥对接原生 Autopilot 会话接口�
 ## 生产集成检查表 [#production-checklist]
 
 - [ ] **密钥托管与轮换**：每个调用方系统使用独立 OpenAPI Key 并存放在后端密钥管理服务，不出现在前端打包产物中。
-- [ ] **用户隔离验证**：用两个不同 `callerId` 发送相同提问，核对后台 `Sessions` 列表中生成了两条相互隔离的会话记录。
+- [ ] 用两个用户分别创建会话，确认工单门户会拒绝用户访问对方的会话和审批请求。
 - [ ] **版本发布策略**：生产集成绑定固定发布版本（`pinned`），新提示词或新 MCP 先在独立测试 Slug 或测试版本号验证通过后再切流量。
-- [ ] **Trace 关联**：调用方日志记录平台返回的 `sessionId` 与 `traceId`，方便在客户反馈问题时秒级定位到 `Session 详情`。
+- [ ] 保存会话 ID。如果详情中有 `data.session.traceId`，一并记录以便排查。

@@ -5,6 +5,7 @@
   "pages": [
     "lyra-models",
     "console-and-billing",
-    "platform-integration"
+    "platform-integration",
+    "openapi"
   ]
 }

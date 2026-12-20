@@ -1,0 +1,151 @@
+---
+title: Lyra OpenAPI
+description: Discover platform capabilities, provision members and keys, and choose the right credentials for OIDC sign-in and gateway requests.
+---
+
+Lyra's OpenAPI 3.0.3 document describes platform identity provisioning and OIDC. Import the [integration OpenAPI YAML](https://raw.githubusercontent.com/skymythos/lyra/main/context-kg/technical/contracts/integration.openapi.yaml) into an OpenAPI client. Its contract version is `v1`.
+
+The URL follows the repository's `main` branch. Compare it with the contract in the release deployed by your team before integrating. For example, [v1.0.0-ALPHA.1](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/docs/integration.openapi.yaml) stores the same contract at an earlier path.
+
+The YAML covers five integration operations and three OIDC browser routes. To call a model directly, skip to [model gateway APIs](#model-gateway). These endpoints use separate credentials and fall outside this YAML.
+
+## Credentials and base URLs [#credentials]
+
+Integration calls target the control plane. Set `LYRA_CONTROL_PLANE_URL` to its URL, such as `http://127.0.0.1:18888` for a local installation. Set `LYRA_INTEGRATION_TOKEN` from your secret manager. The token is configured for one installation and issuer and must contain at least 32 bytes. Send its value directly in `X-Platform-Authorization`, without a `Bearer` prefix.
+
+Use the token only from a trusted backend. It does not authorize model inference or internal administration. OIDC tokens and browser sessions do not authorize inference either. Model calls require a personal or project Lyra API key. Keep all credentials out of logs, URLs and browser code. See [platform integration](/docs/lyra/platform-integration#env-vars) for setup.
+
+## Integration operations [#integration-operations]
+
+Each operation uses the `/api/v1/integrations` prefix.
+
+| Operation | Purpose |
+| --- | --- |
+| `GET /capabilities` | Discover the contract and available operation names. |
+| `POST /members/ensure` | Create or update an installation-bound member. |
+| `GET /members?external_id=...` | Find an installation-bound member. |
+| `POST /credentials/ensure` | Deliver the member's current personal key. |
+| `POST /platform-credential/ensure` | Create or reuse the installation's project key. |
+
+The following read-only request checks integration access without provisioning a member or credential.
+
+```bash
+curl -sS --fail-with-body "$LYRA_CONTROL_PLANE_URL/api/v1/integrations/capabilities" \
+  -H "X-Platform-Authorization: $LYRA_INTEGRATION_TOKEN"
+```
+
+A successful response has this shape.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "version": "v1",
+    "catalog_version": "ai-gateway.v1",
+    "operations": [
+      "members.ensure",
+      "members.get",
+      "credentials.ensure",
+      "platform-credential.ensure"
+    ]
+  }
+}
+```
+
+The capability request is one of the five integration operations. It is not repeated in its own `operations` array. `catalog_version` identifies the model discovery data format. Check provider health separately.
+
+## Members and credentials [#members-credentials]
+
+Member ensure changes account state. Replace the example fields before sending it, including the issuer configured for your installation. To initialize an empty installation through this operation, first provision a trusted active administrator.
+
+```bash
+curl -sS --fail-with-body "$LYRA_CONTROL_PLANE_URL/api/v1/integrations/members/ensure" \
+  -H "X-Platform-Authorization: $LYRA_INTEGRATION_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "external_id": "subject-123",
+    "issuer": "https://identity.example.com",
+    "subject": "subject-123",
+    "email": "member@example.com",
+    "name": "Example Member",
+    "role": "member",
+    "access_status": "active"
+  }'
+```
+
+`external_id` must equal `subject`. `issuer` must exactly match the configured issuer. `role` is `admin` or `member`, and `access_status` is `active` or `suspended`. Identity is bound by issuer and subject. An email collision rejects automatic account linking.
+
+A successful response wraps the member in `data.member`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "member": {
+      "id": "123",
+      "external_id": "subject-123",
+      "issuer": "https://identity.example.com",
+      "subject": "subject-123",
+      "email": "member@example.com",
+      "name": "Example Member",
+      "role": "member",
+      "access_status": "active"
+    }
+  }
+}
+```
+
+For `POST /api/v1/integrations/credentials/ensure`, send `{"external_id":"subject-123"}` as JSON with the same integration header. A successful response contains `data.key_id`, `data.api_key` and `data.generation`. The API key is a sensitive secret. Handle `generation` as an `int64` without losing precision.
+
+Call `POST /api/v1/integrations/platform-credential/ensure` without a request body. The installation must have an active managed administrator. The response delivers a dedicated project key using the same fields as personal key delivery.
+
+Both credential operations are idempotent. If the response is lost, retrying delivers the current key without rotating it. Delivery of a disabled key returns HTTP `403`. Responses use `Cache-Control: no-store`.
+
+Setting a member to `suspended` through `members/ensure` revokes their sessions and disables their personal key. The installation's project key is unaffected. Restoring the member to `active` reactivates only a personal key disabled by that suspension.
+
+## OIDC browser routes [#oidc]
+
+- `GET /api/v1/auth/oidc/config` reports whether OIDC login is enabled and provides its login URL.
+- `GET /api/v1/auth/oidc/login` starts the browser flow and redirects to the identity provider.
+- `GET /api/v1/auth/oidc/callback` receives `state` and `code`, establishes the native session and redirects to the console.
+
+These routes support browser sign-in. They do not exchange an OIDC token for an inference API key. See [OIDC configuration](/docs/lyra/platform-integration#env-vars) for the required issuer, callback and provider settings.
+
+## Errors and retries [#errors]
+
+Check the HTTP status and the response's `code`. A missing or invalid integration token returns HTTP 403.
+
+```json
+{"code":40301,"message":"integration authentication failed","data":null}
+```
+
+Invalid member input can return HTTP `422` with `code: 42201`. On HTTP `503`, the database may already have committed the change while Redis propagation is still pending. Retry the same ensure request and verify that the change reaches the gateway. See [identity and retries](/docs/lyra/platform-integration#provisioning-semantics).
+
+## Model gateway APIs [#model-gateway]
+
+Model calls go to the gateway URL, which can differ from the control-plane URL. Set `LYRA_GATEWAY_URL` to the gateway address and `LYRA_API_KEY` to a personal or project key. For a local installation the gateway address is commonly `http://127.0.0.1:8080`.
+
+```bash
+curl -sS --fail-with-body "$LYRA_GATEWAY_URL/v1/models" \
+  -H "Authorization: Bearer $LYRA_API_KEY"
+```
+
+An empty list is valid when no usable models are configured or authorized.
+
+```json
+{"object":"list","catalog_version":"ai-gateway.v1","data":[]}
+```
+
+Choose a model that advertises the capability for the intended API. Available routes depend on the model, provider and configuration.
+
+| Protocol | Gateway endpoint |
+| --- | --- |
+| OpenAI Chat Completions | `POST /v1/chat/completions` |
+| OpenAI Responses | `POST /v1/responses` |
+| OpenAI Embeddings | `POST /v1/embeddings` |
+| Anthropic Messages | `POST /v1/messages` |
+| Gemini GenerateContent | `POST /v1beta/models/{model}:generateContent` |
+
+These endpoints are not part of the integration OpenAPI YAML. A capability does not guarantee support for every request field. See [quick start](/docs/lyra/quick-start#client-apis) for request examples and [model catalog and protocols](/docs/lyra/model-catalog) for discovery and conversion limits.

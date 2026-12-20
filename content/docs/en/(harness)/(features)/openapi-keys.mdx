@@ -3,7 +3,7 @@ title: OpenAPI Keys
 description: Manage external workspace API keys centrally under Team Settings with granular resource grants across Autopilot, Automations, Knowledge Sync, and published retrieval.
 ---
 
-SkyMythos consolidates all external programmatic credentials under **Unified OpenAPI Keys**, retiring legacy point tokens scattered across individual features. Keys are scoped to a single workspace and governed by **Workspace Admins** under **Team → OpenAPI Keys** (`openapi-keys`).
+Workspace administrators issue and audit keys for external services under **Team → OpenAPI Keys**. Each key belongs to one workspace. Once you have a key, see [Harness OpenAPI](/docs/openapi) for the specification and request examples.
 
 <DocScreenshot
   name="openapi-keys"
@@ -24,7 +24,8 @@ The OpenAPI Scope Workbench maps every key grant to explicit endpoints and targe
 | --- | --- | --- |
 | **Autopilot** | Create and drive Managed Agent sessions (native plus OpenAI/Anthropic compat APIs) and inspect session status | Selected `Managed Agent` IDs |
 | **Automation** | Trigger published automation flows with idempotency keys and query run details | Selected automation `Flow` IDs |
-| **Knowledge** | Push external sync drafts (Knowledge Sync) or search/read published document revisions | Workspace-owned `Knowledge Base` IDs |
+| **Knowledge** | Search and read published documents | IDs of knowledge bases owned by this workspace |
+| **Knowledge** <Enterprise /> | Push documents to a [knowledge sync task](/docs/openapi#knowledge) | ID of an API sync task |
 
 <Callout type="warn" title="Published Workspace Knowledge Only">
   OpenAPI keys with Knowledge retrieval grants can **only list, search, and read published document revisions inside the workspace's own knowledge bases**. Unpublished drafts, personal knowledge bases, and cross-workspace shared bases remain strictly inaccessible.
@@ -33,6 +34,6 @@ The OpenAPI Scope Workbench maps every key grant to explicit endpoints and targe
 ## Lifecycle Governance & Dual-Auth Gateway [#lifecycle-and-governance]
 
 1. **One-Time Secret Reveal**: Newly created (`fok_v1`) and rotated keys display their plaintext secret only once at creation/rotation time; the backend stores only one-way hashes and `displayPrefix`.
-2. **Bounded Expiration & Quota**: Workspaces support up to **50 active keys**, each expiring **1 to 365 days** in the future. Admins can renew, rotate, or permanently revoke keys at any time.
+2. Each workspace can have **50 unrevoked keys**, including expired keys. When specifying a duration in days, choose 1 to 365 days. Administrators can renew, rotate or permanently revoke keys.
 3. **Inactive Owner Protection & Rebind**: Keys remain bound to a delegated Workspace Admin's active membership. If that owner becomes inactive (`owner_inactive`), calls are blocked until another Workspace Admin rebinds ownership.
 4. **Full Audit Trail**: Key creation, scope edits, renewals, rotations, owner rebindings, and revocations are recorded chronologically on each key's detail view.

@@ -25,6 +25,11 @@ Harness 有 Skyloom 社区版和企业版。社区版按 SkyMythos Source-Availa
 
 Lyra 面向用户的教程统一维护在 `content/docs/{en,zh}/lyra/`。产品仓库的 README 和原指南入口链接到这里。发布前对照对应版本的 Release、配置和接口契约检查命令及示例。保留现有页面路径和显式章节 ID，变更入口时同步核对仓库引用。随版本固定的发布条件、数据库迁移、OpenAPI 和开发流程由 Lyra 仓库维护。
 
+### OpenAPI 参考
+
+- `/docs/openapi/` 提供 Harness 工作区密钥的[原生接口参考文件](public/openapi/harness.yaml)。更新时将 Skyloom 的 `api/openapi/bundle/openapi.yaml` 中声明 `openApiKey` 的操作与控制面 `internal/transport/httpapi/openapikey/middleware.go` 的开放路由逐项核对，保留对外请求字段和主要响应字段。控制台专用操作不收录，兼容协议按适配器实现单独写在正文中。
+- `/docs/lyra/openapi/` 引用 Lyra 仓库的 `context-kg/technical/contracts/integration.openapi.yaml`。核对发布版时留意文件路径变化。平台集成、OIDC 与网关模型接口使用不同凭据，只有前两者收录在该规范中。
+
 ## 中英文
 
 官网及完整产品文档支持英文、简体中文。无前缀路径默认英文，中文版使用 `/zh/`，例如 `/pricing/` 与 `/zh/pricing/`。语言由 URL 决定，首次访问不会按浏览器偏好自动跳转到中文。

@@ -3,7 +3,7 @@ title: "Case 9: Integrating Managed Agents via OpenAPI & Compat APIs"
 description: Integrate external portals and toolchains with Managed Agents using workspace-scoped OpenAPI Keys, Native or OpenAI/Anthropic compat endpoints, per-caller memory isolation, SSE streams, and Unified Usage tracking.
 ---
 
-When internal portals, support consoles, or custom applications need programmatic access to cloud agents with multi-turn state, MCP tool approvals, and centralized spend tracking, integrate directly via **Managed Agents OpenAPI and compatible protocol intake**.
+A support portal can start an agent session, receive live events and route tool approvals to an authorized reviewer. See [Harness OpenAPI](/docs/openapi#sessions) for request fields and commands you can copy.
 
 ## Choosing the Right Endpoint [#choosing-protocol]
 
@@ -40,8 +40,8 @@ Open **Overview → Channels → OpenAPI** on the agent detail page and select *
   <Step>
     ### 2. Isolate State & Memory with `callerId`
 
-    Pass a stable, backend-verified **`callerId`** when creating or continuing sessions:
-    - **Keep `keepPerUserHistory` enabled**: Guarantees callers querying the same `slug` maintain completely separate conversation histories and tool traces;
+    When creating a native session, set **`callerId`** to a stable identifier verified by the backend, such as a tenant-qualified user ID. Bind the returned `data.id` to the user and ticket. For follow-ups, verify ownership and pass the session ID in the [event path](/docs/openapi#session-events).
+    - Enable `keepPerUserHistory` to separate personal memory by caller. Your backend must still check who can view sessions, read events and submit approvals.
     - **Review `extractSharedInsights` carefully**: Enable cross-session insight extraction only for internal ops teams after privacy review; leave it off for external customer or multi-tenant workloads.
   </Step>
   <Step>
@@ -75,6 +75,6 @@ Open **Overview → Channels → OpenAPI** on the agent detail page and select *
 ## Production Integration Checklist [#production-checklist]
 
 - [ ] **Secret hygiene**: Each service uses its own server-side OpenAPI Key stored outside client bundles.
-- [ ] **Isolation verified**: Sending the same prompt under two different `callerId`s creates two separate sessions inside `Managed Agents → Sessions`.
+- [ ] Create a session with each of two users. Verify that the portal denies each user access to the other user’s sessions and approvals.
 - [ ] **Pinned release**: Production traffic points to a `pinned` release version while prompt/MCP changes test against staging first.
-- [ ] **Trace correlation**: Your caller logs persist the returned `sessionId` and `traceId` for fast lookup inside `Session detail`.
+- [ ] Save the session ID and, when available, `data.session.traceId` from the session detail for troubleshooting.
