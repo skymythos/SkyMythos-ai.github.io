@@ -1,4 +1,4 @@
-import { harnessScreenRoot } from "@/lib/harness-screens";
+import { harnessScreenRoot, lyraScreenRoot, solirScreenRoot } from "@/lib/screenshot-roots";
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
 import { ScreenshotZoom } from "./screenshot-zoom";
@@ -28,7 +28,8 @@ export function ProductScreenshot({ locale, name, alt }: {
   alt: string;
 }) {
   const solir = name === "project-window" || name === "session-window";
-  const path = `/sites/fusion/${solir ? "home/solir" : "lyra-whitepaper"}/${locale}/${name}`;
+  const directory = solir ? `${solirScreenRoot}/home/solir` : `${lyraScreenRoot}/lyra-whitepaper`;
+  const path = `${directory}/${locale}/${name}`;
   return (
     <figure className={`${styles.wrapper} not-prose`}>
       <ScreenshotZoom locale={locale} label={alt}>

@@ -1,4 +1,4 @@
-import { harnessScreenRoot } from "@/lib/harness-screens";
+import { harnessScreenRoot } from "@/lib/screenshot-roots";
 import type { Locale } from "@/lib/i18n";
 import type { RoleSlug } from "./solutions-data";
 

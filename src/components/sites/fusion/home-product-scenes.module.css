@@ -1,5 +1,4 @@
 .root {
-  --scene-green: color-mix(in oklab, var(--f-positive) 90%, var(--f-text));
   --scene-canvas: #fff;
   --scene-panel: #fbfbfc;
   --scene-text: #1b273b;
@@ -34,9 +33,15 @@
   border-radius: 10px;
   box-shadow: 0 2px 5px #0a152610, 0 20px 60px -20px #0a15264a;
 }
-:global(html[data-theme="dark"]) .root .screen {
+:global(html[data-theme="dark"]) .root:not([data-screen="ai-gateway"]) .screen {
   border-color: #ffffff30;
   box-shadow: 0 1px 3px #0003, 0 24px 72px -20px #0009;
+}
+.root[data-screen="ai-gateway"] .screen {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  filter: drop-shadow(0 16px 20px #0a152626);
 }
 .display {
   display: block;
@@ -68,10 +73,11 @@
     position: absolute;
     inset: 0;
     background: inherit;
-    background-position: bottom;
-    --sidebar: calc(468 / 1800 * 100%);
+    --bottom-trim: clamp(0px, 40.6cqw - 100cqh, .75cqw);
+    background-position: center calc(100% + var(--bottom-trim));
+    --sidebar: calc(296 / 1800 * 100%);
     --account: calc(100% - 3.5cqw);
-    --composer: calc(100% - 10.5cqw);
+    --composer: calc(100% - 10.5cqw + var(--bottom-trim));
     clip-path: polygon(0 var(--account), var(--sidebar) var(--account), var(--sidebar) var(--composer), 100% var(--composer), 100% 100%, 0 100%);
   }
 }
@@ -265,72 +271,6 @@
   margin: 8px 0 0;
   color: var(--f-muted);
   font-size: 12px;
-}
-
-.detailIntro {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.detailIntro h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.detailIntro p {
-  margin: 4px 0 0;
-  color: var(--f-muted);
-  font-size: 13px;
-}
-
-.detailIntro > span {
-  flex: 0 0 auto;
-  color: var(--f-muted);
-  font-size: 12px;
-}
-
-.tableWrap {
-  margin: 18px 0 28px;
-  overflow-x: auto;
-}
-
-.traceTable {
-  width: 100%;
-  min-width: 430px;
-  border-collapse: collapse;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-}
-
-.traceTable th,
-.traceTable td {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--f-line-soft);
-  font-weight: 400;
-}
-
-.traceTable th:not(:first-child),
-.traceTable td:not(:first-child) {
-  text-align: right;
-}
-
-.traceTable thead {
-  color: var(--f-muted);
-}
-
-.traceTable tfoot {
-  color: var(--scene-green);
-  font-weight: 600;
-}
-
-.traceTable tfoot th,
-.traceTable tfoot td {
-  border: 0;
-  font-weight: 600;
 }
 
 .views {

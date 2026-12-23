@@ -9,8 +9,11 @@ import { useSiteMotion } from "./site-motion";
 import styles from "./hero-motion.module.css";
 
 const interval = 9000;
-const defaultMilestones = [620, 1820, 3150];
-const solirMilestones = [2300, 5400];
+const slideMilestones = {
+  harness: [620, 1820, 3150],
+  "ai-gateway": [],
+  solir: [2300, 5400],
+};
 
 function slidesFor(locale: Locale) {
   const text = (zh: string, en: string) => locale === "zh" ? zh : en;
@@ -26,8 +29,8 @@ function slidesFor(locale: Locale) {
       slug: "ai-gateway",
       name: "AI-Gateway",
       title: "AI-Gateway",
-      description: text("三个模型并行评审代码，Lyra 汇总意见，列出每次调用的费用。", "Three models review one change in parallel. Lyra combines their findings and tracks costs."),
-      action: text("查看执行明细", "View trace"),
+      description: text("在 Lyra 查看请求趋势和各模型的费用占比，逐笔核对 Token 用量。", "Track request volume and model costs in Lyra, then check token usage for each run."),
+      action: text("查看控制台", "View console"),
     },
     {
       slug: "solir",
@@ -53,7 +56,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const section = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const slide = slides[active];
-  const milestones = slide.slug === "solir" ? solirMilestones : defaultMilestones;
+  const milestones = slideMilestones[slide.slug];
   const hold = hovered || focused;
   const playing = running && inView && !detailsOpen && (!hold || phase < milestones.length);
 

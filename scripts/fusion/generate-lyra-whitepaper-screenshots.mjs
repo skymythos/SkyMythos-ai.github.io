@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -8,12 +9,24 @@ const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
+const consolePath = "lyra-gateway/control-plane/console/dist/client";
 const staticRoot = path.resolve(
   process.env.LYRA_CONSOLE_DIST ||
-    path.join(root, "../lyra-gateway/control-plane/console/dist/client"),
+    [path.join(root, "..", consolePath), path.join(root, "../..", consolePath)].find(dir => existsSync(path.join(dir, "index.html"))) ||
+    path.join(root, "..", consolePath),
 );
 const outputRoot = path.join(root, "public/sites/fusion/lyra-whitepaper");
 const homeRoot = path.join(root, "public/sites/fusion/home/lyra");
+const selected = process.env.LYRA_CAPTURE_NAMES?.split(",");
+const homeViews = {
+  overview: { width: 1440, height: 1016 },
+  desktop: { width: 1280, height: 648 },
+  laptop: { width: 1440, height: 648 },
+  wide: { width: 1624, height: 648 },
+  compact: { width: 640, height: 864 },
+  detail: { width: 1440, height: 900 },
+  "detail-compact": { width: 640, height: 720 },
+};
 const shots = [
   ["console-overview", "overview"],
   ["providers-ledger", "providers"],
@@ -22,10 +35,12 @@ const shots = [
   ["billing-audit-health", "billing"],
   ["lyra-orchestration-detail", "lyra-executions"],
   ["execution-dark", "lyra-executions"],
+  ...Object.keys(homeViews).flatMap(view =>
+    ["", "-dark"].map(theme => [`home-${view}${theme}`, view.startsWith("detail") ? "lyra-executions" : "overview"]),
+  ),
 ].filter(
   ([name]) =>
-    !process.env.LYRA_CAPTURE_NAMES ||
-    process.env.LYRA_CAPTURE_NAMES.split(",").includes(name),
+    !selected || selected.includes(name) || (selected.includes("home") && name.startsWith("home-")),
 );
 if (!shots.length) throw new Error("No matching capture names");
 const { chromium } = await import(
@@ -154,9 +169,13 @@ try {
     await mkdir(path.join(stageRoot, locale), { recursive: true });
     for (const [name, url] of shots) {
       const isCatalog = name === "model-catalog-v1";
-      const isDark = name === "execution-dark";
+      const isDark = name.endsWith("-dark");
+      const home = name.startsWith("home-");
+      const view = name.replace(/^home-/, "").replace(/-dark$/, "");
+      const isExecution = url === "lyra-executions";
       const page = await browser.newPage({
-        viewport: isCatalog
+        timezoneId: "Asia/Shanghai",
+        viewport: home ? homeViews[view] : isCatalog
           ? { width: 2160, height: 1350 }
           : { width: 1440, height: 900 },
         deviceScaleFactor: isCatalog ? 4 / 3 : 2,
@@ -219,11 +238,11 @@ try {
         else if (p.endsWith("/usage/model_metrics"))
           d = {
             items: models.map((m, i) => ({
-              model: m.id,
+              model: home ? ["gpt-5.2", "claude-sonnet-4-5", "gemini-2.5-pro"][i] : m.id,
               requests: 1200,
               input_tokens: 100000,
               output_tokens: 40000,
-              cost_usd: [300, 275, 250.4][i],
+              cost_usd: home ? [429.21, 255.87, 140.32][i] : [300, 275, 250.4][i],
             })),
           };
         else if (p.endsWith("/member/list"))
@@ -233,9 +252,17 @@ try {
               name: "Demo Admin",
               email: "demo@example.test",
               role: "admin",
-              month_spend_usd: 825.4,
+              month_spend_usd: home ? 421.6 : 825.4,
               access_status: "active",
             },
+            ...(home ? ["Alex", "Kai", "Sam"].map((name, index) => ({
+              user_id: name.toLowerCase(),
+              name,
+              email: `${name.toLowerCase()}@example.test`,
+              role: "member",
+              month_spend_usd: [217.2, 122.8, 63.8][index],
+              access_status: "active",
+            })) : []),
           ]);
         else if (p.endsWith("/usage/summary"))
           d = {
@@ -248,7 +275,13 @@ try {
           };
         else if (p.endsWith("/usage/trend"))
           d = {
-            points: Array.from({ length: 12 }, (_, i) => ({
+            points: home ? [
+              125, 98, 112, 82, 76, 104, 148, 226, 488, 692, 628, 813,
+              616, 508, 776, 936, 864, 957, 725, 594, 716, 561, 362, 275,
+            ].map((value, hour) => ({
+              ts: new Date(Date.UTC(2026, 11, 12, hour - 8)).toISOString(),
+              value,
+            })) : Array.from({ length: 12 }, (_, i) => ({
               ts: new Date(Date.UTC(2026, 11, 12, i)).toISOString(),
               value: 100 + i * 25,
             })),
@@ -273,8 +306,14 @@ try {
         await route.fulfill({ json: { code: 0, message: "ok", data: d } });
       });
       await page.goto(`${origin}/workspace/${url}`);
-      await page.waitForTimeout(2500);
-      if (name === "lyra-orchestration-detail" || isDark) {
+      if (home) {
+        await page.getByText(isExecution ? execution.model : "gpt-5.2", { exact: true }).first().waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(900);
+      } else {
+        await page.waitForTimeout(2500);
+      }
+      if (isExecution) {
         const details = page.getByRole("button", {
           name: locale === "zh" ? "详情" : "Details",
         });
@@ -294,6 +333,13 @@ try {
       const body = await page.locator("body").innerText();
       if (body.includes("Page unavailable") || body.includes("页面暂时不可用"))
         throw new Error(`Failed to render ${locale}/${name}`);
+      if (home && isExecution) {
+        const cost = page.getByText(execution.cost_usd, { exact: true });
+        await cost.waitFor();
+        const bounds = await cost.boundingBox();
+        if (bounds.y + bounds.height > page.viewportSize().height)
+          throw new Error(`Cost outside screenshot: ${locale}/${name}`);
+      }
       await page.screenshot({
         path: path.join(stageRoot, locale, `${name}.png`),
       });
@@ -303,12 +349,13 @@ try {
   for (const locale of ["zh", "en"]) {
     for (const [name] of shots) {
       const src = path.join(stageRoot, locale, `${name}.png`);
-      if (name === "execution-dark") {
+      if (name === "execution-dark" || name.startsWith("home-")) {
+        const suffix = name === "execution-dark" ? "dark" : name.slice(5);
         const { default: sharp } = await import("sharp");
         await mkdir(homeRoot, { recursive: true });
         await sharp(src)
           .webp({ quality: 90 })
-          .toFile(path.join(homeRoot, `${locale}-dark.webp`));
+          .toFile(path.join(homeRoot, `${locale}-${suffix}.webp`));
       } else {
         await copyFile(src, path.join(outputRoot, locale, `${name}.png`));
       }

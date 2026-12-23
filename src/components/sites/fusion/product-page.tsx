@@ -1,4 +1,4 @@
-import { harnessScreenRoot } from "@/lib/harness-screens";
+import { harnessScreenRoot } from "@/lib/screenshot-roots";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
+import { solirScreenRoot } from "@/lib/screenshot-roots";
 import styles from "./solir-preview.module.css";
 
 export const solirViews = ["project", "session", "tasks"] as const;
@@ -15,7 +16,7 @@ type SolirFrameProps = {
 
 export function SolirFrame({ locale, view, alt, dark }: SolirFrameProps) {
   const suffix = dark ? "-dark.webp" : ".png";
-  const src = `/sites/fusion/home/solir/${locale}/${view}`;
+  const src = `${solirScreenRoot}/home/solir/${locale}/${view}`;
   return (
     <picture>
       <source media="(max-aspect-ratio: 1/1)" srcSet={`${src}-compact${suffix}`} />
@@ -31,7 +32,7 @@ export function SolirFrame({ locale, view, alt, dark }: SolirFrameProps) {
 }
 
 function previewImages(locale: Locale, view: SolirView) {
-  const src = `/sites/fusion/home/solir/${locale}/${view}`;
+  const src = `${solirScreenRoot}/home/solir/${locale}/${view}`;
   return {
     "--window": `url("${src}-window.png")`,
     "--compact": `url("${src}-compact.png")`,

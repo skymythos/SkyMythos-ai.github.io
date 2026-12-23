@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import sharp from "sharp";
+import { screenshotAssets } from "./screenshot-assets.mjs";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const origin = (process.env.BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
@@ -19,18 +21,63 @@ async function previewImage(frame) {
   });
 }
 
-function harnessPath(src) {
-  return src.replace(/^\/sites\/fusion\/harness\/[0-9a-f]{16}\//, "/sites/fusion/");
-}
+const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/fusion" };
 
 async function checkWorkspace(screen, language, dark) {
   for (const view of ["request", "response", "delivery"]) {
     const frame = screen.locator(`[data-view="${view}"]`);
     const image = await previewImage(frame);
-    assert.equal(harnessPath(image.path), `/sites/fusion/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`);
+    assert.equal(image.path, `${roots.harness}/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`);
     assert.deepEqual([image.width, image.height], [3600, 3150]);
   }
-  assert.equal(await screen.locator('[data-active="true"]').getAttribute("data-view"), "delivery");
+  const active = screen.locator('[data-active="true"]');
+  assert.equal(await active.getAttribute("data-view"), "delivery");
+  await active.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await active.boundingBox();
+  const clip = {
+    x: x + width * 0.18,
+    y: y + height - width * 0.095,
+    width: width * 0.39,
+    height: width * 0.09,
+  };
+  const pixels = async style => sharp(await screen.page().screenshot({ clip, style })).raw().toBuffer();
+  const composer = await pixels();
+  const uncropped = await pixels('[data-screen="harness"] [data-view="delivery"]::after { clip-path: none !important; }');
+  const changed = composer.filter((value, index) => Math.abs(value - uncropped[index]) > 12).length;
+  assert(changed < composer.length * 0.001, `SkyBot 输入框或底部状态栏被裁切 ${language} ${dark ? "dark" : "light"}`);
+}
+
+async function checkGateway(screen, language, dark) {
+  const frame = screen.locator('[data-view="overview"]');
+  const image = await previewImage(frame);
+  const box = await frame.boundingBox();
+  const stage = await screen.boundingBox();
+  const suffix = dark ? "-dark" : "";
+  const view = image.path.match(/-(compact|overview|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
+  assert(view, image.path);
+  assert.equal(image.path, `${roots.lyra}/home/lyra/${language}-${view}${suffix}.webp`);
+  assert(Math.abs(box.width * image.height / image.width - box.height) < 1, "Lyra 截图比例失真");
+  assert(box.x >= stage.x && box.y >= stage.y && box.x + box.width <= stage.x + stage.width &&
+    box.y + box.height <= stage.y + stage.height, "Lyra 控制台超出展示区域");
+  assert(box.width >= stage.width * 0.68 && box.height >= stage.height * 0.68, "Lyra 截图未适配展示区域");
+}
+
+async function checkGatewayDialog(dialog, language, dark, compact = false) {
+  const zh = language === "zh";
+  const views = [
+    [zh ? "总览" : "Overview", compact ? "compact" : "overview"],
+    [zh ? "执行详情" : "Execution details", compact ? "detail-compact" : "detail"],
+  ];
+  for (const [label, view] of views) {
+    const tab = button(dialog, label);
+    await tab.click();
+    assert.equal(await tab.getAttribute("aria-pressed"), "true");
+    const source = await dialog.locator("picture img").evaluate(async img => {
+      await img.decode();
+      return new URL(img.currentSrc).pathname;
+    });
+    assert.equal(source, `${roots.lyra}/home/lyra/${language}-${view}${dark ? "-dark" : ""}.webp`);
+  }
 }
 
 async function checkSolirEdges(frame) {
@@ -56,14 +103,15 @@ try {
   const screen = scene.locator("button[aria-haspopup=dialog]");
   const dialog = hero.getByRole("dialog");
   const products = ["harness", "ai-gateway", "solir"];
+  const first = await previewImage(screen.locator('[data-view="request"]'));
+  if (process.env.GITHUB_PAGES === "true" || origin.startsWith("https://") || first.path.startsWith("/sites/fusion/harness/")) {
+    for (const product of Object.keys(roots)) roots[product] = (await screenshotAssets("public/sites/fusion", product)).root;
+  }
   const rolePaths = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
   assert.equal(await title.innerText(), "SkyMythos Harness");
   assert.equal(await hero.getByRole("button").count(), 2);
   await title.filter({ hasText: "AI-Gateway" }).waitFor();
-  await scene.locator('[data-complete="true"]').waitFor();
-  assert.equal(await scene.locator('[data-synthesis="false"]').count(), 3);
-  assert.equal(await scene.locator('[data-synthesis="true"]').count(), 1);
-  assert.match(await screen.innerText(), /\$0\.041820/);
+  await checkGateway(screen, "zh", false);
   await screen.press("ArrowRight");
   assert.equal(await title.innerText(), "Solir");
   assert(await screen.evaluate(node => document.activeElement === node));
@@ -83,7 +131,7 @@ try {
     await button(dialog, label).click();
     assert.equal(await button(dialog, label).getAttribute("aria-pressed"), "true");
     const image = dialog.locator("img");
-    assert.equal(await image.getAttribute("src"), `/sites/fusion/home/solir/zh/${view}.png`);
+    assert.equal(await image.getAttribute("src"), `${roots.solir}/home/solir/zh/${view}.png`);
     assert(await image.evaluate(async img => { await img.decode(); return !!img.alt; }));
   }
   await button(dialog, "放大查看").click();
@@ -197,16 +245,20 @@ try {
     const language = zh ? "zh" : "en";
     await checkWorkspace(screen, language, true);
     await screen.click();
-    assert.equal(harnessPath(await dialog.locator("img").getAttribute("src")), `/sites/fusion/home/harness/${language}-dark.webp`);
+    assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/home/harness/${language}-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
-    const gatewayColor = await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color);
+    await checkGateway(screen, language, true);
+    await screen.click();
+    await checkGatewayDialog(dialog, language, true);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
     for (const view of ["project", "session", "tasks"]) {
       const frame = screen.locator(`[data-view="${view}"]`);
       const image = await previewImage(frame);
-      assert.equal(image.path, `/sites/fusion/home/solir/${language}/${view}-window-dark.webp`);
+      assert.equal(image.path, `${roots.solir}/home/solir/${language}/${view}-window-dark.webp`);
       assert.deepEqual([image.width, image.height], [2800, 1750]);
       await checkSolirEdges(frame);
     }
@@ -216,21 +268,21 @@ try {
     assert.equal(await darkView.evaluate(async img => {
       await img.decode();
       return new URL(img.currentSrc).pathname;
-    }), `/sites/fusion/home/solir/${language}/tasks-dark.webp`);
+    }), `${roots.solir}/home/solir/${language}/tasks-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
     await page.setViewportSize({ width: 1440, height: 900 });
     await screen.press("ArrowLeft");
-    assert.notEqual(await screen.locator('[data-synthesis="true"]').evaluate(node => getComputedStyle(node).color), gatewayColor);
+    await checkGateway(screen, language, false);
     await screen.press("ArrowLeft");
     await checkWorkspace(screen, language, false);
-    const actions = zh ? ["查看工作区", "查看执行明细"] : ["View workspace", "View trace"];
+    const actions = zh ? ["查看工作区", "查看控制台"] : ["View workspace", "View console"];
     for (const [index, label] of actions.entries()) {
       if (index > 0) await screen.press("ArrowRight");
       await button(hero, label).click();
       assert(await dialog.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth >= 1440; }));
-      if (index === 1) assert.equal(await dialog.locator("tbody tr").count(), 4);
+      if (index === 1) await checkGatewayDialog(dialog, language, false);
       await button(dialog, zh ? "放大查看" : "Zoom in").click();
       assert(await dialog.locator('[data-zoomed="true"]').isVisible());
       await button(dialog, zh ? "关闭详情" : "Close details").click();
@@ -292,15 +344,11 @@ try {
         assert.equal(await scene.getAttribute("data-screen"), products[index]);
         assert.equal(await hero.getByRole("button").count(), 2);
         assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
-        assert.equal(await scene.getAttribute("data-phase"), index === 2 ? "2" : "3");
-        if (index === 1) {
-          const cost = screen.getByText("$0.041820", { exact: true });
-          const amount = await cost.boundingBox();
-          assert(amount && amount.y + amount.height <= initialFrame.y + initialFrame.height, "费用被截断 " + width);
-        }
+        assert.equal(await scene.getAttribute("data-phase"), ["3", "0", "2"][index]);
+        if (index === 1) await checkGateway(screen, language, false);
         if (index === 2) {
           const { path: source } = await previewImage(screen.locator('[data-active="true"]'));
-          const base = `/sites/fusion/home/solir/${zh ? "zh" : "en"}/tasks`;
+          const base = `${roots.solir}/home/solir/${zh ? "zh" : "en"}/tasks`;
           const compact = width <= height && width < 1200;
           assert.equal(source, base + (compact ? "-compact.png" : "-window.png"), `${path} ${width}×${height}`);
           if ([1691, 1440, 1366, 390].includes(width)) {
@@ -336,12 +384,13 @@ try {
         if (width === 390) {
           await screen.click();
           await dialog.waitFor();
+          if (index === 1) await checkGatewayDialog(dialog, language, false, true);
           if (index === 2) {
             assert.equal(await button(dialog, zh ? "任务总览" : "Tasks").getAttribute("aria-pressed"), "true");
             for (const [label, name] of [[zh ? "任务总览" : "Tasks", "tasks"], [zh ? "主会话" : "Chat", "session"], [zh ? "项目工作区" : "Project", "project"]]) {
               await button(dialog, label).click();
               const src = await dialog.locator("img").evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname; });
-              assert.equal(src, `/sites/fusion/home/solir/${zh ? "zh" : "en"}/${name}-compact.png`);
+              assert.equal(src, `${roots.solir}/home/solir/${zh ? "zh" : "en"}/${name}-compact.png`);
             }
           }
           await page.keyboard.press("Escape");

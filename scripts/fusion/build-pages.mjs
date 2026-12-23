@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { cp, glob, mkdir, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { screenshotAssets } from "./screenshot-assets.mjs";
+import { cp, mkdir, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,19 +8,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const cache = path.join(root, "temp/pages-export");
 const staging = path.join(root, ".next-pages");
 
-async function publishHarnessScreens() {
+async function publishScreens(product) {
   const assets = path.join(staging, "public/sites/fusion");
-  const files = await Array.fromAsync(glob("{docs,solutions,whitepaper,product,home/harness}/**/*.{png,webp}", { cwd: assets }));
-  if (!files.length) throw new Error("未找到 Harness 截图");
-  const hash = createHash("sha256");
-  for (const file of files.sort()) {
-    hash.update(file).update(await readFile(path.join(assets, file)));
-  }
-  const version = hash.digest("hex").slice(0, 16);
+  const { files, version, root } = await screenshotAssets(assets, product);
   for (const file of files) {
-    await cp(path.join(assets, file), path.join(assets, "harness", version, file));
+    await cp(path.join(assets, file), path.join(assets, product, version, file));
   }
-  return `/sites/fusion/harness/${version}`;
+  return root;
 }
 
 await mkdir(cache, { recursive: true });
@@ -70,7 +64,9 @@ try {
   const env = {
     ...process.env,
     GITHUB_PAGES: "true",
-    NEXT_PUBLIC_HARNESS_SCREEN_ROOT: await publishHarnessScreens(),
+    NEXT_PUBLIC_HARNESS_SCREEN_ROOT: await publishScreens("harness"),
+    NEXT_PUBLIC_SOLIR_SCREEN_ROOT: await publishScreens("solir"),
+    NEXT_PUBLIC_LYRA_SCREEN_ROOT: await publishScreens("lyra"),
   };
   // 静态产物无需收件服务配置，构建时也不向Next进程传入这些私有值。
   for (const key of Object.keys(env)) {

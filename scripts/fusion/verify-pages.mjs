@@ -1,7 +1,8 @@
 import { verifyBilingual } from "./verify-i18n.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { access, glob, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { screenshotAssets } from "./screenshot-assets.mjs";
+import { access, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
@@ -109,19 +110,28 @@ try {
   }
   await access(path.join(root, ".nojekyll"));
   const assets = path.join(root, "sites/fusion");
-  const versions = await readdir(path.join(assets, "harness"));
-  assert.equal(versions.length, 1);
-  assert.match(versions[0], /^[0-9a-f]{16}$/);
-  const screenRoot = `/sites/fusion/harness/${versions[0]}`;
-  for await (const file of glob("{docs,solutions,whitepaper,product,home/harness}/**/*.{png,webp}", { cwd: assets })) {
-    const published = await readFile(path.join(root, screenRoot, file));
-    assert(published.equals(await readFile(path.join("public/sites/fusion", file))), file);
+  const sources = "public/sites/fusion";
+  const roots = {};
+  for (const product of ["harness", "solir", "lyra"]) {
+    const screens = await screenshotAssets(sources, product);
+    assert.deepEqual(await readdir(path.join(assets, product)), [screens.version]);
+    roots[product] = screens.root;
+    for (const file of screens.files) {
+      const published = await readFile(path.join(root, screens.root, file));
+      assert(published.equals(await readFile(path.join(sources, file))), file);
+    }
   }
   const papers = [];
   for (const locale of ["en", "zh"]) {
-    const html = await readFile(path.join(root, locale === "zh" ? "zh" : "", "docs/getting-started/index.html"), "utf8");
-    assert(html.includes(`src="${screenRoot}/docs/${locale}/inbox-management.png"`), `${locale} 入门指南未引用带版本的收件箱截图`);
     const prefix = locale === "zh" ? "/zh" : "";
+    for (const [route, image] of [
+      ["getting-started", `${roots.harness}/docs/${locale}/inbox-management.png`],
+      ["solir/workspace-and-clis", `${roots.solir}/home/solir/${locale}/project-window.png`],
+      ["lyra/quick-start", `${roots.lyra}/lyra-whitepaper/${locale}/console-overview.png`],
+    ]) {
+      const html = await readFile(path.join(root, prefix, "docs", route, "index.html"), "utf8");
+      assert(html.includes(`src="${image}"`), `${prefix}/docs/${route} 未引用当前版本截图 ${image}`);
+    }
     papers.push([
       await verifyWhitepaper(`${prefix}/whitepaper/`),
       await verifyWhitepaper(`${prefix}/ai-gateway/whitepaper/`),
@@ -139,7 +149,7 @@ try {
       else if (/\.(html|js|json|txt|css)$/.test(entry.name)) {
         const body = await readFile(file, "utf8");
         if (entry.name.endsWith(".html")) {
-          assert.doesNotMatch(body, /\/sites\/fusion\/(?:docs|solutions|whitepaper|product|home\/harness)\//, file);
+          assert.doesNotMatch(body, /\/sites\/fusion\/(?:docs|solutions|whitepaper|product|lyra-whitepaper|home\/(?:harness|solir|lyra))\//, file);
         }
         for (const marker of ["static-check@example.com", "static-secret-fixture", "private-static-fixture"]) {
           assert.equal(body.includes(marker), false, `${path.relative(root, file)}含测试私有标记`);

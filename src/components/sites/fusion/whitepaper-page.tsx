@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { harnessScreenRoot } from "@/lib/harness-screens";
+import { harnessScreenRoot, lyraScreenRoot } from "@/lib/screenshot-roots";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getPublication, type Paper } from "./whitepaper-publication-data";
 import type { IllustratedSheet } from "./whitepaper-publication-types";
@@ -72,7 +72,7 @@ export function WhitepaperPage({ locale, paper }: { locale: Locale; paper: Paper
   const zh = locale === "zh";
   const gateway = paper === "gateway";
   const { subject, title, summary, audience, pages } = getPublication(paper, locale);
-  const directory = gateway ? "/sites/fusion/lyra-whitepaper" : `${harnessScreenRoot}/whitepaper`;
+  const directory = gateway ? `${lyraScreenRoot}/lyra-whitepaper` : `${harnessScreenRoot}/whitepaper`;
   const href = (path: string) => localizeHref(path, locale);
   const entries = pages.flatMap(({ section, continuations = [], ...first }, index) =>
     [first, ...continuations].map((sheet, part) => ({

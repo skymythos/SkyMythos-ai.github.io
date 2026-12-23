@@ -1,13 +1,13 @@
 "use client";
 
-import { harnessScreenRoot } from "@/lib/harness-screens";
+import { harnessScreenRoot } from "@/lib/screenshot-roots";
 import Image from "next/image";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
-import { GatewayPreview, gatewayCalls, gatewayTotal } from "./gateway-preview";
+import { GatewayFrame, GatewayPreview, gatewayViews, type GatewayView } from "./gateway-preview";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
 import styles from "./home-product-scenes.module.css";
 
@@ -65,7 +65,8 @@ function CompactWorkspace({ phase, text }: { phase: number; text: Text }) {
 }
 
 type ScreenshotProps = { locale: Locale; text: Text } & (
-  | { kind: "harness" | "ai-gateway" }
+  | { kind: "harness" }
+  | { kind: "ai-gateway"; view: GatewayView; alt: string }
   | { kind: "solir"; view: SolirView; alt: string }
 );
 
@@ -74,8 +75,7 @@ function Screenshot(props: ScreenshotProps) {
   const [zoomed, setZoomed] = useState(false);
   const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
   const solir = kind === "solir";
-  const image = productScreen(kind, locale);
-  const alt = solir ? props.alt : image.label;
+  const image = productScreen("harness", locale);
 
   return (
     <figure className={styles.figure}>
@@ -88,9 +88,11 @@ function Screenshot(props: ScreenshotProps) {
       </div>
       <div className={styles.imageViewport} data-zoomed={zoomed} tabIndex={0} aria-label={text("可滚动的界面原图", "Scrollable screenshot")}>
         {solir ? (
-          <SolirFrame locale={locale} view={props.view} dark={dark} alt={alt} />
+          <SolirFrame locale={locale} view={props.view} dark={dark} alt={props.alt} />
+        ) : kind === "ai-gateway" ? (
+          <GatewayFrame locale={locale} view={props.view} dark={dark} alt={props.alt} />
         ) : (
-          <Image src={dark ? image.dark : image.light} width={2880} height={1800} unoptimized alt={alt} />
+          <Image src={dark ? image.dark : image.light} width={2880} height={1800} unoptimized alt={image.label} />
         )}
       </div>
       {zoomed && <p className={styles.imageHint}>{text("滚动查看放大后的界面。", "Scroll to explore the enlarged image.")}</p>}
@@ -99,22 +101,25 @@ function Screenshot(props: ScreenshotProps) {
 }
 
 function GatewayDetails({ locale, text }: { locale: Locale; text: Text }) {
+  const [view, setView] = useState<GatewayView>("overview");
+  const labels = {
+    overview: text("总览", "Overview"),
+    detail: text("执行详情", "Execution details"),
+  };
+  const descriptions = {
+    overview: text("Lyra 控制台的请求量趋势和各模型费用占比", "Request volume and cost share by model in the Lyra console"),
+    detail: text("Lyra 代码评审的执行状态、Token 用量和结算费用", "Status, token usage and cost of a code review in Lyra"),
+  };
   return (
     <div className={styles.detailBody}>
-      <div className={styles.detailIntro}>
-        <div><h3>lyra/code-review-pro</h3><p>{text("rev #14 · 3 个候选模型，1 个合成模型", "rev #14 · 3 candidate models, 1 synthesis model")}</p></div>
-        <span>{text("示例数据", "Example data")}</span>
+      <div className={styles.views} role="group" aria-label={text("选择 Lyra 界面", "Choose a Lyra view")}>
+        {gatewayViews.map(item => (
+          <button key={item} type="button" aria-pressed={item === view} onClick={() => setView(item)}>
+            {labels[item]}
+          </button>
+        ))}
       </div>
-      <div className={styles.tableWrap}>
-        <table className={styles.traceTable}>
-          <thead><tr><th>{text("模型", "Model")}</th><th>{text("耗时", "Latency")}</th><th>{text("费用 (USD)", "Cost (USD)")}</th></tr></thead>
-          <tbody>{gatewayCalls.map(({ model, duration, cost }) => (
-              <tr key={model}><td>{model}</td><td>{duration.toLocaleString("en-US")} ms</td><td>{cost.toFixed(6)}</td></tr>
-            ))}</tbody>
-          <tfoot><tr><th>{text("调用费用合计", "Total cost")}</th><td /><td>{gatewayTotal}</td></tr></tfoot>
-        </table>
-      </div>
-      <Screenshot locale={locale} kind="ai-gateway" text={text} />
+      <Screenshot key={view} locale={locale} kind="ai-gateway" view={view} text={text} alt={descriptions[view]} />
     </div>
   );
 }
@@ -153,7 +158,7 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
   const title = product === "harness"
     ? text("SkyBot · 项目工作区", "SkyBot · Project workspace")
     : product === "ai-gateway"
-      ? text("Lyra · 执行明细", "Lyra · Execution details")
+      ? text("Lyra · 控制台", "Lyra · Console")
       : text("Solir · 本地工作区", "Solir · Local workspace");
 
   useEffect(() => {
@@ -176,13 +181,13 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
         onMouseMove={() => onHover(true)}
         onMouseLeave={() => onHover(false)}
         aria-haspopup="dialog"
-        aria-label={product === "harness" ? text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace") : product === "ai-gateway" ? text("放大查看 Lyra 执行记录", "Enlarge Lyra trace") : text("放大查看 Solir 工作区", "Enlarge Solir workspace")}
+        aria-label={product === "harness" ? text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace") : product === "ai-gateway" ? text("放大查看 Lyra 控制台", "Enlarge Lyra console") : text("放大查看 Solir 工作区", "Enlarge Solir workspace")}
       >
         <span key={product} className={styles.display} aria-hidden="true">
           {product === "solir" ? (
             <SolirPreview phase={phase} locale={locale} />
           ) : product === "ai-gateway" ? (
-            <GatewayPreview phase={phase} locale={locale} />
+            <GatewayPreview locale={locale} />
           ) : (
             <>
               <WorkspacePreview phase={phase} locale={locale} />
