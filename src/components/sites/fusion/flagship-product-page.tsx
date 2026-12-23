@@ -436,8 +436,8 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
                     "用版本化流程组织研发任务，在隔离沙箱中执行和验证变更。团队可以复用项目知识、技能和 MCP 连接器。",
                     "Run versioned workflows in isolated sandboxes, verify changes and reuse project knowledge, skills and MCP connectors.",
                   ) : text(
-                    "在社区版基础上增加 Vault 凭据代理、多智能体群聊、知识同步与成本审计。可按需对接企业身份系统和内网应用。",
-                    "Add Vault credential controls, multi-agent group chats, knowledge sync and cost audits. Integrate your identity provider and internal applications.",
+                    "在社区版基础上增加自定义角色、权限审计、Vault 凭据代理、多智能体群聊、知识同步与成本审计。可按需对接企业身份系统和内网应用。",
+                    "Add custom roles, permission change logs, Vault credential controls, multi-agent group chats, knowledge sync and cost audits. Integrate your identity provider and internal applications.",
                   )}</p>
                   <Link className={site.textLink} href={localizeHref(plan.primaryHref, locale)}>
                     {plan.primaryCta} <ArrowRight size={15} aria-hidden="true" />

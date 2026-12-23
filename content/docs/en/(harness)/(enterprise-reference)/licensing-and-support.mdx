@@ -11,14 +11,14 @@ SkyMythos Harness is available as **Skyloom Community Edition** and **Skyloom En
 | --- | --- | --- |
 | **Product and license** | Skyloom Community Edition under the **SkyMythos Source-Available License**, with Additional Commercial Terms. | Skyloom Enterprise Edition is proprietary software under a separate written commercial agreement. |
 | **Deployment and use** | Self-host and manage it yourself. The license permits free personal, academic, evaluation, and internal organizational use within its terms. | Private deployment and customization for the organization; an executed agreement is required for evaluation, staging, and production use. |
-| **Capabilities** | Engineering tasks, managed agents, schedules, isolated sandboxes, knowledge search and personal employee training. | All Community features plus [group collaboration](/docs/im-integration), [credential proxying](/docs/security-sandbox), [execution audits](/docs/observability), [team cost analysis](/docs/administration#workspace-team-settings), [knowledge sync and quality checks](/docs/knowledge-sync) and [training from employee assets](/docs/employees#train-existing-employees-and-boundaries). |
+| **Capabilities** | Engineering tasks, managed agents, schedules, isolated sandboxes, knowledge search, built-in fixed RBAC roles, and personal employee training. | All Community features plus [custom roles and permission matrices](/docs/roles-permissions#custom-roles), [group collaboration](/docs/im-integration), [credential proxying](/docs/security-sandbox), [execution audits](/docs/observability), [team cost analysis](/docs/administration#workspace-team-settings), [knowledge sync and quality checks](/docs/knowledge-sync) and [training from employee assets](/docs/employees#train-existing-employees-and-boundaries). |
 | **Support and start** | Follow the included documentation and [self-hosting steps](#community-self-hosting). | Delivery and support are agreed per project. [Discuss an enterprise project](/poc?enquiry=enterprise#main-content). |
 
 Capabilities may vary by release and, for Enterprise Edition, by agreement. Model and infrastructure costs are separate from software licensing.
 
 ## Self-Host Community Edition [#community-self-hosting]
 
-1. Obtain the Community Edition source and review the included `LICENSE` and `README.md`. For access questions, contact [licensing@skymythos.ai](mailto:licensing@skymythos.ai).
+1. Obtain the Community Edition source from [github.com/skymythos/skyloom](https://github.com/skymythos/skyloom) and review the included `LICENSE` and `README.md`. If GitHub returns a 404, sign in with an account that has access or contact [licensing@skymythos.ai](mailto:licensing@skymythos.ai) for help obtaining the source.
 2. Follow the README's Quick Start and prepare its dependencies, including the Kubernetes runtime used by `make run-local`. Run that command for a local environment, or follow the Kubernetes deployment guide for your own infrastructure.
 3. Configure your selected model gateway and credentials, then create a task. Review your environment and outbound connections before using real data.
 
@@ -44,12 +44,12 @@ Enterprise Edition is delivered through **private deployment and customization**
 Members and administrators track usage through two role-appropriate Console views:
 
 - **Execution-Level View (`Observability → Usage & Cost`)**: Members inspect input/output tokens and known costs (where model pricing metadata is configured) across authorized SkyBot Turns, Tasks, and Automation Runs (see [Observability](/docs/observability)).
-- <Enterprise /> **Team cost analysis** under `Team → Cost Analysis` breaks down model spend by member for workspace admins. Both editions include [member usage](/docs/administration#workspace-team-settings).
+- <Enterprise /> **Team cost analysis** under `Team → Cost Analysis` breaks down model spend by member for users with the relevant permission. Both editions include [member usage](/docs/administration#workspace-team-settings).
 
 <DocScreenshot
   name="team-settings"
   alt="Team Settings navigation showing Member Usage, Cost Analysis, and Model Quotas entries alongside workspace settings"
-  caption="Workspace Admins inspect team usage, cost breakdowns (Enterprise), and model quotas under Team Settings"
+  caption="Authorized members can inspect team usage, cost breakdowns (Enterprise), and model quotas under Team Settings"
   annotations={[
     { step: "1", title: "Team navigation", description: "Open members, usage, quotas and OpenAPI keys. Cost analysis requires Enterprise." },
     { step: "2", title: "Workspace identity", description: "Edit the workspace name and description." },

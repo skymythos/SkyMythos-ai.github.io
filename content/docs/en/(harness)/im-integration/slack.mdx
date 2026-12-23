@@ -9,7 +9,7 @@ SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organ
 
 - **Organization SSO & Personal Grants**: Authenticates workspace members via `Client ID`, `Client Secret`, and a mandatory `Slack Workspace ID`, sharing one OAuth redirect URL (`/auth/enterprise/slack/callback`).
 - **Independent Managed Agent Bots**: Slack is not used as a single shared Platform Bot; instead, each Managed Agent can bind its own Slack App (`App ID`, `xoxb-` Bot Token, and `Signing Secret`) under **Managed Agents → Overview → Channels → Slack → Configure** to join channels, capture files, keep thread context, and stream progress updates.
-- **Reachable Callback Endpoint**: Managed Agent Slack channels receive events via the HTTP Events API. After binding, copy the generated **Event callback URL** (`/api/v1/autopilot/im/slack/events/{connectionId}`) from the channel configuration dialog into Slack's **Event Subscriptions → Request URL**.
+- **Reachable Callback Endpoint**: Managed Agent Slack channels receive events via the HTTP Events API. After configuring the public base URL and binding the channel, copy the generated **Event callback URL** (`/api/v1/autopilot/im/connections/{connectionId}/events`) from the channel configuration dialog into Slack's **Event Subscriptions → Request URL**.
 
 ## Part 1: Configure Enterprise SSO & Personal Grants [#configure-enterprise-sso-and-grants]
 
@@ -50,7 +50,11 @@ SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organ
   When members need to create or update Slack Canvases, configure the official Slack MCP server (`https://mcp.slack.com/mcp`) with user OAuth scopes `canvases:read` and `canvases:write`. SkyMythos never treats a Managed Agent bot token as user Canvas authorization.
 </Callout>
 
+Auto-provisioning joins new members to `Public Workspace`. Enterprise [IdP mappings](/docs/roles-permissions#idp-mappings) can also add roles when groups returned at login match a rule.
+
 ## Part 2: Bind an Independent Slack Bot to a Managed Agent [#bind-slack-managed-agent]
+
+Save the agent draft to generate an Agent ID first. Binding, unbinding, and channel toggles take effect immediately. The IM version mode is saved in the draft and shared by all IM channels of the same agent. Once saved, it can route later messages to an existing published version without another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. For app conflicts or personal tool authorization, see [channel troubleshooting](/docs/im-integration#channel-auth-troubleshooting).
 
 Once Slack is configured at the organization level, bind dedicated Slack bots to Managed Agents:
 
@@ -88,4 +92,4 @@ Once Slack is configured at the organization level, bind dedicated Slack bots to
 - **Troubleshooting**:
   - **Workspace mismatch error**: Ensure the `xoxb-` token belongs to the exact `Slack Workspace ID` (`T...`) saved in organization settings.
   - **Bot misses regular channel messages**: Confirm Event Subscriptions include `message.channels` / `message.groups` rather than `app_mention` alone, and verify the `Signing Secret` matches Slack's Basic Information page.
-  - **Execution blocked for unbound speaker**: Members must bind their Slack identity to SkyMythos via `IdentityLink` before triggering tasks.
+  - **Sender identity**. This independent bot uses the channel sender ID and cannot delegate calls through personal OBO credentials. Use Feishu or Lark for tools that require personal authorization.

@@ -115,6 +115,11 @@ const featureGroups: PlanFeatureGroup[] = [
     title: { zh: "安全与审计", en: "Security and auditing" },
     shared: [
       {
+        zh: "平台与工作空间内置角色",
+        en: "Built-in platform and workspace roles",
+        href: "/docs/roles-permissions#built-in-roles",
+      },
+      {
         zh: "每个任务独享隔离沙箱",
         en: "An isolated sandbox for each engineering task",
         href: "/docs/dev-environments#three-execution-environments",
@@ -131,6 +136,16 @@ const featureGroups: PlanFeatureGroup[] = [
       },
     ],
     enterpriseOnly: [
+      {
+        zh: "自定义角色与细粒度权限矩阵",
+        en: "Custom roles and a granular permission matrix",
+        href: "/docs/roles-permissions#custom-roles",
+      },
+      {
+        zh: "身份组映射与权限变更审计",
+        en: "IdP group mappings and permission change logs",
+        href: "/docs/roles-permissions#idp-mappings",
+      },
       {
         zh: "网关代理密钥，沙箱仅使用临时凭据",
         en: "Gateway-managed secrets and temporary sandbox credentials",

@@ -8,7 +8,7 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 ## 接入定位与能力边界 [#overview]
 
 <Callout type="warn" title="企业微信仅开放 IM 协同，不提供企业 SSO 登录">
-  企业微信当前开放 **Autopilot Managed Agent 独立机器人协同能力**，不提供企业微信统一登录（SSO）、通讯录自动同步或企业微信云文档拉取。切换组织 IM 渠道至企业微信后，原渠道的企业登录与旧渠道连接将失效，但成员使用本地账号密码登录控制台不受影响。
+  企业微信当前开放 **Autopilot Managed Agent 独立机器人协同能力**，不提供企业微信统一登录（SSO）、通讯录自动同步或企业微信云文档拉取。切换组织 IM 渠道至企业微信后，原渠道的企业登录与角色 Bot 连接将失效，本地密码登录仍可使用。请逐项核对托管智能体的通道状态。
 </Callout>
 
 - **基于智能机器人 WebSocket 长连接**：Control Plane 主动连接企业微信智能机器人 API（`wss://openws.work.weixin.qq.com`），**无需在公网暴露消息回调端口**。
@@ -48,6 +48,8 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 
 ## 绑定企业微信智能机器人 [#bind-wecom-managed-agent]
 
+先保存智能体草稿以生成 Agent ID。绑定、解绑和通道开关立即生效。IM 版本模式保存在草稿中，由同一智能体的所有 IM 通道共享。保存后可将后续消息路由至已有发布版本，不必为调整策略再次发布。运行中或待审批的会话不会立即切断，如目标版本已变化，空闲后的下一条消息才会按目标版本切换。智能体定义的变更仍需发布。应用占用或个人授权问题参阅[通道排障](/zh/docs/im-integration#channel-auth-troubleshooting)。
+
 <Steps>
   <Step>
     ### 进入 Managed Agent 通道配置并填写凭据
@@ -55,7 +57,7 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
     打开 **Managed Agents**（`agents/managed`）→ 选择目标智能体（需先保存草稿生成 Agent ID）→ 打开 **概览 → 接入通道 → 企业微信 → 配置**。填写机器人名称、IM 生效版本模式以及企业微信智能机器人的 `Bot ID` 与 `Secret`。
   </Step>
   <Step>
-    ### 校验凭据并由 `autopilotim` 运行时接管
+    ### 验证凭据并由 `autopilotim` 运行时接管
 
     点击**校验并绑定通道**并开启通道开关后，系统将加密托管凭据并由控制面 `autopilotim` 多副本租约监督唯一正式 Worker 主动连接 `wss://openws.work.weixin.qq.com` 完成订阅认证，第一条业务消息将照常持久受理并映射至对应 `DomainSession`。
   </Step>
@@ -75,7 +77,7 @@ SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接
 ## 聊天使用规范与常见排障 [#usage-and-troubleshooting]
 
 - **群聊仅接收 `@` 消息**：将智能机器人拉入企业微信群后，只有显式 `@机器人` 的消息才会被企业微信推送至 SkyMythos；未 `@` 的普通群聊发言不会被收录为已知上下文。
-- **本人身份绑定（1:1 IdentityLink）**：首次发言的成员若尚未绑定账号，可前往个人账号 **个人资料 → 登录方式**（`/account/profile#login-methods`）或按提示完成企业身份核验，后续所有会话请求严格恢复发言人本人工作空间权限。
+- **发言人身份**。独立机器人使用渠道发言人标识，不支持个人 OBO 委托。若工具要求个人授权，改用支持该授权方式的飞书或 Lark 通道。
 - **私聊工作空间选择与语音支持**：
   - 在需要选择目标 Workspace 或项目的私聊场景中，若选项适配模板卡（最多 6 项），将展示原生模板卡按钮；选项较多或名称较长时自动保留文本命令选择。
   - 支持处理企业微信已完成转写的语音消息正文（按文本指令处理）。

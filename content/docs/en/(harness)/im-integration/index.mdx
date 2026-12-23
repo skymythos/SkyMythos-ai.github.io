@@ -3,11 +3,11 @@ title: Enterprise IM Integration Overview
 description: Connect Feishu, Lark International, Slack, WeCom, and DingTalk in SkyMythos with clear boundaries for SSO, 1:1 account linking, Platform Bots, and Managed Agent IM Runtimes.
 ---
 
-SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization Admins manage channel settings centrally under **Platform → Enterprise identity** (`settings?section=platform-im`), while independent IM bots are bound under **Managed Agents → Overview → Channels → Configure** (`agents/managed`) and supervised by the `autopilotim` runtime.
+SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization or system administrators with the `platform.im_connectors:manage` permission manage channel settings under **Platform → Enterprise identity** (`settings?section=platform-im`), while independent IM bots are bound under **Managed Agents → Overview → Channels → Configure** (`agents/managed`) and supervised by the `autopilotim` runtime.
 
 <IMIntegrationDiagram />
 
-One Managed Agent can configure multiple IM platforms. Binding, unbinding, and channel toggles take effect immediately; IM version settings are saved to the agent draft and follow its publication flow. Check organization identity-source activation separately from an individual agent’s channel configuration.
+An agent can bind a channel while in draft. Publish at least one version before accepting conversations. One Managed Agent can configure multiple IM platforms. Save its draft to generate an Agent ID before configuring channels. Binding, unbinding, and channel toggles take effect immediately. The IM version mode, either follow the latest published version or pin a version, is stored in the agent draft and shared by all its IM channels. The saved policy applies to later routing. Pinning an existing published version does not require another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. Check organization identity-source activation separately from the agent’s channel configuration.
 
 ## Five-Channel Capability Matrix [#channel-capability-matrix]
 
@@ -58,9 +58,9 @@ Both editions support direct messages with a managed agent. Whether a single bot
 
 - **PostgreSQL Persistence Requirement**: Enterprise IM integrations require PostgreSQL-backed identity persistence. One `Organization` can store configurations for multiple channels, while **only one channel is active** as the organization identity provider or IM channel at any given time.
 - **Write-Only Secrets**: `App Secret`, `Bot User OAuth Token`, and `Signing Secret` values are encrypted at rest upon saving or rotation and are never echoed back through UI forms or RPC responses.
-- **Channel Switching Impact**: Switching an organization from an SSO-enabled channel (Feishu, Lark, or Slack) to an IM-only channel (**WeCom** or **DingTalk**) immediately disables enterprise SSO login and Managed Agent IM connections on the previous channel. Local password sign-in remains unaffected, and existing external `IdentityLink` records must be rebound if switching SSO providers.
-- **First-Login Provisioning & 1:1 Account Linking**: When auto-provisioning is enabled on Feishu, Lark, or Slack, first-time enterprise logins create a `Member` solely inside `Public Workspace`. Existing local account members can bind, rebind, or unbind their **1:1 Enterprise IM sign-in identity** under **Account → Profile → Sign-in methods** (`/account/profile#login-methods`, unbinding requires a configured local password). **SkyMythos never auto-merges local accounts and enterprise accounts merely because email addresses match.**
-- **Per-Speaker Permission Restoration**: Both the Platform Bot and Managed Agent independent IM bots restore the speaking user's own `IdentityLink` and workspace permissions when handling execution requests. Messages from unbound members in shared group chats may be captured per group policy without elevating privileges or borrowing another user's credentials.
+- **Switching identity providers** changes the sign-in entry. Review active bindings on the previous provider and resolve any blockers shown in the console. Check sign-in, the platform bot, personal grants, and Managed Agent channels separately after the switch.
+- **First-Login Provisioning & 1:1 Account Linking**: When auto-provisioning is enabled on Feishu, Lark, or Slack, first-time enterprise logins join `Public Workspace`. In Enterprise, groups returned at login can match [IdP mappings](/docs/roles-permissions#idp-mappings) and add platform or other workspace roles. Existing local account members can bind, rebind, or unbind their **1:1 Enterprise IM sign-in identity** under **Account → Profile → Sign-in methods** (`/account/profile#login-methods`, unbinding requires a configured local password). **SkyMythos never auto-merges local accounts and enterprise accounts merely because email addresses match.**
+- **Sender identity for Managed Agents**. Feishu and Lark can resolve a platform account using the tenant and user identifiers. Open groups may allow unlinked guests to participate. Personal tools still require the caller’s own account link and authorization. Independent Slack, WeCom, and DingTalk bots use channel sender IDs and do not support personal OBO identity mapping.
 
 <DocScreenshot
   name="account-im-linking"
@@ -71,6 +71,11 @@ Both editions support direct messages with a managed agent. Whether a single bot
     { step: "2", title: "1:1 Enterprise IM Link & Controls", description: "Shows the linked provider; requires a local password before unbinding and never auto-merges accounts by email." },
   ]}
 />
+
+## Channel binding and personal authorization troubleshooting [#channel-auth-troubleshooting]
+
+- **App credential conflict**: If an App ID is already used by another Managed Agent or a shared platform connection, use a dedicated app for the new bot. To reuse an app bound to another agent, first assess the impact and unbind its old channel to release the claim. Use a new app when the existing one is used by a shared platform connection, so login and other capabilities are not disrupted.
+- **Personal tool authorization**: If an MCP call requests authorization, follow the prompt to the console. Enterprise connector authorization is under **Connectors → Enterprise connections**, MCP OAuth is under the corresponding **Connectors** entry, and personal credentials are configured for the MCP under **Personal environment**. Feishu or Lark may send an authorization link in a private message from the platform assistant. If that fails, follow the chat instructions to the console. Complete your own identity link and authorization, then return to the bot and ask again.
 
 ## Channel-Specific Setup Guides [#channel-guides]
 

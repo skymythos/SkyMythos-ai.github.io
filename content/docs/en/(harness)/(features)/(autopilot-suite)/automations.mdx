@@ -26,6 +26,8 @@ Open **Automations** in the primary rail, then select **Automations** (`agents/f
 | Trigger Mode | Manual run, Cron schedule, Webhook endpoint, or active connector event |
 | Result Destination | Choose an approved delivery target if needed, or leave results stored solely on the Run |
 
+A Managed Agent with an OBO MCP can be published for OpenAPI conversations, but cannot be bound to an Automation flow. IM use of OBO also requires per-user identity mapping. See [Managed Agents](/docs/autopilot). For unattended execution, select an MCP that supports Workspace credentials, configure its workspace environment and required variables, then republish the agent. OAuth and enterprise connector MCPs require OBO and cannot simply be switched to shared credentials. Use another compatible capability or agent for the Automation.
+
 <DocScreenshot
   name="automations-flows"
   alt="Autopilot workspace showing Managed Agents, Automation Flows/Traces, Observe Usage, Shared resources, and New Flow trigger"

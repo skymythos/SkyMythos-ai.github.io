@@ -8,7 +8,7 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
 ## Positioning & Capability Boundaries [#overview]
 
 <Callout type="warn" title="DingTalk Supports IM Collaboration Only (No Enterprise SSO)">
-  DingTalk currently enables **independent bots for Autopilot Managed Agents** and does not provide DingTalk SSO login, directory sync, or document imports. Switching your organization channel to DingTalk disables SSO and prior IM connections on the previous provider while leaving local password sign-in unaffected.
+  DingTalk currently enables **independent bots for Autopilot Managed Agents** and does not provide DingTalk SSO login, directory sync, or document imports. Switching your organization channel to DingTalk disables the previous provider's SSO and role bot connections. Local password sign-in remains available. Check each Managed Agent channel separately.
 </Callout>
 
 - **Stream Long Connection**: The Control Plane connects outbound via DingTalk Stream and verifies trusted `Robot Code` callbacks—no public inbound HTTP callback URL is required.
@@ -43,6 +43,8 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
 
 ## Bind the DingTalk Robot to a Managed Agent [#bind-dingtalk-managed-agent]
 
+Save the agent draft to generate an Agent ID first. Binding, unbinding, and channel toggles take effect immediately. The IM version mode is saved in the draft and shared by all IM channels of the same agent. Once saved, it can route later messages to an existing published version without another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. For app conflicts or personal tool authorization, see [channel troubleshooting](/docs/im-integration#channel-auth-troubleshooting).
+
 <Steps>
   <Step>
     ### Open Channel Configuration & Enter Credentials
@@ -70,7 +72,7 @@ SkyMythos integrates with **DingTalk** via **Managed Agent Internal Enterprise A
 ## Usage Rules & Troubleshooting [#usage-and-troubleshooting]
 
 - **Group Chats Receive `@mentions` Only**: In DingTalk groups, members must explicitly `@mention` the robot; unmentioned messages are neither delivered nor recorded as known context.
-- **1:1 Identity Binding (`IdentityLink`)**: First-time speakers without an `IdentityLink` can bind in **Account → Profile → Sign-in methods** (`/account/profile#login-methods`) or follow the in-chat verification link so subsequent runs execute with their own workspace permissions.
+- **Sender identity**. This independent bot uses the channel sender ID and cannot delegate calls through personal OBO credentials. Use Feishu or Lark for tools that require personal authorization.
 - **Workspace Selection Command**: When prompted to select a target Workspace or project in DingTalk, reply in the same chat with the command provided by the bot:
 
 ```text

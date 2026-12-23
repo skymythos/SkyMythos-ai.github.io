@@ -5,6 +5,8 @@ description: 在团队设置统一管理工作区 OpenAPI 密钥，按 Autopilot
 
 工作区管理员在**团队 → OpenAPI 密钥**中为外部服务签发和审计密钥。每把密钥属于一个工作区。签发后，查看 [Harness OpenAPI](/zh/docs/openapi) 下载接口规范或复制调用示例。
 
+密钥的 Scope 限定外部调用可访问的 API 和资源，与控制台成员的[角色权限](/zh/docs/roles-permissions)不同。请分别配置两者，并按最小权限分配。
+
 <DocScreenshot
   name="openapi-keys"
   alt="团队设置 OpenAPI 密钥管理界面：展示左侧团队导航、新建密钥入口及覆盖 Autopilot、自动化与知识库的细粒度密钥台账"

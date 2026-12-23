@@ -104,12 +104,16 @@ try {
   assert(sidebarText.includes("技术架构与安全边界"));
   await page.getByRole("button", { name: "功能说明" }).click();
   await page.getByRole("link", { name: "连接器（Connectors）" }).waitFor();
+  const roles = page.locator('#nd-sidebar a[href$="/roles-permissions"]');
+  await roles.waitFor();
+  assert.match(await roles.innerText(), /角色与权限/);
+  assert.match(await roles.innerText(), /含企业版/);
   await page.getByRole("button", { name: "IM 渠道接入" }).click();
   await page.getByRole("link", { name: "企业 IM 接入总览" }).waitFor();
   await page.getByRole("link", { name: "飞书（Feishu）接入指南" }).waitFor();
   await page.getByRole("link", { name: "企业微信（WeCom）接入指南" }).waitFor();
   await page.getByRole("link", { name: "钉钉（DingTalk）接入指南" }).waitFor();
-  await page.getByRole("button", { name: "白皮书、授权与支持" }).click();
+  await page.getByRole("button", { name: "白皮书、版本与支持" }).click();
   await page.getByRole("link", { name: "企业接入准备与 POC 验收指南" }).waitFor();
   report.sidebarStructure = true;
 
@@ -200,7 +204,7 @@ try {
   assert(["advanced", "simple", "i18n"].includes(index.type));
   report.searchIndex = index.type;
 
-  for (const query of ["员工", "持久化", "飞书", "紫晶鲸鱼"]) {
+  for (const query of ["员工", "持久化", "飞书", "自定义角色", "紫晶鲸鱼"]) {
     await page.keyboard.press("Meta+k");
     await page.getByRole("combobox").fill(query);
     if (query === "紫晶鲸鱼") {
@@ -250,7 +254,7 @@ try {
       if (path) await tab.click();
       await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === home);
       const overview = page.locator(".docsOverview");
-      await overview.getByRole("heading", { level: 1, name: new RegExp(name) }).waitFor();
+      await overview.getByRole("heading", { level: 1, name: new RegExp(path === "/lyra" ? "Lyra" : name) }).waitFor();
       const enlarge = overview.getByRole("button", { name: /^(放大查看|Enlarge)/ });
       await enlarge.focus();
       await page.keyboard.press("Enter");

@@ -28,7 +28,7 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
 | `idle_cold` | 长时间无后续输入，已释放热计算资源并落盘为**冷休眠快照** | 发送新轮次消息时控制面按快照自动冷唤醒恢复 |
 | `waiting_approval` | 命中工具策略 **`Ask`**（或高敏授权门禁），**已挂起释放算力等待人审** | 责任人在 Sessions 详情页点击**批准放行**或**拒绝调用**后立即续跑 |
 | `waiting` | 等待外部异步回调或前置条件就绪 | 保持等待，勿手动重复新建冲突会话 |
-| `succeeded` / `failed` / `canceled` | 终态（已完成 / 已失败 / 手动终止） | 可回看对话事件与费用明细 |
+| `completed` / `succeeded` / `failed` / `canceled` | 终态（已完成 / 已失败 / 手动终止） | 可回看对话事件与费用明细 |
 
 <DocScreenshot
   name="autopilot-sessions"
@@ -51,6 +51,8 @@ description: 在托管代理 → Sessions 与统一用量工作台管理多轮�
   1. **对话与工具**：按序号展示 `用户输入`、`工具调用`、`工具结果`、`智能体回复` 与实时 SSE 事件流；非终态会话可直接在底部继续发送下一轮消息（无缝唤醒 `idle_warm` / `idle_cold` 会话）。
   2. <Enterprise /> **Trace 瀑布图**按 `managedRunId` 关联模型与工具调用，可跳至[执行详情](/zh/docs/observability#drill-down-from-business-objects)。社区版和追踪数据尚未到齐的会话显示 Token 与耗时摘要。
   3. **原始事件 JSON**：面向研发联调，查看未经摘要处理的完整事件 Payload。
+
+会话失败时可先查看错误摘要，再展开**查看技术详情**排查工具授权、模型或运行环境。对外分享前请移除凭据和个人信息。如果 IM 对话提示个人授权不足，请按引导完成账号绑定和相应连接授权，再回到对话重新提问。
 
 <DocScreenshot
   name="autopilot-session-detail"

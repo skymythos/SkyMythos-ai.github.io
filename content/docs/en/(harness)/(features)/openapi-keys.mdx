@@ -5,6 +5,8 @@ description: Manage external workspace API keys centrally under Team Settings wi
 
 Workspace administrators issue and audit keys for external services under **Team → OpenAPI Keys**. Each key belongs to one workspace. Once you have a key, see [Harness OpenAPI](/docs/openapi) for the specification and request examples.
 
+A key’s scopes limit the APIs and resources available to external calls. They are separate from a console member’s [role permissions](/docs/roles-permissions). Configure each separately using least privilege.
+
 <DocScreenshot
   name="openapi-keys"
   alt="Team Settings OpenAPI keys list showing Team sidebar navigation, Create key action, and keys scoped across Autopilot, Automations, and Knowledge"

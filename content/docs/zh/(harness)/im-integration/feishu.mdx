@@ -37,7 +37,7 @@ description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调
 
 1. 以 `Organization Admin` 身份进入 Web Console 的 **平台 → 企业身份 → 飞书**（`settings/enterprise-im/feishu`）。
 2. 在「连接自建企业应用」卡片填入 `App ID` 与 `App Secret`（`App Secret` 保存后只写不回显，留空保存将保留原密钥），核对只读的「平台对外访问地址」（`Public Base URL`）与浏览器访问域名一致。
-3. 点击**校验凭据**，服务端将自动核验飞书应用凭据并回填企业租户名称与 `Tenant Key`。
+3. 点击**验证凭据**，服务端将自动核验飞书应用凭据并回填企业租户名称与 `Tenant Key`。
 4. 复制页面中展示的唯一 OAuth 重定向回调地址，粘贴到飞书开放平台「安全设置 → 重定向 URL」中（统一登录与成员个人连接授权共用此地址，服务端通过一次性 OAuth State 区分流程）：
 
 ```text
@@ -47,9 +47,9 @@ https://<your-domain>/auth/enterprise/feishu/callback
 <DocScreenshot
   name="im-feishu-settings"
   alt="SkyMythos 平台 → 企业身份 → 飞书详情页：包含应用凭据校验、企业租户自动识别、唯一 OAuth 回调地址与能力开关"
-  caption="飞书详情配置页：一次性完成应用凭据核验、OAuth 回调复制与四大能力开关"
+  caption="飞书详情配置页：一次性完成应用凭据核验、OAuth 回调复制与能力设置"
   annotations={[
-    { step: "1", title: "应用凭据与租户自动识别", description: "填写 App ID / App Secret 后点击校验凭据，自动识别并展示飞书企业租户 Key。" },
+    { step: "1", title: "应用凭据与租户自动识别", description: "填写 App ID / App Secret 后点击验证凭据，自动识别并展示飞书企业租户 Key。" },
     { step: "2", title: "唯一 OAuth 回调地址", description: "复制该回调地址并登记到飞书开放平台「安全设置 → 重定向 URL」。" },
     { step: "3", title: "平台 Bot · 登录 · 内容授权", description: "按需启用平台 Bot（可一键复制推荐权限 JSON）、企业登录与个人内容授权子开关。" },
   ]}
@@ -61,7 +61,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
   <Step>
     ### 一键导入推荐权限 JSON
 
-    在飞书详情页开启「平台 Bot」后，展开下方「推荐权限配置」并点击**复制权限 JSON**，前往飞书开放平台「权限管理 → 批量导入/导出权限」粘贴导入（包含 `im.message`、`cardkit:card:write`、文档与用户信息等应用与用户权限）。按需审批并发布生效。
+    在飞书详情页开启「平台 Bot」后，在「推荐权限配置」中点击**复制权限 JSON**，前往飞书开放平台「权限管理 → 批量导入/导出权限」粘贴导入（包含 `im.message`、`cardkit:card:write`、文档与用户信息等应用与用户权限）。按需审批并发布生效。
   </Step>
   <Step>
     ### 启用长连接与订阅事件
@@ -79,7 +79,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 
 ## 第四步：启用企业登录与个人内容授权 [#enable-sso-doc-sync-and-cli]
 
-- **企业登录与首次登录策略**：开启「企业登录」后，可在下方选择 `仅允许已绑定身份登录（默认）` 或 `首次登录自动创建组织成员`。开启自动开户时，新成员仅自动加入 `Public Workspace`（`Member` 角色），不会自动合并同邮箱本地账号。
+- **企业登录与首次登录策略**：开启「企业登录」后，可在下方选择 `仅允许已绑定身份登录（默认）` 或 `首次登录自动创建组织成员`。开启自动开户时，新成员加入 `Public Workspace`（`Member` 角色）。企业版可在登录返回的组匹配规则时追加角色，详见 [IdP 组映射](/zh/docs/roles-permissions#idp-mappings)。系统不会自动合并同邮箱本地账号。
 - **个人内容授权**。开启「个人内容授权」和「允许文档同步」前，确认飞书应用已开通 `docs:document.content:read` 和 `offline_access`。成员需前往 **连接器** 完成本人飞书 OAuth 授权。
 - <Enterprise /> 授权完成后，工作空间管理员可在[知识库同步](/zh/docs/knowledge-sync)中输入指定的飞书 Docx 链接，拉取文档。
 - **允许 Agent 使用内置飞书 / Lark MCP**：按需开启同名子开关，并在 `连接器` 完成成员个人授权。如需读取应用元信息，请在飞书后台开通 `application:application:self_manage`；权限调整后请通知成员重新授权。
@@ -98,10 +98,12 @@ https://<your-domain>/auth/enterprise/feishu/callback
 
 ## 第五步（可选）：为 Managed Agent 绑定独立飞书机器人 [#bind-managed-agent-im]
 
+先保存智能体草稿以生成 Agent ID。绑定、解绑和通道开关立即生效。IM 版本模式保存在草稿中，由同一智能体的所有 IM 通道共享。保存后可将后续消息路由至已有发布版本，不必为调整策略再次发布。运行中或待审批的会话不会立即切断，如目标版本已变化，空闲后的下一条消息才会按目标版本切换。智能体定义的变更仍需发布。应用占用或个人授权问题参阅[通道排障](/zh/docs/im-integration#channel-auth-troubleshooting)。
+
 如果希望某个托管智能体（也可在创建 Managed Agent 时直接关联已有 Employee 角色定义）以**独立机器人身份**入群或响应私聊：
 
 1. 在飞书开放平台为该智能体另建一个独立的企业自建应用，开启机器人能力与长连接事件订阅并发布。
-2. 在 SkyMythos 进入 **Managed Agents**（`agents/managed`），打开目标 Managed Agent，打开 **概览 → 接入通道 → 飞书 → 配置**。
+2. 在 SkyMythos 进入 **Managed Agents**（`agents/managed`），保存目标智能体草稿以生成 Agent ID，打开 **概览 → 接入通道 → 飞书 → 配置**。
 3. 填入该独立飞书应用的机器人名称、`App ID` 与 `App Secret`，选择生效版本模式（始终跟随最新发布版本或固定版本），点击**校验并绑定通道**并开启启用开关即可在飞书群聊 `@该智能体` 对话。
 
 <Callout type="info" title="平台 Bot、群聊协作与 Web 端协同边界">

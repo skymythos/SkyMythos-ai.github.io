@@ -71,3 +71,37 @@ PostgreSQL 提交发生在 Redis 投影确认之前，因此 HTTP 503 可能表�
 1. 使用 [Compose](/zh/docs/lyra/deployment) 或 [Kubernetes](/zh/docs/lyra/kubernetes) 部署 Lyra，配置供应商和模型。
 2. 在 SkyMythos Harness 配置 LLM Gateway，填入可访问的网关 URL 和个人或项目 Lyra API Key，选择模型并从目标客户端测试。
 3. 如需托管方案，参见 [apigo.ai](https://apigo.ai)。
+
+## 在 Kubernetes 中联合安装 Harness 与 Lyra [#joint-installation]
+
+已有可用网关时，按上节配置即可。需要由 Harness 统一登录并为成员分配 Lyra 账号时，可在同一命名空间安装两个独立的 Helm Release。Harness 的 Chart 已移除内嵌 MaaS，升级前请移除旧的 `maas.builtin.enabled` 配置。
+
+### 准备站点配置
+
+先按 Harness 仓库的部署说明准备集群、Agent Sandbox CRD 和私有 values 文件。在文件里核对下表，示例 Secret 名称与联合安装脚本一致。
+
+| 配置 | 核对内容 |
+| --- | --- |
+| `maas.enabled`、`oidcProvider.enabled` | 联合登录和账号分配需要同时启用这两项。 |
+| `maas.consoleURL`、`maas.controlPlaneURL`、`maas.gatewayURL` | 分别填写浏览器可访问的 Lyra 控制台地址、Harness 可访问的控制面地址、含 `/v1` 的推理地址。生产使用 HTTPS。 |
+| `maas.issuer`、`oidcProvider.issuer` | 两者保持一致，默认使用 Harness 的 `publicURL` 加 `/oidc`。回调地址是 Lyra 控制台地址加 `/api/v1/auth/oidc/callback`。 |
+| `maas.existingSecret`、`oidcProvider.existingSecret` | 分别引用 `fusion-maas-integration` 和 `fusion-maas-oidc-clients`。集成 Token、OIDC 客户端密钥与推理 Key 分开管理。 |
+
+### 预检与安装
+
+在 Harness 仓库根目录执行。将上下文、私有配置和 Lyra Chart 目录换成实际值。可选的 `--maas-secrets` 接受一个受保护的本地 JSON 文件，用于提供 Lyra 运行密钥。
+
+```bash
+export FUSION_KUBE_CONTEXT="your-test-context"
+deploy/helm/deploy-local.sh ./private-values.yaml \
+  --with-lyra --lyra-chart ../lyra-gateway/deploy/helm/ai-gateway \
+  --check
+```
+
+预检会访问目标集群并试渲染两个 Chart。确认集群、命名空间及镜像来源后，在安装窗口去掉 `--check` 再执行。脚本先准备共享 Secret，再安装或升级 Harness，随后单独处理 Lyra。仅运行 Harness Chart 不会安装 Lyra。
+
+### 离线升级与迁移验收
+
+- 在离线环境中，预先同步控制面、网关、数据库迁移和 Redis 镜像，分别用 `FUSION_LYRA_CONTROL_PLANE_IMAGE`、`FUSION_LYRA_GATEWAY_IMAGE`、`FUSION_LYRA_MIGRATIONS_IMAGE`、`FUSION_LYRA_REDIS_IMAGE` 指向可拉取的版本。预检不会实际拉取镜像。
+- 先确认没有其他 Helm 操作在进行。脚本发现 Lyra 处于 pending 状态时，会尝试回滚至上次已部署的版本。没有已部署版本时会尝试卸载该 Release 后重新安装。
+- 从旧内嵌服务迁移时，脚本识别到受管网关仍指向旧的 `fusion-maas-gateway` 后，会更新地址、清理关联的旧凭据并将未暂停的受管账号置为待处理。核对两个 Release 和数据库迁移任务，再用测试成员登录，检查账号分配恢复、模型列表及一次实际推理结果。单独核对项目 Key 与个人 Key 的费用归属。

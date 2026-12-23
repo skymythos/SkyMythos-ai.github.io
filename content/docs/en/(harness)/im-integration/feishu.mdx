@@ -61,7 +61,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
   <Step>
     ### Bulk-Import Recommended Permissions JSON
 
-    Toggle **Platform Bot** on, expand **Recommended permissions**, and click **Copy permissions JSON**. Paste it into **Permissions & Scopes → Batch Import/Export** in the Feishu console (covers messaging, `cardkit:card:write`, document, and user scopes) and submit approval.
+    Toggle **Platform Bot** on, then click **Copy permissions JSON** under **Recommended permissions**. Paste it into **Permissions & Scopes → Batch Import/Export** in the Feishu console (covers messaging, `cardkit:card:write`, document, and user scopes) and submit approval.
   </Step>
   <Step>
     ### Subscribe to Events via Persistent Connection
@@ -79,7 +79,7 @@ https://<your-domain>/auth/enterprise/feishu/callback
 
 ## Step 4: Enable Enterprise Login & Personal Content Grants [#enable-sso-doc-sync-and-cli]
 
-- **Enterprise Login & First-Login Policy**: Toggle **Enterprise Login** and choose `Allow bound identities only (default)` or `Create organization member on first login` (creates a `Member` solely in `Public Workspace`; never merges accounts by matching email).
+- **Enterprise Login & First-Login Policy**: Toggle **Enterprise Login** and choose `Allow bound identities only (default)` or `Create organization member on first login` (joins the new member to `Public Workspace`). In Enterprise, matching groups returned at login can add roles through [IdP mappings](/docs/roles-permissions#idp-mappings). Accounts are never merged by matching email.
 - **Personal document access.** Check that Feishu grants `docs:document.content:read` and `offline_access` before enabling **Personal document authorization** and **Allow document sync**. Members then authorize their accounts in **Connectors**.
 - <Enterprise /> Once authorized, workspace admins can import a specific Feishu Docx URL in [Knowledge Sync](/docs/knowledge-sync).
 - **Built-in Feishu / Lark MCP**: Enable **Allow Agents to use built-in Feishu / Lark MCP** as needed and have members authorize their own accounts under **Connectors**. Reading app metadata requires `application:application:self_manage`; ask members to re-authorize whenever app scopes change.
@@ -97,6 +97,8 @@ https://<your-domain>/auth/enterprise/feishu/callback
 />
 
 ## Step 5 (Optional): Bind an Independent Feishu Bot to a Managed Agent [#bind-managed-agent-im]
+
+Save the agent draft to generate an Agent ID first. Binding, unbinding, and channel toggles take effect immediately. The IM version mode is saved in the draft and shared by all IM channels of the same agent. Once saved, it can route later messages to an existing published version without another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. For app conflicts or personal tool authorization, see [channel troubleshooting](/docs/im-integration#channel-auth-troubleshooting).
 
 To let a Managed Agent (including one bound to an existing Employee role) join chats with its own Feishu bot identity:
 

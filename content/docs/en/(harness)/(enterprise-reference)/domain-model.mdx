@@ -14,7 +14,7 @@ To prevent transient chat state, raw materials, and authoritative organizational
 | `Organization` | Single enterprise governance boundary per deployment | Exactly one Organization exists per deployment; manages authentication, global gateways, and enterprise connectors without cross-org switching. |
 | `Workspace` | Logical collaboration scope for access, work, and shared assets | Belongs to the Organization; includes one system-wide `Public Workspace` (auto-joined by active members) plus team or private workspaces. |
 | `User` & `IdentityLink` | Stable human account and external SSO binding | Local or enterprise identities (e.g., Lark/Feishu) bind via explicit `IdentityLink`; accounts never auto-merge by email. Disabling preserves access history; deletion leaves a permanent tombstone. |
-| Dual-Layer Roles | Organization- and workspace-level access control | Org roles: `Admin`, `Operations`, `Member`. Workspace roles: `Admin`, `Member`, `Viewer`. Platform admin privileges do not automatically grant read access to private workspace sessions. |
+| Two layers of roles | Platform and workspace access control | Both editions include platform `Admin`, `Operations`, and `Member`, plus workspace `Admin`, `Member`, and `Viewer`. Enterprise supports custom roles and combines permissions across assigned roles. Private content remains subject to resource access rules. See [Roles and permissions](/docs/roles-permissions). |
 
 ## Layer 2: Execution Surfaces [#execution-surfaces]
 

@@ -9,7 +9,7 @@ SkyMythos 对 **Slack** 提供两条相互配合、权限边界清晰的接入�
 
 - **组织身份与个人授权**：支持通过 `Client ID`、`Client Secret` 与必填 `Slack Workspace ID` 打通 Slack 企业 SSO 登录与成员个人 OAuth 授权（统一使用单一回调 `/auth/enterprise/slack/callback`）。
 - **Managed Agent 独立 Slack Bot**：Slack 侧不作为全平台共享「平台 Bot」使用，而是在 **Managed Agents → 概览 → 接入通道 → Slack → 配置** 为每个托管智能体绑定独立的 Slack App Bot（`App ID` + `xoxb-` Bot Token + `Signing Secret`），实现频道协作、群文件收录、Thread 续聊与进度更新。
-- **公网/可达回调要求**：Managed Agent 的 Slack 通道采用 HTTP Events API 接收事件。绑定完成后，可在通道配置弹窗中复制系统生成的 **Slack 事件回调 URL**（`/api/v1/autopilot/im/slack/events/{connectionId}`），并粘贴到 Slack App 的 **Event Subscriptions → Request URL**。
+- **公网/可达回调要求**：Managed Agent 的 Slack 通道采用 HTTP Events API 接收事件。配置平台公网基址并完成绑定后，可在通道配置弹窗中复制系统生成的 **Slack 事件回调 URL**（`/api/v1/autopilot/im/connections/{connectionId}/events`），并粘贴到 Slack App 的 **Event Subscriptions → Request URL**。
 
 ## 第一部分：配置组织企业登录（SSO）与个人授权 [#configure-enterprise-sso-and-grants]
 
@@ -50,7 +50,11 @@ SkyMythos 对 **Slack** 提供两条相互配合、权限边界清晰的接入�
   若团队需要由成员本人创建或编辑 Slack Canvas，请通过 Slack 官方 MCP 服务（`https://mcp.slack.com/mcp`）搭配用户 OAuth `canvases:read` / `canvases:write` 权限接入。SkyMythos 绝不会把 Managed Agent 机器人令牌冒充为成员个人 Canvas 授权。
 </Callout>
 
+自动开户会将新成员加入 `Public Workspace`。企业版登录返回的组匹配规则时还可通过 [IdP 组映射](/zh/docs/roles-permissions#idp-mappings)追加角色。
+
 ## 第二部分：为 Managed Agent 绑定独立 Slack Bot [#bind-slack-managed-agent]
+
+先保存智能体草稿以生成 Agent ID。绑定、解绑和通道开关立即生效。IM 版本模式保存在草稿中，由同一智能体的所有 IM 通道共享。保存后可将后续消息路由至已有发布版本，不必为调整策略再次发布。运行中或待审批的会话不会立即切断，如目标版本已变化，空闲后的下一条消息才会按目标版本切换。智能体定义的变更仍需发布。应用占用或个人授权问题参阅[通道排障](/zh/docs/im-integration#channel-auth-troubleshooting)。
 
 当组织渠道或企业 IM 配置就绪后，可为已创建的 Managed Agent 绑定独立 Slack 机器人：
 
@@ -88,4 +92,4 @@ SkyMythos 对 **Slack** 提供两条相互配合、权限边界清晰的接入�
 - **常见排障**：
   - 校验失败提示工作区不匹配：检查填写的 `xoxb-` Token 是否安装到了组织配置中登记的同一个 `Slack Workspace ID`（`T...`）。
   - 群里发消息无反应或漏消息：核对 Slack Event Subscriptions 是否同时订阅了 `message.channels` / `message.groups` 而不仅有 `app_mention`，并确认 `Signing Secret` 与 Slack App 后台完全一致。
-  - 点击交互或调用任务提示未绑定账号：成员需先完成个人 Slack 与 SkyMythos 账号关联（`IdentityLink`）。
+  - **发言人身份**。独立机器人使用渠道发言人标识，不支持个人 OBO 委托。若工具要求个人授权，改用支持该授权方式的飞书或 Lark 通道。

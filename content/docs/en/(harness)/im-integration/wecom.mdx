@@ -8,7 +8,7 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 ## Positioning & Capability Boundaries [#overview]
 
 <Callout type="warn" title="WeCom Supports IM Collaboration Only (No Enterprise SSO)">
-  WeCom currently enables **independent bots for Autopilot Managed Agents** and does not provide WeCom SSO sign-in, directory sync, or external document imports. Switching your organization channel to WeCom disables SSO and prior IM connections from the previous provider, while local username/password sign-in remains unaffected.
+  WeCom currently enables **independent bots for Autopilot Managed Agents** and does not provide WeCom SSO sign-in, directory sync, or external document imports. Switching your organization channel to WeCom disables the previous provider's SSO and role bot connections. Local password sign-in remains available. Check each Managed Agent channel separately.
 </Callout>
 
 - **Smart Bot WebSocket Transport**: The Control Plane connects outbound to `wss://openws.work.weixin.qq.com`, so **no public inbound message webhook port is required**.
@@ -48,6 +48,8 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 
 ## Bind the WeCom Smart Bot to a Managed Agent [#bind-wecom-managed-agent]
 
+Save the agent draft to generate an Agent ID first. Binding, unbinding, and channel toggles take effect immediately. The IM version mode is saved in the draft and shared by all IM channels of the same agent. Once saved, it can route later messages to an existing published version without another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. For app conflicts or personal tool authorization, see [channel troubleshooting](/docs/im-integration#channel-auth-troubleshooting).
+
 <Steps>
   <Step>
     ### Open Channel Configuration & Enter Credentials
@@ -75,7 +77,7 @@ SkyMythos connects to **WeCom** as an organization IM channel using the **WeCom 
 ## Usage Rules & Troubleshooting [#usage-and-troubleshooting]
 
 - **Group Chats Receive `@mentions` Only**: In WeCom group chats, only messages explicitly `@mentioning` the bot are delivered to SkyMythos; unmentioned group chatter is not captured as context.
-- **1:1 Identity Binding (`IdentityLink`)**: Unbound speakers can link their enterprise IM account in **Account → Profile → Sign-in methods** (`/account/profile#login-methods`) or follow the in-chat verification prompt so subsequent requests run strictly under their own workspace permissions.
+- **Sender identity**. This independent bot uses the channel sender ID and cannot delegate calls through personal OBO credentials. Use Feishu or Lark for tools that require personal authorization.
 - **DM Workspace Selection & Voice Transcripts**:
   - When workspace selection is needed in DMs, up to 6 options render as native template card buttons; longer lists or names gracefully fall back to text commands.
   - WeCom voice messages that include provider speech-to-text transcripts are processed as text prompts.

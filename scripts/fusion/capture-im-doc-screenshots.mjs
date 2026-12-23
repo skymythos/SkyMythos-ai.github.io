@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 只读托管 ../fusion-harness/components/console/web/dist，
+ * 只读托管 ../skyloom-enterprises/components/console/web/dist，
  * 为 IM 渠道接入文档采集 10 组中英双语真实 Web Console 截图，
  * 并按真实 DOM 几何坐标叠加红框、编号圆标与深色胶囊标注。
  */
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
-const harnessRoot = path.resolve(repoRoot, "../fusion-harness");
+const harnessRoot = path.resolve(repoRoot, "../skyloom-enterprises");
 const distDir = path.resolve(process.env.HARNESS_CONSOLE_DIST || path.join(harnessRoot, "components/console/web/dist"));
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
@@ -23,7 +23,8 @@ const { chromium } = await import(
 const WORKSPACE_ID = "ws-enterprise-prod";
 const ORG_ID = "org-skymythos";
 const STAMP = "2026-11-28T09:30:00Z";
-const PUBLIC_BASE_URL = "https://console.skymythos.internal";
+const PUBLIC_BASE_URL = "https://console.example.com";
+const SLACK_CONNECTION_ID = "aim_72b905ac941d0382";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -235,7 +236,7 @@ function createStore(locale, activeOrgProvider = "feishu") {
       imVersionMode: "follow_latest",
       imBindings: [
         {
-          connectionId: "im-conn-slack-1",
+          connectionId: SLACK_CONNECTION_ID,
           provider: "slack",
           enabled: true,
           botName: "Ops Triage Bot",
@@ -243,7 +244,7 @@ function createStore(locale, activeOrgProvider = "feishu") {
           maskedAppId: "A08S••••THOS",
           health: "ready",
           statusText: zh ? "已就绪" : "Ready",
-          webhookUrl: `${PUBLIC_BASE_URL}/api/v1/autopilot/im/slack/events/im-conn-slack-1`,
+          webhookUrl: `${PUBLIC_BASE_URL}/api/v1/autopilot/im/connections/${SLACK_CONNECTION_ID}/events`,
           updatedAt: STAMP,
         },
       ],
@@ -269,12 +270,14 @@ function createStore(locale, activeOrgProvider = "feishu") {
 function storeProviders(store) {
   return ["lark", "feishu", "slack", "wecom", "dingtalk"].map((id) => {
     const cfg = store.configs[id];
+    const loginEnabled = cfg.active && cfg.loginEnabled;
+    const imOnlyEnabled = cfg.active && (id === "wecom" || id === "dingtalk");
     return {
       organizationId: ORG_ID,
       id,
       name: cfg.name,
-      enabled: cfg.revision > 0,
-      loginEnabled: cfg.loginEnabled,
+      enabled: loginEnabled || cfg.contentEnabled || cfg.messageEnabled || imOnlyEnabled,
+      loginEnabled,
       contentGrantEnabled: cfg.contentEnabled,
       messageEnabled: cfg.messageEnabled,
       active: cfg.active,
@@ -288,6 +291,20 @@ function resolveApi(pathname, search, store, locale) {
   const providers = storeProviders(store);
 
   if (pathname === "/api/v1/auth/me") return { matched: true, data: store.identity };
+  if (pathname === "/api/v1/workspace-access/member-directory") {
+    const { userId, displayName, email, status } = store.identity;
+    return { matched: true, data: [{ userId, displayName, email, status, role: "workspace_admin" }] };
+  }
+  if (pathname === "/api/v1/chat/model-list-available") {
+    const gatewayId = "gw-enterprise";
+    const model = store.managedAgent.model;
+    return {
+      matched: true,
+      data: {
+        models: [{ modelRef: { gatewayId, model }, gatewayId, modelId: model, displayName: "Claude Sonnet 4", supportedProtocols: ["anthropic-messages"] }],
+      },
+    };
+  }
   if (pathname === "/api/v1/organization/list") {
     return {
       matched: true,
@@ -453,8 +470,18 @@ function resolveApi(pathname, search, store, locale) {
   }
   if (pathname.endsWith("/usage")) return { matched: true, data: [] };
   if (pathname === "/api/v1/autopilot/published-agents") return { matched: true, data: [{ agentId: "ma-ops-triage", version: 2, name: store.managedAgent.name, compatibility: "available" }] };
-  if (pathname === "/api/v1/autopilot/agents" || pathname.startsWith("/api/v1/autopilot/agents/")) {
-    return { matched: true, data: pathname === "/api/v1/autopilot/agents" ? [store.managedAgent] : store.managedAgent };
+  const agentPath = `/api/v1/autopilot/agents/${store.managedAgent.id}`;
+  if (pathname === "/api/v1/autopilot/agents") return { matched: true, data: [store.managedAgent] };
+  if (pathname === agentPath) return { matched: true, data: store.managedAgent };
+  if (pathname === `${agentPath}/group-bindings`) return { matched: true, data: [] };
+  if (pathname === `${agentPath}/im-quota`) {
+    return {
+      matched: true,
+      data: {
+        workspaceId: WORKSPACE_ID, agentId: store.managedAgent.id, enabled: false,
+        windowKind: "monthly", timezone: "Asia/Shanghai", maxTurns: 0, maxTokens: 0, maxCostMicros: 0, revision: 1,
+      },
+    };
   }
   if (pathname === "/api/v1/environment-config/environments") {
     return {
@@ -530,13 +557,16 @@ async function startStaticServer(rootDir) {
 
 async function annotateAndCapture(page, specs, outPath) {
   const resolved = [];
+  const viewport = page.viewportSize();
   for (const spec of specs) {
     const box = await spec.measure(page);
-    if (box && box.width > 4 && box.height > 4) {
-      resolved.push({ step: spec.step, label: spec.label, placement: spec.placement || "auto", box });
-    } else {
+    if (!box || box.width <= 4 || box.height <= 4) {
       throw new Error(`Annotation ${spec.step} (${spec.label}) missing box on ${outPath}`);
     }
+    if (box.x < 4 || box.y < 4 || box.x + box.width > viewport.width - 4 || box.y + box.height > viewport.height - 4) {
+      throw new Error(`Annotation ${spec.step} (${spec.label}) outside viewport on ${outPath}`);
+    }
+    resolved.push({ step: spec.step, label: spec.label, placement: spec.placement || "auto", box });
   }
 
   await page.evaluate((items) => {
@@ -700,7 +730,7 @@ async function annotateAndCapture(page, specs, outPath) {
 
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await mkdir(path.dirname(outPath), { recursive: true });
-  await page.screenshot({ path: outPath });
+  await page.screenshot({ path: outPath, animations: "disabled", caret: "hide" });
 }
 
 async function boxOf(locator) {
@@ -712,13 +742,12 @@ async function boxOf(locator) {
 async function unionBoxes(locators) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const loc of locators) {
-    const b = await loc.boundingBox().catch(() => null);
-    if (b && b.width > 0 && b.height > 0) {
-      minX = Math.min(minX, b.x);
-      minY = Math.min(minY, b.y);
-      maxX = Math.max(maxX, b.x + b.width);
-      maxY = Math.max(maxY, b.y + b.height);
-    }
+    const b = await loc.boundingBox();
+    if (!b || b.width <= 0 || b.height <= 0) return null;
+    minX = Math.min(minX, b.x);
+    minY = Math.min(minY, b.y);
+    maxX = Math.max(maxX, b.x + b.width);
+    maxY = Math.max(maxY, b.y + b.height);
   }
   if (!Number.isFinite(minX)) return null;
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
@@ -744,6 +773,11 @@ try {
     }, zh ? "zh-CN" : "en");
 
     const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.route("**/*", (route) => new URL(route.request().url()).origin === baseUrl ? route.continue() : route.abort());
 
     await page.route("**/auth/enterprise/**", async (route) => {
@@ -789,25 +823,25 @@ try {
     async function go(routePath) {
       await page.goto(`${baseUrl}${routePath}`, { waitUntil: "domcontentloaded" });
       await page.locator('[data-slot="primary-rail"][data-expanded="false"]').waitFor();
-      await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
-      await page.waitForTimeout(550);
-      await page.evaluate(async () => { await document.fonts.ready; });
     }
 
     async function captureTarget(name, routePath, specs, beforeAnnotate) {
-      const height = ["im-feishu-settings", "im-lark-settings", "im-slack-settings"].includes(name) ? 1400 : 1100;
-      await page.setViewportSize({ width: 1620, height });
+      const hasBotSettings = ["im-feishu-settings", "im-lark-settings"].includes(name);
+      await page.setViewportSize(hasBotSettings
+        ? { width: 1782, height: 1540 }
+        : { width: 1620, height: name === "im-slack-settings" ? 1400 : 1100 });
       await go(routePath);
       if (beforeAnnotate) await beforeAnnotate(page);
+      await page.evaluate(async () => { await document.fonts.ready; });
       const outPath = path.join(outBase, locale, `${name}.png`);
-      await annotateAndCapture(page, specs, outPath);
-      const bodyText = await page.locator("body").innerText().catch(() => "");
-      const hasErr = /无法读取|加载失败|暂不可用|无法载入|could not be loaded|Failed to load|Unable to load|could not be displayed/i.test(bodyText);
+      const bodyText = await page.locator("body").innerText();
+      const hasErr = /无法读取|加载失败|暂不可用|无法载入|无法显示|无访问权限|could not be loaded|Failed to load|Unable to load|could not be displayed|Access denied/i.test(bodyText);
       const hasHan = !zh && /\p{Script=Han}/u.test(bodyText);
-      console.log(`  captured ${locale}/${name}.png (errBanner=${hasErr}, hanInEn=${hasHan})`);
-      if (hasErr || hasHan) {
-        throw new Error(`Quality gate failed for ${locale}/${name}.png: errBanner=${hasErr}, hanInEn=${hasHan}`);
+      if (hasErr || hasHan || errors.length) {
+        throw new Error(`Quality gate failed for ${locale}/${name}.png: errBanner=${hasErr}, hanInEn=${hasHan}, errors=${errors.join(", ")}`);
       }
+      await annotateAndCapture(page, specs, outPath);
+      console.log(`  captured ${locale}/${name}.png (${specs.length} annotations)`);
     }
 
     console.log(`\n=== Capturing IM screenshots (${locale}) ===`);
@@ -822,23 +856,27 @@ try {
           step: "1",
           label: zh ? "企业 IM 5 大渠道目录" : "5 Enterprise IM Channels",
           placement: "bottom",
-          measure: (p) => boxOf(p.locator('[role="list"]').first()),
+          measure: (p) => boxOf(p.getByRole("main").getByRole("list").filter({ has: p.locator("#enterprise-channel-feishu") })),
         },
         {
           step: "2",
           label: zh ? "当前激活组织身份源" : "Active Org Identity Provider",
-          placement: "top-center",
-          measure: (p) => boxOf(p.locator('[role="listitem"]').nth(1)),
+          placement: "right",
+          measure: (p) => p.getByText(zh ? "当前组织身份源" : "Current organization identity provider", { exact: true }).evaluate((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getBoundingClientRect().toJSON();
+          }),
         },
         {
           step: "3",
           label: zh ? "进入单渠道详情配置" : "Open Channel Settings",
-          placement: "left",
-          measure: (p) => boxOf(p.locator('[role="listitem"]').nth(1).locator("> div").last()),
+          placement: "top-right",
+          measure: (p) => boxOf(p.locator("#enterprise-channel-feishu")),
         },
       ],
       async (p) => {
-        await p.locator('[role="list"]').first().waitFor();
+        await p.locator("#enterprise-channel-feishu").waitFor();
       },
     );
 
@@ -895,7 +933,7 @@ try {
         },
         {
           step: "3",
-          label: zh ? "平台 Bot、文档同步与内置 MCP" : "Bot, document sync & built-in MCP",
+          label: zh ? "平台 Bot 与个人内容授权" : "Bot and personal content grants",
           placement: "top-right",
           measure: (p) => boxOf(p.locator('[data-slot="enterprise-capabilities"]')),
         },
@@ -952,8 +990,8 @@ try {
         },
         {
           step: "2",
-          label: zh ? "启停开关与 Slack Events 回调地址" : "Enable Toggle & Events Webhook URL",
-          placement: "top-right",
+          label: zh ? "通道开关与回调地址" : "Channel toggle and callback",
+          placement: "left",
           measure: (p) => unionBoxes([p.getByRole("dialog").getByRole("switch").first(), p.getByRole("dialog").getByRole("button", { name: /复制|Copy/i }).first().locator("..")]),
         },
         {
@@ -961,16 +999,16 @@ try {
           label: zh ? "App ID · Bot Token · Signing Secret" : "App ID, Bot Token & Signing Secret",
           placement: "left",
           measure: (p) => unionBoxes([
-            p.locator("#im-slack-appId"),
+            p.locator('label[for="im-slack-appId"]'),
             p.locator("#im-slack-signingSecret"),
           ]),
         },
       ],
       async (p) => {
-        await p.locator('main [role="tab"]').first().click();
-        await p.waitForTimeout(200);
-        await p.locator("main").getByRole("button", { name: /Slack/i }).first().click();
+        await p.getByRole("main").getByRole("tab", { name: /^(概览|Overview)$/ }).click();
+        await p.getByRole("main").getByRole("button", { name: /Slack/i }).click();
         await p.locator("#im-slack-appId").waitFor();
+        await p.getByRole("dialog").getByText(currentStore.managedAgent.channels.imBindings[0].webhookUrl).waitFor();
         await p.locator("#im-slack-appId").fill("A08SKYMYTHOS");
         await p.locator("#im-slack-botToken").fill("xoxb-sample-bot-token");
         await p.locator("#im-slack-signingSecret").fill("sample-signing-secret");
@@ -987,8 +1025,8 @@ try {
         {
           step: "1",
           label: zh ? "企业微信组织 IM 渠道" : "WeCom Organization Channel",
-          placement: "top-center",
-          measure: (p) => boxOf(p.locator('[data-slot="page-header"]')),
+          placement: "right",
+          measure: (p) => boxOf(p.locator('[data-slot="page-header"] h1 span')),
         },
         {
           step: "2",
@@ -1022,24 +1060,23 @@ try {
         },
         {
           step: "2",
-          label: zh ? "Bot ID · Secret 与版本跟踪策略" : "Bot ID, Secret & Version Policy",
-          placement: "top-right",
+          label: zh ? "名称、版本模式与凭据" : "Name, version mode and credentials",
+          placement: "left",
           measure: (p) => unionBoxes([
-            p.locator("#im-bot-name-wecom"),
+            p.locator('label[for="im-bot-name-wecom"]'),
             p.locator("#im-wecom-secret"),
           ]),
         },
         {
           step: "3",
-          label: zh ? "提交凭据校验并由 Worker 建连" : "Validate & Connect via Worker",
+          label: zh ? "校验并绑定通道" : "Verify and bind",
           placement: "right",
           measure: (p) => boxOf(p.getByRole("dialog").getByRole("button", { name: /校验并绑定通道|Verify.*bind|Bind.*channel/i }).first()),
         },
       ],
       async (p) => {
-        await p.locator('main [role="tab"]').first().click();
-        await p.waitForTimeout(200);
-        await p.locator("main").getByRole("button", { name: /企业微信|WeCom/i }).first().click();
+        await p.getByRole("main").getByRole("tab", { name: /^(概览|Overview)$/ }).click();
+        await p.getByRole("main").getByRole("button", { name: /企业微信|WeCom/i }).click();
         await p.locator("#im-wecom-botId").waitFor();
         await p.locator("#im-bot-name-wecom").fill(zh ? "企业微信值守助手" : "WeCom Ops Bot");
         await p.locator("#im-wecom-botId").fill("wecom_aibot_01");
@@ -1057,8 +1094,8 @@ try {
         {
           step: "1",
           label: zh ? "钉钉组织 IM 渠道" : "DingTalk Organization Channel",
-          placement: "top-center",
-          measure: (p) => boxOf(p.locator('[data-slot="page-header"]')),
+          placement: "right",
+          measure: (p) => boxOf(p.locator('[data-slot="page-header"] h1 span')),
         },
         {
           step: "2",
@@ -1092,24 +1129,23 @@ try {
         },
         {
           step: "2",
-          label: zh ? "AppKey · AppSecret · RobotCode" : "AppKey, AppSecret & RobotCode",
-          placement: "top-right",
+          label: zh ? "钉钉应用凭据" : "DingTalk app credentials",
+          placement: "left",
           measure: (p) => unionBoxes([
-            p.locator("#im-dingtalk-appKey"),
+            p.locator('label[for="im-dingtalk-appKey"]'),
             p.locator("#im-dingtalk-robotCode"),
           ]),
         },
         {
           step: "3",
-          label: zh ? "提交凭据校验并启用 Stream 连接" : "Validate & Enable Stream Mode",
+          label: zh ? "校验并绑定通道" : "Verify and bind",
           placement: "right",
           measure: (p) => boxOf(p.getByRole("dialog").getByRole("button", { name: /校验并绑定通道|Verify.*bind|Bind.*channel/i }).first()),
         },
       ],
       async (p) => {
-        await p.locator('main [role="tab"]').first().click();
-        await p.waitForTimeout(200);
-        await p.locator("main").getByRole("button", { name: /钉钉|DingTalk/i }).first().click();
+        await p.getByRole("main").getByRole("tab", { name: /^(概览|Overview)$/ }).click();
+        await p.getByRole("main").getByRole("button", { name: /钉钉|DingTalk/i }).click();
         await p.locator("#im-dingtalk-appKey").waitFor();
         await p.locator("#im-bot-name-dingtalk").fill(zh ? "钉钉值守助手" : "DingTalk Ops Bot");
         await p.locator("#im-dingtalk-appKey").fill("ding_app_key_01");

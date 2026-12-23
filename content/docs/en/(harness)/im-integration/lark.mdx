@@ -62,7 +62,7 @@ https://<your-domain>/auth/enterprise/lark/callback
   <Step>
     ### Import Recommended Permissions JSON
 
-    Expand **Recommended permissions**, click **Copy permissions JSON**, and import it under **Permissions & Scopes** in Lark Developer Console (covering messaging, `cardkit:card:write`, `docs:document.content:read`, and `offline_access`).
+    Under **Recommended permissions**, click **Copy permissions JSON**, and import it under **Permissions & Scopes** in Lark Developer Console (covering messaging, `cardkit:card:write`, `docs:document.content:read`, and `offline_access`).
   </Step>
   <Step>
     ### Enable Persistent Connection Events
@@ -78,7 +78,7 @@ https://<your-domain>/auth/enterprise/lark/callback
 
 ## Step 4: Enterprise Login & Personal Content Grants [#enable-sso-doc-sync-and-cli]
 
-- **Login Policy**: Choose bound-only identities or automatic `Public Workspace` member creation on first login; accounts never auto-merge by matching email.
+- **Login Policy**: Choose bound-only identities or automatic `Public Workspace` membership on first login. Enterprise [IdP mappings](/docs/roles-permissions#idp-mappings) can add roles when returned groups match. Accounts never auto-merge by matching email.
 - **Personal OAuth Grants**: Enable **Personal document authorization**, then enable **Allow document sync** and **Allow Agents to use built-in Feishu / Lark MCP** as needed. Members authorize individually under **Connectors** (`connectors`). Reading app metadata requires `application:application:self_manage`; re-authorize members whenever app scopes are updated.
 - <Enterprise /> Once authorized, workspace admins can import a specific Lark Docx URL in [Knowledge Sync](/docs/knowledge-sync).
 - **Seed Environment Variables**: `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` seed initial setups only when no admin database revision exists.
@@ -95,6 +95,8 @@ https://<your-domain>/auth/enterprise/lark/callback
 />
 
 ## Step 5 (Optional): Bind an Independent Lark Bot to a Managed Agent [#bind-managed-agent-im]
+
+Save the agent draft to generate an Agent ID first. Binding, unbinding, and channel toggles take effect immediately. The IM version mode is saved in the draft and shared by all IM channels of the same agent. Once saved, it can route later messages to an existing published version without another release. Running sessions and sessions awaiting approval are not interrupted. If the target version changes, the next message after a session becomes idle switches to it. Changes to the agent definition still require publication. For app conflicts or personal tool authorization, see [channel troubleshooting](/docs/im-integration#channel-auth-troubleshooting).
 
 - **Bind a Managed Agent Bot**: To give a Managed Agent its own Lark bot identity, open **Managed Agents** (`agents/managed`) → select the agent → **Overview → Channels → Lark → Configure**, enter a dedicated Lark Custom App `App ID` and `App Secret`, click **Verify & bind channel**, and enable the channel (with follow-latest or pinned release tracking).
 - **Troubleshooting**:

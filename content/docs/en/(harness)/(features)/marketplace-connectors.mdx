@@ -16,6 +16,8 @@ Open **Marketplace** (`marketplace`) from the primary rail to filter assets acro
 | `Flow` | `?type=flow` | Multi-stage engineering DAG templates with typed input/output bindings | Standardize "Understand → Implement → Unit Gate → Deliver" pipelines |
 | `WorkNode` | `?type=worknode` | Independently versioned single-stage Agent execution definitions | Reuse a "Security Audit Node" or "Test Coverage Node" across multiple Flows |
 
+Internal method Skills created through Employee training or experience are excluded from the workspace and public Marketplace catalogs.
+
 <DocScreenshot
   name="marketplace-assets"
   alt="Marketplace browser highlighting 4 asset types, search filter, Create Skill trigger, and asset visibility badges"
@@ -26,6 +28,22 @@ Open **Marketplace** (`marketplace`) from the primary rail to filter assets acro
     { step: "3", title: "Create Skill", description: "Open the Skill creation flow." },
     { step: "4", title: "Asset cards", description: "Review name, visibility, author and update time, then install or open details." },
   ]}
+/>
+
+## Import, save, and publish Skills [#import-save-and-publish-skills]
+
+In Marketplace, select **Skill**, choose **Import / Sync**, and confirm the visibility scope:
+
+1. **ZIP import**: Select one or more ZIP files. Each package needs a `SKILL.md` at its root or inside one top-level directory. Start the import and review each result. One failed package does not stop the others.
+2. **Check publication and installation**: The system attempts to publish valid Skills and install them to SkyBot. If formal publication fails or the version in `SKILL.md` already exists, choose **Edit** beside the package, fix any validation errors or choose a new SemVer version, then publish a formal release. If the Skill was imported but not installed, install it from its detail page.
+3. **Git synchronization**: Choose a configured Git service, enter the repository, branch or ref, discovery directory, and sync interval, then select an available credential source and synchronize. Maintain subsequent changes in the source repository, which is synchronized on the configured schedule.
+
+When editing a Skill, **Save** makes the current content available for subsequent use, but a saved snapshot is not necessarily a formal release. For a stable version reference, choose **Publish formal version** in the editor. The detail page may show **Draft snapshot · Unpublished** or **Unpublished changes**. New SkyBot main Agent turns use the configuration read at startup. Saving does not change a task already running.
+
+<DocScreenshot
+  name="skill-publish"
+  alt="Publish Skill version dialog in the Skill editor"
+  caption="Enter an unused version number, publish, then confirm the release on the detail page."
 />
 
 ## Visibility, Collaboration & CapabilityLock [#asset-visibility-and-capability-lock]

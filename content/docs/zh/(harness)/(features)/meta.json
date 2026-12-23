@@ -18,6 +18,7 @@
     "observability",
     "openapi-keys",
     "administration",
+    "roles-permissions",
     "platform-assistant"
   ]
 }

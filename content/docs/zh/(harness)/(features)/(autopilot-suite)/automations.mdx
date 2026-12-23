@@ -26,6 +26,8 @@ description: 在 Automations 中将重复性工作组织为可保存的流程定
 | 触发方式 | 支持手动运行、Cron 定时调度、Webhook 回调或当前可用连接器事件 |
 | 结果去向 | 按需选择已授权的结果发送目标，也可仅保留在 Run 产物中不对外推送 |
 
+包含 OBO 个人委托 MCP 的 Managed Agent 可发布用于 OpenAPI 对话，但不能绑定到 Automation 流程。在 IM 中使用 OBO 还需支持个人身份映射，详见[托管智能体](/zh/docs/autopilot)。如需自动运行，请选择支持工作区共享凭据的 MCP，配置工作区环境和所需变量后重新发布代理。OAuth 和企业连接器类型的 MCP 必须使用 OBO，不能直接切换为共享凭据。可为自动化另选支持共享凭据的能力或代理。
+
 <DocScreenshot
   name="automations-flows"
   alt="Autopilot 自动化工作台：左侧 Managed Agents / Automation / 观测 / 共享资源四组导航、新建自动化流程与定时/事件流程列表"

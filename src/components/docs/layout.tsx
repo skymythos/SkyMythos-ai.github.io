@@ -27,6 +27,7 @@ const harnessEditions: Partial<Record<string, "enterprise" | "mixed">> = {
   "/docs/openapi-keys": "mixed",
   "/docs/openapi": "mixed",
   "/docs/administration": "mixed",
+  "/docs/roles-permissions": "mixed",
   "/docs/im-integration": "mixed",
   "/docs/im-integration/feishu": "mixed",
   "/docs/im-integration/lark": "mixed",

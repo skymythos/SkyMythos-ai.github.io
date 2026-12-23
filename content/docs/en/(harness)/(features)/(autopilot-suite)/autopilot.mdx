@@ -29,23 +29,35 @@ Open **Managed Agents** (`agents/managed`) or **Automations** from the primary n
 
 Selecting **New Managed Agent** (`agents/managed/new`) launches the two-stage creation flow:
 
-1. **Stage 1 (AI Drafting or Manual Entry)**: Describe the service scope, safety boundaries, and target channels in natural language to let Platform Assistant generate a reviewable draft (including linked child resource drafts), or switch straight to the manual form.
+1. **Stage 1 (AI Drafting or Manual Entry)**: Describe the service scope, safety boundaries, and target channels in natural language to let Platform Assistant generate a reviewable draft, or choose **Create with form** to enter the configuration manually.
 2. **Stage 2 (3-Step Editor)**:
-   - **Step 1 · Define Agent**: Set display name, routing `Slug`, authorship source (**Direct definition** or **Bind existing Employee role**), default model, responsibility, system instructions, and Skills.
-   - **Step 2 · Connect Systems & MCP Gates**: Attach Marketplace MCP servers with **Workspace** or **OBO (On-Behalf-Of)** credential modes and per-tool **`Allow` / `Ask` / `Deny`** gate policies. Calls marked `Ask` suspend cleanly until human approval.
+   - **Step 1 · Define Agent**: Enter the name, responsibility, and work instructions, then choose a model and Skills. To reuse an Employee configuration, choose **Import from Employee**.
+   - **Step 2 · Connect Systems & MCP Gates**: Attach Marketplace MCP servers and set credential modes and per-tool **`Allow` / `Ask` / `Deny`** policies. Calls marked `Ask` suspend until a person makes a decision.
    - **Step 3 · Hosting & Channels**. Select an environment and runtime image (`runtimeImageId`), set memory isolation, and configure OpenAPI or available IM channels as needed.
+
+When importing an Employee, review the current and incoming values and any unavailable items, then select the fields to apply. A new agent must include the name field. In the standard creation flow, applying the import creates an agent draft and opens its configuration page. Save any unsaved changes before importing into an existing draft. For later Employee changes, choose **Refresh from Employee**, review and apply the updates, then publish as needed. If the source changes during the operation, refresh the preview and try again. Published Managed Agents do not currently support knowledge attachments. If the publication check reports this blocker, remove the knowledge configuration before publishing.
+
+OAuth and enterprise connector MCPs require **OBO (On-Behalf-Of)** credentials. For an MCP that supports Workspace credentials, choose a workspace runtime environment and supply its required environment variables. Publication checks identify missing configuration. An agent with an OBO MCP can be published for OpenAPI chat. For IM, only Feishu and Lark support per-user OBO mapping, and callers must bind and authorize their accounts. Unattended group schedules and delegations do not support OBO. The agent cannot be used in Automation flows either. See [Scheduled & Event Flows](/docs/automations).
+
+<DocScreenshot
+  name="managed-agent-mcp"
+  alt="Caller OBO token and tool permissions in the second step of the Managed Agent wizard"
+  caption="After choosing an MCP server, check the credential mode and select Configure tools to set per-tool permissions."
+/>
 
 ## Manage an existing agent [#manage-existing-agents]
 
 Open a **Managed Agent** from the list. The detail page has three tabs.
 
-- Under **Overview → Channels**, choose **Configure** next to OpenAPI or an IM platform. An agent can connect to multiple IM platforms. Binding, unbinding, and channel switches take effect immediately. See the [IM integration guide](/docs/im-integration) for platform prerequisites.
+- Under **Overview → Channels**, choose **Configure** next to OpenAPI or an IM platform. An agent can connect to multiple IM platforms. Binding, unbinding, and channel switches take effect immediately. For a new agent or one with unsaved changes, IM binding first validates and saves the draft, then attempts the binding. If binding fails, check both draft and channel status. See the [IM integration guide](/docs/im-integration) for platform prerequisites.
 - In **Configuration**, update responsibilities, instructions, the model, or MCP tool permissions. Save a draft and review the changes before publishing.
 - In **Version history**, review published releases and check which version a channel should use.
 
 <Callout type="info" title="Review version settings before publishing">
-  Version settings are saved in the draft. **Save & Publish** creates a new release. Channels following the latest release use the new version, while pinned channels continue to use their selected version.
+  The IM version policy is saved in the agent draft and shared by that agent's IM channels. Saving the policy can change the target version for subsequent IM messages. Switching a pinned version does not require republishing. When the policy follows the latest release, publishing a new version changes the target. A version switch creates a new session for that version. Running sessions and those awaiting approval are not interrupted immediately.
 </Callout>
+
+If the detail page says the active release uses a legacy configuration snapshot, open **Configuration**, review its model, tools, and credentials, then republish to enable the latest tool authorization checks and frozen execution specification.
 
 ## Stateful Sessions & Pinned Runtime Images [#stateful-sessions-and-image-pinning]
 

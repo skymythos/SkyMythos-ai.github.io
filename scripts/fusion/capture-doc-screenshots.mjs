@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 只读托管 ../fusion-harness/components/console/web/dist，
+ * 只读托管 ../skyloom-enterprises/components/console/web/dist，
  * 为产品文档采集 18 组中英双语真实产品功能截图，并按真实 DOM 几何坐标叠加高亮框、编号圆标与文字标注。
  */
 import { createServer } from "node:http";
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
-const harnessRoot = path.resolve(repoRoot, "../fusion-harness");
+const harnessRoot = path.resolve(repoRoot, "../skyloom-enterprises");
 const distDir = path.resolve(process.env.HARNESS_CONSOLE_DIST || path.join(harnessRoot, "components/console/web/dist"));
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
@@ -1674,7 +1674,7 @@ async function startStaticServer(rootDir) {
 /**
  * 在页面上测量真实 DOM 坐标，绘制高对比度红框 + 白色描边光晕 + 序号圆标 + 深色胶囊文字签。
  */
-async function annotateAndCapture(page, specs, outPath) {
+export async function annotateAndCapture(page, specs, outPath) {
   const resolved = [];
   for (const spec of specs) {
     const box = await spec.measure(page);

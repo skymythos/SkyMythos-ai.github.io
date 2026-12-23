@@ -16,6 +16,8 @@ description: 在能力市场浏览、复用和发布 MCP、Skill、Flow 与 Work
 | `Flow` | `?type=flow` | 包含多阶段调用、依赖拓扑与产物绑定的研发流程模板 | 标准化团队“需求理解 → 编码 → 单测门禁 → 交付”工程流 |
 | `WorkNode` | `?type=worknode` | 独立维护与版本化的单个可执行 Agent 阶段模板 | 在多条 Flow 中直接复用“安全扫描节点”或“接口测试节点” |
 
+员工训练或经验形成的内部方法 Skill 不会列入能力市场的工作区或公开目录。
+
 <DocScreenshot
   name="marketplace-assets"
   alt="能力市场（Marketplace）四大资产分类、搜索筛选、新建入口与资产卡片标注"
@@ -26,6 +28,22 @@ description: 在能力市场浏览、复用和发布 MCP、Skill、Flow 与 Work
     { step: "3", title: "新建 Skill", description: "进入 Skill 创建入口。" },
     { step: "4", title: "资产卡片", description: "查看名称、可见范围、作者及更新时间，安装或查看详情。" },
   ]}
+/>
+
+## 导入、保存与发布 Skill [#import-save-and-publish-skills]
+
+在能力市场切换到 **Skill**，选择**导入 / 同步**并确认可见范围：
+
+1. **ZIP 导入**：选择一个或多个 ZIP，每个包的根目录或单层目录中都需要包含 `SKILL.md`。点击导入后逐包查看结果，单个包失败不影响其他包。
+2. **检查发布和安装结果**：系统会尝试发布有效的 Skill 并安装到 SkyBot。如果提示正式版本发布失败或 `SKILL.md` 中的版本已存在，点击该包旁的**编辑**，修正校验问题或使用新的 SemVer 版本号，再发布正式版本。如果已导入但未安装，可在详情页手动安装到 SkyBot。
+3. **Git 同步**：选择已配置的 Git 服务，填写仓库、分支或引用、发现目录与同步间隔，再选择可用的凭据来源并同步。后续内容在来源仓库维护，按设定周期同步。
+
+编辑 Skill 时，**保存**可让当前内容供后续使用，但保存的快照不一定是正式发布版本。需要稳定的版本引用时，在编辑页选择**发布正式版本**。详情页可能显示“草稿快照 · 未发布”或“含未发布修改”。SkyBot 主 Agent 的新 Turn 使用启动时读取的配置，保存不会改变已在运行的任务。
+
+<DocScreenshot
+  name="skill-publish"
+  alt="Skill 编辑器中的正式版本发布窗口"
+  caption="输入未使用的版本号，确认后再到详情页检查正式版本。"
 />
 
 ## 可见性、草稿协作与 CapabilityLock [#asset-visibility-and-capability-lock]

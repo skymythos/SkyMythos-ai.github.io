@@ -51,7 +51,12 @@ async function verifyComparison(prefix) {
   const links = await cards.evaluateAll((nodes) => nodes.map((card) =>
     [...card.querySelectorAll("li a")].map((link) => link.href)
   ));
-  assert.equal(links[0].length, 27);
+  assert.equal(links[0].length, 30);
+  for (const [index, anchor] of ["built-in-roles", "custom-roles", "idp-mappings"].entries()) {
+    const item = (card) => card.locator(`li:has(a[href$="roles-permissions#${anchor}"]), li:has(a[href$="roles-permissions/#${anchor}"])`);
+    assert.match(await item(community).innerText(), index ? /^(不包含|Not included)/ : /^(包含|Included)/);
+    assert.match(await item(enterprise).innerText(), /^(包含|Included)/);
+  }
   assert.deepEqual(links[0], links[1]);
   const openSource = await page.locator('[aria-labelledby="oss-pricing-title"] li a')
     .evaluateAll((nodes) => nodes.map((link) => link.href));

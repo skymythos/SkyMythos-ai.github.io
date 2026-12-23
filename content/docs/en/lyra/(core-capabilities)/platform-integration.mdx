@@ -71,3 +71,37 @@ PostgreSQL commits before Redis projection is acknowledged. HTTP 503 can therefo
 1. Deploy Lyra using [Compose](/docs/lyra/deployment) or [Kubernetes](/docs/lyra/kubernetes), then configure a provider and model.
 2. In SkyMythos Harness open **Settings → LLM Gateways** and enter the reachable gateway URL and a personal or project Lyra API key. Select a model and run a test from the intended client.
 3. For a hosted option, see [apigo.ai](https://apigo.ai).
+
+## Install Harness and Lyra together on Kubernetes [#joint-installation]
+
+If you already have a gateway, follow the connection steps above. For Harness sign-in and managed Lyra accounts, you can install two separate Helm releases in the same namespace. The Harness chart no longer bundles MaaS. Remove the old `maas.builtin.enabled` setting before upgrading.
+
+### Prepare site settings
+
+Follow the Harness repository instructions to prepare the cluster, Agent Sandbox CRD, and private values file. Check the following settings in that file. The Secret names match the joint installation script.
+
+| Setting | What to check |
+| --- | --- |
+| `maas.enabled`, `oidcProvider.enabled` | Enable both for managed sign-in and account provisioning. |
+| `maas.consoleURL`, `maas.controlPlaneURL`, `maas.gatewayURL` | Set the browser-facing Lyra console URL, the control plane URL reachable from Harness, and the inference URL including `/v1`, respectively. Use HTTPS in production. |
+| `maas.issuer`, `oidcProvider.issuer` | Both must match. The default is the Harness `publicURL` followed by `/oidc`. The callback is the Lyra console URL followed by `/api/v1/auth/oidc/callback`. |
+| `maas.existingSecret`, `oidcProvider.existingSecret` | Reference `fusion-maas-integration` and `fusion-maas-oidc-clients`, respectively. Keep the integration token, OIDC client secret, and inference keys separate. |
+
+### Check and install
+
+Run this from the Harness repository root. Substitute your cluster context, private values file, and Lyra chart directory. The optional `--maas-secrets` flag accepts a protected local JSON file with Lyra runtime secrets.
+
+```bash
+export FUSION_KUBE_CONTEXT="your-test-context"
+deploy/helm/deploy-local.sh ./private-values.yaml \
+  --with-lyra --lyra-chart ../lyra-gateway/deploy/helm/ai-gateway \
+  --check
+```
+
+The check contacts the target cluster and renders both charts in dry-run mode. Confirm the cluster, namespace, and image sources. During the installation window, run the command again without `--check`. The script prepares shared Secrets, installs or upgrades Harness, then handles Lyra separately. Running the Harness chart alone leaves Lyra installation to you.
+
+### Verify offline upgrades and migrations
+
+- Mirror the control plane, gateway, database migration, and Redis images before an offline upgrade. Set `FUSION_LYRA_CONTROL_PLANE_IMAGE`, `FUSION_LYRA_GATEWAY_IMAGE`, `FUSION_LYRA_MIGRATIONS_IMAGE`, and `FUSION_LYRA_REDIS_IMAGE` to accessible versions. The dry run does not pull images.
+- Check for other Helm operations first. If the Lyra release is pending, the script attempts to roll back to the last deployed revision. Without a deployed revision, it attempts to uninstall that release before reinstalling it.
+- When the script recognizes a legacy `fusion-maas-gateway` address on the managed gateway, it updates the endpoint, clears associated legacy credentials, and marks non-suspended managed accounts as pending. Check both releases and the migration job. Sign in as a test member, confirm provisioning recovers, list models, and run an inference request. Verify project and personal key usage separately.

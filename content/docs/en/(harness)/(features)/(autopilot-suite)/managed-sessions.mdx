@@ -28,7 +28,7 @@ Open **`Managed Agents → Sessions`** (`agents/sessions`) to filter sessions ac
 | `idle_cold` | Inactivity timeout reached; compute released with state saved as **cold snapshot** | Any new follow-up message wakes and restores session state cleanly |
 | `waiting_approval` | Hit an MCP **`Ask`** policy gate; sandbox released compute awaiting decision | Click **Approve** or **Deny** in Session detail to resume immediately |
 | `waiting` | Waiting for an external async dependency or callback | Hold until resolved |
-| `succeeded` / `failed` / `canceled` | Terminal states | Inspect conversation history and token metrics |
+| `completed` / `succeeded` / `failed` / `canceled` | Terminal states | Inspect conversation history and token metrics |
 
 <DocScreenshot
   name="autopilot-sessions"
@@ -51,6 +51,8 @@ Select any row to open **`Managed Agents → Sessions → Session detail`** (`ag
   1. **Conversation & tools**: Chronological timeline of user messages, tool calls, tool results, assistant replies, and live SSE stream events—plus an inline composer to wake `idle_warm` or `idle_cold` sessions.
   2. <Enterprise /> **Trace waterfall** links model and tool calls by `managedRunId` and opens [execution details](/docs/observability#drill-down-from-business-objects). Community shows a token and timing summary. Enterprise also shows this summary while spans are pending.
   3. **Raw event JSON**: Inspect verbatim serialized payloads during integration debugging.
+
+If a session fails, read the error summary and expand **Technical details** to investigate tool authorization, model, or runtime problems. Remove credentials and personal data before sharing details. If an IM conversation asks for personal authorization, follow the account binding and connection prompts, then return to the conversation and ask again.
 
 <DocScreenshot
   name="autopilot-session-detail"

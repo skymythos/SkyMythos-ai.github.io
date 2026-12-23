@@ -19,11 +19,11 @@ When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingT
 
 <Steps>
   <Step>
-    ### 1. Pick Authorship Mode: Direct vs. Bound Employee
+    ### 1. Enter a Definition or Import an Employee
 
-    Open **`Managed Agents`** (`agents/managed`) and click **New Managed Agent**:
-    - **Direct definition**: Best for focused service desks with compact instructions (for example, ticket triage and FAQ lookup).
-    - **Bind existing Employee role**: Reuse an existing [AI Employee](/docs/employees) when responsibilities, restricted knowledge bases, and Skills are already maintained there, avoiding duplicate configuration.
+    Open **`Managed Agents`** (`agents/managed`), click **New Managed Agent**, then choose **Create with form**:
+    - **Enter a definition**: Fill in the name, responsibility, and work instructions, then choose a model and Skills for the service.
+    - **Import from Employee**: Choose **Import from Employee** and select an [AI Employee](/docs/employees). Review responsibilities, instructions, and available capabilities, then select fields to apply to the agent draft. Later Employee changes require another preview and apply. Published agents do not currently support knowledge attachments, so resolve any publication blocker before publishing.
   </Step>
   <Step>
     ### 2. Pin an Explicit Runtime Image (`runtimeImageId`)
@@ -34,19 +34,19 @@ When a team needs an always-on agent inside Feishu, Lark, Slack, WeCom, or DingT
     ### 3. Tier MCP Tool Gates (`Allow` / `Ask` / `Deny`) and Credentials
 
     In Step 2 of the wizard, attach Marketplace MCP servers and configure both credential mode and per-tool policies:
-    - **Credential mode**: Use **Workspace** credentials for shared read-only lookups (policy docs, product FAQs). Use **OBO (On-Behalf-Of)** user delegation whenever tools inspect private records or write tickets under the caller's own permissions.
+    - **Credential mode**: OAuth and enterprise connector MCPs require **OBO (On-Behalf-Of)** delegation. For other MCPs that support shared credentials, use **Workspace** mode with a workspace environment. Only Feishu and Lark support per-user OBO mapping in IM. Callers must bind and authorize their accounts. Unattended group schedules and delegations do not support OBO.
     - **Tool gate policies**:
-      - **`Allow`** for safe read-only retrieval and ticket status lookups;
-      - **`Ask`** for state mutations, external record updates, or channel-wide replies;
+      - **`Allow`** for safe read-only retrieval and ticket status lookups.
+      - **`Ask`** for state mutations, external record updates, or channel-wide replies.
       - **`Deny`** at the template level for destructive or administrative endpoints.
   </Step>
   <Step>
     ### 4. Publish Immutable Versions & Bind IM Channels
 
-    In the selected agent’s **Overview → Channels**, choose **Configure** for each desired platform. One Managed Agent can bind multiple IM platforms. Binding, unbinding, and channel toggles take effect immediately; version settings are saved to the draft (see [Enterprise IM Integration Overview](/docs/im-integration)):
-    - Iterate in draft mode (updating `revision` without touching live traffic);
-    - Click **Save & Publish** to stamp an immutable release version;
-    - Keep internal pilot channels on `follow_latest` and switch organization-wide production bots to `pinned` release versions so edits go through staging checks first.
+    In the selected agent’s **Overview → Channels**, choose **Configure** for each desired platform. One Managed Agent can bind multiple IM platforms. Binding, unbinding, and channel toggles take effect immediately. The version policy is saved to the agent draft (see [Enterprise IM Integration Overview](/docs/im-integration)):
+    - Save edits to responsibilities and instructions as a draft. Publish to include them in a new release. Saving the IM version policy can change the target for subsequent messages.
+    - After validation, choose **Save & Publish** to create an immutable release.
+    - An agent's IM channels share one version policy. Use `follow_latest` for a pilot or `pinned` for production. To manage pilot and production versions separately, use separate agents and configure their channels independently.
   </Step>
 </Steps>
 
@@ -84,7 +84,7 @@ Before enabling a production IM group—and during day-to-day operations—manag
 
 ## Pre-Launch Checklist [#pre-launch-checklist]
 
-- [ ] **Gate audit**: Every state-mutating tool uses at least `Ask` or `OBO` user delegation; destructive tools remain `Deny`.
+- [ ] **Gate audit**: Configure `Ask` or `Deny` for write actions according to risk. OBO delegates caller identity and does not replace a tool approval.
 - [ ] **Caller isolation**: `keepPerUserHistory` stays enabled across multi-user channels, and `extractSharedInsights` is only turned on after privacy review.
 - [ ] **Version pinning**: Production IM bots point to a `pinned` published release with a known rollback version.
 - [ ] **Usage check.** Run a console test session and verify token usage and duration.

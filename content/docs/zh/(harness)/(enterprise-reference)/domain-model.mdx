@@ -14,7 +14,7 @@ description: 系统梳理 SkyMythos 的四层核心领域对象、所有权与�
 | `Organization` | 一套部署内唯一的企业治理边界 | 每套部署恰好对应一个 Organization，统一管理认证登录、全局模型网关与企业连接目录，不跨部署切换。 |
 | `Workspace` | 承载团队成员授权、工作与资产的逻辑协作空间 | 明确归属于唯一 Organization；包含一个全员自动加入的共享 `Public Workspace`，以及成员按需创建的私有/团队工作空间。 |
 | `User` & `IdentityLink` | 人类成员稳定身份与企业 SSO 绑定关系 | 本地或外部身份（如飞书/Lark）经显式 `IdentityLink` 绑定；不支持凭同邮箱隐式合并账号。账户禁用可恢复，账户删除保留永久墓碑且历史数据不随邮箱复用转移。 |
-| 角色分级 | 组织级与工作空间级双层权限体系 | 组织级区分 `Admin`、`Operations`、`Member`；工作空间级区分 `Admin`、`Member`、`Viewer`。平台管理权不自动等价于工作空间私有会话的读取权。 |
+| 角色分级 | 平台与工作空间双层权限体系 | 两版均提供平台 `Admin`、`Operations`、`Member` 与工作空间 `Admin`、`Member`、`Viewer`。企业版支持自定义角色和权限并集。私有内容仍受资源访问规则约束。参阅[角色与权限](/zh/docs/roles-permissions)。 |
 
 ## 第二层：四大工作入口（Execution Surfaces） [#execution-surfaces]
 

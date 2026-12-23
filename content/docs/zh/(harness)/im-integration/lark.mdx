@@ -34,7 +34,7 @@ description: 配置国际版 Lark（larksuite.com）自建应用、独立 OAuth 
 ## 第二步：配置 Lark 凭据、租户核验与单一回调 [#configure-credentials-and-oauth]
 
 1. 以 `Organization Admin` 身份打开 Web Console **平台 → 企业身份 → Lark**（`settings/enterprise-im/lark`）。
-2. 输入 `App ID` 与 `App Secret`，点击**校验凭据**确认 Lark 租户 Key 自动识别成功。
+2. 输入 `App ID` 与 `App Secret`，点击**验证凭据**确认 Lark 租户 Key 自动识别成功。
 3. 在 Lark Developer Console 的 **Security Settings → Redirect URLs** 登记唯一回调地址：
 
 ```text
@@ -62,7 +62,7 @@ https://<your-domain>/auth/enterprise/lark/callback
   <Step>
     ### 批量导入推荐权限
 
-    在页面展开「推荐权限配置」，点击**复制权限 JSON** 后前往 Lark 后台 **Permissions & Scopes** 批量导入，重点核对消息收发、`cardkit:card:write`、`docs:document.content:read` 与 `offline_access`。
+    在「推荐权限配置」中点击**复制权限 JSON** 后前往 Lark 后台 **Permissions & Scopes** 批量导入，重点核对消息收发、`cardkit:card:write`、`docs:document.content:read` 与 `offline_access`。
   </Step>
   <Step>
     ### 配置 WebSocket 长连接与回调
@@ -78,7 +78,7 @@ https://<your-domain>/auth/enterprise/lark/callback
 
 ## 第四步：企业登录与个人内容授权 [#enable-sso-doc-sync-and-cli]
 
-- **登录策略**：可选择「仅允许已绑定身份登录」或「首次登录自动创建组织成员（仅加入 `Public Workspace`）」，平台不会因邮箱相同自动合并本地已有账号。
+- **登录策略**：可选择「仅允许已绑定身份登录」或「首次登录自动创建组织成员」。自动开户会加入 `Public Workspace`，企业版登录返回的组匹配规则时还可追加角色，详见 [IdP 组映射](/zh/docs/roles-permissions#idp-mappings)。平台不会因邮箱相同自动合并本地已有账号。
 - **成员个人授权**：开启「个人内容授权」，并按需开启「允许文档同步」和「允许 Agent 使用内置飞书 / Lark MCP」后，成员需前往 **连接器**（`connectors`）完成本人 Lark OAuth 授权。权限清单以 Lark 后台实际批准的用户权限为准；若需读取应用自身元信息，需开通 `application:application:self_manage`，变更权限后请成员重新授权。
 - <Enterprise /> 授权完成后，工作空间管理员可在[知识库同步](/zh/docs/knowledge-sync)中输入指定的 Lark Docx 链接，拉取文档。
 - **灾备初始化变量**：首次启动可使用 `FUSION_LARK_APP_ID`、`FUSION_LARK_APP_SECRET`、`FUSION_PUBLIC_BASE_URL` 与 `FUSION_LARK_AUTO_PROVISION` 预置配置，数据库已有管理员修订时不会被覆盖。
@@ -95,6 +95,8 @@ https://<your-domain>/auth/enterprise/lark/callback
 />
 
 ## 第五步（可选）：为 Managed Agent 绑定独立 Lark 机器人与排障 [#bind-managed-agent-im]
+
+先保存智能体草稿以生成 Agent ID。绑定、解绑和通道开关立即生效。IM 版本模式保存在草稿中，由同一智能体的所有 IM 通道共享。保存后可将后续消息路由至已有发布版本，不必为调整策略再次发布。运行中或待审批的会话不会立即切断，如目标版本已变化，空闲后的下一条消息才会按目标版本切换。智能体定义的变更仍需发布。应用占用或个人授权问题参阅[通道排障](/zh/docs/im-integration#channel-auth-troubleshooting)。
 
 - **绑定 Managed Agent 独立机器人**：如需让托管智能体拥有独立的 Lark 机器人形象与会话入口，请在 **Managed Agents**（`agents/managed`）进入目标智能体的 **概览 → 接入通道 → Lark → 配置**，填入该专属 Lark Custom App 的 `App ID` 与 `App Secret`，点击**校验并绑定通道**并开启通道开关即可（支持按“跟随最新发布版本”或“固定版本”运行）。
 - **常见排障**：
