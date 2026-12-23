@@ -38,16 +38,10 @@ func TestWebsiteRoles(t *testing.T) {
 }
 
 const seeds = await readRoles();
-const englishRoles = {
-  workspace_admin: ["Workspace administrator", "Manage settings, members, roles, and workspace resources."],
-  workspace_member: ["Workspace member", "Work on shared resources, delete your own resources, and inspect your own runs."],
-  workspace_viewer: ["Viewer", "Browse visible resources and basic metrics without write access."],
-  security_auditor: ["Security auditor", "Audit metrics, traces, and eligible run content without write access."],
-  knowledge_governor: ["Knowledge governor", "Manage knowledge bases, external sync, and quality checks."],
-  finops_analyst: ["FinOps analyst", "Review usage and costs without editing resources or auditing run content."],
-};
+const englishRolesOnly = process.argv.includes("--english-roles");
 
 await captureConsole(async ({ page, locale, zh, fx, go, workspaceId }) => {
+  if (englishRolesOnly && zh) return;
   const text = (cn, en) => zh ? cn : en;
   const visit = (route) => go(`/w/${workspaceId}/${route}`);
   const button = (name) => page.getByRole("button", { name });
@@ -64,6 +58,10 @@ await captureConsole(async ({ page, locale, zh, fx, go, workspaceId }) => {
     if (errors.length || /当前页面暂时无法显示|Failed to load|无法载入|加载失败/i.test(await page.locator("body").innerText())) {
       throw new Error(`Unexpected error in ${name}: ${errors.join(", ")}`);
     }
+    if (!zh && name.startsWith("roles-")) {
+      const content = await page.locator("body").innerText();
+      if (/\p{Script=Han}/u.test(content)) throw new Error(`Unexpected Chinese text in ${name}`);
+    }
     const specs = marks.map(([target, label, placement], i) => ({
       label, step: String(i + 1), placement, measure: () => target.boundingBox(),
     }));
@@ -72,14 +70,11 @@ await captureConsole(async ({ page, locale, zh, fx, go, workspaceId }) => {
   }
 
   fx.identity.platformRole = "admin";
-  const roles = seeds.roles.map((role) => {
-    const [displayName, description] = (!zh && englishRoles[role.Slug]) || [role.DisplayName, role.Description];
-    return {
-      id: role.ID, slug: role.Slug, scopeType: role.ScopeType, isSystem: role.IsSystem,
-      isTemplate: role.IsTemplate, permissions: role.Permissions ?? [], lockedPermissions: role.LockedPermissions ?? [],
-      revision: 1, workspaceId: "", displayName, description,
-    };
-  });
+  const roles = seeds.roles.map((role) => ({
+    id: role.ID, slug: role.Slug, scopeType: role.ScopeType, isSystem: role.IsSystem,
+    isTemplate: role.IsTemplate, permissions: role.Permissions ?? [], lockedPermissions: role.LockedPermissions ?? [],
+    revision: 1, workspaceId: "", displayName: role.DisplayName, description: role.Description,
+  }));
   await page.route(/\/api\/v1\/(authz\/|workspaces\/[^/]+\/roles)/, (route) => {
     const url = new URL(route.request().url());
     const scope = url.searchParams.get("scopeType") || (url.pathname.includes("workspaces") ? "workspace" : null);
@@ -97,6 +92,15 @@ await captureConsole(async ({ page, locale, zh, fx, go, workspaceId }) => {
   }));
 
   await visit("settings?section=platform-roles");
+  const expectedLabels = seeds.permissions
+    .filter((permission) => permission.scopeType === "workspace")
+    .map((permission) => zh ? permission.labelZh : permission.labelEn);
+  const matrix = page.locator('[data-slot="rbac-matrix-workbench"]');
+  await matrix.getByRole("checkbox").first().waitFor();
+  const labels = await matrix.getByRole("checkbox").evaluateAll((boxes) => boxes.map((box) => box.getAttribute("aria-label")));
+  if (labels.length !== expectedLabels.length || expectedLabels.some((label) => !labels.includes(label))) {
+    throw new Error(`Permission labels do not match the ${locale} catalog`);
+  }
   await capture("roles-matrix", [
     [page.getByRole("main").getByRole("tablist"), text("管理范围与审计", "Scope and audit logs"), "right"],
     [button(/security_auditor/), text("全局角色模板", "Global role template"), "left"],
@@ -125,9 +129,11 @@ await captureConsole(async ({ page, locale, zh, fx, go, workspaceId }) => {
   await button(/分配角色|Assign roles/i).last().click();
   await dialog.getByRole("checkbox").last().click();
   await capture("roles-assign", [
-    [dialog.getByText("workspace_member", { exact: true }), text("已有角色", "Existing role"), "right"],
-    [dialog.getByText("finops_analyst", { exact: true }), text("追加成本分析", "Add cost analysis"), "right"],
+    [dialog.getByText(/支持叠加多个角色|Multiple roles can be combined/), text("权限合并规则", "Combined permissions"), "right"],
+    [dialog.getByRole("checkbox", { name: /FinOps/ }), text("追加成本分析", "Add cost analysis"), "left"],
   ]);
+
+  if (englishRolesOnly) return;
 
   const asset = fx.marketplaceCatalog.mcp[0];
   asset.status = "active";
