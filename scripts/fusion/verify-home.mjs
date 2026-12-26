@@ -24,7 +24,10 @@ async function previewImage(frame, pseudo = null) {
 const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/fusion" };
 const products = ["harness", "ai-gateway", "solir"];
 const productNames = { harness: "Harness", "ai-gateway": "AI-Gateway", solir: "Solir" };
-const staticPhases = ["3", "1", "2"];
+const selectedPhases = ["3", "1", "2"];
+const harnessChapters = (hero, language) => hero.getByRole("group", {
+  name: language === "zh" ? "Harness 演示场景" : "Harness demo scenes", exact: true,
+});
 
 async function checkNeighbors(hero, language, dark, current) {
   const screen = hero.locator('[data-screen][data-phase] button[aria-haspopup="dialog"]');
@@ -120,9 +123,10 @@ async function checkWindowMotion(hero, direction, reduced = false) {
   const snapshots = reduced ? [before, end] : [before, result.start, result.middle, end];
   for (const state of snapshots) {
     assert(state.sameScreen && state.windows.every(node => node.connected) && !state.overflow, `轮播窗口节点或页面溢出异常 ${direction}`);
-    for (const field of ["x", "y", "width", "height"]) {
+    for (const field of ["x", "width"]) {
       assert(Math.abs(state.screen[field] - before.screen[field]) < 1, `中心按钮位置或尺寸变化 ${direction}`);
     }
+    assert(Math.abs(state.screen.bottom - before.screen.bottom) < 1, `中心按钮底部移动 ${direction}`);
   }
   assert.deepEqual(before.windows.map(node => node.slot), ["0", direction === "next" ? "1" : "-1"]);
   assert.deepEqual(end.windows.map(node => node.slot), [direction === "next" ? "-1" : "1", "0"]);
@@ -197,16 +201,70 @@ async function checkWorkspace(screen, language, dark) {
   assert(changed < composer.length * 0.001, `SkyBot 输入框或底部状态栏被裁切 ${language} ${dark ? "dark" : "light"}`);
 }
 
+async function checkHarnessImages(parent, language, names) {
+  const images = await parent.locator("img:visible").evaluateAll(async nodes => Promise.all(nodes.map(async img => {
+    await img.decode();
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error("Harness 截图未加载");
+    return new URL(img.currentSrc).pathname;
+  })));
+  assert.deepEqual(images, names.map(name => `${roots.harness}/product/${language}/${name}.webp`));
+}
+
+async function checkHarnessWalkthrough(dialog, language, compact = false) {
+  const zh = language === "zh";
+  const steps = [
+    ["select-im", "select-small", "配置飞书", "Configure Feishu"],
+    ["bind-im", "bind-small", "查看绑定结果", "Check the binding"],
+    ["bound-im", "bound-small", "打开群概览", "Open group overview"],
+    ["group-overview", "group-overview-small", "查看驻群智能体", "See group agents"],
+    ["group-agents", "group-agents-small", "查看群消息", "Read the conversation"],
+    ["chatlog", "chatlog-small", "核对委派结果", "See the outcome"],
+    ["group-delegations", "group-delegations-small", "重新演示", "Replay"],
+  ];
+  const tutorial = dialog.locator("[data-step]");
+  const zoom = dialog.locator("[data-zoomed]");
+  for (const [index, [full, small, zhAction, enAction]] of steps.entries()) {
+    assert.equal(await tutorial.getAttribute("data-step"), String(index));
+    assert.equal(await zoom.getAttribute("data-zoomed"), "false");
+    await checkHarnessImages(dialog, language, [compact ? small : full]);
+    assert.equal(await tutorial.locator("small").innerText(), (zh ? "示例数据" : "Sample data") + (index >= 3 ? (zh ? " · 企业版" : " · Enterprise") : ""));
+    if (index === 0) {
+      await button(dialog, zh ? "切换缩放" : "Toggle zoom").click();
+      assert.equal(await zoom.getAttribute("data-zoomed"), "true");
+      await checkHarnessImages(dialog, language, [full]);
+      assert(await zoom.evaluate(node => node.scrollWidth > node.clientWidth && node.scrollHeight > node.clientHeight));
+      await zoom.evaluate(node => node.scrollTo(node.scrollWidth, node.scrollHeight));
+      if (compact) {
+        await button(dialog, zh ? "切换缩放" : "Toggle zoom").click();
+        await swipeHero(zoom, 245, 40);
+      } else {
+        await dialog.page().keyboard.press("ArrowRight");
+      }
+      assert(await zoom.evaluate(node => node.scrollLeft === 0 && node.scrollTop === 0));
+    } else {
+      await button(dialog, zh ? zhAction : enAction).click();
+    }
+    assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth));
+  }
+  assert.equal(await tutorial.getAttribute("data-step"), "0");
+  await button(dialog, zh ? "上一步" : "Previous step").click();
+  assert.equal(await tutorial.getAttribute("data-step"), "6");
+}
+
 async function checkGateway(screen, language, dark, current = "detail") {
   await waitWindow(screen);
   const frame = screen.locator(`[data-current="${current}"]`);
   const active = frame.locator('[data-active="true"]');
   assert.equal(await active.getAttribute("data-view"), current);
-  const image = await previewImage(active, "::before");
-  const { box, stage } = await frame.evaluate(node => ({
-    box: node.getBoundingClientRect().toJSON(),
-    stage: node.parentElement.getBoundingClientRect().toJSON(),
-  }));
+  const { image, box, stage } = await active.evaluate(async node => {
+    const frame = node.parentElement;
+    const image = new Image();
+    image.src = getComputedStyle(node, "::before").backgroundImage.slice(5, -2);
+    const box = frame.getBoundingClientRect().toJSON();
+    const stage = frame.parentElement.getBoundingClientRect().toJSON();
+    await image.decode();
+    return { image: { path: new URL(image.src).pathname, width: image.naturalWidth, height: image.naturalHeight }, box, stage };
+  });
   const suffix = dark ? "-dark" : "";
   const view = image.path.match(/-(portrait|tablet|standard|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
   assert(view, image.path);
@@ -317,7 +375,7 @@ try {
   }
   const rolePaths = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
   assert.equal(await title.innerText(), "SkyMythos Harness");
-  assert.equal(await hero.getByRole("button").count(), 4);
+  assert.equal(await hero.getByRole("button").count(), 8);
   assert.equal(await button(hero, "暂停演示").count(), 1);
   await checkNeighbors(hero, "zh", false, 0);
   await checkWindowMotion(hero, "next");
@@ -331,6 +389,15 @@ try {
     assert(await screen.evaluate((node, original) => node === original && node === document.activeElement, screenHandle));
   }
   await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
+  for (const [shot, images] of [
+    ["select-im", ["select-im"]], ["bind-im", ["select-im", "bind-im"]], ["bound-im", ["bound-im"]],
+    ["group-agents", ["group-agents"]], ["chatlog", ["chatlog-wide"]],
+  ]) {
+    const frame = center.locator(`[data-shot="${shot}"]`);
+    await frame.waitFor();
+    await checkHarnessImages(frame, "zh", images);
+    assert.equal(await harnessChapters(hero, "zh").locator('[aria-pressed="true"]').count(), 1);
+  }
   await title.filter({ hasText: "AI-Gateway" }).waitFor();
   for (const [view, label] of [["logs", "调用日志"], ["detail", "依赖图"], ["timeline", "时间线"]]) {
     await checkGateway(center, "zh", false, view);
@@ -388,7 +455,7 @@ try {
   for (const [direction, index] of [["next", 0], ["previous", 2], ["previous", 1], ["next", 2]]) {
     await hero.locator(`button[data-neighbor="${direction}"]`).click();
     assert.equal(await scene.getAttribute("data-screen"), products[index]);
-    assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
+    assert.equal(await scene.getAttribute("data-phase"), selectedPhases[index]);
     assert.equal(await scene.getAttribute("data-paused"), "true");
     assert.equal(await button(hero, "播放演示").count(), 1);
     await checkNeighbors(hero, "zh", false, index);
@@ -410,16 +477,34 @@ try {
   assert.equal(await button(hero, "播放演示").count(), 1);
   assert(await playback.evaluate(node => node === document.activeElement));
   await playback.press("Enter");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
+  assert.equal(await scene.getAttribute("data-phase"), "3");
   assert(await playback.evaluate(node => node === document.activeElement));
-  await title.filter({ hasText: "AI-Gateway" }).waitFor();
+  await title.filter({ hasText: "AI-Gateway" }).waitFor({ timeout: 22000 });
   assert(await playback.evaluate(node => node === document.activeElement));
 
   await page.goto(origin + "/", { waitUntil: "networkidle" });
-  assert.equal(await hero.getByRole("button").count(), 4);
+  assert.equal(await hero.getByRole("button").count(), 8);
   assert.equal(await button(hero, "Pause demo").count(), 1);
   await checkNeighbors(hero, "en", false, 0);
-  await hero.locator('button[data-neighbor="previous"]').click();
+  const imSetup = button(harnessChapters(hero, "en"), "IM setup");
+  await imSetup.press("Enter");
+  assert.equal(await imSetup.getAttribute("aria-pressed"), "true");
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  await screen.click();
+  await checkHarnessWalkthrough(dialog, "en");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await screen.evaluate(node => node === document.activeElement));
+  await imSetup.press("ArrowRight");
+  const groupAgents = button(harnessChapters(hero, "en"), "Group agents");
+  assert.equal(await groupAgents.getAttribute("aria-pressed"), "true");
+  assert(await groupAgents.evaluate(node => node === document.activeElement));
+  await screen.press("Enter");
+  assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "4");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await screen.blur();
+  await page.keyboard.press("ArrowLeft");
   assert.equal(await scene.getAttribute("data-screen"), "solir");
   assert.equal(await scene.getAttribute("data-phase"), "2");
   assert.equal(await button(hero, "Play demo").count(), 1);
@@ -439,6 +524,7 @@ try {
     if (zh) {
       await checkWindowMotion(hero, "next", true);
       await checkWindowMotion(hero, "previous", true);
+      await button(harnessChapters(hero, "zh"), "项目工作区").click();
     }
     if (!zh) assert.doesNotMatch(await page.locator("main").innerText(), /\p{Script=Han}/u);
     for (const id of ["products", "platform", "solutions", "work", "governance", "pricing-overview-title", "security-timeline-heading", "developers", "about", "contact"]) {
@@ -539,7 +625,7 @@ try {
     await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     const language = zh ? "zh" : "en";
-    assert.equal(await hero.getByRole("button").count(), 4);
+    assert.equal(await hero.getByRole("button").count(), 8);
     assert.equal(await playback.count(), 0);
     await checkNeighbors(hero, language, true, 0);
     await checkWorkspace(center, language, true);
@@ -547,6 +633,35 @@ try {
     assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/home/harness/${language}-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await button(harnessChapters(hero, language), zh ? "IM 绑定" : "IM setup").click();
+    await checkHarnessImages(center, language, ["select-small"]);
+    const viewDemo = button(hero, zh ? "放大查看" : "View demo");
+    await viewDemo.press("Enter");
+    await checkHarnessWalkthrough(dialog, language, true);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(await viewDemo.evaluate(node => node === document.activeElement));
+    for (const [width, height] of [[844, 390], [480, 320], [667, 375]]) {
+      await page.setViewportSize({ width, height });
+      await button(harnessChapters(hero, language), zh ? "群内协作" : "Group chat").click();
+      await screen.press("Enter");
+      const outcome = button(dialog, zh ? "核对委派结果" : "See the outcome");
+      await outcome.waitFor();
+      assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "5");
+      assert(await outcome.evaluate(node => {
+        const frame = node.closest("dialog");
+        const { top, bottom, x, width } = node.getBoundingClientRect();
+        return top >= 0 && bottom <= Math.min(innerHeight, frame.getBoundingClientRect().bottom) &&
+          frame.scrollTop === 0 && node.contains(document.elementFromPoint(x + width / 2, bottom - 2));
+      }), `横屏弹窗底部操作未完整显示 ${language} ${width}×${height}`);
+      await outcome.click();
+      assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "6");
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert(await screen.evaluate(node => node === document.activeElement));
+    }
+    await page.setViewportSize({ width: 1691, height: 1083 });
     await screen.press("ArrowRight");
     await checkNeighbors(hero, language, true, 1);
     await checkGateway(center, language, true);
@@ -572,6 +687,7 @@ try {
     await checkGateway(center, language, false);
     await screen.press("ArrowLeft");
     await checkNeighbors(hero, language, false, 0);
+    await button(harnessChapters(hero, language), zh ? "项目工作区" : "Workspace").click();
     await checkWorkspace(center, language, false);
     const actions = zh ? ["查看工作区", "查看控制台"] : ["View workspace", "View console"];
     for (const [index, label] of actions.entries()) {
@@ -634,13 +750,14 @@ try {
         await page.keyboard.press("Escape");
         await menu.waitFor({ state: "hidden" });
       }
-      const initialFrame = await screen.boundingBox();
+      let gatewayFrame;
       for (let index = 0; index < 3; index++) {
         if (await scene.getAttribute("data-screen") !== products[index]) await screen.press("ArrowRight");
         assert.equal(await scene.getAttribute("data-screen"), products[index]);
-        assert.equal(await hero.getByRole("button").count(), 4);
-        assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
-        assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
+        if (index === 0) await button(harnessChapters(hero, language), zh ? "项目工作区" : "Workspace").click();
+        assert.equal(await hero.getByRole("button").count(), index === 0 ? 8 : 4);
+        assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), index === 0 ? 4 : 0);
+        assert.equal(await scene.getAttribute("data-phase"), index === 0 ? "2" : selectedPhases[index]);
         if (index === 1) await checkGateway(center, language, false);
         if (index === 2) {
           assert.equal(await center.locator('[data-active="true"]').getAttribute("data-view"), "tasks");
@@ -654,7 +771,8 @@ try {
         const frame = await screen.boundingBox();
         assert.equal((await hero.boundingBox()).height, height, "首屏高度不等于视口 " + label);
         assert.equal(await page.locator("#about").evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), height, label);
-        assert.deepEqual(frame, initialFrame, "轮播切换导致画面移动 " + label);
+        if (index === 1) gatewayFrame = frame;
+        if (index === 2) assert.deepEqual(frame, gatewayFrame, "AI-Gateway 和 Solir 切换导致画面移动 " + label);
         assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
         if (index === 0 && width <= 700) {
           const bottom = await center.locator("[data-visible]").last().boundingBox();
@@ -677,6 +795,11 @@ try {
             assert(action.y > heading.y + heading.height, "操作按钮未置于文案下方 " + label);
             assert(frame.y - action.y - action.height >= 48 && frame.height >= 560, "首屏留白或产品高度不足 " + label);
           }
+        }
+        if (index === 0) {
+          const chapters = await harnessChapters(hero, language).boundingBox();
+          assert(chapters && chapters.x >= 0 && chapters.x + chapters.width <= width && chapters.y + chapters.height <= height, label);
+          assert(chapters.x + chapters.width <= frame.x || chapters.y + chapters.height <= frame.y, `Harness 场景按钮与画面重叠 ${label}`);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
         if (width === 390) {

@@ -1,0 +1,81 @@
+.dialog {
+  margin: auto;
+  width: min(1140px, 95vw);
+  max-width: none;
+  max-height: 94dvh;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 22px 94px #07152738;
+}
+.dialog::backdrop {
+  background: #07152788;
+  backdrop-filter: blur(6px);
+}
+.dialog header,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px 4px 19px;
+  border-bottom: 1px solid var(--line);
+}
+.dialog header {
+  padding-block: 9px;
+}
+.dialog h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-right: auto;
+}
+.dialog button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+}
+.dialog button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dialog button:hover:not(:disabled) {
+  color: var(--link);
+  background: var(--wash);
+}
+.tools {
+  color: var(--sub);
+  font-size: 13px;
+}
+.tools span {
+  margin-right: auto;
+}
+.viewport {
+  max-height: calc(92dvh - 118px);
+  background: var(--wash);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewport img {
+  height: auto;
+  max-width: none;
+}
+@media (max-width: 480px) {
+  .dialog header,
+  .tools {
+    padding-inline: 10px;
+  }
+  .dialog h2 {
+    font-size: 14px;
+  }
+  .tools {
+    font-size: 12px;
+    gap: 2px;
+  }
+}

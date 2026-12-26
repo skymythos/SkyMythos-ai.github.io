@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronRight, Layers, Network } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Network } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import {
   AiGatewayArchitectureTabs,
@@ -10,6 +10,10 @@ import {
   AiGatewayRoutingSection,
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
+import { HarnessDetails } from "./harness-details";
+import { HarnessHighlights } from "./harness-highlights";
+import { HarnessWorkspace } from "./harness-workspace";
+import harness from "./harness-page.module.css";
 import { getPricingCopy } from "./pricing-data";
 import { ProductPreview } from "./home-product-scenes";
 import { ProductVisual } from "./product-visual";
@@ -396,7 +400,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
     },
     {
       step: "02",
-      title: text("创建一 Task 一隔离沙箱", "Isolated K8s / E2B Sandbox"),
+      title: text("为每个任务创建隔离沙箱", "Isolated K8s / E2B Sandbox"),
       desc: text(
         "每项任务在独立沙箱运行，企业版可通过 Vault 代理使用凭据。",
         "Run each task in isolation. Enterprise adds Vault for outbound credentials.",
@@ -422,158 +426,167 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <SiteShell>
-      <main id="main-content" className={styles.page}>
-        <ProductHeroHeader product={product} locale={locale} visual={<ProductVisual product={product} locale={locale} />} />
+      <main id="main-content" className={harness.page}>
+        <HarnessHighlights locale={locale} />
+        <HarnessWorkspace locale={locale} />
 
-        <section id="editions" className={styles.section} aria-labelledby="harness-editions-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="harness-editions-heading">{text("选择 Skyloom 版本", "Choose a Skyloom edition")}</h2>
-              <p>{text(
-                "两个版本都在你的基础设施上运行。社区版提供源码，企业版在此基础上增加治理能力和定制服务。",
-                "Both editions run on your infrastructure. Enterprise builds on the source-available Community edition with governance controls and custom integrations.",
-              )}</p>
-            </header>
-            <div className={styles.editionGrid}>
-              {plans.map((plan) => (
-                <article key={plan.id} className={styles.featureCard}>
-                  <div className={styles.featureTop}>
-                    <h3>{plan.name}</h3>
-                    <span className={styles.featureTag}>{plan.availabilityLabel}</span>
-                  </div>
-                  <p>{plan.id === "community" ? text(
-                    "用版本化流程组织研发任务，在隔离沙箱中执行和验证变更。团队可以复用项目知识、技能和 MCP 连接器。",
-                    "Run versioned workflows in isolated sandboxes, verify changes and reuse project knowledge, skills and MCP connectors.",
-                  ) : text(
-                    "在社区版基础上增加自定义角色、权限审计、Vault 凭据代理、多智能体群聊、知识同步与成本审计。可按需对接企业身份系统和内网应用。",
-                    "Add custom roles, permission change logs, Vault credential controls, multi-agent group chats, knowledge sync and cost audits. Integrate your identity provider and internal applications.",
-                  )}</p>
-                  <Link className={site.textLink} href={localizeHref(plan.primaryHref, locale)}>
-                    {plan.primaryCta} <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </article>
-              ))}
-            </div>
-            <Link className={site.secondaryLink} href={localizeHref("/pricing#comparison", locale)}>
-              {text("逐项对比功能与授权", "Compare features and licensing")} <ArrowRight size={15} aria-hidden="true" />
+        <HarnessDetails id="architecture" title={text("技术架构", "Architecture")}>
+          <div className={harness.overview}>
+            <article>
+              <h3>{text("工作入口", "Work interfaces")}</h3>
+              <p>{text("从群聊、SkyBot 或 OpenAPI 发起任务。", "Start a task from chat, SkyBot or the API.")}</p>
+              <ArrowRight size={19} aria-hidden="true" />
+            </article>
+            <article>
+              <h3>{text("控制面", "Control plane")}</h3>
+              <p>{text("校验身份和权限，锁定流程与技能版本。", "Check permissions and pin workflow and skill versions.")}</p>
+              <ArrowRight size={19} aria-hidden="true" />
+            </article>
+            <article>
+              <h3>{text("隔离执行", "Isolated execution")}</h3>
+              <p>{text("在沙箱中按授权调用模型与工具，保留执行记录。", "Run approved models and tools in a sandbox with an execution record.")}</p>
+            </article>
+          </div>
+          <div className={harness.resources}>
+            <Link href={localizeHref("/docs/architecture", locale)}>
+              {text("阅读架构文档", "Architecture guide")} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href={localizeHref("/whitepaper", locale)}>
+              {text("产品白皮书", "Whitepaper")} <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
-        </section>
 
-        <div className={styles.showcaseFrame}>
-          <div className={site.container}>
-            <ProductShowcase />
-          </div>
-        </div>
-
-        <section className={styles.section} aria-labelledby="harness-pipeline-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="harness-pipeline-heading">
-                {text("从需求到可交付变更的工程流水线", "Deterministic Agent Engineering Pipeline")}
-              </h2>
-              <p>
-                {text(
-                  "在隔离环境中组织研发和业务工作，保留执行过程、验证结果与交付证据。",
-                  "Organize engineering and business work in isolated environments, with execution history and delivery evidence.",
-                )}
-              </p>
-            </header>
-
-            <div className={styles.pipelineStrip}>
-              {pipeline.map((p) => (
-                <div key={p.step} className={styles.pipelineStep}>
-                  <span>{p.step}</span>
-                  <strong>{p.title}</strong>
-                  <p>{p.desc}</p>
-                </div>
-              ))}
+          <div className={styles.showcaseFrame}>
+            <div className={site.container}>
+              <ProductShowcase />
             </div>
+          </div>
 
-            <header className={styles.sectionHeader}>
-              <h2>{product.featuresTitle}</h2>
-              <p>{product.featuresSubtitle}</p>
-            </header>
+          <section className={styles.section} aria-labelledby="harness-pipeline-heading">
+            <div className={site.container}>
+              <header className={styles.sectionHeader}>
+                <h2 id="harness-pipeline-heading">
+                  {text("从需求到可交付变更的工程流水线", "Deterministic Agent Engineering Pipeline")}
+                </h2>
+                <p>
+                  {text(
+                    "在隔离环境中组织研发和业务工作，保留执行过程、验证结果与交付证据。",
+                    "Organize engineering and business work in isolated environments, with execution history and delivery evidence.",
+                  )}
+                </p>
+              </header>
 
-            <div className={styles.moduleGrid}>
-              {capabilities.map((cap) => (
-                <Link
-                  key={cap.slug}
-                  href={localizeHref(`/product/${cap.slug}`, locale)}
-                  className={styles.moduleCard}
-                >
-                  <div>
-                    <h3>{cap.name}</h3>
-                    <p>{cap.summary}</p>
+              <div className={styles.pipelineStrip}>
+                {pipeline.map((p) => (
+                  <div key={p.step} className={styles.pipelineStep}>
+                    <span>{p.step}</span>
+                    <strong>{p.title}</strong>
+                    <p>{p.desc}</p>
                   </div>
-                  <span className={styles.moduleLinkLabel}>
-                    <span>{text("查看模块详情", "Explore module")}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </span>
+                ))}
+              </div>
+
+              <header className={styles.sectionHeader}>
+                <h2>{product.featuresTitle}</h2>
+                <p>{product.featuresSubtitle}</p>
+              </header>
+
+              <div className={styles.moduleGrid}>
+                {capabilities.map((cap) => (
+                  <Link
+                    key={cap.slug}
+                    href={localizeHref(`/product/${cap.slug}`, locale)}
+                    className={styles.moduleCard}
+                  >
+                    <div>
+                      <h3>{cap.name}</h3>
+                      <p>{cap.summary}</p>
+                    </div>
+                    <span className={styles.moduleLinkLabel}>
+                      <span>{text("查看模块详情", "Explore module")}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <ArchitectureTableSection product={product} id="harness-arch" />
+
+          <section className={styles.section} aria-labelledby="harness-roles-heading">
+            <div className={site.container}>
+              <header className={styles.sectionHeader}>
+                <h2 id="harness-roles-heading">
+                  {text("为团队的不同工作提供支持", "Support work across your team")}
+                </h2>
+                <p>
+                  {text(
+                    "覆盖产研与业务八类场景。团队可以参考 Solir 中验证过的角色指令配置数字员工，通过 AI-Gateway 管理模型和费用。",
+                    "Cover eight business and engineering workflows. Use instructions tested in Solir to configure team agents and manage model access and costs through AI-Gateway.",
+                  )}
+                </p>
+              </header>
+              <div className={styles.roleChipRow}>
+                {roles.map((role) => (
+                  <Link
+                    key={role.slug}
+                    href={localizeHref(`/solutions/${role.slug}`, locale)}
+                    className={styles.roleChip}
+                  >
+                    <span>{role.name}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <QuickStartSection product={product} id="harness-quickstart" />
+
+        </HarnessDetails>
+
+        <HarnessDetails id="editions" title={text("版本对比", "Compare editions")}>
+          <div className={harness.editions}>
+            {plans.map((plan) => (
+              <article key={plan.id}>
+                <h3>{plan.name}</h3>
+                <p>{plan.id === "community" ? text(
+                  "源码可用，许可范围内免费自用。团队自行部署和维护，支持一对一会话、定时任务与隔离执行。",
+                  "Source available for self-hosting. Free for uses permitted by the license. Includes direct chats, scheduled tasks and isolated execution.",
+                ) : text(
+                  "商业授权，按项目报价。支持多智能体群组协作、细粒度权限与审计，提供私有化部署和定制开发。",
+                  "Commercial license with project-based pricing. Adds multi-agent group collaboration, granular permissions, auditing, private deployment and customization.",
+                )}</p>
+                <Link href={localizeHref(plan.primaryHref, locale)}>
+                  {plan.primaryCta} <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-              ))}
-            </div>
+              </article>
+            ))}
           </div>
-        </section>
-
-        <ArchitectureTableSection product={product} id="harness-arch" />
-
-        <section className={styles.section} aria-labelledby="harness-roles-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="harness-roles-heading">
-                {text("为团队的不同工作提供支持", "Support work across your team")}
-              </h2>
-              <p>
-                {text(
-                  "覆盖产研与业务八类场景。团队可以参考 Solir 中验证过的角色指令配置数字员工，通过 AI-Gateway 管理模型和费用。",
-                  "Cover eight business and engineering workflows. Use instructions tested in Solir to configure team agents and manage model access and costs through AI-Gateway.",
-                )}
-              </p>
-            </header>
-            <div className={styles.roleChipRow}>
-              {roles.map((role) => (
-                <Link
-                  key={role.slug}
-                  href={localizeHref(`/solutions/${role.slug}`, locale)}
-                  className={styles.roleChip}
-                >
-                  <span>{role.name}</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
+          <div className={harness.resources}>
+            <Link href={localizeHref("/pricing#comparison", locale)}>
+              {text("完整功能与定价", "Full comparison and pricing")} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href={localizeHref("/docs/licensing-and-support", locale)}>
+              {text("授权与支持", "Licensing and support")} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-        </section>
+        </HarnessDetails>
 
-        <QuickStartSection product={product} id="harness-quickstart" />
-
-        <section className={site.cta}>
-          <div className={site.container}>
-            <h2>
-              {text("在企业自有环境内预约 Harness 演示与 POC", "Validate SkyMythos Harness in your VPC")}
-            </h2>
-            <p>
-              {text(
-                "我们会根据你的网络边界、身份系统和工作流程，评估企业版私有化部署与定制范围。",
-                "We’ll review your network, identity provider and workflows to scope a private Enterprise deployment and custom integrations.",
-              )}
-            </p>
-            <div>
-              <Link href={localizeHref("/poc", locale)} className={site.primaryLink}>
-                <Layers size={16} aria-hidden="true" />
-                {text("预约演示 / 申请 POC", "Book a Demo / POC")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href={localizeHref("/pricing", locale)} className={site.secondaryLink}>
-                {text("查看版本与定价", "View Pricing & Licensing")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href={localizeHref("/security", locale)} className={site.textLink}>
-                {text("查看安全合规详情", "Security & Compliance")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
+        <section className={harness.closing}>
+          <h2>{text("想把数字员工接入哪个 IM？", "Where would you put an agent to work?")}</h2>
+          <p>{text(
+            "选一个团队常用的 IM，带上具体任务，一起验证接入和交付效果。",
+            "Bring a team chat app and a real task to see how Harness connects and delivers.",
+          )}</p>
+          <div>
+            <Link href={localizeHref("/poc", locale)} className={site.primaryLink}>
+              {text("预约产品演示", "Book a demo")} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link href={localizeHref("/pricing", locale)} className={site.secondaryLink}>
+              {text("查看版本与定价", "See pricing")}
+            </Link>
           </div>
         </section>
       </main>

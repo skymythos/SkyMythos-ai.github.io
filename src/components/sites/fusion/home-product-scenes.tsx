@@ -8,6 +8,7 @@ import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
 import { GatewayFrame, GatewayPreview, gatewayDagPhase, gatewayDemoViews, gatewayViews, type GatewayView } from "./gateway-preview";
+import { HarnessConsoleView, HarnessWalkthrough, isHarnessConsolePhase } from "./home-harness-demo";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
 import styles from "./home-product-scenes.module.css";
 
@@ -18,8 +19,8 @@ type SceneProps = {
   phase: number;
   paused: boolean;
   onHover: (hovered: boolean) => void;
-  onDetails: () => void;
-  detailsOpen: boolean;
+  onDetails: (trigger: HTMLButtonElement) => void;
+  details: { trigger: HTMLButtonElement; phase: number } | null;
   onClose: () => void;
 };
 
@@ -165,38 +166,40 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
   );
 }
 
-type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "detailsOpen" | "onClose">;
+type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "onClose"> & { trigger: HTMLButtonElement | null };
 
-function ProductDialog({ locale, product, phase, detailsOpen, onClose }: DialogProps) {
+function ProductDialog({ locale, product, phase, trigger, onClose }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const text: Text = (zh, en) => locale === "zh" ? zh : en;
+  const consolePhase = product === "harness" && isHarnessConsolePhase(phase) ? phase : null;
   const title = product === "harness"
-    ? text("SkyBot · 项目工作区", "SkyBot · Project workspace")
+    ? consolePhase === null
+      ? text("SkyBot · 项目工作区", "SkyBot · Project workspace")
+      : text("Managed Agents · IM 绑定与协作", "Managed Agents · IM and teamwork")
     : product === "ai-gateway"
       ? text("Lyra · 控制台", "Lyra · Console")
       : text("Solir · 本地工作区", "Solir · Local workspace");
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || !detailsOpen) return;
-    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog || !trigger) return;
     if (!dialog.open) dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
-      if (previousFocus.current?.isConnected) previousFocus.current.focus({ preventScroll: true });
+      if (trigger.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, [detailsOpen]);
+  }, [trigger]);
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      {detailsOpen && <>
+    <dialog ref={dialogRef} className={styles.dialog} data-walkthrough={consolePhase !== null} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      {trigger && <>
         <div className={styles.dialogHeader}>
           <h2 id={titleId}>{title}</h2>
           <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
         </div>
-        {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
+        {consolePhase !== null && <HarnessWalkthrough locale={locale} phase={consolePhase} />}
+        {product === "harness" && consolePhase === null && <div className={styles.detailBody}><Screenshot locale={locale} kind="harness" text={text} /></div>}
         {product === "ai-gateway" && <GatewayDetails locale={locale} phase={phase} text={text} />}
         {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
       </>}
@@ -209,7 +212,7 @@ export function ProductPreview({ product, locale, children }: {
   locale: Locale;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   const solir = product === "solir";
   const label = solir
     ? (locale === "zh" ? "放大查看 Solir 工作区" : "Enlarge Solir workspace")
@@ -222,15 +225,16 @@ export function ProductPreview({ product, locale, children }: {
           type="button"
           aria-label={label}
           aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
+          onClick={event => setTrigger(event.currentTarget)}
         />
       </div>
-      <ProductDialog locale={locale} product={product} phase={solir ? solirViews.indexOf("tasks") : gatewayDagPhase} detailsOpen={open} onClose={() => setOpen(false)} />
+      <ProductDialog locale={locale} product={product} phase={solir ? solirViews.indexOf("tasks") : gatewayDagPhase} trigger={trigger} onClose={() => setTrigger(null)} />
     </>
   );
 }
 
 export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps, "locale" | "product" | "phase"> & { slot: number }) {
+  const consolePhase = isHarnessConsolePhase(phase) ? phase : null;
   return (
     <span className={styles.window} data-slot={slot} data-product={product} aria-hidden="true" style={{ "--slot": slot } as CSSProperties}>
       <span className={styles.display}>
@@ -240,8 +244,11 @@ export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps,
           <GatewayPreview locale={locale} phase={phase} />
         ) : (
           <>
-            <WorkspacePreview phase={phase} locale={locale} />
-            <CompactWorkspace phase={phase} text={(zh, en) => locale === "zh" ? zh : en} />
+            {(consolePhase === null || slot !== 0) && <>
+              <WorkspacePreview phase={phase} locale={locale} />
+              <CompactWorkspace phase={phase} text={(zh, en) => locale === "zh" ? zh : en} />
+            </>}
+            {consolePhase !== null && <HarnessConsoleView locale={locale} phase={consolePhase} />}
           </>
         )}
       </span>
@@ -249,22 +256,29 @@ export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps,
   );
 }
 
-export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose, children }: SceneProps) {
+export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, details, onClose, children }: SceneProps) {
   const text: Text = (zh, en) => locale === "zh" ? zh : en;
+  const label = product === "harness"
+    ? isHarnessConsolePhase(phase)
+      ? text("查看绑定与协作演示", "View the IM walkthrough")
+      : text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace")
+    : product === "ai-gateway"
+      ? text("放大查看 Lyra 控制台", "Enlarge Lyra console")
+      : text("放大查看 Solir 工作区", "Enlarge Solir workspace");
   return (
     <div className={styles.root} data-phase={phase} data-paused={paused} data-screen={product}>
       <button
         type="button"
         className={styles.screen}
-        onClick={onDetails}
+        onClick={event => onDetails(event.currentTarget)}
         onMouseMove={() => onHover(true)}
         onMouseLeave={() => onHover(false)}
         aria-haspopup="dialog"
-        aria-label={product === "harness" ? text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace") : product === "ai-gateway" ? text("放大查看 Lyra 控制台", "Enlarge Lyra console") : text("放大查看 Solir 工作区", "Enlarge Solir workspace")}
+        aria-label={label}
       >
         {children}
       </button>
-      <ProductDialog locale={locale} product={product} phase={phase} detailsOpen={detailsOpen} onClose={onClose} />
+      <ProductDialog locale={locale} product={product} phase={details?.phase ?? phase} trigger={details?.trigger ?? null} onClose={onClose} />
     </div>
   );
 }

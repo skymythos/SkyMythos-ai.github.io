@@ -52,6 +52,7 @@ try {
   });
   watch(page);
   await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.locator("#architecture > summary").click();
   await page.locator(selector).scrollIntoViewIfNeeded();
   const showResult = page.getByRole("button", { name: "直接查看成果", exact: true });
   if (await showResult.isVisible()) await showResult.click();
@@ -153,6 +154,7 @@ try {
   });
   watch(mobile);
   await mobile.goto(baseURL, { waitUntil: "networkidle" });
+  await mobile.locator("#architecture > summary").click();
   await mobile.locator(selector).scrollIntoViewIfNeeded();
   await waitStage(mobile, "reading");
   const mobileStage = mobile
@@ -188,6 +190,7 @@ try {
   });
   watch(staticPage);
   await staticPage.goto(baseURL, { waitUntil: "networkidle" });
+  await staticPage.locator("#architecture > summary").click();
   await staticPage.locator(selector).scrollIntoViewIfNeeded();
   await waitPlayback(staticPage, "reduced");
   await waitStage(staticPage, "confirmation");

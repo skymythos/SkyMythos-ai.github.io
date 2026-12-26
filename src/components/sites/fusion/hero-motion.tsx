@@ -5,13 +5,15 @@ import { ArrowRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play } from "l
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { gatewayDagPhase } from "./gateway-preview";
+import { HarnessChapters, harnessImPhase, harnessSceneDescription, harnessWorkspacePhase, isHarnessConsolePhase } from "./home-harness-demo";
 import { HomeProductScene, ProductWindow } from "./home-product-scenes";
 import { useSiteMotion } from "./site-motion";
 import styles from "./hero-motion.module.css";
 
 const interval = 9000;
+const harnessInterval = 20100;
 const slideMilestones = {
-  harness: [620, 1820, 3150],
+  harness: [730, 2090, 4200, 6200, 9150, 11400, 16500],
   "ai-gateway": [2300, 5600],
   solir: [2300, 5400],
 };
@@ -46,6 +48,7 @@ function slidesFor(locale: Locale) {
 type Slide = ReturnType<typeof slidesFor>[number];
 
 function previewPhase(product: Slide["slug"]) {
+  if (product === "harness") return harnessWorkspacePhase;
   return product === "ai-gateway" ? gatewayDagPhase : slideMilestones[product].length;
 }
 
@@ -91,23 +94,25 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const remaining = useRef<number | null>(null);
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [details, setDetails] = useState<{ trigger: HTMLButtonElement; phase: number } | null>(null);
   const [hovered, setHovered] = useState(false);
   const section = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const slideAt = (index: number) => slides[((index % count) + count) % count];
   const slide = slideAt(position);
   const milestones = slideMilestones[slide.slug];
-  const visiblePhase = reducedMotion || playback === "selected" ? previewPhase(slide.slug) : phase;
+  const harness = slide.slug === "harness";
+  const staticPreview = harness ? reducedMotion && phase < harnessImPhase : reducedMotion || playback === "selected";
+  const visiblePhase = staticPreview ? previewPhase(slide.slug) : phase;
   const hold = hovered || focused;
   const auto = playback === "auto";
-  const playing = auto && running && inView && !detailsOpen && (!hold || phase < milestones.length);
-  const move = useCallback((step: -1 | 1, fromPhase: number) => {
+  const playing = auto && running && inView && !details && (!hold || phase < milestones.length);
+  const move = useCallback((step: -1 | 1, fromPhase: number, nextPhase = 0) => {
     setCursor(cursor => ({
       position: cursor.position + step,
       outgoing: { position: cursor.position, phase: fromPhase },
     }));
-    setPhase(0);
+    setPhase(nextPhase);
   }, []);
 
   useEffect(() => {
@@ -115,12 +120,24 @@ export function HomeHero({ locale }: { locale: Locale }) {
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
     observer.observe(node);
-    return () => observer.disconnect();
+    const onBodyArrow = (event: KeyboardEvent) => {
+      if (event.target !== document.body || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const bounds = node.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      node.dispatchEvent(new KeyboardEvent("keydown", { key: event.key, bubbles: true }));
+    };
+    document.addEventListener("keydown", onBodyArrow);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("keydown", onBodyArrow);
+    };
   }, []);
 
   useEffect(() => {
     if (!playing) return;
-    const delay = remaining.current ?? (milestones[phase] ?? interval) - (milestones[phase - 1] ?? 0);
+    const delay = remaining.current ?? (milestones[phase] ?? (harness ? harnessInterval : interval)) - (milestones[phase - 1] ?? 0);
     const deadline = performance.now() + delay;
     let timer: number | undefined = window.setTimeout(() => {
       timer = undefined;
@@ -136,7 +153,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
       window.clearTimeout(timer);
       remaining.current = Math.max(0, deadline - performance.now());
     };
-  }, [milestones, move, playing, phase]);
+  }, [harness, milestones, move, playing, phase]);
 
   function select(step: -1 | 1) {
     if (outgoing?.position === position - step) {
@@ -144,8 +161,16 @@ export function HomeHero({ locale }: { locale: Locale }) {
         node.getAnimations().forEach(animation => animation.finish());
       });
     }
+    setHovered(false);
     setPlayback("selected");
-    move(step, visiblePhase);
+    const nextPhase = slideAt(position + step).slug === "harness" ? harnessImPhase : 0;
+    move(step, visiblePhase, nextPhase);
+  }
+
+  function selectHarnessChapter(nextPhase: number) {
+    setHovered(false);
+    setPlayback("selected");
+    setPhase(nextPhase);
   }
 
   function togglePlayback() {
@@ -153,8 +178,8 @@ export function HomeHero({ locale }: { locale: Locale }) {
     setPlayback(auto ? "paused" : "auto");
   }
 
-  function showDetails() {
-    setDetailsOpen(true);
+  function showDetails(trigger: HTMLButtonElement) {
+    setDetails({ trigger, phase: visiblePhase });
   }
 
   return (
@@ -162,25 +187,30 @@ export function HomeHero({ locale }: { locale: Locale }) {
       id="product-demo"
       ref={section}
       className={styles.hero}
+      data-current-product={slide.slug}
+      tabIndex={0}
       aria-label={text("SkyMythos 产品演示", "SkyMythos product demos")}
       aria-roledescription={text("轮播", "carousel")}
       aria-keyshortcuts="ArrowLeft ArrowRight"
       onFocusCapture={event => setFocused(event.target.matches(":focus-visible:not([data-playback])"))}
       onBlurCapture={() => setFocused(false)}
       onKeyDown={event => {
-        if (detailsOpen || event.altKey || event.metaKey || event.ctrlKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+        if (details || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         select(event.key === "ArrowRight" ? 1 : -1);
       }}
       onTouchStart={event => {
         const first = event.touches[0];
-        touch.current = event.touches.length === 1 && !detailsOpen ? { x: first.clientX, y: first.clientY } : null;
+        touch.current = event.touches.length === 1 && !details ? { x: first.clientX, y: first.clientY } : null;
       }}
       onTouchEnd={event => {
-        if (!touch.current || detailsOpen) return;
-        const dx = event.changedTouches[0].clientX - touch.current.x;
-        const dy = event.changedTouches[0].clientY - touch.current.y;
+        const start = touch.current;
+        const end = event.changedTouches[0];
         touch.current = null;
+        if (!start || !end || details) return;
+        const dx = end.clientX - start.x;
+        const dy = end.clientY - start.y;
         if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.6)) select(dx > 0 ? -1 : 1);
       }}
       onTouchCancel={() => { touch.current = null; }}
@@ -190,7 +220,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
           <div aria-live={playing && !hold ? "off" : "polite"} aria-atomic="true">
             <div key={slide.slug} className={styles.words}>
               <h1 id="home-title">{slide.title}</h1>
-              <p>{slide.description}</p>
+              <p>{harness && isHarnessConsolePhase(visiblePhase) ? harnessSceneDescription(locale, visiblePhase) : slide.description}</p>
             </div>
           </div>
           <div className={styles.actions}>
@@ -198,8 +228,9 @@ export function HomeHero({ locale }: { locale: Locale }) {
               {text("了解 ", "Explore ")}{slide.name} <ArrowRight size={17} aria-hidden="true" />
             </Link>
             {reducedMotion ? (
-              <button type="button" onClick={showDetails} aria-haspopup="dialog">
-                <Maximize2 size={16} strokeWidth={1.7} aria-hidden="true" /> {slide.action}
+              <button type="button" onClick={event => showDetails(event.currentTarget)} aria-haspopup="dialog">
+                <Maximize2 size={16} strokeWidth={1.7} aria-hidden="true" />
+                {harness && isHarnessConsolePhase(visiblePhase) ? text("放大查看", "View demo") : slide.action}
               </button>
             ) : (
               <button type="button" data-playback={playback} onClick={togglePlayback}>
@@ -208,6 +239,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
               </button>
             )}
           </div>
+          {harness && <HarnessChapters locale={locale} phase={visiblePhase} onSelect={selectHarnessChapter} />}
         </div>
         <div className={styles.gallery} data-switched={!!outgoing}>
           <Neighbor locale={locale} slide={slideAt(position - 1)} direction="previous" onSelect={() => select(-1)} onHover={setHovered} />
@@ -218,8 +250,8 @@ export function HomeHero({ locale }: { locale: Locale }) {
             paused={!playing}
             onHover={setHovered}
             onDetails={showDetails}
-            detailsOpen={detailsOpen}
-            onClose={() => setDetailsOpen(false)}
+            details={details}
+            onClose={() => setDetails(null)}
           >
             {[-2, -1, 0, 1, 2].map(slot => {
               const index = position + slot;

@@ -150,6 +150,41 @@ async function verifySolirDownload(page, zh) {
   assert.equal(page.url(), originalUrl);
 }
 
+async function verifyHarness(page, prefix) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: prefix === "/" ? "Open navigation" : "打开导航", exact: true }).click();
+  await page.getByRole("dialog").locator('a[href*="/harness"][href$="#editions"]').click();
+  await page.locator("#editions[open]").waitFor();
+  await page.locator("#editions > summary").click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('header [aria-controls="fusion-products"]').press("Enter");
+  await page.locator('#fusion-products a[href$="#editions"]').click();
+  await page.locator("#editions[open]").waitFor();
+  await page.locator("#editions > summary").click();
+  await page.setViewportSize({ width: 360, height: 780 });
+  const highlights = page.locator("[data-highlight]");
+  assert.equal(await highlights.count(), 5);
+  await highlights.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await page.locator('[data-platform="slack"]').click();
+  assert.equal(await page.locator('[data-channel="slack"]').getAttribute("aria-pressed"), "true");
+  for (const platform of ["dingtalk", "feishu", "lark", "wecom", "slack"]) {
+    await page.locator(`[data-channel="${platform}"]`).click();
+    const link = page.locator("#integrations a");
+    assert.equal(new URL(await link.getAttribute("href"), page.url()).pathname.replace(/\/$/, ""), prefix + "docs/im-integration/" + platform);
+    const screen = page.locator(`#integrations img[src$="/${platform}.webp"]`);
+    await screen.scrollIntoViewIfNeeded();
+    await screen.evaluate(node => node.decode());
+  }
+  const steps = page.locator("[data-case-step]");
+  assert.equal(await steps.count(), 4);
+  for (let i = 0; i < 4; i++) {
+    await steps.nth(i).click();
+    await page.locator(`#collaboration [data-current="${i}"] img`).evaluate(node => node.decode());
+  }
+  await page.locator("#scenes").getByRole("tab", { name: prefix === "/zh/" ? "项目协作" : "Projects", exact: true }).click();
+}
+
 async function checkWidth(page, path, width) {
   await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
   const problems = await page.evaluate(() => {
@@ -203,7 +238,9 @@ try {
         if (route === "product/environments") assert.match(await image.getAttribute("src"), /\/cloud-pc\.png$/);
       }
       if (["solir", "harness", "ai-gateway", "product/skybot"].includes(route)) {
-        const images = page.locator(route === "product/skybot" ? "main a[target=_blank] img" : "main figure img");
+        if (route === "harness") await verifyHarness(page, prefix);
+        const images = page.locator(route === "product/skybot" ? "main a[target=_blank] img" :
+          route === "harness" ? '#scenes [role="tabpanel"] img' : "main figure img");
         const visible = images.filter({ visible: true }).first();
         await visible.evaluate(node => node.decode());
         assert.match(await visible.getAttribute("src"), /\.png$/);

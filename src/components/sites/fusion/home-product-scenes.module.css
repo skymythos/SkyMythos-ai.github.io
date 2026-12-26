@@ -27,6 +27,7 @@
   text-align: left;
   cursor: zoom-in;
   overflow: visible;
+  touch-action: pan-y pinch-zoom;
 }
 @property --carousel-edge {
   syntax: "<number>";
@@ -52,6 +53,7 @@
   transform: translateX(0) scale(1);
   opacity: 1;
 }
+.window[data-product="harness"]:not([data-slot="0"]) [data-shot] { opacity: 0; }
 .window:is([data-slot="-2"], [data-slot="2"]) {
   opacity: 0;
 }
@@ -163,6 +165,7 @@
   :global([data-site-motion="active"]) .window[data-slot="0"] {
     --fade: ease-out;
   }
+  :global([data-site-motion="active"]) .window[data-product="harness"] [data-shot] { transition: opacity .18s ease .22s; }
 }
 .imageToolbar button,
 .closeButton {
@@ -189,6 +192,13 @@
 }
 
 .dialog:has(.views) { width: min(1448px, calc(100vw - 32px)); }
+.dialog[data-walkthrough="true"] { width: min(1140px, 96vw); max-height: 95dvh; }
+.dialog[data-walkthrough="true"][open] { display: flex; flex-direction: column; }
+.dialog[data-walkthrough="true"] .dialogHeader { flex: none; }
+
+@media (max-height: 450px) {
+  .dialog[data-walkthrough="true"] .dialogHeader { min-height: 48px; }
+}
 
 .dialog::backdrop {
   background: color-mix(in oklab, black 58%, transparent);
