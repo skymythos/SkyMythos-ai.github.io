@@ -100,8 +100,8 @@ function Screenshot(props: ScreenshotProps) {
   );
 }
 
-function GatewayDetails({ locale, text, initialView = "overview" }: { locale: Locale; text: Text; initialView?: GatewayView }) {
-  const [view, setView] = useState<GatewayView>(initialView);
+function GatewayDetails({ locale, text }: { locale: Locale; text: Text }) {
+  const [view, setView] = useState<GatewayView>("detail");
   const labels = {
     overview: text("总览", "Overview"),
     logs: text("调用日志", "Call Logs"),
@@ -154,11 +154,9 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
   );
 }
 
-type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "detailsOpen" | "onClose"> & {
-  initialView?: GatewayView;
-};
+type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "detailsOpen" | "onClose">;
 
-function ProductDialog({ locale, product, phase, detailsOpen, onClose, initialView }: DialogProps) {
+function ProductDialog({ locale, product, phase, detailsOpen, onClose }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -188,7 +186,7 @@ function ProductDialog({ locale, product, phase, detailsOpen, onClose, initialVi
           <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
         </div>
         {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
-        {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} initialView={initialView} />}
+        {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} />}
         {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
       </>}
     </dialog>
@@ -208,7 +206,7 @@ export function GatewayProductPreview({ locale, children }: { locale: Locale; ch
           onClick={() => setOpen(true)}
         />
       </div>
-      <ProductDialog locale={locale} product="ai-gateway" phase={0} detailsOpen={open} onClose={() => setOpen(false)} initialView="detail" />
+      <ProductDialog locale={locale} product="ai-gateway" phase={0} detailsOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }

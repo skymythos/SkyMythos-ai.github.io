@@ -13,12 +13,12 @@ function screenshot(locale: Locale, view: string, dark: boolean) {
 
 export function GatewayPreview({ locale }: { locale: Locale }) {
   const images = Object.fromEntries(
-    ["compact", "overview", "desktop", "laptop", "wide"].flatMap(view => [
+    ["portrait", "tablet", "standard", "desktop", "laptop", "wide"].flatMap(view => [
       [`--${view}`, `url("${screenshot(locale, view, false)}")`],
       [`--${view}-dark`, `url("${screenshot(locale, view, true)}")`],
     ]),
   );
-  return <span className={styles.frame} data-view="overview" style={images as CSSProperties} />;
+  return <span className={styles.frame} data-view="detail" style={images as CSSProperties} />;
 }
 
 type GatewayFrameProps = {

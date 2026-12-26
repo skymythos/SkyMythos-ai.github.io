@@ -21,11 +21,17 @@ const homeRoot = path.join(root, "public/sites/fusion/home/lyra");
 const selected = process.env.LYRA_CAPTURE_NAMES?.split(",");
 const desktopExecution = { width: 1440, height: 900 };
 const compactExecution = { width: 640, height: 720 };
+const carouselViews = {
+  portrait: { width: 640, height: 792 },
+  tablet: { width: 928, height: 740 },
+  standard: { width: 1184, height: 740 },
+  desktop: { width: 1296, height: 656 },
+  laptop: { width: 1456, height: 656 },
+  wide: { width: 1640, height: 656 },
+};
 const homeViews = {
+  ...carouselViews,
   overview: { width: 1440, height: 1016 },
-  desktop: { width: 1280, height: 648 },
-  laptop: { width: 1440, height: 648 },
-  wide: { width: 1624, height: 648 },
   compact: { width: 640, height: 864 },
   detail: desktopExecution,
   "detail-compact": compactExecution,
@@ -45,7 +51,7 @@ const shots = [
   ...Object.keys(homeViews).flatMap(view =>
     ["", "-dark"].map(theme => [
       `home-${view}${theme}`,
-      /^(detail|logs|timeline)/.test(view) ? "logs" : "overview",
+      view === "overview" || view === "compact" ? "overview" : "logs",
     ]),
   ),
 ].filter(
@@ -295,7 +301,7 @@ async function frameOrchestration(drawer, heading, preview, text) {
   return { textBottom: textBottom - moved, bottom };
 }
 
-async function openExecution(page, entry, fixture, timeline) {
+async function openExecution(page, entry, fixture, view) {
   const { copy, calls } = fixture;
   await entry.click();
   const drawer = page.getByRole("dialog", { name: copy.dialog });
@@ -314,7 +320,7 @@ async function openExecution(page, entry, fixture, timeline) {
 
   const tab = name => drawer.getByRole("tab", { name, exact: true });
   const heading = drawer.getByRole("heading", { name: copy.orchestration });
-  if (timeline) {
+  if (view.startsWith("timeline")) {
     const timelineTab = tab(copy.timeline);
     await timelineTab.click();
     assert.equal(await timelineTab.getAttribute("aria-selected"), "true");
@@ -337,7 +343,10 @@ async function openExecution(page, entry, fixture, timeline) {
     const input = drawer.locator("pre:visible").filter({ hasText: copy.request });
     await input.waitFor();
     const viewport = page.viewportSize();
-    if (viewport.width > compactExecution.width) {
+    if (Object.hasOwn(carouselViews, view)) {
+      await drawer.locator('[data-slot="drawer-body"]').evaluate(node => node.scrollTo({ top: 0, behavior: "instant" }));
+      await drawer.getByText(fixture.execution.model, { exact: true }).first().waitFor();
+    } else if (viewport.width > compactExecution.width) {
       await page.evaluate(() => document.fonts.ready);
       const { textBottom, bottom } = await frameOrchestration(drawer, heading, input, copy.request);
       assert(textBottom <= bottom + 1, "Original request outside the capture");
@@ -628,7 +637,7 @@ try {
         await row.getByText(fixture.copy.group, { exact: true }).waitFor();
         assert(logRequests.some(u => u.searchParams.get("view") === "grouped"));
         if (captureDrawer) {
-          await openExecution(page, entry, fixture, view.startsWith("timeline"));
+          await openExecution(page, entry, fixture, view);
           assert(logRequests.some(u => u.searchParams.get("view") === "lyra_calls"));
           assert(logRequests.some(u => u.pathname === "/api/v1/logs/detail"));
         }

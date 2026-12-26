@@ -48,22 +48,28 @@ async function checkWorkspace(screen, language, dark) {
 }
 
 async function checkGateway(screen, language, dark) {
-  const frame = screen.locator('[data-view="overview"]');
+  const frame = screen.locator('[data-view="detail"]');
   const image = await previewImage(frame);
-  const box = await frame.boundingBox();
-  const stage = await screen.boundingBox();
+  const { box, stage } = await frame.evaluate(node => ({
+    box: node.getBoundingClientRect().toJSON(),
+    stage: node.parentElement.getBoundingClientRect().toJSON(),
+  }));
   const suffix = dark ? "-dark" : "";
-  const view = image.path.match(/-(compact|overview|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
+  const view = image.path.match(/-(portrait|tablet|standard|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
   assert(view, image.path);
   assert.equal(image.path, `${roots.lyra}/home/lyra/${language}-${view}${suffix}.webp`);
   assert(Math.abs(box.width * image.height / image.width - box.height) < 1, "Lyra 截图比例失真");
-  assert(box.x >= stage.x && box.y >= stage.y && box.x + box.width <= stage.x + stage.width &&
-    box.y + box.height <= stage.y + stage.height, "Lyra 控制台超出展示区域");
-  assert(box.width >= stage.width * 0.68 && box.height >= stage.height * 0.68, "Lyra 截图未适配展示区域");
+  assert(Math.abs(box.left + box.right - stage.left - stage.right) < 1 &&
+    Math.abs(box.top + box.bottom - stage.top - stage.bottom) < 1, "Lyra 控制台未居中");
+  const scale = Math.min(stage.width / image.width, stage.height / image.height);
+  assert(Math.abs(box.width - image.width * scale) < 1 && Math.abs(box.height - image.height * scale) < 1,
+    "Lyra 依赖图应完整显示并等比放到最大");
+  assert(box.width >= stage.width * 0.75 && box.height >= stage.height * 0.75, "Lyra 截图未适配展示区域");
 }
 
 async function checkGatewayDialog(dialog, language, dark, compact = false) {
   const zh = language === "zh";
+  assert.equal(await button(dialog, zh ? "依赖图" : "DAG").getAttribute("aria-pressed"), "true");
   const views = [
     [zh ? "总览" : "Overview", compact ? "compact" : "overview"],
     [zh ? "调用日志" : "Call Logs", compact ? "logs-compact" : "logs"],
@@ -445,7 +451,6 @@ try {
       await launch.focus();
       await launch.press("Enter");
       await preview.waitFor();
-      assert.equal(await button(preview, zh ? "依赖图" : "DAG").getAttribute("aria-pressed"), "true");
       await checkGatewayDialog(preview, language, false, width === 320);
       await page.keyboard.press("Escape");
       await preview.waitFor({ state: "hidden" });

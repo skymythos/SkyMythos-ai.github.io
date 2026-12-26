@@ -29,7 +29,7 @@ function slidesFor(locale: Locale) {
       slug: "ai-gateway",
       name: "AI-Gateway",
       title: "AI-Gateway",
-      description: text("在 Lyra 查看请求趋势和各模型的费用占比，逐笔核对 Token 用量。", "Track request volume and model costs in Lyra, then check token usage for each run."),
+      description: text("在 Lyra 调用日志中查看并行调用与合成过程，核对每个模型的用量和费用。", "Trace parallel calls and synthesis in Lyra Call Logs. Check each model’s usage and cost."),
       action: text("查看控制台", "View console"),
     },
     {

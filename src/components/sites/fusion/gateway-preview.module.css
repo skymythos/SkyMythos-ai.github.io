@@ -1,7 +1,7 @@
 .frame {
-  --ratio: calc(640 / 864);
-  --light: var(--compact);
-  --dark: var(--compact-dark);
+  --ratio: calc(640 / 792);
+  --light: var(--portrait);
+  --dark: var(--portrait-dark);
   position: absolute;
   top: 50%;
   left: 50%;
@@ -18,28 +18,35 @@
 }
 @container (aspect-ratio >= 1/1) {
   .frame {
-    --ratio: calc(1440 / 1016);
-    --light: var(--overview);
-    --dark: var(--overview-dark);
+    --ratio: calc(928 / 740);
+    --light: var(--tablet);
+    --dark: var(--tablet-dark);
   }
 }
-@container (aspect-ratio >= 5/3) {
+@container (aspect-ratio >= 7/5) {
   .frame {
-    --ratio: calc(1280 / 648);
+    --ratio: calc(1184 / 740);
+    --light: var(--standard);
+    --dark: var(--standard-dark);
+  }
+}
+@container (aspect-ratio >= 16/9) {
+  .frame {
+    --ratio: calc(1296 / 656);
     --light: var(--desktop);
     --dark: var(--desktop-dark);
   }
 }
 @container (aspect-ratio >= 21/10) {
   .frame {
-    --ratio: calc(1440 / 648);
+    --ratio: calc(1456 / 656);
     --light: var(--laptop);
     --dark: var(--laptop-dark);
   }
 }
 @container (aspect-ratio >= 47/20) {
   .frame {
-    --ratio: calc(1624 / 648);
+    --ratio: calc(1640 / 656);
     --light: var(--wide);
     --dark: var(--wide-dark);
   }
