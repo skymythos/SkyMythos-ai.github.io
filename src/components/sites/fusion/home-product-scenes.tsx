@@ -206,9 +206,7 @@ export function GatewayProductPreview({ locale, children }: { locale: Locale; ch
           aria-label={locale === "zh" ? "放大查看 Lyra 控制台" : "Enlarge Lyra console"}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
-        >
-          <ZoomIn size={16} aria-hidden="true" />
-        </button>
+        />
       </div>
       <ProductDialog locale={locale} product="ai-gateway" phase={0} detailsOpen={open} onClose={() => setOpen(false)} initialView="detail" />
     </>

@@ -4,15 +4,23 @@ import type { FlagshipProduct } from "./products-data";
 import { productScreen } from "./product-screens";
 import styles from "./flagship-product.module.css";
 
-export function ProductVisual({ product, locale }: { product: FlagshipProduct; locale: Locale }) {
+type ProductVisualProps = {
+  product: FlagshipProduct;
+  locale: Locale;
+  showCaption?: boolean;
+};
+
+export function ProductVisual({ product, locale, showCaption = true }: ProductVisualProps) {
   const image = productScreen(product.slug, locale);
   const zh = locale === "zh";
   return (
     <figure className={styles.productVisual}>
-      <figcaption>
-        <span>{image.label}</span>
-        <span>{zh ? "示例数据" : "Sample data"}</span>
-      </figcaption>
+      {showCaption && (
+        <figcaption>
+          <span>{image.label}</span>
+          <span>{zh ? "示例数据" : "Sample data"}</span>
+        </figcaption>
+      )}
       <Image
         className={styles.visualLight}
         src={image.light}

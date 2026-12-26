@@ -429,15 +429,18 @@ try {
     await page.goto(origin + (zh ? "/zh/ai-gateway/" : "/ai-gateway/"), { waitUntil: "networkidle" });
     const launch = button(page, zh ? "放大查看 Lyra 控制台" : "Enlarge Lyra console");
     const preview = page.getByRole("dialog");
-    for (const width of [1440, 1024, 320]) {
-      await page.setViewportSize({ width, height: 800 });
+    for (const width of [2440, 1440, 1024, 320]) {
+      await page.setViewportSize({ width, height: width === 2440 ? 1360 : 800 });
       assert(await launch.evaluate(button => {
         const figure = button.parentElement.querySelector("figure");
         const frame = figure.getBoundingClientRect();
-        const icon = button.querySelector("svg").getBoundingClientRect();
-        const caption = figure.querySelector("figcaption span:last-child").getBoundingClientRect();
+        const image = [...figure.querySelectorAll("img")].find(img => img.clientWidth);
         const hit = button.getBoundingClientRect();
-        return Math.abs(hit.width - frame.width) < 1 && icon.right <= frame.right && icon.left > caption.right;
+        return !figure.querySelector("figcaption") && !button.querySelector("svg") &&
+          image && Math.abs(image.clientWidth / image.clientHeight - 1.6) < 0.02 &&
+          frame.left >= 0 && frame.right <= window.innerWidth &&
+          (window.innerWidth < 2400 || image.clientWidth >= 1000) &&
+          ["left", "right", "top", "bottom"].every(edge => Math.abs(hit[edge] - frame[edge]) < 1);
       }), `Lyra ${language} ${width}px`);
       await launch.focus();
       await launch.press("Enter");

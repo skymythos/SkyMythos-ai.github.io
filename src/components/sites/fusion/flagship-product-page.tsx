@@ -70,7 +70,7 @@ function ProductHeroHeader({
   const zh = locale === "zh";
 
   return (
-    <section className={styles.heroBand}>
+    <section className={styles.heroBand} data-product={product.slug}>
       <div className={site.container}>
         <nav className={styles.breadcrumbs} aria-label={zh ? "面包屑" : "Breadcrumb"}>
           <Link href={localizeHref("/", locale)}>{zh ? "官网首页" : "Home"}</Link>
@@ -318,7 +318,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
           locale={locale}
           visual={
             <GatewayProductPreview locale={locale}>
-              <ProductVisual product={product} locale={locale} />
+              <ProductVisual product={product} locale={locale} showCaption={false} />
             </GatewayProductPreview>
           }
         />

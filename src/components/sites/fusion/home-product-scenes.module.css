@@ -301,24 +301,14 @@
 .gatewayProduct {
   position: relative;
   min-width: 0;
-  width: fit-content;
-  max-width: 100%;
-}
-
-.gatewayProduct > figure > figcaption {
-  padding-right: 44px;
 }
 
 .gatewayProduct > button {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
   width: 100%;
-  padding: 13px 16px;
+  height: 100%;
   cursor: zoom-in;
-  color: var(--f-accent);
 }
 
 .gatewayProduct > button:focus-visible,
