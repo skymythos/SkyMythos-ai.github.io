@@ -18,7 +18,6 @@ type SceneProps = {
   product: FlagshipSlug;
   phase: number;
   paused: boolean;
-  onHover: (hovered: boolean) => void;
   onDetails: (trigger: HTMLButtonElement) => void;
   details: { trigger: HTMLButtonElement; phase: number } | null;
   onClose: () => void;
@@ -283,7 +282,7 @@ export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps,
   );
 }
 
-export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, details, onClose, children }: SceneProps) {
+export function HomeProductScene({ locale, product, phase, paused, onDetails, details, onClose, children }: SceneProps) {
   const text: Text = (zh, en) => locale === "zh" ? zh : en;
   const label = product === "harness"
     ? isHarnessConsolePhase(phase)
@@ -298,8 +297,6 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
         type="button"
         className={styles.screen}
         onClick={event => onDetails(event.currentTarget)}
-        onMouseMove={() => onHover(true)}
-        onMouseLeave={() => onHover(false)}
         aria-haspopup="dialog"
         aria-label={label}
       >

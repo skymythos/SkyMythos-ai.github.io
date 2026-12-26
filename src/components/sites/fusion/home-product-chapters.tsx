@@ -114,40 +114,19 @@ type ProductChaptersProps = {
   locale: Locale;
   product: FlagshipSlug;
   phase: number;
-  onSelect: (phase: number) => void;
 };
 
-export function ProductChapters({ locale, product, phase, onSelect }: ProductChaptersProps) {
+export function ProductChapters({ locale, product, phase }: ProductChaptersProps) {
   const entries = chapters[product];
   const active = currentChapter(product, phase);
   const label = names[product] + (locale === "zh" ? " 演示场景" : " demo scenes");
   return (
-    <div className={styles.chapters} data-sequence={product} role="group" aria-label={label}>
+    <ol className={styles.chapters} data-sequence={product} aria-label={label}>
       {entries.map((item, index) => (
-        <button
-          key={item.phase}
-          type="button"
-          data-scene={index}
-          aria-pressed={active === item}
-          onClick={() => onSelect(item.phase)}
-          onKeyDown={event => {
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            let next: number;
-            switch (event.key) {
-              case "Home": next = 0; break;
-              case "End": next = entries.length - 1; break;
-              case "ArrowLeft": next = (index + entries.length - 1) % entries.length; break;
-              case "ArrowRight": next = (index + 1) % entries.length; break;
-              default: return;
-            }
-            event.preventDefault();
-            event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
-            onSelect(entries[next].phase);
-          }}
-        >
+        <li key={item.phase} data-scene={index} aria-current={active === item ? "step" : undefined}>
           <item.Icon size={16} aria-hidden="true" />{item[locale]}
-        </button>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }

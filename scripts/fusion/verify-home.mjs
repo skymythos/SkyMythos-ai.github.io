@@ -23,47 +23,70 @@ async function previewImage(frame, pseudo = null) {
 
 const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/fusion" };
 const products = ["harness", "ai-gateway", "solir"];
-const productNames = { harness: "Harness", "ai-gateway": "AI-Gateway", solir: "Solir" };
-const selectedPhases = ["3", "0", "0"];
+const productTitles = { harness: "SkyMythos Harness", "ai-gateway": "AI-Gateway · Lyra", solir: "Solir" };
+const chapterNames = { harness: "Harness", "ai-gateway": "Lyra", solir: "Solir" };
+const chapterDelays = [4400, 4600, 5000, 4800];
+const phaseDelays = {
+  harness: [730, 1360, 2110, 2000, 2950, 2250, 5100, 3600],
+  "ai-gateway": chapterDelays,
+  solir: chapterDelays,
+};
 const gatewayViews = ["overview", "logs", "detail", "timeline"];
 const solirViews = ["project", "session", "tasks", "thread"];
 const chapterLabels = {
+  harness: { zh: ["项目工作区", "IM 绑定", "驻群智能体", "群内协作"], en: ["Workspace", "IM setup", "Group agents", "Group chat"] },
   "ai-gateway": { zh: ["用量总览", "调用日志", "模型协作", "耗时分析"], en: ["Usage", "Call logs", "Model DAG", "Timeline"] },
   solir: { zh: ["项目工作区", "主会话", "任务总览", "推送审批"], en: ["Project", "Chat", "Tasks", "Approval"] },
 };
 
-function chaptersFor(hero, language, product) {
-  const name = product === "ai-gateway" ? "Lyra" : productNames[product];
-  return hero.getByRole("group", { name: name + (language === "zh" ? " 演示场景" : " demo scenes"), exact: true });
+function chaptersFor(hero, product) {
+  return hero.locator(`ol[data-sequence="${product}"]`);
 }
 
-const harnessChapters = (hero, language) => chaptersFor(hero, language, "harness");
-
 async function checkChapters(hero, language, product, phase) {
-  const chapters = chaptersFor(hero, language, product);
-  const buttons = chapters.getByRole("button");
-  assert.equal(await buttons.count(), 4);
+  const chapters = chaptersFor(hero, product);
+  const current = product === "harness" ? [0, 0, 0, 1, 1, 1, 2, 3][phase] : phase;
+  assert.equal(await chapters.getAttribute("aria-label"), chapterNames[product] + (language === "zh" ? " 演示场景" : " demo scenes"));
+  const items = chapters.locator(":scope > li");
+  assert.equal(await items.count(), 4);
   for (const [index, label] of chapterLabels[product][language].entries()) {
-    const chapter = button(chapters, label);
+    const chapter = items.nth(index);
+    assert.equal((await chapter.textContent()).trim(), label);
     assert.equal(await chapter.getAttribute("data-scene"), String(index));
-    assert.equal(await chapter.getAttribute("aria-pressed"), String(index === phase), `${product} ${label}`);
+    assert.equal(await chapter.getAttribute("aria-current"), index === current ? "step" : null, `${product} ${label}`);
   }
+}
+
+async function checkCarouselControls(hero, screen) {
+  assert.equal(await hero.locator("[data-playback], [data-neighbor], [role=tab]").count(), 0);
+  assert.equal(await hero.locator("button").count(), 1);
+  assert.equal(await hero.getByRole("button").count(), 1);
+  assert(await screen.isVisible());
+  assert.equal(await hero.getByRole("link").count(), 1);
+}
+
+function sceneState(product, phase, paused) {
+  return `[data-screen="${product}"][data-phase="${phase}"][data-paused="${paused}"]`;
+}
+
+function waitScene(scene, product, phase, paused) {
+  return scene.and(scene.page().locator(sceneState(product, phase, paused))).waitFor({ state: "attached" });
+}
+
+async function checkScene(scene, product, phase, paused) {
+  const selector = sceneState(product, phase, paused);
+  assert(await scene.evaluate((node, selector) => node.matches(selector), selector), selector);
 }
 
 async function checkNeighbors(hero, language, dark, current) {
   const screen = hero.locator('[data-screen][data-phase] button[aria-haspopup="dialog"]');
   assert.equal(await screen.locator("[data-slot]").count(), 5);
-  for (const [direction, offset] of [["previous", -1], ["next", 1]]) {
+  for (const offset of [-1, 1]) {
     const product = products[(current + offset + products.length) % products.length];
-    const neighbor = hero.locator(`button[data-neighbor="${direction}"]`);
-    const label = neighbor.locator("[data-preview-label]");
     const slot = screen.locator(`[data-slot="${offset}"]`);
     await waitWindow(slot);
     const active = slot.locator('[data-view][data-active="true"]');
-    assert.equal(await neighbor.count(), 1);
-    assert.equal(await neighbor.getAttribute("aria-label"), language === "zh" ? `切换到 ${productNames[product]}` : `Switch to ${productNames[product]}`);
-    assert(await label.isVisible());
-    assert((await label.innerText()).includes(productNames[product]));
+    assert.equal(await slot.getAttribute("aria-hidden"), "true");
     assert.equal(await slot.getAttribute("data-product"), product);
     if (product === "ai-gateway") await active.and(slot.locator('[data-view="detail"]')).waitFor();
     if (product === "solir") await active.and(slot.locator('[data-view="tasks"]')).waitFor();
@@ -121,7 +144,7 @@ async function checkWindowMotion(hero, direction, reduced = false) {
       overflow: document.documentElement.scrollWidth > window.innerWidth,
     });
     const before = snapshot();
-    hero.querySelector(`button[data-neighbor="${direction}"]`).click();
+    screen.dispatchEvent(new KeyboardEvent("keydown", { key: direction === "next" ? "ArrowRight" : "ArrowLeft", bubbles: true }));
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
     const animations = windows.map(node => node.getAnimations().find(item => item.transitionProperty === "transform"));
@@ -175,20 +198,12 @@ async function checkWindowMotion(hero, direction, reduced = false) {
   assert(Math.abs(currentShift - incomingShift) < 1, `窗口移动距离不一致 ${direction}`);
 }
 
-async function checkNeighborLayout(hero, frame, width, height, label) {
-  for (const direction of ["previous", "next"]) {
-    const neighbor = hero.locator(`button[data-neighbor="${direction}"]`);
-    const name = neighbor.locator("[data-preview-label]");
-    const box = await name.boundingBox();
-    assert(await neighbor.isVisible() && await neighbor.isEnabled() && box, `侧边入口不可用 ${direction} ${label}`);
-    assert(box.x + box.width <= frame.x + 1 || box.x >= frame.x + frame.width - 1 ||
-      box.y + box.height <= frame.y + 1 || box.y >= frame.y + frame.height - 1,
-      `侧边入口遮挡中心画面 ${direction} ${label}`);
-    if (width >= 1200 && height >= 700) {
-      assert(direction === "previous" ? box.x + box.width <= frame.x + 1 : box.x >= frame.x + frame.width - 1,
-        `侧边入口未位于画面两侧 ${direction} ${label}`);
-    }
-    await name.click({ trial: true });
+async function checkNeighborLayout(screen, frame, label) {
+  for (const offset of [-1, 1]) {
+    const slot = screen.locator(`[data-slot="${offset}"]`);
+    const box = await slot.boundingBox();
+    assert(box && (offset < 0 ? box.x + box.width <= frame.x + 1 : box.x >= frame.x + frame.width - 1),
+      `预览窗口遮挡中心画面 ${offset} ${label}`);
   }
 }
 
@@ -211,6 +226,10 @@ async function checkWorkspace(screen, language, dark) {
   const active = screen.locator('[data-active="true"]');
   assert.equal(await active.getAttribute("data-view"), "delivery");
   await active.scrollIntoViewIfNeeded();
+  await active.evaluate(async node => {
+    const opacity = node.getAnimations().filter(animation => animation.transitionProperty === "opacity");
+    await Promise.all(opacity.map(animation => animation.finished.catch(() => {})));
+  });
   const { x, y, width, height } = await active.boundingBox();
   const clip = {
     x: x + width * 0.18,
@@ -226,7 +245,9 @@ async function checkWorkspace(screen, language, dark) {
 }
 
 async function checkHarnessImages(parent, language, names) {
-  const images = await parent.locator("img:visible").evaluateAll(async nodes => Promise.all(nodes.map(async img => {
+  const visible = parent.locator("img:visible");
+  await visible.nth(names.length - 1).waitFor({ state: "visible" });
+  const images = await visible.evaluateAll(async nodes => Promise.all(nodes.map(async img => {
     await img.decode();
     if (!img.naturalWidth || !img.naturalHeight) throw new Error("Harness 截图未加载");
     return new URL(img.currentSrc).pathname;
@@ -360,18 +381,31 @@ async function checkGatewayDialog(dialog, language, dark, compact = false, initi
 }
 
 async function checkSolirFrame(frame, language, dark) {
-  const image = await previewImage(frame);
-  const { view, box, stage, size } = await frame.evaluate(node => ({
-    view: node.dataset.view,
-    box: node.getBoundingClientRect().toJSON(),
-    stage: node.parentElement.getBoundingClientRect().toJSON(),
-    size: getComputedStyle(node).backgroundSize,
-  }));
-  const ratio = stage.width / stage.height;
-  const [suffix, width, height] = ratio < 1.08 ? ["-compact", 1200, 1648] :
-    ratio > 1.94 ? ["", 2800, 1192] : ["-window", 2800, 1750];
+  const { image, view, box, stage, size } = await frame.evaluate(async node => {
+    const stage = node.parentElement.getBoundingClientRect().toJSON();
+    const box = node.getBoundingClientRect().toJSON();
+    const style = getComputedStyle(node);
+    const size = style.backgroundSize;
+    const img = new Image();
+    img.src = style.backgroundImage.slice(5, -2);
+    await img.decode();
+    return {
+      image: { path: new URL(img.src).pathname, width: img.naturalWidth, height: img.naturalHeight },
+      view: node.dataset.view, box, stage, size,
+    };
+  });
+  const variants = [
+    { suffix: "-compact", width: 1200, height: 1648, minRatio: 0, maxRatio: 1.08 },
+    { suffix: "-window", width: 2800, height: 1750, minRatio: 1.08, maxRatio: 1.94 },
+    { suffix: "", width: 2800, height: 1192, minRatio: 1.94, maxRatio: Infinity },
+  ];
+  const variant = variants.find(({ width, height, minRatio, maxRatio }) =>
+    stage.width + 1 >= stage.height * minRatio && stage.width - 1 <= stage.height * maxRatio &&
+    Math.abs(box.width - box.height * width / height) < 1);
+  assert(variant, `Solir 预览容器 ${stage.width}×${stage.height}，截图框 ${box.width}×${box.height}`);
+  const { suffix, width, height } = variant;
   const path = `${roots.solir}/home/solir/${language}/${view}${suffix}${dark ? "-dark.webp" : ".png"}`;
-  assert.deepEqual(image, { path, width, height });
+  assert.deepEqual(image, { path, width, height }, `Solir 预览容器 ${stage.width}×${stage.height}`);
   assert.equal(size, "contain", path);
   const scale = Math.min(stage.width / width, stage.height / height);
   assert(Math.abs(box.width - width * scale) < 1 && Math.abs(box.height - height * scale) < 1,
@@ -439,95 +473,183 @@ function matchesMedia(locator, query) {
   return locator.page().evaluate(query => matchMedia(query).matches, query);
 }
 
-async function checkHomeChapters(hero, scene, screen, center, dialog, language, dark, product, touch = false) {
-  const page = hero.page();
-  const chapters = chaptersFor(hero, language, product);
-  const copy = new Set();
-  const zh = language === "zh";
-  for (const [phase, label] of chapterLabels[product][language].entries()) {
-    const chapter = button(chapters, label);
-    if (touch) await chapter.tap();
-    else await chapter.click();
-    await checkChapters(hero, language, product, phase);
-    assert.equal(await scene.getAttribute("data-screen"), product);
-    assert.equal(await scene.getAttribute("data-phase"), String(phase));
-    assert.equal(await scene.getAttribute("data-paused"), "true");
-    const description = await hero.locator("h1 + p").innerText();
-    assert(description.trim());
-    if (!zh) assert.doesNotMatch(description, /\p{Script=Han}/u);
-    copy.add(description);
-    await checkProductFrame(center, language, dark, product, phase);
-    if (touch) await screen.tap();
-    else await screen.press("Enter");
-    await dialog.waitFor();
-    const close = button(dialog, zh ? "关闭详情" : "Close details");
-    assert(await close.evaluate(node => node === document.activeElement));
-    const expected = product === "ai-gateway" ? gatewayPicture(language, dark, gatewayViews[phase], touch) :
-      solirPicture(language, dark, solirViews[phase], touch ? "-compact" : "");
-    await checkDialogPicture(dialog, language, product, phase, expected);
-    if (phase === 3) await checkScreenshotZoom(dialog, language, product === "solir");
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
-    assert(await screen.evaluate(node => node === document.activeElement));
-    assert.equal(await scene.getAttribute("data-phase"), String(phase));
-  }
-  assert.equal(copy.size, 4, product);
-  const chapterAt = phase => chapters.locator(`[data-scene="${phase}"]`);
-  let current = 3;
-  for (const [key, next] of [["ArrowRight", 0], ["ArrowLeft", 3], ["Home", 0], ["End", 3]]) {
-    await chapterAt(current).press(key);
-    assert.equal(await scene.getAttribute("data-screen"), product);
-    assert.equal(await scene.getAttribute("data-phase"), String(next));
-    await checkChapters(hero, language, product, next);
-    assert(await chapterAt(next).evaluate(node => node === document.activeElement && node.matches(":focus-visible")));
-    current = next;
-  }
+async function closeWithEscape(dialog, screen) {
+  await dialog.page().keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(await screen.evaluate(node => node === document.activeElement));
 }
 
-async function checkCarouselTiming() {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+async function checkAutoplayDialog(scene, screen, dialog, language, dark, product, phase, compact) {
+  if (compact) await screen.tap();
+  else await screen.press("Enter");
+  await dialog.waitFor();
+  await waitScene(scene, product, phase, true);
+  const close = button(dialog, language === "zh" ? "关闭详情" : "Close details");
+  assert(await close.evaluate(node => node === document.activeElement));
+  const expected = product === "ai-gateway" ? gatewayPicture(language, dark, gatewayViews[phase], compact) :
+    solirPicture(language, dark, solirViews[phase], compact ? "-compact" : "");
+  await checkDialogPicture(dialog, language, product, phase, expected);
+  if (phase === 3) await checkScreenshotZoom(dialog, language, product === "solir");
+  if (product === "ai-gateway" && phase === 1) {
+    await scene.page().clock.runFor(chapterDelays[phase]);
+    await checkScene(scene, product, phase, true);
+  }
+  await closeWithEscape(dialog, screen);
+  await waitScene(scene, product, phase, false);
+}
+
+async function checkBackgroundPauses(page, scene) {
+  await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: "instant" }));
+  await waitScene(scene, "harness", 0, true);
+  await page.clock.runFor(phaseDelays.harness[0]);
+  await checkScene(scene, "harness", 0, true);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await waitScene(scene, "harness", 0, false);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await waitScene(scene, "harness", 0, true);
+  await page.clock.runFor(phaseDelays.harness[0]);
+  await checkScene(scene, "harness", 0, true);
+  await page.evaluate(() => {
+    delete document.visibilityState;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await waitScene(scene, "harness", 0, false);
+}
+
+async function checkManualPlayback(hero, scene, screen) {
+  const page = hero.page();
+  await screen.blur();
+  await page.keyboard.press("ArrowLeft");
+  await checkScene(scene, "harness", 0, false);
+  await page.clock.runFor(350);
+  await screen.press("ArrowRight");
+  await waitScene(scene, "ai-gateway", 0, false);
+  await page.clock.runFor(chapterDelays[0] - 1);
+  await checkScene(scene, "ai-gateway", 0, false);
+  await page.clock.runFor(1);
+  await waitScene(scene, "ai-gateway", 1, false);
+  await screen.press("ArrowLeft");
+  await waitScene(scene, "harness", 0, false);
+  await screen.press("ArrowRight");
+  await waitScene(scene, "ai-gateway", 0, false);
+  await page.clock.runFor(2200);
+  await swipeHero(hero, 245, 40);
+  await waitScene(scene, "solir", 0, false);
+  await page.clock.runFor(chapterDelays[0] - 1);
+  await checkScene(scene, "solir", 0, false);
+  await page.clock.runFor(1);
+  await waitScene(scene, "solir", 1, false);
+  await hero.getByRole("link").press("ArrowRight");
+  await waitScene(scene, "harness", 0, false);
+  await page.clock.runFor(phaseDelays.harness[0]);
+  await waitScene(scene, "harness", 1, false);
+}
+
+const harnessFrames = [
+  ["select-im", ["select-im"], ["select-small"]],
+  ["bind-im", ["select-im", "bind-im"], ["select-small", "bind-small"]],
+  ["bound-im", ["bound-im"], ["bound-small"]],
+  ["group-agents", ["group-agents"], ["group-agents-small"]],
+  ["chatlog", ["chatlog-wide"], ["chatlog-small"]],
+];
+
+function trackPageErrors(page) {
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("response", response => {
+    if (response.status() >= 400 && response.url().startsWith(origin)) errors.push(response.url());
+  });
+}
+
+async function checkCarouselTiming(language, dark = false, compact = false) {
+  const viewport = compact ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+  const page = await browser.newPage({ viewport, hasTouch: compact, reducedMotion: "no-preference" });
   try {
+    trackPageErrors(page);
     page.setDefaultTimeout(12000);
     const start = Date.UTC(2026, 0, 1);
     await page.clock.install({ time: start });
     await page.clock.pauseAt(start + 10000);
-    await page.goto(origin + "/", { waitUntil: "networkidle" });
+    await page.goto(origin + (language === "zh" ? "/zh/" : "/"), { waitUntil: "networkidle" });
     const hero = page.locator("#product-demo");
     const scene = hero.locator("[data-phase]");
-    const playback = hero.locator("button[data-playback]");
-    await hero.locator('button[data-neighbor="next"]').evaluate(node => node.click());
-    await playback.evaluate(node => node.click());
-    const delays = [4400, 4600, 5000, 4800];
-    for (const product of products.slice(1)) {
-      const chapters = chaptersFor(hero, "en", product);
-      await chapters.locator('[data-scene="3"]').evaluate(node => node.click());
-      await page.clock.runFor(18800);
-      assert.equal(await scene.getAttribute("data-screen"), product);
-      assert.equal(await scene.getAttribute("data-phase"), "3");
-      assert.equal(await scene.getAttribute("data-paused"), "true");
-      assert.equal(await playback.getAttribute("data-playback"), "selected");
-      await chapters.locator('[data-scene="0"]').evaluate(node => node.click());
-      await playback.evaluate(node => node.click());
-      for (const [phase, delay] of delays.entries()) {
-        const selector = `[data-screen="${product}"][data-phase="${phase}"][data-paused="false"]`;
-        await scene.and(hero.locator(selector)).waitFor({ state: "attached" });
-        await page.clock.runFor(delay - 1);
-        assert(await scene.evaluate((node, selector) => node.matches(selector), selector), selector);
+    const screen = scene.locator("button[aria-haspopup=dialog]");
+    const center = screen.locator('[data-slot="0"]');
+    const dialog = hero.getByRole("dialog");
+    if (dark) await button(page, language === "zh" ? "切换到深色主题" : "Switch to dark theme").click();
+    await waitScene(scene, "harness", 0, false);
+    await checkCarouselControls(hero, screen);
+    for (const product of products) {
+      const copy = new Set();
+      for (const [phase, delay] of phaseDelays[product].entries()) {
+        await waitScene(scene, product, phase, false);
+        let elapsed = 0;
+        if (product === "harness" && phase === 0 && !compact) {
+          elapsed = 100;
+          await page.clock.runFor(elapsed);
+          await checkBackgroundPauses(page, scene);
+          await screen.hover();
+          assert(await screen.evaluate(node => node.matches(":hover")));
+          await screen.focus();
+        }
+        assert.equal(await hero.getByRole("heading", { level: 1 }).innerText(), productTitles[product]);
+        await checkChapters(hero, language, product, phase);
+        const description = await hero.locator("h1 + p").innerText();
+        assert(description.trim());
+        if (language === "en") assert.doesNotMatch(description, /\p{Script=Han}/u);
+        copy.add(description);
+        if (product === "harness") {
+          if (phase >= 3) {
+            const [shot, full, small] = harnessFrames[phase - 3];
+            await checkHarnessImages(center.locator(`[data-shot="${shot}"]`), language, compact ? small : full);
+          }
+          if (phase === 2 && !compact) await checkWorkspace(center, language, dark);
+        } else {
+          await checkProductFrame(center, language, dark, product, phase);
+          if (product === "ai-gateway" && phase > 0 && !compact) {
+            const state = await center.evaluate(async node => {
+              await Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
+              const drawer = getComputedStyle(node.querySelector('[data-view="detail"]'), "::after");
+              const timeline = getComputedStyle(node.querySelector('[data-view="timeline"]'));
+              return { open: drawer.transform === "none", timeline: timeline.opacity === "1" };
+            });
+            assert.deepEqual(state, { open: phase !== 1, timeline: phase === 3 });
+          }
+          if (product === "ai-gateway" && phase === 1) {
+            elapsed = 250;
+            await page.clock.runFor(elapsed);
+          }
+          await checkAutoplayDialog(scene, screen, dialog, language, dark, product, phase, compact);
+        }
+        await page.clock.runFor(delay - elapsed - 1);
+        await checkScene(scene, product, phase, false);
         await page.clock.runFor(1);
       }
+      assert.equal(copy.size, 4, product);
     }
-    await scene.and(hero.locator('[data-screen="harness"][data-phase="0"]')).waitFor({ state: "attached" });
+    await waitScene(scene, "harness", 0, false);
+    await checkManualPlayback(hero, scene, screen);
+    if (!compact) {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.reload({ waitUntil: "networkidle" });
+      await waitScene(scene, "harness", 2, true);
+      await page.clock.runFor(phaseDelays.harness.reduce((total, delay) => total + delay, 0));
+      await checkScene(scene, "harness", 2, true);
+      await screen.press("ArrowRight");
+      await waitScene(scene, "ai-gateway", 0, true);
+      await screen.press("ArrowLeft");
+      await waitScene(scene, "harness", 3, true);
+    }
   } finally {
     await page.close();
   }
 }
 
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("response", response => {
-    if (response.status() >= 400 && response.url().startsWith(origin)) errors.push(response.url());
-  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true, reducedMotion: "no-preference" });
+  trackPageErrors(page);
   page.setDefaultTimeout(12000);
   await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
   const hero = page.locator("#product-demo");
@@ -535,17 +657,14 @@ try {
   const scene = hero.locator("[data-phase]");
   const screen = scene.locator("button[aria-haspopup=dialog]");
   const center = screen.locator('[data-slot="0"]');
-  const playback = hero.locator("button[data-playback]");
   const dialog = hero.getByRole("dialog");
-  const waitPhase = (product, phase) => scene.and(hero.locator(`[data-screen="${product}"][data-phase="${phase}"]`)).waitFor();
   const first = await previewImage(center.locator('[data-view="request"]'));
   if (process.env.GITHUB_PAGES === "true" || origin.startsWith("https://") || first.path.startsWith("/sites/fusion/harness/")) {
     for (const product of Object.keys(roots)) roots[product] = (await screenshotAssets("public/sites/fusion", product)).root;
   }
   const rolePaths = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
-  assert.equal(await title.innerText(), "SkyMythos Harness");
-  assert.equal(await hero.getByRole("button").count(), 8);
-  assert.equal(await button(hero, "暂停演示").count(), 1);
+  assert.equal(await title.innerText(), productTitles.harness);
+  await checkCarouselControls(hero, screen);
   await checkNeighbors(hero, "zh", false, 0);
   await checkWindowMotion(hero, "next");
   assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
@@ -557,152 +676,9 @@ try {
     await screen.press(key);
     assert(await screen.evaluate((node, original) => node === original && node === document.activeElement, screenHandle));
   }
-  await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
-  for (const [shot, images] of [
-    ["select-im", ["select-im"]], ["bind-im", ["select-im", "bind-im"]], ["bound-im", ["bound-im"]],
-    ["group-agents", ["group-agents"]], ["chatlog", ["chatlog-wide"]],
-  ]) {
-    const frame = center.locator(`[data-shot="${shot}"]`);
-    await frame.waitFor();
-    await checkHarnessImages(frame, "zh", images);
-    assert.equal(await harnessChapters(hero, "zh").locator('[aria-pressed="true"]').count(), 1);
-  }
-  for (const [phase, view] of gatewayViews.entries()) {
-    await waitPhase("ai-gateway", phase);
-    assert.equal(await title.innerText(), "AI-Gateway · Lyra");
-    await checkChapters(hero, "zh", "ai-gateway", phase);
-    await checkProductFrame(center, "zh", false, "ai-gateway", phase);
-    if (phase > 0) {
-      const state = await center.evaluate(async node => {
-        await Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
-        const drawer = getComputedStyle(node.querySelector('[data-view="detail"]'), "::after");
-        const timeline = getComputedStyle(node.querySelector('[data-view="timeline"]'));
-        return { open: drawer.transform === "none", timeline: timeline.opacity === "1" };
-      });
-      assert.deepEqual(state, { open: view !== "logs", timeline: view === "timeline" });
-    }
-    await screen.click();
-    assert.equal(await scene.getAttribute("data-paused"), "true");
-    await checkDialogPicture(dialog, "zh", "ai-gateway", phase, gatewayPicture("zh", false, view, false));
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
-    assert(await screen.evaluate(node => document.activeElement === node));
-    await page.mouse.move(0, 0);
-    await screen.blur();
-    assert.equal(await scene.getAttribute("data-paused"), "false");
-  }
-  await waitPhase("solir", 0);
-  await checkChapters(hero, "zh", "solir", 0);
-  await screen.press("ArrowLeft");
-  assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  await screen.press("ArrowRight");
-  assert.equal(await title.innerText(), "Solir");
-  assert(await screen.evaluate(node => document.activeElement === node));
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  assert.equal(await button(hero, "播放演示").count(), 1);
-  await page.waitForTimeout(1200);
-  assert.equal(await title.innerText(), "Solir");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  await playback.click();
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await button(hero, "暂停演示").count(), 1);
-  await playback.click();
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  assert.equal(await button(hero, "继续演示").count(), 1);
-  await page.waitForTimeout(4600);
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  await playback.click();
-  assert.equal(await button(hero, "暂停演示").count(), 1);
-  await screen.hover();
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  await page.waitForTimeout(4600);
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  await page.mouse.move(0, 0);
-  assert.equal(await scene.getAttribute("data-paused"), "false");
-  for (const phase of solirViews.keys()) {
-    await waitPhase("solir", phase);
-    await checkChapters(hero, "zh", "solir", phase);
-    await checkProductFrame(center, "zh", false, "solir", phase);
-  }
-  const solir = button(hero, "放大查看 Solir 工作区");
-  await solir.click();
-  await checkSolirDialog(dialog, "zh", false, "", 3);
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-  assert(await solir.evaluate(node => document.activeElement === node));
-  await page.mouse.move(0, 0);
-  await screen.blur();
-  await scene.and(hero.locator('[data-screen="harness"]')).waitFor();
-  await screen.press("ArrowLeft");
-  assert.equal(await scene.getAttribute("data-screen"), "solir");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  await checkNeighbors(hero, "zh", false, 2);
-  for (const [direction, index] of [["next", 0], ["previous", 2], ["previous", 1], ["next", 2]]) {
-    await hero.locator(`button[data-neighbor="${direction}"]`).click();
-    assert.equal(await scene.getAttribute("data-screen"), products[index]);
-    assert.equal(await scene.getAttribute("data-phase"), selectedPhases[index]);
-    assert.equal(await scene.getAttribute("data-paused"), "true");
-    assert.equal(await button(hero, "播放演示").count(), 1);
-    await checkNeighbors(hero, "zh", false, index);
-  }
-  await swipeHero(hero, 40, 245);
-  assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  assert.equal(await button(hero, "播放演示").count(), 1);
-  await swipeHero(hero, 245, 40);
-  assert.equal(await scene.getAttribute("data-screen"), "solir");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  await page.mouse.move(0, 0);
-  await playback.focus();
-  await playback.press("ArrowRight");
-  assert.equal(await scene.getAttribute("data-screen"), "harness");
-  assert.equal(await scene.getAttribute("data-phase"), "3");
-  assert.equal(await button(hero, "播放演示").count(), 1);
-  assert(await playback.evaluate(node => node === document.activeElement));
-  await playback.press("Enter");
-  assert.equal(await scene.getAttribute("data-phase"), "3");
-  assert(await playback.evaluate(node => node === document.activeElement));
-  await title.filter({ hasText: "AI-Gateway" }).waitFor({ timeout: 22000 });
-  assert(await playback.evaluate(node => node === document.activeElement));
-
-  await page.goto(origin + "/", { waitUntil: "networkidle" });
-  assert.equal(await hero.getByRole("button").count(), 8);
-  assert.equal(await button(hero, "Pause demo").count(), 1);
-  await checkNeighbors(hero, "en", false, 0);
-  const imSetup = button(harnessChapters(hero, "en"), "IM setup");
-  await imSetup.press("Enter");
-  assert.equal(await imSetup.getAttribute("aria-pressed"), "true");
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  await screen.click();
-  await checkHarnessWalkthrough(dialog, "en");
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-  assert(await screen.evaluate(node => node === document.activeElement));
-  await imSetup.press("ArrowRight");
-  const groupAgents = button(harnessChapters(hero, "en"), "Group agents");
-  assert.equal(await groupAgents.getAttribute("aria-pressed"), "true");
-  assert(await groupAgents.evaluate(node => node === document.activeElement));
-  await screen.press("Enter");
-  assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "4");
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
-  await screen.blur();
-  await page.keyboard.press("ArrowLeft");
-  assert.equal(await scene.getAttribute("data-screen"), "solir");
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await button(hero, "Play demo").count(), 1);
-  await playback.click();
-  assert.equal(await scene.getAttribute("data-phase"), "0");
-  assert.equal(await button(hero, "Pause demo").count(), 1);
-  await playback.click();
-  assert.equal(await scene.getAttribute("data-paused"), "true");
-  assert.equal(await button(hero, "Resume demo").count(), 1);
-  await playback.click();
-  assert.equal(await button(hero, "Pause demo").count(), 1);
+  await screenHandle.dispose();
+  await checkCarouselTiming("zh");
+  await checkCarouselTiming("en", true, true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const urls = new Set();
   for (const path of ["/zh/", "/"]) {
@@ -711,8 +687,10 @@ try {
     if (zh) {
       await checkWindowMotion(hero, "next", true);
       await checkWindowMotion(hero, "previous", true);
-      await button(harnessChapters(hero, "zh"), "项目工作区").click();
+      await checkScene(scene, "harness", 3, true);
+      await page.reload({ waitUntil: "networkidle" });
     }
+    await waitScene(scene, "harness", 2, true);
     if (!zh) assert.doesNotMatch(await page.locator("main").innerText(), /\p{Script=Han}/u);
     for (const id of ["products", "platform", "solutions", "work", "governance", "pricing-overview-title", "security-timeline-heading", "developers", "about", "contact"]) {
       assert.equal(await page.locator("#" + id).count(), 1);
@@ -809,30 +787,44 @@ try {
     await productMenu.waitFor({ state: "hidden" });
     assert(await productTrigger.evaluate(trigger => trigger === document.activeElement));
     await page.setViewportSize({ width: 1691, height: 1083 });
+    const language = zh ? "zh" : "en";
+    await checkWorkspace(center, language, false);
+    await screen.click();
+    assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/whitepaper/${language}/skybot-project-workspace.png`);
+    assert(await dialog.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth >= 1440; }));
+    await button(dialog, zh ? "放大查看" : "Zoom in").click();
+    assert(await dialog.locator('[data-zoomed="true"]').isVisible());
+    await button(dialog, zh ? "关闭详情" : "Close details").click();
+    await dialog.waitFor({ state: "hidden" });
+    assert(await screen.evaluate(node => node === document.activeElement));
     await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    const language = zh ? "zh" : "en";
-    assert.equal(await hero.getByRole("button").count(), 8);
-    assert.equal(await playback.count(), 0);
+    await checkCarouselControls(hero, screen);
     await checkNeighbors(hero, language, true, 0);
     await checkWorkspace(center, language, true);
     await screen.click();
     assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/home/harness/${language}-dark.webp`);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
+    await closeWithEscape(dialog, screen);
+    for (const [width, height] of [[641, 844], [390, 844], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      const frame = await screen.boundingBox();
+      const bottom = await center.locator('[data-visible="true"]').last().boundingBox();
+      assert(bottom && bottom.y + bottom.height <= frame.y + frame.height, `紧凑工作区底部被裁切 ${language} ${width}×${height}`);
+    }
     await page.setViewportSize({ width: 390, height: 844 });
-    await button(harnessChapters(hero, language), zh ? "IM 绑定" : "IM setup").click();
+    await screen.press("ArrowLeft");
+    await waitScene(scene, "solir", 0, true);
+    await screen.press("ArrowRight");
+    await waitScene(scene, "harness", 3, true);
     await checkHarnessImages(center, language, ["select-small"]);
-    const viewDemo = button(hero, zh ? "放大查看" : "View demo");
-    await viewDemo.press("Enter");
+    await screen.press("Enter");
     await checkHarnessWalkthrough(dialog, language, true);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
-    assert(await viewDemo.evaluate(node => node === document.activeElement));
+    await closeWithEscape(dialog, screen);
     for (const [width, height] of [[844, 390], [480, 320], [667, 375]]) {
       await page.setViewportSize({ width, height });
-      await button(harnessChapters(hero, language), zh ? "群内协作" : "Group chat").click();
       await screen.press("Enter");
+      await dialog.waitFor();
+      for (let step = 0; step < 5; step++) await page.keyboard.press("ArrowRight");
       const outcome = button(dialog, zh ? "核对委派结果" : "See the outcome");
       await outcome.waitFor();
       assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "5");
@@ -844,27 +836,26 @@ try {
       }), `横屏弹窗底部操作未完整显示 ${language} ${width}×${height}`);
       await outcome.click();
       assert.equal(await dialog.locator("[data-step]").getAttribute("data-step"), "6");
-      await page.keyboard.press("Escape");
-      await dialog.waitFor({ state: "hidden" });
-      assert(await screen.evaluate(node => node === document.activeElement));
+      await closeWithEscape(dialog, screen);
     }
     await page.setViewportSize({ width: 1691, height: 1083 });
+    if (!zh) {
+      await screen.press("Enter");
+      await checkHarnessWalkthrough(dialog, "en");
+      await closeWithEscape(dialog, screen);
+    }
     await screen.press("ArrowRight");
+    await waitScene(scene, "ai-gateway", 0, true);
     await checkNeighbors(hero, language, true, 1);
-    assert.equal(await scene.getAttribute("data-phase"), "0");
-    await checkHomeChapters(hero, scene, screen, center, dialog, language, true, "ai-gateway");
     await screen.click();
-    await checkGatewayDialog(dialog, language, true, false, 3);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
+    await checkGatewayDialog(dialog, language, true, false, 0);
+    await closeWithEscape(dialog, screen);
     await screen.press("ArrowRight");
+    await waitScene(scene, "solir", 0, true);
     await checkNeighbors(hero, language, true, 2);
-    assert.equal(await scene.getAttribute("data-phase"), "0");
-    await checkHomeChapters(hero, scene, screen, center, dialog, language, true, "solir");
     await screen.click();
-    await checkSolirDialog(dialog, language, true, "", 3);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
+    await checkSolirDialog(dialog, language, true, "", 0);
+    await closeWithEscape(dialog, screen);
     await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
     await page.setViewportSize({ width: 1440, height: 900 });
     await checkNeighbors(hero, language, false, 2);
@@ -872,24 +863,7 @@ try {
     await checkNeighbors(hero, language, false, 1);
     await checkProductFrame(center, language, false, "ai-gateway", 0);
     await screen.press("ArrowLeft");
-    await checkNeighbors(hero, language, false, 0);
-    await button(harnessChapters(hero, language), zh ? "项目工作区" : "Workspace").click();
-    await checkWorkspace(center, language, false);
-    const actions = zh ? ["查看工作区", "查看控制台"] : ["View workspace", "View console"];
-    for (const [index, label] of actions.entries()) {
-      if (index > 0) await screen.press("ArrowRight");
-      const trigger = button(hero, label);
-      await trigger.click();
-      assert(await dialog.locator("img").evaluate(async img => { await img.decode(); return img.naturalWidth >= 1440; }));
-      if (index === 1) await checkGatewayDialog(dialog, language, false, false, 0);
-      await button(dialog, zh ? "放大查看" : "Zoom in").click();
-      assert(await dialog.locator('[data-zoomed="true"]').isVisible());
-      await button(dialog, zh ? "关闭详情" : "Close details").click();
-      await dialog.waitFor({ state: "hidden" });
-      assert(await trigger.evaluate(node => node === document.activeElement));
-    }
-    await screen.press("ArrowLeft");
-    assert.equal(await scene.getAttribute("data-screen"), "harness");
+    await checkScene(scene, "harness", 3, true);
     const diagram = page.locator("#platform");
     assert(await diagram.isHidden());
     await page.locator('#about a[href="#platform"]').click();
@@ -942,15 +916,11 @@ try {
       let gatewayFrame;
       for (const [index, product] of products.entries()) {
         if (await scene.getAttribute("data-screen") !== product) await screen.press("ArrowRight");
-        assert.equal(await scene.getAttribute("data-screen"), product);
-        if (index === 0) await button(harnessChapters(hero, language), zh ? "项目工作区" : "Workspace").click();
-        assert.equal(await hero.getByRole("button").count(), 8);
-        assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 4);
-        assert.equal(await scene.getAttribute("data-phase"), index === 0 ? "2" : selectedPhases[index]);
-        if (index > 0) {
-          await checkChapters(hero, language, product, 0);
-          await checkProductFrame(center, language, false, product, 0);
-        }
+        const phase = index === 0 ? 3 : 0;
+        await checkScene(scene, product, phase, true);
+        await checkCarouselControls(hero, screen);
+        await checkChapters(hero, language, product, phase);
+        if (index > 0) await checkProductFrame(center, language, false, product, phase);
         if (index === 2) {
           for (const view of ["project", "session", "tasks"]) {
             await checkSolirFrame(center.locator(`[data-view="${view}"]`), language, false);
@@ -966,18 +936,12 @@ try {
         if (index === 1) gatewayFrame = frame;
         if (index === 2) assert.deepEqual(frame, gatewayFrame, "AI-Gateway 和 Solir 切换导致画面移动 " + label);
         assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
-        if (index === 0 && width <= 700) {
-          const bottom = await center.locator("[data-visible]").last().boundingBox();
-          assert(bottom && bottom.y + bottom.height <= frame.y + frame.height, "紧凑工作区底部被裁切 " + label);
-        }
-        await checkNeighborLayout(hero, frame, width, height, label);
+        await checkNeighborLayout(screen, frame, label);
         if (width >= 1200 && height >= 700) {
           const heading = await title.boundingBox();
           const action = await hero.getByRole("link").boundingBox();
-          const detail = await button(hero, actions[index === 1 ? 1 : 0]).boundingBox();
           assert(Math.abs(heading.x * 2 + heading.width - width) < 1, "标题未居中 " + label);
-          assert(Math.abs(action.x + detail.x + detail.width - width) < 1, "操作按钮未居中 " + label);
-          assert.equal(action.height, detail.height, label);
+          assert(Math.abs(action.x * 2 + action.width - width) < 1, "产品链接未居中 " + label);
           assert(Math.abs(frame.x * 2 + frame.width - width) < 1, "产品画面未居中 " + label);
           assert(frame.width <= 1320 && frame.width >= Math.min(1000, width * 0.74) - 1, "产品画面宽度异常 " + label);
           assert(frame.height <= frame.width * 5 / 8 + 1, "产品窗口过高导致侧栏被裁切 " + label);
@@ -988,28 +952,16 @@ try {
             assert(frame.y - action.y - action.height >= 48 && frame.height >= 560, "首屏留白或产品高度不足 " + label);
           }
         }
-        const chapters = await chaptersFor(hero, language, product).boundingBox();
+        const chapters = await chaptersFor(hero, product).boundingBox();
         assert(chapters && chapters.x >= 0 && chapters.x + chapters.width <= width && chapters.y + chapters.height <= height, label);
-        assert(chapters.x + chapters.width <= frame.x || chapters.y + chapters.height <= frame.y, `场景按钮与画面重叠 ${label}`);
+        assert(chapters.x + chapters.width <= frame.x || chapters.y + chapters.height <= frame.y, `场景进度与画面重叠 ${label}`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
         if (width === 390) {
-          if (index > 0) await checkHomeChapters(hero, scene, screen, center, dialog, language, false, product, true);
           await screen.tap();
           await dialog.waitFor();
-          if (index === 1) await checkGatewayDialog(dialog, language, false, true, 3);
-          if (index === 2) await checkSolirDialog(dialog, language, false, "-compact", 3);
-          await page.keyboard.press("Escape");
-          await dialog.waitFor({ state: "hidden" });
-        } else if (index > 0 && [320, 480, 844].includes(width)) {
-          for (const [phase, name] of chapterLabels[product][language].entries()) {
-            await button(chaptersFor(hero, language, product), name).tap();
-            await checkChapters(hero, language, product, phase);
-            await checkProductFrame(center, language, false, product, phase);
-            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
-          }
-        } else if (index === 1) {
-          await button(chaptersFor(hero, language, product), chapterLabels[product][language][2]).click();
-          await checkGateway(center, language, false);
+          if (index === 1) await checkGatewayDialog(dialog, language, false, true, 0);
+          if (index === 2) await checkSolirDialog(dialog, language, false, "-compact", 0);
+          await closeWithEscape(dialog, screen);
         }
         for (const url of await hero.locator("a").evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
       }
@@ -1076,7 +1028,6 @@ try {
       assert(await workspace.evaluate(node => document.activeElement === node));
     }
   }
-  await checkCarouselTiming();
   await page.goto(origin + "/zh/#work", { waitUntil: "networkidle" });
   await page.locator("dialog[open] #work").waitFor();
   await page.keyboard.press("Escape");
