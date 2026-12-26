@@ -12,13 +12,13 @@ function routePath(href) {
   return href.startsWith("/") ? href.replace(/\/(?=[?#]|$)/, "") : href;
 }
 
-async function previewImage(frame) {
-  return frame.evaluate(async node => {
+async function previewImage(frame, pseudo = null) {
+  return frame.evaluate(async (node, pseudo) => {
     const image = new Image();
-    image.src = getComputedStyle(node).backgroundImage.slice(5, -2);
+    image.src = getComputedStyle(node, pseudo).backgroundImage.slice(5, -2);
     await image.decode();
     return { path: new URL(image.src).pathname, width: image.naturalWidth, height: image.naturalHeight };
-  });
+  }, pseudo);
 }
 
 const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/fusion" };
@@ -47,9 +47,11 @@ async function checkWorkspace(screen, language, dark) {
   assert(changed < composer.length * 0.001, `SkyBot 输入框或底部状态栏被裁切 ${language} ${dark ? "dark" : "light"}`);
 }
 
-async function checkGateway(screen, language, dark) {
-  const frame = screen.locator('[data-view="detail"]');
-  const image = await previewImage(frame);
+async function checkGateway(screen, language, dark, current = "detail") {
+  const frame = screen.locator(`[data-current="${current}"]`);
+  const active = frame.locator('[data-active="true"]');
+  assert.equal(await active.getAttribute("data-view"), current);
+  const image = await previewImage(active, "::before");
   const { box, stage } = await frame.evaluate(node => ({
     box: node.getBoundingClientRect().toJSON(),
     stage: node.parentElement.getBoundingClientRect().toJSON(),
@@ -57,13 +59,14 @@ async function checkGateway(screen, language, dark) {
   const suffix = dark ? "-dark" : "";
   const view = image.path.match(/-(portrait|tablet|standard|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
   assert(view, image.path);
-  assert.equal(image.path, `${roots.lyra}/home/lyra/${language}-${view}${suffix}.webp`);
+  const prefix = current === "detail" ? "" : current + "-";
+  assert.equal(image.path, `${roots.lyra}/home/lyra/${language}-${prefix}${view}${suffix}.webp`);
   assert(Math.abs(box.width * image.height / image.width - box.height) < 1, "Lyra 截图比例失真");
   assert(Math.abs(box.left + box.right - stage.left - stage.right) < 1 &&
     Math.abs(box.top + box.bottom - stage.top - stage.bottom) < 1, "Lyra 控制台未居中");
   const scale = Math.min(stage.width / image.width, stage.height / image.height);
   assert(Math.abs(box.width - image.width * scale) < 1 && Math.abs(box.height - image.height * scale) < 1,
-    "Lyra 依赖图应完整显示并等比放到最大");
+    "Lyra 控制台应完整显示并等比放到最大");
   assert(box.width >= stage.width * 0.75 && box.height >= stage.height * 0.75, "Lyra 截图未适配展示区域");
 }
 
@@ -123,7 +126,22 @@ try {
   assert.equal(await title.innerText(), "SkyMythos Harness");
   assert.equal(await hero.getByRole("button").count(), 2);
   await title.filter({ hasText: "AI-Gateway" }).waitFor();
-  await checkGateway(screen, "zh", false);
+  for (const [view, label] of [["logs", "调用日志"], ["detail", "依赖图"], ["timeline", "时间线"]]) {
+    await checkGateway(screen, "zh", false, view);
+    const state = await screen.evaluate(async node => {
+      await Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished));
+      const drawer = getComputedStyle(node.querySelector('[data-view="detail"]'), "::after");
+      const timeline = getComputedStyle(node.querySelector('[data-view="timeline"]'));
+      return { open: drawer.transform === "none", timeline: timeline.opacity === "1" };
+    });
+    assert.deepEqual(state, { open: view !== "logs", timeline: view === "timeline" });
+    await screen.click();
+    assert.equal(await button(dialog, label).getAttribute("aria-pressed"), "true");
+    assert.equal(await scene.getAttribute("data-paused"), "true");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert(await screen.evaluate(node => document.activeElement === node));
+  }
   await screen.press("ArrowRight");
   assert.equal(await title.innerText(), "Solir");
   assert(await screen.evaluate(node => document.activeElement === node));
@@ -356,7 +374,7 @@ try {
         assert.equal(await scene.getAttribute("data-screen"), products[index]);
         assert.equal(await hero.getByRole("button").count(), 2);
         assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
-        assert.equal(await scene.getAttribute("data-phase"), ["3", "0", "2"][index]);
+        assert.equal(await scene.getAttribute("data-phase"), ["3", "1", "2"][index]);
         if (index === 1) await checkGateway(screen, language, false);
         if (index === 2) {
           const { path: source } = await previewImage(screen.locator('[data-active="true"]'));

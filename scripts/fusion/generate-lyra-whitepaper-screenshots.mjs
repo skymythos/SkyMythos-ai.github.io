@@ -31,6 +31,11 @@ const carouselViews = {
 };
 const homeViews = {
   ...carouselViews,
+  ...Object.fromEntries(
+    Object.entries(carouselViews).flatMap(([size, dimensions]) =>
+      ["logs", "timeline"].map(view => [`${view}-${size}`, dimensions]),
+    ),
+  ),
   overview: { width: 1440, height: 1016 },
   compact: { width: 640, height: 864 },
   detail: desktopExecution,
@@ -303,6 +308,8 @@ async function frameOrchestration(drawer, heading, preview, text) {
 
 async function openExecution(page, entry, fixture, view) {
   const { copy, calls } = fixture;
+  const carouselTimeline = view.startsWith("timeline-") &&
+    Object.hasOwn(carouselViews, view.slice("timeline-".length));
   await entry.click();
   const drawer = page.getByRole("dialog", { name: copy.dialog });
   const dag = drawer.locator(".lyra-dag");
@@ -325,15 +332,38 @@ async function openExecution(page, entry, fixture, view) {
     await timelineTab.click();
     assert.equal(await timelineTab.getAttribute("aria-selected"), "true");
     assert.equal(await dag.count(), 0);
-    const candidate = drawer.getByRole("button", { name: new RegExp(calls[0].model) });
-    await candidate.click();
-    assert.equal(await candidate.getAttribute("aria-pressed"), "true");
-    await tab(copy.output).click();
-    const output = drawer.locator("pre:visible").filter({ hasText: copy.answers[0] });
-    await output.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    const { textBottom, bottom } = await frameOrchestration(drawer, heading, output, copy.answers[0]);
-    assert(textBottom <= bottom + 1, "Candidate output outside the capture");
+    if (carouselTimeline) {
+      const timelineRows = [];
+      for (const call of calls) {
+        const row = drawer.getByRole("button", { name: new RegExp(call.model) });
+        await row.waitFor();
+        timelineRows.push(row);
+      }
+      await page.evaluate(() => document.fonts.ready);
+      const body = drawer.locator('[data-slot="drawer-body"]');
+      await body.evaluate(node => node.scrollTo({ top: 0, behavior: "instant" }));
+      const bodyBounds = await body.boundingBox();
+      assert(bodyBounds, "Drawer body outside the capture");
+      for (const item of [tab(copy.dag), timelineTab, ...timelineRows]) {
+        const bounds = await item.boundingBox();
+        assert(
+          bounds && bounds.x >= bodyBounds.x && bounds.y >= bodyBounds.y &&
+            bounds.x + bounds.width <= bodyBounds.x + bodyBounds.width + 1 &&
+            bounds.y + bounds.height <= bodyBounds.y + bodyBounds.height + 1,
+          "Timeline controls outside the capture",
+        );
+      }
+    } else {
+      const candidate = drawer.getByRole("button", { name: new RegExp(calls[0].model) });
+      await candidate.click();
+      assert.equal(await candidate.getAttribute("aria-pressed"), "true");
+      await tab(copy.output).click();
+      const output = drawer.locator("pre:visible").filter({ hasText: copy.answers[0] });
+      await output.waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const { textBottom, bottom } = await frameOrchestration(drawer, heading, output, copy.answers[0]);
+      assert(textBottom <= bottom + 1, "Candidate output outside the capture");
+    }
   } else {
     assert.equal(await tab(copy.dag).getAttribute("aria-selected"), "true");
     await tab(copy.billing).click();

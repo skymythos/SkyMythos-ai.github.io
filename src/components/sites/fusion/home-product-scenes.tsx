@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSPrope
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
-import { GatewayFrame, GatewayPreview, gatewayViews, type GatewayView } from "./gateway-preview";
+import { GatewayFrame, GatewayPreview, gatewayDagPhase, gatewayDemoViews, gatewayViews, type GatewayView } from "./gateway-preview";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
 import styles from "./home-product-scenes.module.css";
 
@@ -100,8 +100,8 @@ function Screenshot(props: ScreenshotProps) {
   );
 }
 
-function GatewayDetails({ locale, text }: { locale: Locale; text: Text }) {
-  const [view, setView] = useState<GatewayView>("detail");
+function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number; text: Text }) {
+  const [view, setView] = useState<GatewayView>(gatewayDemoViews[phase]);
   const labels = {
     overview: text("总览", "Overview"),
     logs: text("调用日志", "Call Logs"),
@@ -186,7 +186,7 @@ function ProductDialog({ locale, product, phase, detailsOpen, onClose }: DialogP
           <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
         </div>
         {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
-        {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} />}
+        {product === "ai-gateway" && <GatewayDetails locale={locale} phase={phase} text={text} />}
         {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
       </>}
     </dialog>
@@ -206,7 +206,7 @@ export function GatewayProductPreview({ locale, children }: { locale: Locale; ch
           onClick={() => setOpen(true)}
         />
       </div>
-      <ProductDialog locale={locale} product="ai-gateway" phase={0} detailsOpen={open} onClose={() => setOpen(false)} />
+      <ProductDialog locale={locale} product="ai-gateway" phase={gatewayDagPhase} detailsOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }
@@ -228,7 +228,7 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
           {product === "solir" ? (
             <SolirPreview phase={phase} locale={locale} />
           ) : product === "ai-gateway" ? (
-            <GatewayPreview locale={locale} />
+            <GatewayPreview locale={locale} phase={phase} />
           ) : (
             <>
               <WorkspacePreview phase={phase} locale={locale} />

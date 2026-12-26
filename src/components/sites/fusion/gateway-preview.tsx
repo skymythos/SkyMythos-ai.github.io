@@ -1,24 +1,69 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import { lyraScreenRoot } from "@/lib/screenshot-roots";
 import styles from "./gateway-preview.module.css";
 
-export const gatewayViews = ["overview", "logs", "detail", "timeline"] as const;
+export const gatewayDemoViews = ["logs", "detail", "timeline"] as const;
+export const gatewayDagPhase = gatewayDemoViews.indexOf("detail");
+export const gatewayViews = ["overview", ...gatewayDemoViews] as const;
 export type GatewayView = typeof gatewayViews[number];
+
+const previewSizes = [
+  { name: "wide", width: 1640, height: 656, minRatio: 47 / 20 },
+  { name: "laptop", width: 1456, height: 656, minRatio: 21 / 10 },
+  { name: "desktop", width: 1296, height: 656, minRatio: 16 / 9 },
+  { name: "standard", width: 1184, height: 740, minRatio: 7 / 5 },
+  { name: "tablet", width: 928, height: 740, minRatio: 1 },
+  { name: "portrait", width: 640, height: 792, minRatio: 0 },
+];
 
 function screenshot(locale: Locale, view: string, dark: boolean) {
   return `${lyraScreenRoot}/home/lyra/${locale}-${view}${dark ? "-dark" : ""}.webp`;
 }
 
-export function GatewayPreview({ locale }: { locale: Locale }) {
-  const images = Object.fromEntries(
-    ["portrait", "tablet", "standard", "desktop", "laptop", "wide"].flatMap(view => [
-      [`--${view}`, `url("${screenshot(locale, view, false)}")`],
-      [`--${view}-dark`, `url("${screenshot(locale, view, true)}")`],
-    ]),
+export function GatewayPreview({ locale, phase }: { locale: Locale; phase: number }) {
+  const viewport = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState<typeof previewSizes[number]>();
+
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width && height) setSize(previewSizes.find(size => width / height >= size.minRatio));
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <span ref={viewport} className={styles.viewport}>
+      {size && (
+        <span
+          className={styles.frame}
+          data-current={gatewayDemoViews[phase]}
+          style={{ "--width": size.width, "--height": size.height } as CSSProperties}
+        >
+          {gatewayDemoViews.map((view, index) => {
+            const file = view === "detail" ? size.name : `${view}-${size.name}`;
+            return (
+              <span
+                key={view}
+                className={styles.layer}
+                data-view={view}
+                data-active={index === phase}
+                style={{
+                  "--light": `url("${screenshot(locale, file, false)}")`,
+                  "--dark": `url("${screenshot(locale, file, true)}")`,
+                } as CSSProperties}
+              />
+            );
+          })}
+        </span>
+      )}
+    </span>
   );
-  return <span className={styles.frame} data-view="detail" style={images as CSSProperties} />;
 }
 
 type GatewayFrameProps = {

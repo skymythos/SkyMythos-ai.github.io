@@ -1,53 +1,104 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+}
 .frame {
-  --ratio: calc(640 / 792);
-  --light: var(--portrait);
-  --dark: var(--portrait-dark);
+  --log-x: 346;
+  --log-y: 374;
+  --tab-right: 75;
+  --ratio: calc(var(--width) / var(--height));
+  --drawer: min(100%, 100% * 680 / var(--width));
   position: absolute;
   top: 50%;
   left: 50%;
   translate: -50% -50%;
   width: min(100%, 100cqh * var(--ratio));
   aspect-ratio: var(--ratio);
-  background: var(--light) center / contain no-repeat;
+  overflow: hidden;
   border-radius: 10px;
+}
+.frame:lang(zh) {
+  --tab-right: 68;
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
   box-shadow: inset 0 0 0 1px #141e321a;
 }
-:global(html[data-theme="dark"]) .frame {
-  background-image: var(--dark);
+:global(html[data-theme="dark"]) .frame::before {
   box-shadow: inset 0 0 0 1px #ffffff30;
 }
-@container (aspect-ratio >= 1/1) {
-  .frame {
-    --ratio: calc(928 / 740);
-    --light: var(--tablet);
-    --dark: var(--tablet-dark);
+.layer {
+  --image: var(--light);
+  position: absolute;
+  inset: 0;
+}
+:global(html[data-theme="dark"]) .layer {
+  --image: var(--dark);
+}
+.layer::before,
+.layer[data-view="detail"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--image) center / 100% 100% no-repeat;
+}
+.layer[data-view="detail"] {
+  background: #0009;
+}
+.layer[data-view="detail"]::before {
+  clip-path: inset(0 var(--drawer) 0 0);
+}
+.layer[data-view="detail"]::after {
+  clip-path: inset(0 0 0 calc(100% - var(--drawer)));
+}
+.frame[data-current="logs"] .layer[data-view="detail"],
+.layer[data-view="timeline"][data-active="false"] {
+  opacity: 0;
+}
+.frame[data-current="logs"] .layer[data-view="detail"]::after {
+  transform: translateX(var(--drawer));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-view="detail"],
+  .layer[data-view="timeline"] {
+    transition: opacity .3s ease .16s;
+  }
+  .layer[data-view="detail"]::after {
+    transition: transform .44s cubic-bezier(.22, .8, .22, 1) .16s;
+  }
+  .frame[data-current="detail"] .layer[data-view="logs"]::after,
+  .frame[data-current="timeline"]::after {
+    content: "";
+    position: absolute;
+    width: clamp(18px, 3%, 34px);
+    aspect-ratio: 1;
+    border: 2px solid #8357f5;
+    border-radius: 50%;
+    background: #8357f529;
+    translate: -50% -50%;
+    animation: tap .5s ease-out both;
+  }
+  .frame[data-current="detail"] .layer[data-view="logs"]::after {
+    left: calc(100% * var(--log-x) / var(--width));
+    top: calc(100% * var(--log-y) / var(--height));
+  }
+  .frame[data-current="timeline"]::after {
+    left: calc(100% - 100% * var(--tab-right) / var(--width));
+    top: calc(100% * 234 / var(--height));
   }
 }
-@container (aspect-ratio >= 7/5) {
-  .frame {
-    --ratio: calc(1184 / 740);
-    --light: var(--standard);
-    --dark: var(--standard-dark);
-  }
+@keyframes tap {
+  from { scale: .35; opacity: 0; }
+  25% { opacity: 1; }
+  to { scale: 1.4; opacity: 0; }
 }
-@container (aspect-ratio >= 16/9) {
-  .frame {
-    --ratio: calc(1296 / 656);
-    --light: var(--desktop);
-    --dark: var(--desktop-dark);
-  }
+@media (prefers-reduced-motion: reduce) {
+  .layer[data-active="false"] { display: none; }
 }
-@container (aspect-ratio >= 21/10) {
-  .frame {
-    --ratio: calc(1456 / 656);
-    --light: var(--laptop);
-    --dark: var(--laptop-dark);
-  }
-}
-@container (aspect-ratio >= 47/20) {
-  .frame {
-    --ratio: calc(1640 / 656);
-    --light: var(--wide);
-    --dark: var(--wide-dark);
-  }
+@container (aspect-ratio < 7/5) {
+  .frame { --log-x: 82; --log-y: 414; }
 }

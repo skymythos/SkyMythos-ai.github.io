@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import { gatewayDagPhase } from "./gateway-preview";
 import { HomeProductScene } from "./home-product-scenes";
 import { useSiteMotion } from "./site-motion";
 import styles from "./hero-motion.module.css";
@@ -11,7 +12,7 @@ import styles from "./hero-motion.module.css";
 const interval = 9000;
 const slideMilestones = {
   harness: [620, 1820, 3150],
-  "ai-gateway": [],
+  "ai-gateway": [2300, 5600],
   solir: [2300, 5400],
 };
 
@@ -29,7 +30,7 @@ function slidesFor(locale: Locale) {
       slug: "ai-gateway",
       name: "AI-Gateway",
       title: "AI-Gateway",
-      description: text("在 Lyra 调用日志中查看并行调用与合成过程，核对每个模型的用量和费用。", "Trace parallel calls and synthesis in Lyra Call Logs. Check each model’s usage and cost."),
+      description: text("从 Lyra 调用日志打开依赖图，查看模型如何协作，再用时间线比较耗时。", "Trace a Lyra request from Call Logs to the DAG, then compare timings on the timeline."),
       action: text("查看控制台", "View console"),
     },
     {
@@ -57,6 +58,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const slide = slides[active];
   const milestones = slideMilestones[slide.slug];
+  const staticPhase = slide.slug === "ai-gateway" ? gatewayDagPhase : milestones.length;
   const hold = hovered || focused;
   const playing = running && inView && !detailsOpen && (!hold || phase < milestones.length);
 
@@ -139,7 +141,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
         <HomeProductScene
           locale={locale}
           product={slide.slug}
-          phase={reducedMotion ? milestones.length : phase}
+          phase={reducedMotion ? staticPhase : phase}
           paused={!playing}
           onHover={setHovered}
           onDetails={showDetails}
