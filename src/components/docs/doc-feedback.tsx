@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n";
 import styles from "./doc-feedback.module.css";
 
 const GITHUB_NEW_ISSUE_URL =
-  "https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new";
+  "https://github.com/skymythos/SkyMythos-ai.github.io/issues/new";
 const SITE_ORIGIN = "https://skymythos.ai";
 const SELECTION_ROOT_SELECTOR = "[data-doc-selection-root]";
 const MAX_QUOTE_CHARS = 500;

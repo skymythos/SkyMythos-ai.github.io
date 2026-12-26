@@ -7,11 +7,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SkyMythos-ai/SkyMythos-ai.github.io.git"
+    "url": "https://github.com/skymythos/SkyMythos-ai.github.io.git"
   },
   "homepage": "https://skymythos.ai",
   "bugs": {
-    "url": "https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues"
+    "url": "https://github.com/skymythos/SkyMythos-ai.github.io/issues"
   },
   "keywords": [
     "skymythos",

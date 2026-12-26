@@ -122,7 +122,7 @@ try {
   await feedbackSection.locator("textarea").fill("建议补充示例参数说明");
   const issueLink = feedbackSection.getByRole("link", { name: "前往 GitHub 提交 Issue" });
   const issueHref = await issueLink.getAttribute("href");
-  assert(issueHref?.startsWith("https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new?"));
+  assert(issueHref?.startsWith("https://github.com/skymythos/SkyMythos-ai.github.io/issues/new?"));
   const issueParams = new URL(issueHref).searchParams;
   assert.equal(issueParams.get("template"), "docs_feedback.md");
   assert(issueParams.get("title")?.includes("Harness 使用指南"));
@@ -171,7 +171,7 @@ try {
   const selectionHref = await selectionIssueLink.getAttribute("href");
   assert(
     selectionHref?.startsWith(
-      "https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new?",
+      "https://github.com/skymythos/SkyMythos-ai.github.io/issues/new?",
     ),
   );
   const selectionParams = new URL(selectionHref).searchParams;
