@@ -1,73 +1,40 @@
 ---
-title: Enterprise IM Adapters
-description: Learn how Solir connects Feishu / Lark, DingTalk, WeCom, and Slack through the IMPlugin Go interface for approval cards and local simulation.
+title: IM Channel Adapters
+description: Learn about Solir IM plugin connections, conversation ownership, and approval boundaries.
 ---
 
-Solir treats enterprise IM channels as first-class collaboration surfaces via the unified `IMPlugin` interface in `internal/im/plugin.go`.
+Solir can connect to Feishu, Lark, Slack, and DingTalk through plugins. The daemon routes incoming messages to a session and returns replies to the bound conversation. Check the destination before sharing project material.
 
-## `IMPlugin` Go Interface [#im-plugin-interface]
+## Plugins and Conversation Routing [#im-plugin-interface]
 
-```go
-type IMPlugin interface {
-    ID() string
-    Name() string
-    BuildApprovalCard(task domain.Task) ApprovalCard
-    ParseInbound(payload []byte) (InboundMessage, error)
-}
+IM plugins live under `internal/plugins`. `internal/clef/im_bridge.go` routes inbound events to sessions and maintains return routes. Incoming prompts start in read mode. Taking over a session locally stops its active IM return route.
+
+A card can resolve a decision gate or a lower-risk approval permitted through IM. High and critical approvals require a trusted client. Only the local host can change plugin configuration, run a plugin action, or take over a session. A paired device can list plugins.
+
+## Built-In Channels [#built-in-adapters]
+
+| Channel | Plugin |
+| --- | --- |
+| Feishu and Lark | `internal/plugins/feishulark` |
+| Slack | `internal/plugins/slack` |
+| DingTalk | `internal/plugins/dingtalk` |
+
+Select a channel and default project in plugin settings, supply the provider's credentials, and test the connection before enabling it. The desktop stores credentials in its vault and plugin configuration holds references.
+
+If you use a standalone daemon, run this command from the Solir repository root to check the channels for that instance.
+
+```bash
+./bin/slr im list
 ```
 
-## Built-In Reference Adapters [#built-in-adapters]
+For self-hosted organization-level IM integration, see [SkyMythos Harness IM Integration](/docs/im-integration).
 
-| Adapter ID | Platform | Key Capabilities |
-| --- | --- | --- |
-| `feishu` | Feishu / Lark | Interactive card JSON payloads + `@Solir` / `@SkyBot` mention parsing |
-| `dingtalk` | DingTalk | ActionCard interactive payloads + group `@` command normalization |
-| `wecom` | WeCom | Template card payloads + markdown summaries & approval actions |
-| `slack` | Slack | Block Kit approval cards + Slash Command and App Mention parsing |
+## Adding a Channel and Verifying It [#custom-adapter]
 
-<Tabs items={["Feishu / Lark", "DingTalk", "WeCom", "Slack"]}>
-  <Tab value="Feishu / Lark">
-    - Card format: Interactive Card JSON showing goal, command/path summary, and approval buttons.
-    - Inbound parsing: Strips `@Solir` / `@SkyBot` mention prefixes and preserves sender identity.
-    - For self-hosted organization SSO, per-user OAuth Connectors, and 24/7 Managed Agent IM bots, see [SkyMythos Harness IM Integration](/docs/im-integration).
-  </Tab>
-  <Tab value="DingTalk">
-    - Card format: ActionCard grouping execution context, sensitive actions, and confirmation controls.
-    - Inbound normalization: Handles group `@` robot payloads and signature verification.
-  </Tab>
-  <Tab value="WeCom">
-    - Card format: Template Card with concise markdown summary tuned for mobile review.
-    - Callbacks: Verified actions resume or reject the paused run inside `internal/supervisor`.
-  </Tab>
-  <Tab value="Slack">
-    - Card format: Structured Block Kit interactive blocks.
-    - Entrypoints: Supports both Slash Commands and App Mention payloads.
-  </Tab>
-</Tabs>
+Implement the provider under `internal/plugins` and translate provider messages into shared inbound events and card actions. Reuse connection lifecycle, cancellation, public-address checks, and bounded transports. Keep authorization checks at the bridge boundary.
 
-## Adding & Simulating a Custom Adapter [#custom-adapter]
+Test reconnects, duplicate and malformed events, secret handling, local takeover, and rejection of sensitive approvals. Run the focused tests below, then select the broader checks described in the product repository's contribution guide.
 
-<Steps>
-  <Step>
-    ### Implement `IMPlugin`
-
-    Add your implementation in `internal/im/adapters.go` (or a dedicated file under `internal/im/`).
-  </Step>
-  <Step>
-    ### Register the Adapter & Default Config
-
-    Register the adapter inside `NewRegistry()` and add a default `IMAdapterConfig` entry in `internal/store`.
-  </Step>
-  <Step>
-    ### Add Unit Tests
-
-    Add tests in `internal/im/im_test.go` covering `BuildApprovalCard` and `ParseInbound`, then run `go test ./internal/im/...`.
-  </Step>
-  <Step>
-    ### Simulate Locally Without Public Webhooks
-
-    ```bash
-    skybot im simulate feishu "Check unit test coverage across this repository"
-    ```
-  </Step>
-</Steps>
+```bash
+go test ./internal/plugins/... ./internal/ws ./internal/clef
+```

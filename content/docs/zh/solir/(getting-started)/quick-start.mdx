@@ -1,106 +1,55 @@
 ---
 title: 快速安装与启动
-description: 为 Apple Silicon 或 Intel Mac 安装 Solir，打开项目并运行首个任务。也可从源码构建客户端。
+description: 安装 Solir，连接本地助手并打开第一个项目。
 ---
 
 <Steps>
   <Step>
     ### 下载并安装 macOS 版本 [#install-macos]
 
-    根据 Mac 芯片选择 Apple Silicon 或 Intel DMG，打开下载的映像并安装 Solir。下载弹窗会显示版本及其是否为预发布；如提供校验清单，可选择核对下载文件。
+    根据 Mac 芯片选择 Apple Silicon 或 Intel DMG，打开下载的映像并安装 Solir。下载弹窗会显示版本及其是否为预发布。下载版本的界面和功能可能与本指南有所不同。
 
     <SolirDownload />
   </Step>
   <Step>
+    ### 连接本地助手
+
+    启动 Solir。若尚无可用助手，可点击界面的**连接工具**，或点击侧边栏**设置**并进入**安全与隔离**。在“发现本机已安装的助手”中开启发现并检查列表。如需**手动指定可执行文件**，先选择助手，再填写已安装 CLI 的路径，点击**连接工具**。根据界面提示导入本机登录信息，或在隔离环境中登录其他账号。
+
+    如需复用工作要求，可在**外观与语言 → 角色**中新建角色，填写名称、首选工具和提示词。选择角色本身不会改变当前工具或权限。
+  </Step>
+  <Step>
     ### 打开工作区 [#open-workspace]
 
-    启动 Solir，打开项目并按提示配置 Agent CLI；在任务看板中创建任务、查看运行进度和结果。详见[工作区与 CLI](/zh/docs/solir/workspace-and-clis)。
+    点击侧边栏的**添加本地项目**，选择本地仓库目录，然后点击**查看访问范围**。核对实际仓库根目录、当前分支和协调者，确认后点击**打开项目**。
+
+    <ProductScreenshot name="access-window" alt="打开 Orbit 项目前核对仓库根目录、main 分支和协调者" />
+  </Step>
+  <Step>
+    ### 发送第一条消息
+
+    在项目会话顶部选择已连接的助手，在输入区选择**只读**。输入“请介绍项目结构和主要入口，暂不修改文件”，然后发送。工作过程中留意回复和授权请求。如需编辑，在侧边栏项目行点击 **+（新建线程）**，在新线程输入区选择**可编辑**。首次发送时，核对工作区起点和需要带入的文件，再确认继续。协调者主会话可选择**自动分派**。
   </Step>
 </Steps>
 
-以下是从[源码仓库](https://github.com/skymythos/Solir)构建的参考步骤。
+继续阅读[工作区与任务总览](/zh/docs/solir/workspace-and-clis)，了解如何查看文件、审查变更和跟踪线程。
 
-## 环境准备 [#prerequisites]
+## 从源码构建的环境准备 [#prerequisites]
 
-- **Go** `1.26+`（零 SQLite、零 CGO 编译控制面与 CLI）
-- **Node.js** `22+` 与 **pnpm** `9+`（管理 `@solir/stave` 与 React 19 画布工作区）
-- **Rust** `1.92+`（构建 `crates/` 原生底座与 Tauri 2 跨平台桌面端）
-- **macOS 26+ / Xcode**（仅在需要编译原生 `Solir.app` Liquid Glass 客户端时需要）
+如需自行构建，请参考 [Solir 仓库](https://github.com/skymythos/Solir)。当前源码的 macOS 构建需要 Node.js 22+、pnpm 9、Rust、Go 1.26、Xcode 和 macOS 26 或更新的 SDK。
 
-## 构建与启动步骤 [#build-and-run]
+## 构建与启动 [#build-and-run]
 
-<Steps>
-  <Step>
-    ### 克隆仓库并安装前端工作区依赖
+在仓库根目录执行以下命令。
 
-    ```bash
-    git clone https://github.com/skymythos/Solir.git
-    cd Solir
-    pnpm install
-    ```
-  </Step>
-  <Step>
-    ### 运行 TypeScript / Ox 全量静态与单测门禁
+```bash
+pnpm install --frozen-lockfile
+make build-macos
+open dist/Solir.app
+```
 
-    `pnpm check:stave` 会依次校验 14 个原生模块代码生成一致性、`depcruise` 无环依赖、Ox 格式与复杂度规则、严格 TypeScript、Vitest 状态机与零重绘分析，以及生产包体积检查：
+`make run-tauri` 可启动 Tauri 桌面客户端。`pnpm dev` 用于本地界面开发，使用开发预览连接。
 
-    ```bash
-    pnpm check:stave
-    ```
-  </Step>
-  <Step>
-    ### 编译 Go 控制面二进制
+## 命令行入口 [#cli-commands]
 
-    ```bash
-    make build
-    ```
-
-    编译完成后会在 `./bin/` 下产出 `solird`（守护进程）、`slr`（Solir CLI）与 `skybot`（兼容 CLI）。
-  </Step>
-  <Step>
-    ### 选择目标客户端形态启动
-
-    <Tabs items={["macOS 原生 Liquid Glass", "Tauri 2 跨平台桌面端", "Vite UI 开发预览"]}>
-      <Tab value="macOS 原生 Liquid Glass">
-        在 macOS 26/27 环境下编译并启动悬浮 Liquid Glass 旗舰应用（产出 `dist/Solir.app`）：
-
-        ```bash
-        make run-macos-native
-        ```
-
-        macOS 外壳启动后会通过 `stdin` 握手拉起托管的 `solird` 边车进程，并建立 `0600` 权限的 Unix Domain Socket 通信通道。
-      </Tab>
-      <Tab value="Tauri 2 跨平台桌面端">
-        在 Windows、Linux 或 macOS 上通过 Tauri 2（`tauri-specta`）启动桌面端，自带系统托盘、全局快捷键（`CmdOrCtrl+Shift+S`）与系统钥匙串集成：
-
-        ```bash
-        make run-tauri
-        ```
-      </Tab>
-      <Tab value="Vite UI 开发预览">
-        如果仅需快速调试 `@solir/stave` 与 React 19 画布界面，可使用内置的 Vite HMR 预览模式（底层连接开发态模拟宿主 `@solir/dev-host-modules`）：
-
-        ```bash
-        pnpm dev
-        ```
-      </Tab>
-    </Tabs>
-  </Step>
-</Steps>
-
-## CLI 常用子命令参考 [#cli-commands]
-
-构建出的 `slr` / `skybot` 单二进制内置完整命令行工具，无需额外依赖即可独立调试终端界面、本地任务、数字员工与企业 IM 模拟：
-
-| 命令入口 | 用途说明 |
-| --- | --- |
-| `skybot tui` | 启动 ANSI 终端交互界面，支持直接以自然语言下发工作目标 |
-| `skybot run` | 非交互式执行单次工作目标并输出结构化运行结果 |
-| `skybot employee export &lt;id&gt;` | 将本地沉淀的数字员工与已确认技能导出为脱敏的 `skybot.bundle/v1` JSON 包 |
-| `skybot im simulate &lt;adapter&gt; "&lt;msg&gt;"` | 本地模拟飞书、钉钉、企业微信或 Slack 入站指令与审批卡片输出 |
-| `skybot model` | 管理本地模型配置档（Model Profile） |
-| `skybot version` | 查看当前二进制版本与编译信息 |
-
-<Callout type="warn" title="首次工具发现须显式授权">
-  出于 `INV-12` 安全基线要求，Solir 启动时**不会**静默扫描宿主机 `PATH` 或 `~/.claude` / `~/.codex` 目录。首次在界面中使用外部 Agent CLI 时，请根据弹窗提示完成一次 **DiscoveryAccess** 显式授权，或手动指定自定义二进制路径。
-</Callout>
+如需使用独立守护进程和 CLI，在一个终端运行 `make run-solird`，再在另一个终端执行 `./bin/slr help`。`make run-solird` 会先执行 `make build`，构建 `bin/solird` 和 `bin/slr`。默认数据目录为 `~/.solir`。桌面客户端会启动自己的服务，使用同一数据目录时，请先停止独立守护进程，或为不同实例设置不同的 `SOLIR_HOME`。更多命令见仓库 README。

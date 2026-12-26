@@ -1,63 +1,36 @@
 ---
-title: OS Sandbox & Dual-Signed Approvals
-description: Deep dive into Solir's relocatable 3-layer SandboxRoot, Seatbelt / bubblewrap / Restricted Token drivers, immutable ProtectedPaths, live NetworkProxy pauses, and INV-09 dual-signed approvals.
+title: Sandbox & Approvals
+description: Learn about Solir sandbox directories, platform drivers, network policy, and trusted-client approvals.
 ---
 
-Prompt instructions alone cannot restrain an agent with shell, filesystem, and network access. Solir enforces hard OS-level and cryptographic boundaries via **`INV-12` (Dual-Boundary OS Sandbox)** and **`INV-09` (Dual-Signed Non-Optimistic Approvals)**.
+Solir uses `internal/sandbox` to manage tool processes, path grants, and protected paths. The daemon and a trusted client coordinate operations that require approval. Available protections depend on the platform driver and configuration.
 
 <SolirSandboxApprovalDiagram />
 
-## Relocatable 3-Layer `<SandboxRoot>` [#sandbox-root]
+## Sandbox Root [#sandbox-root]
 
-Solir consolidates managed binaries, isolated virtual homes, and per-session artifacts under a single relocatable root (movable anytime via `CLEF_OP_SANDBOX_MOVE_ROOT`):
+The sandbox root contains managed tools, profile-specific virtual homes, and session directories. Default locations are shown below.
 
-| OS | Default `<SandboxRoot>` Location |
+| OS | Default root |
 | --- | --- |
-| **macOS** | `~/Library/Application Support/Solir/sandbox` |
-| **Windows** | `%LOCALAPPDATA%\Solir\sandbox` |
-| **Linux** | `${XDG_DATA_HOME:-~/.local/share}/solir/sandbox` |
+| macOS | `~/Library/Application Support/Solir/sandbox` |
+| Windows | `%LOCALAPPDATA%\Solir\sandbox` |
+| Linux | `${XDG_DATA_HOME:-~/.local/share}/solir/sandbox` |
 
-```text
-<SandboxRoot>/
-├── bin/                                # Solir-managed CLI binaries
-├── profiles/<default|work>/home/       # Isolated virtual HOME & XDG_* (zero host dotfile pollution)
-└── sessions/<session-id>/
-    ├── config/                         # Per-session ephemeral configuration
-    ├── tmp/                            # Isolated scratch space
-    └── artifacts/                      # Session outputs (destroyed on session deletion)
-```
+`bin/` holds managed tools, `profiles/<id>/home/` holds a profile's virtual home, and `sessions/<id>/` contains session configuration, temporary files, and artifacts. Authentication can be set up inside an isolated profile. Some tools also support importing existing host authentication with user authorization.
 
-Inside `profiles/&lt;name&gt;/home/`, you can either authenticate independently inside the sandbox or perform a user-confirmed one-time auth copy-import without exposing your host home directory.
+## Platform Drivers and Protected Paths [#os-drivers-and-paths]
 
-## OS-Native Drivers & `ProtectedPaths` [#os-drivers-and-paths]
+macOS uses Seatbelt and Linux uses a `bubblewrap` driver. The current Windows driver prepares the process environment and directories and does not yet provide OS-level privilege isolation. When a platform, dependency, or required isolation capability is unavailable, follow the actual error and runtime status.
 
-`internal/sandbox` wraps native OS isolation primitives behind a pluggable `SandboxDriver` interface (with a microVM slot reserved):
+Path grants distinguish access scopes. Protected-path rules cover sensitive paths and file patterns such as `~/.ssh`, `~/.aws`, `~/.kube`, `.env`, and `.pem`. Host tool discovery requires consent.
 
-- **macOS**: Seatbelt (`sandbox-exec`) profile enforcement
-- **Linux**: `bubblewrap` namespace and mount isolation
-- **Windows**: Restricted Token privilege sandboxing
+## Network Proxy [#network-proxy]
 
-Filesystem access follows strict least-privilege rules:
+The sandbox network proxy runs on a loopback address and handles proxied requests according to configured domain rules. Requests that need a new grant can trigger an approval. The decision and scope follow the active policy and approval result. Network isolation capabilities can differ between platform drivers.
 
-- **R/W Workspace Grants**: Only explicitly authorized project repository directories.
-- **R/O Reference Mounts**: Optional read-only reference folders.
-- **Immutable `ProtectedPaths`**: Blocked by default and formally verified by `ProtectedPathsBlocked` in `ClefSync.tla`:
-  - Credential stores: `~/.ssh`, `~/.aws`, `~/.kube`, `~/.gnupg`, `~/Library/Keychains`
-  - Personal folders: `~/Desktop`, `~/Documents`, `~/Downloads`
-  - Sensitive files & host CLI homes: `.env`, `*.pem`, host `~/.claude`, host `~/.codex`
+## Trusted-Client Approvals [#inv-09-dual-signing]
 
-## Embedded `NetworkProxy` & Live `CONNECT` Pause [#network-proxy]
+Sensitive approvals use the trusted authorization path. On desktop, the main canvas displays the pending decision. The host checks the challenge and sends the signed response to the original connection, and the daemon verifies it before updating state.
 
-Sandbox processes cannot open raw outbound sockets directly; egress flows through the embedded `NetworkProxy`:
-
-1. **Silent Default Allowlist**: Standard LLM providers and package registries pass transparently.
-2. **Live Pause Without Killing the Agent**: Unknown destinations pause mid-flight on the single `CONNECT` goroutine while keeping the agent process and context alive.
-3. **Interactive Approval Capsule**: `solird` pushes a reverse `APPROVAL_REQUEST` over Clef so you can choose **`ONCE`**, **`PROJECT`**, or **`DENY`** on the spot.
-
-## `INV-09` Non-Optimistic Dual-Signed Approvals (`TrustModule`) [#inv-09-dual-signing]
-
-Solir forbids optimistic client-side unlocks:
-
-- **Hardware / Keychain Sign-Off**: Inside the isolated **Layer 2** security panel (macOS native sheet, desktop security modal, or mobile FaceID/TouchID/BiometricPrompt), the `TrustModule` signs the action and a single-use nonce with the device Keychain / Credential Manager / Keystore `Ed25519` private key.
-- **Control-Plane Counter-Signature**: `solird` verifies the device signature and nonce, issues its own `Ed25519` **`ServerApprovedStamp`**, and advances the run state.
-- **Formal Guarantee**: `NoUnsignedApproval` in `formal/clef/ClefSync.tla` verifies that unsigned or client-forged approvals can never execute.
+An IM card can resolve a decision gate or a lower-risk approval permitted through IM. High and critical approvals require a trusted client. See [Architectural Invariants & Gates](/docs/solir/invariants-and-gates) for the model and checks.

@@ -106,10 +106,10 @@ export function getSiteNavigation(locale: Locale, solutions: RoleSolution[]) {
       key: "solir", id: "menu-solir", title: solir.title,
       items: [
         solir,
-        { path: "/solir#solir-arch-heading", title: t("Supported platforms", "跨设备使用"), icon: Laptop,
-          detail: t("Connect desktop and mobile devices", "在桌面和移动设备之间加密同步") },
+        { path: "/solir#solir-arch-heading", title: t("Desktop architecture", "桌面端架构"), icon: Laptop,
+          detail: t("See how chats and tools run locally", "了解本机会话与工具的运行方式") },
         { path: "/solir#solir-boundary-heading", title: t("Open source & enterprise", "开源与企业版"), icon: GitBranch,
-          detail: t("Bring local skills into Harness", "将本地技能导入团队 Harness") },
+          detail: t("Compare local work with team governance", "对比本地工作台与团队治理能力") },
       ],
       shortcuts: [
         { ...docs, path: "/docs/solir" },

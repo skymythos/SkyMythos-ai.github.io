@@ -1,67 +1,39 @@
 ---
 title: Solir 使用指南
-description: 在 Mac 上管理 Codex 和 Claude Code 会话，跟踪项目任务与审批。
+description: 安装 Solir，连接本地 Agent CLI，在项目中进行对话、审查和任务跟踪。
 ---
 
-macOS 安装包提供 Apple Silicon 和 Intel 两个版本。其他平台暂未提供安装包，构建说明见 [Solir 源码仓库](https://github.com/skymythos/Solir)。
+Solir 是一个以本地项目为中心的 Agent 工作台。连接可用的 Claude Code、Codex 等助手后，你可以在会话中描述工作目标，同时查看项目文件、变更和任务进度。
 
 ## 建议阅读顺序 [#recommended-reading]
 
 <Cards>
   <Card title="快速安装与启动" href="/zh/docs/solir/quick-start">
-    安装 macOS 客户端或从源码构建。
+    安装客户端，连接助手并打开第一个项目。
   </Card>
-  <Card title="多 CLI 工作区与任务板" href="/zh/docs/solir/workspace-and-clis">
-    了解 Opt-In 工具发现、agent-compat.json、Git 任务板与 0 重绘流式块渲染。
+  <Card title="工作区与任务总览" href="/zh/docs/solir/workspace-and-clis">
+    使用会话、项目文件、模型选项和任务看板。
   </Card>
-  <Card title="多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
-    查看 18 个 NativeModules 设备原语、iroh 后量子 P2P 同步与四大办公 IM 适配器。
-  </Card>
-  <Card title="OS 沙箱与双签审批" href="/zh/docs/solir/sandbox-and-approvals">
-    掌握三层 SandboxRoot、ProtectedPaths 红线、NetworkProxy 拦截与 INV-09 签名机制。
-  </Card>
-  <Card title="系统架构与 Clef 协议" href="/zh/docs/solir/architecture">
-    深入理解 Stave × Clef 双层架构、5 字节二进制帧、零端口握手与零 SQLite 存储布局。
-  </Card>
-  <Card title="架构不变量与 Harness 迁移" href="/zh/docs/solir/invariants-and-gates">
-    查看 INV-01 – INV-13 自动化门禁、TLA+ 验证，以及通过 skybot.bundle/v1 升级 Harness。
+  <Card title="常见问题" href="/zh/docs/solir/faq">
+    排查助手连接、项目访问和会话运行问题。
   </Card>
 </Cards>
 
-<SolirArchitectureDiagram />
+## 在工作台中完成任务 [#core-capabilities]
 
-## 核心能力 [#core-capabilities]
+- **连接助手**。选择本机可执行的 Agent CLI，按提示登录。你还可以创建角色来复用常用指令。
+- **打开项目**。确认仓库根目录和分支，再选择合适的项目访问方式发起会话。
+- **跟进工作**。在对话中查看回复，在工作台中浏览文件、审查变更或使用终端。
+- **查看任务**。通过项目侧边栏打开任务总览，按状态筛选线程并查看详情。
 
-- **多 Agent CLI 统一调度与零入侵隔离**：同时编排 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**。每次运行都在隔离的 `<SandboxRoot>` 与 `~/.solir/runs/<runId>/ephemeral/` 中运行，绝不改写宿主原有的 `~/.claude`、`~/.codex`、`~/.gemini` 或 `~/.grok`。
-- **1 核心 · 4 原生端 + 零独立浏览器 Web 壳**：控制面不监听任何 HTTP/WS 端口，桌面端通过 `0600` Unix Socket / Named Pipe（`stdin` 握手 + `ExitWithParent`）通信；客户端业务逻辑全部沉淀在框架无关的 `@solir/stave` 中，原生外壳通过 18 个零业务设备原语按需接管。
-- **OS 原生双边界沙箱与实时代理审批**：Mac 端使用 `sandbox-exec`（Seatbelt）、Linux 使用 `bubblewrap`、Windows 使用 Restricted Token 封锁敏感路径 `ProtectedPaths`，并通过内嵌 `NetworkProxy` 在未知外联域名 `CONNECT` 时原地挂起等待确认。
-- **非乐观双签安全门禁（`INV-09`）**：客户端无法自我放行高危操作；审批必须由设备钥匙串 / 生物识别 `Ed25519` 私钥签名，并由 `solird` 控制面复核签发单次 `ServerApprovedStamp` 后方可执行。
-- **后量子 P2P 直连与双签名更新**：内置局域网 mDNS 与 `iroh` 1.x QUIC 去中心化 P2P，采用 `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 端到端加密；软件更新强校验 `Ed25519 + NIST FIPS 204 ML-DSA-87` 双签名与 TUF 防回滚。
-- **零 SQLite 因果存储与 Harness 迁移**：会话事件采用分片追加写 JSONL（`{epoch, seq}`）、可重建 `bbolt` 索引与 7 天 Zstd 冷归档；本地员工与技能可通过 `skybot.bundle/v1` 脱敏导出至 **SkyMythos Harness**。迁移前请核对 [Harness 版本](/zh/docs/licensing-and-support#editions)和目标发行版本。
+## 组织项目与会话 [#comparison]
 
-## 与独立终端使用 CLI 的区别 [#comparison]
+一个项目可以包含协调者会话和多个线程。使用任务总览了解各线程状态，打开相应会话继续讨论或处理待确认事项。开始修改前，检查所选工作区、分支和访问方式。
 
-| 对比维度 | 零散终端直接运行 CLI | Solir 本地工作台（ADE） |
-| --- | --- | --- |
-| **多工具协同** | 在多个终端窗口与各自会话历史间切换 | 在同一画布、同一 Git 任务板（`.solir/tasks.json`）下并排协作 |
-| **宿主配置污染** | 插件、MCP 与临时状态直接写入宿主 `~/.claude` 等目录 | 运行时写入隔离虚拟 HOME 与 `ephemeral/`，不污染本机配置 |
-| **文件与网络边界** | Agent 默认继承当前用户全部宿主文件与公网权限 | 显式目录授权 + `ProtectedPaths` 红线保护 + `NetworkProxy` 域名审批 |
-| **流式渲染性能** | 长对话频繁重绘整棵 DOM 树 | 原子级 `useBlock(id)` 订阅，历史消息块 **0 次重渲染** |
-| **移动与远程把关** | 离开电脑后无法查看进度或确认高危操作 | 通过 P2P 加密直连或飞书/钉钉/企业微信/Slack 卡片随时审批 |
+## Agent CLI [#supported-clis]
 
-## 支持的 Agent CLI 与工作模式 [#supported-clis]
+Solir 可识别的助手包括 Claude Code、OpenAI Codex、Antigravity、Qwen Code、Pi Coding Agent 和 OpenCode。选择器显示本机已检测并启用的 CLI，能否运行还取决于登录状态和工具配置。实际列表可能随 Solir 版本变化。点击侧边栏**设置**，在**安全与隔离**中手动指定可执行文件，或开启本机发现后检查列表。助手可能将你的消息、文件和代码发送给其服务商，请在发送前核对内容。
 
-| Agent CLI | 配置与能力兼容机制 | 运行时隔离方式 |
-| --- | --- | --- |
-| **Claude Code** | 通过 `agent-compat.json` 维护单调收敛的参数探测缓存 | 虚拟 HOME + `runs/<id>/ephemeral/` 独立临时配置 |
-| **OpenAI Codex** | 经 `DiscoveryAccess` 显式授权后探测二进制与登录状态 | OS 沙箱驱动隔离，不可读取宿主 `~/.codex` |
-| **Gemini CLI** | 纳入声明式 `ToolRegistry` 统一管理二进制路径覆盖 | 独立会期环境变量与受控工作目录挂载 |
-| **Grok** | 接入同一二进制事件总线与审批状态机 | 统一 `NetworkProxy` 出站域名审计与拦截 |
+## 界面与版本 [#design-system]
 
-## 视觉材质与设计体系 [#design-system]
-
-Solir 客户端（`@solir/stave` + React 19）采用双主题、三层材质体系，在专注阅读与高危拦截之间建立明确视觉边界：
-
-- **浅色主题（暖米纸 + 墨黑）**：`#F7F3EC` 暖纸底色、`#EFE9DF` 燕麦表面、`#FBF8F3` 抬升卡片与 `#161513` 深墨品牌强调色。
-- **深色主题（无偏色石墨）**：`#131314` 中性碳黑画布、`#1B1B1D` 抬升卡片、`#F2F2F3` 柔和白字与 `#F4F4F5` 单色主强调，零色偏、零环境光晕污染。
-- **三层材质隔离**：**Layer 0** 纯色不透明主工作区保证长文本与代码阅读清晰度；**Layer 1** 在 macOS 26/27 上由原生 Liquid Glass 承载悬浮侧栏与顶部胶囊（生产包中 Dev WebGL2 预览代码为 0 KB）；**Layer 2** 使用高对比度不透明 `SecuritySurface` 呈现 `INV-09` 审批弹窗。
+本指南展示的是新版工作台。下载版本的界面和可用功能可能不同，请以客户端实际显示为准。源码与构建说明见 [Solir 仓库](https://github.com/skymythos/Solir)。

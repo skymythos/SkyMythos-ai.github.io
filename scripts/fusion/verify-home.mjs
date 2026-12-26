@@ -144,13 +144,54 @@ async function checkGatewayDialog(dialog, language, dark, compact = false) {
   }
 }
 
-async function checkSolirEdges(frame) {
-  const edges = await frame.evaluate(node => {
-    const top = getComputedStyle(node);
-    const bottom = getComputedStyle(node, "::after");
-    return [top.backgroundPositionY, bottom.content !== "none", bottom.backgroundPositionY];
-  });
-  assert.deepEqual(edges, ["0%", true, "100%"], "Solir 顶部工具栏与底部操作区应分别贴合窗口上下边缘");
+async function checkSolirFrame(frame, language, dark) {
+  const image = await previewImage(frame);
+  const { view, box, stage, size } = await frame.evaluate(node => ({
+    view: node.dataset.view,
+    box: node.getBoundingClientRect().toJSON(),
+    stage: node.parentElement.getBoundingClientRect().toJSON(),
+    size: getComputedStyle(node).backgroundSize,
+  }));
+  const ratio = stage.width / stage.height;
+  const [suffix, width, height] = ratio < 1.08 ? ["-compact", 1200, 1648] :
+    ratio > 1.94 ? ["", 2800, 1192] : ["-window", 2800, 1750];
+  const path = `${roots.solir}/home/solir/${language}/${view}${suffix}${dark ? "-dark.webp" : ".png"}`;
+  assert.deepEqual(image, { path, width, height });
+  assert.equal(size, "contain", path);
+  const scale = Math.min(stage.width / width, stage.height / height);
+  assert(Math.abs(box.width - width * scale) < 1 && Math.abs(box.height - height * scale) < 1,
+    `Solir 工具栏、摘要和输入区应完整等比显示 ${path}`);
+  assert(Math.abs(box.left + box.right - stage.left - stage.right) < 1 &&
+    Math.abs(box.top + box.bottom - stage.top - stage.bottom) < 1, `Solir 窗口未居中 ${path}`);
+}
+
+async function checkSolirDialog(dialog, language, dark, variant = "") {
+  const zh = language === "zh";
+  assert.equal(await button(dialog, zh ? "任务总览" : "Tasks").getAttribute("aria-pressed"), "true");
+  for (const [label, view] of [
+    [zh ? "项目工作区" : "Project", "project"],
+    [zh ? "主会话" : "Chat", "session"],
+    [zh ? "任务总览" : "Tasks", "tasks"],
+    [zh ? "线程详情" : "Thread", "thread"],
+  ]) {
+    const tab = button(dialog, label);
+    await tab.click();
+    assert.equal(await tab.getAttribute("aria-pressed"), "true");
+    assert.equal(await dialog.locator('[role="group"] [aria-pressed="true"]').count(), 1);
+    const image = await dialog.locator("picture img").evaluate(async img => {
+      await img.decode();
+      return [new URL(img.currentSrc).pathname, img.naturalWidth, img.naturalHeight, !!img.alt];
+    });
+    const suffix = view === "thread" && variant !== "-compact" ? "-window" : variant;
+    const size = suffix === "-compact" ? (view === "thread" ? [1680, 2100] : [1200, 1648]) : [2800, suffix ? 1750 : 1192];
+    assert.deepEqual(image, [`${roots.solir}/home/solir/${language}/${view}${suffix}${dark ? "-dark.webp" : ".png"}`, ...size, true]);
+    assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), label);
+  }
+  await button(dialog, zh ? "放大查看" : "Zoom in").click();
+  const zoom = dialog.locator('[data-zoomed="true"]');
+  assert(await zoom.isVisible());
+  assert(await zoom.evaluate(node => node.scrollWidth >= 840 && Math.abs(node.scrollLeft + node.clientWidth - node.scrollWidth) <= 1),
+    "放大线程详情时应直接看到右侧审批面板");
 }
 
 try {
@@ -217,24 +258,14 @@ try {
   for (const view of ["project", "session", "tasks"]) {
     const frame = screen.locator(`[data-active="true"][data-view="${view}"]`);
     await frame.waitFor();
-    const image = await previewImage(frame);
-    assert.deepEqual([image.width, image.height], [2800, 1750], "Solir 轮播需要完整的 8:5 窗口素材");
+    await checkSolirFrame(frame, "zh", false);
   }
   await page.waitForTimeout(4000);
   assert.equal(await title.innerText(), "Solir");
   assert.equal(await scene.getAttribute("data-phase"), "2");
   const solir = button(hero, "放大查看 Solir 工作区");
   await solir.click();
-  assert.equal(await button(dialog, "任务总览").getAttribute("aria-pressed"), "true");
-  for (const [label, view] of [["项目工作区", "project"], ["主会话", "session"], ["任务总览", "tasks"]]) {
-    await button(dialog, label).click();
-    assert.equal(await button(dialog, label).getAttribute("aria-pressed"), "true");
-    const image = dialog.locator("img");
-    assert.equal(await image.getAttribute("src"), `${roots.solir}/home/solir/zh/${view}.png`);
-    assert(await image.evaluate(async img => { await img.decode(); return !!img.alt; }));
-  }
-  await button(dialog, "放大查看").click();
-  assert(await dialog.locator('[data-zoomed="true"]').isVisible());
+  await checkSolirDialog(dialog, "zh", false);
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert(await solir.evaluate(node => document.activeElement === node));
@@ -408,18 +439,10 @@ try {
     await checkNeighbors(hero, language, true, 2);
     for (const view of ["project", "session", "tasks"]) {
       const frame = screen.locator(`[data-view="${view}"]`);
-      const image = await previewImage(frame);
-      assert.equal(image.path, `${roots.solir}/home/solir/${language}/${view}-window-dark.webp`);
-      assert.deepEqual([image.width, image.height], [2800, 1750]);
-      await checkSolirEdges(frame);
+      await checkSolirFrame(frame, language, true);
     }
     await screen.click();
-    const darkView = dialog.locator("picture img");
-    await darkView.waitFor();
-    assert.equal(await darkView.evaluate(async img => {
-      await img.decode();
-      return new URL(img.currentSrc).pathname;
-    }), `${roots.solir}/home/solir/${language}/tasks-dark.webp`);
+    await checkSolirDialog(dialog, language, true);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
@@ -501,12 +524,9 @@ try {
         assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
         if (index === 1) await checkGateway(screen, language, false);
         if (index === 2) {
-          const { path: source } = await previewImage(screen.locator('[data-active="true"]'));
-          const base = `${roots.solir}/home/solir/${zh ? "zh" : "en"}/tasks`;
-          const compact = width <= height && width < 1200;
-          assert.equal(source, base + (compact ? "-compact.png" : "-window.png"), `${path} ${width}×${height}`);
-          if ([1691, 1440, 1366, 390].includes(width)) {
-            for (const view of ["project", "session"]) await checkSolirEdges(screen.locator(`[data-view="${view}"]`));
+          assert.equal(await screen.locator('[data-active="true"]').getAttribute("data-view"), "tasks");
+          for (const view of ["project", "session", "tasks"]) {
+            await checkSolirFrame(screen.locator(`[data-view="${view}"]`), language, false);
           }
         }
         const label = `${path} ${products[index]} ${width}×${height}`;
@@ -544,14 +564,7 @@ try {
           await screen.click();
           await dialog.waitFor();
           if (index === 1) await checkGatewayDialog(dialog, language, false, true);
-          if (index === 2) {
-            assert.equal(await button(dialog, zh ? "任务总览" : "Tasks").getAttribute("aria-pressed"), "true");
-            for (const [label, name] of [[zh ? "任务总览" : "Tasks", "tasks"], [zh ? "主会话" : "Chat", "session"], [zh ? "项目工作区" : "Project", "project"]]) {
-              await button(dialog, label).click();
-              const src = await dialog.locator("img").evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname; });
-              assert.equal(src, `${roots.solir}/home/solir/${zh ? "zh" : "en"}/${name}-compact.png`);
-            }
-          }
+          if (index === 2) await checkSolirDialog(dialog, language, false, "-compact");
           await page.keyboard.press("Escape");
           await dialog.waitFor({ state: "hidden" });
         }
@@ -598,6 +611,22 @@ try {
       await page.keyboard.press("Escape");
       await preview.waitFor({ state: "hidden" });
       assert(await launch.evaluate(node => document.activeElement === node));
+    }
+    await page.goto(origin + (zh ? "/zh/solir/" : "/solir/"), { waitUntil: "networkidle" });
+    const workspace = button(page, zh ? "放大查看 Solir 工作区" : "Enlarge Solir workspace");
+    for (const [width, variant] of [[1440, ""], [1024, "-window"], [320, "-compact"]]) {
+      await page.setViewportSize({ width, height: 800 });
+      const cover = await workspace.locator("..").locator("figure img:visible").evaluate(async img => {
+        await img.decode();
+        return new URL(img.currentSrc).pathname;
+      });
+      assert.equal(cover, `${roots.solir}/home/solir/${language}/tasks${width === 320 ? "-compact" : "-window"}.png`);
+      await workspace.press("Enter");
+      await preview.waitFor();
+      await checkSolirDialog(preview, language, false, variant);
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      assert(await workspace.evaluate(node => document.activeElement === node));
     }
   }
   await page.goto(origin + "/zh/#work", { waitUntil: "networkidle" });

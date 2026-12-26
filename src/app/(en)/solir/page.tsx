@@ -4,8 +4,8 @@ import { localizedMetadata } from "@/lib/i18n";
 export const metadata = localizedMetadata(
   "en",
   "/solir",
-  "Solir · Open-Source Multi-Agent CLI ADE",
-  "Solir is an open-source multi-Agent CLI ADE unifying Claude Code, OpenAI Codex, Gemini CLI, and Grok across 5 native clients and Web with zero-intrusion isolation and post-quantum P2P.",
+  "Solir · Open-source workspace for coding agents",
+  "Connect local agents such as Claude Code and Codex, manage project conversations, review diffs and follow approval requests in Solir.",
 );
 
 export default function Page() {

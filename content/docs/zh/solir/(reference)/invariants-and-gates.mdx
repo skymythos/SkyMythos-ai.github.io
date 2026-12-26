@@ -1,56 +1,44 @@
 ---
 title: 架构不变量与自动化门禁
-description: 完整查阅 Solir 的 INV-01 至 INV-13 工程不变量、自动化静态/复杂度校验门禁以及 TLA+ 形式化协议模型。
+description: 了解 Solir 的架构约束、形式化模型和仓库验证命令。
 ---
 
-为了防止跨语言代码库（TypeScript + Go + Rust + Swift/Kotlin）随演进出现循环依赖、状态漂移、UI 卡顿或安全回退，Solir 将 13 条核心工程承诺固化为机器自动检查的**架构不变量（`INV-01` – `INV-13`）**。
+Solir 使用架构约束、测试、静态检查和形式化模型维护客户端与守护进程之间的边界。下表概括产品仓库 `docs/standards/stave-invariants.md` 中的约束，具体覆盖范围以代码和检查配置为准。
 
-## `INV-01` – `INV-13` 架构不变量全景 [#invariants]
+## `INV-01` – `INV-13` 架构不变量 [#invariants]
 
-| 编号 | 不变量定义 | 自动化校验与约束机制 |
-| --- | --- | --- |
-| **`INV-01`** | **单向无环 DAG 与 UI 零副作用**：`packages/ui-react` 严禁直接调用 `fetch`、`WebSocket`、`localStorage` 或桌面/移动端 API，也不得反向引入 `apps/*`；`packages/stave` 保持零 React 依赖。 | `.dependency-cruiser.cjs` + `.oxlintrc.json`（`no-restricted-globals`、`import/no-cycle`） |
-| **`INV-02`** | **零全局可变单例**：每个客户端实例通过 `createObjectGraph(...)` 构造完全隔离的 `StaveObjectGraph` 与 `zustand/vanilla` Store。 | `packages/stave/src/di/objectGraph.ts` + Vitest 隔离单测 |
-| **`INV-03`** | **极简设备原语边界（`NativeModules`）**：原生外壳只暴露 18 个零业务设备原语（含透传 `link` 与签名 `trust`），禁止业务 RPC 渗入原生层。 | `scripts/check-native-spec.mjs` + Rust `SUPPORTED_NATIVE_METHODS` |
-| **`INV-04`** | **可序列化穷举意图**：所有 UI 与原生交互全部收敛至强类型、可 JSON 序列化的 `AppIntent`，经由穷举 `IntentRegistry` 分发。 | TypeScript 严格模式 + `packages/stave/src/intents/` |
-| **`INV-05`** | **单调因果序与幂等落盘**：每条持久化事件分配严格单调的 `{epoch, seq}`；相同 `idempotencyKey` 重复提交只去重不改写历史。 | `internal/sessionlog/log_test.go` + `internal/bus/bus_test.go` |
-| **`INV-06`** | **确定性 UI 渲染（禁止 `useEffect`、定时器与 `switch`）**：业务 React 组件禁止使用 `useEffect`、`useLayoutEffect`、`setTimeout`、`setInterval`、`requestAnimationFrame` 与 `switch`；异步调度统一由 `StaveScheduler` 接管。 | `.oxlintrc.json` + 自定义规则 `scripts/oxlint-stave-plugin.mjs`（`stave/no-switch`） |
-| **`INV-07`** | **原子级 Block 订阅（历史消息 0 重绘）**：每个 `StreamBlockRow` 仅通过 `useBlock(blockId)`（`useSyncExternalStore`）订阅自身数据块，流式追加 token 对历史块产生 0 次重渲染。 | `packages/ui-react/src/__tests__/stave.profiler.test.tsx`（`React.Profiler` 断言） |
-| **`INV-08`** | **大载荷零拷贝卸载（`solir://`）**：超过 64 KiB 的载荷按内容寻址卸载至 `attachments/<sha256>` 并通过 `solir://` 句柄引用；桌面端使用 Raw Binary IPC（`ArrayBuffer`）。 | `internal/sessionlog/log_test.go` + `apps/desktop/src-tauri/src/lib.rs` |
-| **`INV-09`** | **非乐观双签审批（`TrustModule`）**：客户端严禁先解锁 UI；操作放行必须同时具备设备钥匙串 `Ed25519` 签名 + 单次 Nonce + 服务端 `ServerApprovedStamp`。 | `internal/auth/signing.go` + `internal/clef/gateway.go` + `formal/clef/ClefSync.tla` |
-| **`INV-10`** | **四端原生对等与优雅降级**：16 个通用 `NativeBaseModules` 在 macOS、Win/Linux、iOS、Android 保持 1:1 同步，桌面专属 `file.*` 清晰门控；生产 `@solir/canvas` 在非原生宿主下 Fail-Closed。 | `scripts/check-native-spec.mjs` |
-| **`INV-11`** | **后量子 TUF 更新校验**：桌面安装包与移动端热更新必须同时校验 `Ed25519` 与 NIST FIPS 204 `ML-DSA-87` 双签名，外加 TUF 防回滚、防冻结、防混搭与精确字节长度校验。 | `crates/pqc-updater` 单元测试（`cargo test -p pqc-updater`） |
-| **`INV-12`** | **OS 原生双边界沙箱与 Opt-In 发现**：Agent 在 Seatbelt / bubblewrap / Restricted Token 与虚拟 HOME 内运行，受不可变 `ProtectedPaths` 与 `NetworkProxy` 保护；`DiscoveryAccess` 授权前禁止静默扫描宿主。 | `internal/sandbox/driver_darwin_test.go` + `internal/tools/registry_test.go` + `formal/clef/ClefSync.tla` |
-| **`INV-13`** | **去中心化 P2P 与自托管中继**：局域网 mDNS 与 `iroh` 1.x P2P 无需官方云账号即可直连；企业可按需自部署 `deploy/byo-relay/`。 | `crates/native-modules` 单元测试 + `/api/v1/stave/p2p/status` |
+| 编号 | 约束 |
+| --- | --- |
+| `INV-01` | UI 依赖 Stave 和类型化设备能力，Stave 不引入 React 或宿主实现。 |
+| `INV-02` | 每个窗口拥有独立对象图，草稿和面板按位置与会话分区。 |
+| `INV-03` | 宿主提供设备能力，会话、项目与运行时操作通过 Clef。 |
+| `INV-04` | 客户端动作使用可序列化意图并在入口解析。 |
+| `INV-05` | 按 epoch 与序号应用事件，并用幂等键关联用户消息和回执。 |
+| `INV-06` | React 组件订阅状态，通过 ref 回调管理 DOM 附着与清理。 |
+| `INV-07` | 流式数据块更新应保持历史消息行不受影响。 |
+| `INV-08` | 大型日志载荷通过附件句柄卸载，并限制内联状态。 |
+| `INV-09` | 敏感审批使用可信授权路径，并验证守护进程响应。 |
+| `INV-10` | 宿主如实声明可用能力，生产画布需要受支持的宿主。 |
+| `INV-11` | 暂存更新前验证签名元数据与载荷。 |
+| `INV-12` | 工具经沙箱执行，遵守保护路径，宿主发现需要授权。 |
+| `INV-13` | 本地使用不依赖托管中继。 |
 
-## 代码复杂度与产物体积阈值 [#thresholds]
+## 检查配置与阈值 [#thresholds]
 
-仓库在 CI 与本地门禁中执行刚性工程约束，避免出现“巨型状态组件”或“难以维护的深层嵌套函数”：
+实际阈值由仓库中的 lint 和 guard 配置定义。`scripts/check-native-spec.mjs` 检查设备接口实现，`scripts/solir-go-guard.go` 检查 Go 代码约束。修改约束时应检查当前配置与对应测试。
 
-- **TypeScript（`oxlint --deny-warnings`，基于 VoidZero Ox，零 ESLint）**：单函数圈复杂度 `<= 10`、嵌套深度 `<= 3`、参数个数 `<= 4`、单函数行数 `<= 95`、单文件行数 `<= 260`、严格零 `any`、零循环引入。
-- **Go 控制面（`scripts/go-complexity-check.go`）**：全部 Solir 控制面包的 McCabe 圈复杂度 `<= 12`，单函数行数 `<= 95`。
-- **生产产物体积门禁（`scripts/check-prod-no-dev-glass.mjs`）**：构建后自动校验 `apps/canvas/dist/` 中不含任何开发态 WebGL2 Liquid Glass 模拟代码（严格 **0 KB**）。
+## TLA+ 与 Lean 模型 [#formal-verification]
 
-## TLA+ 形式化协议验证 [#formal-verification]
+`formal/clef/ClefSync.tla` 及其配置包含因果同步、审批和保护路径等模型属性。仓库还维护运行生命周期、响应历史、协作和国际化等模型。模型检查针对定义的抽象状态空间，不能替代真实平台的集成测试和业务验收。
 
-针对核心状态同步、非乐观审批与沙箱路径保护，仓库在 `formal/clef/ClefSync.tla` 中维护了可由 TLC 模型检验器运行的 TLA+ 规约，验证四项关键安全与活性属性：
+## 运行质量门禁 [#run-gates]
 
-- `CausalMonotonicity`（因果单调序不回退）
-- `NoUnsignedApproval`（未经 `INV-09` 双签的审批永不生效）
-- `ProtectedPathsBlocked`（`INV-12` + `DiscoveryAccess` 授权前与敏感路径红线强制拦截）
-- `EventualSync`（时序活性：断线重连后状态最终一致收敛）
-
-## 一键运行全栈质量门禁 [#run-gates]
+以下命令在 Solir 产品仓库根目录执行。
 
 ```bash
-# 1. TypeScript / 前端全套门禁（codegen + depcruise + oxfmt + oxlint + tsc + vitest + vite + prod-glass）
-pnpm check:stave
-
-# 2. Go 控制面单测、静态检查与 AST 复杂度校验
-go test ./...
-go vet ./...
-go run scripts/go-complexity-check.go
-
-# 3. Rust Workspace（全部 5 个 Crate）
-cargo test --workspace
+make check-fast
+make check-gate
+make check-formal
 ```
+
+`check-fast` 面向改动后的快速反馈。`check-gate` 集成 Go、Stave、Rust、Tauri 和 Swift 检查。`check-formal` 运行仓库配置的形式化模型，依赖 Java、TLC 和 Lean，按需配置 `TLA2TOOLS_JAR` 与 `LEAN_BIN`。更完整的发布检查见产品仓库 `CONTRIBUTING.md`。

@@ -4,8 +4,8 @@ import { localizedMetadata } from "@/lib/i18n";
 export const metadata = localizedMetadata(
   "zh",
   "/solir",
-  "Solir · 开源多 Agent CLI 的 ADE",
-  "Solir 是开源的多 Agent CLI 开发环境（ADE），统一编排 Claude Code、OpenAI Codex、Gemini CLI 与 Grok，覆盖 5 大原生客户端与 Web，具备零侵入隔离与抗量子 P2P 互联。",
+  "Solir · 开源本地编程助手工作台",
+  "在 Solir 中连接 Claude Code、Codex 等编程助手，按项目管理会话和并行线程，审查文件变更并处理审批请求。",
 );
 
 export default function Page() {

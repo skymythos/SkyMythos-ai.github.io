@@ -11,7 +11,7 @@ import {
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
 import { getPricingCopy } from "./pricing-data";
-import { GatewayProductPreview } from "./home-product-scenes";
+import { ProductPreview } from "./home-product-scenes";
 import { ProductVisual } from "./product-visual";
 import { ProductShowcase } from "./product-showcase";
 import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
@@ -197,7 +197,11 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
         <ProductHeroHeader
           product={product}
           locale={locale}
-          visual={<ProductVisual product={product} locale={locale} />}
+          visual={
+            <ProductPreview product="solir" locale={locale}>
+              <ProductVisual product={product} locale={locale} showCaption={false} />
+            </ProductPreview>
+          }
         />
 
         <section className={styles.section} aria-labelledby="solir-features-heading">
@@ -277,8 +281,8 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
             <h2>{text("在你的设备上使用 Solir", "Get Solir for your device")}</h2>
             <p>
               {text(
-                "在电脑上启动任务，离开工位后也能用手机查看进度、处理审批。",
-                "Start tasks on your computer, then check progress and approve changes from your phone.",
+                "选择适合你 Mac 芯片的安装包，打开本地项目，开始第一次对话。",
+                "Choose the installer for your Mac, open a local project and start your first conversation.",
               )}
             </p>
             <div>
@@ -317,9 +321,9 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
           product={product}
           locale={locale}
           visual={
-            <GatewayProductPreview locale={locale}>
+            <ProductPreview product="ai-gateway" locale={locale}>
               <ProductVisual product={product} locale={locale} showCaption={false} />
-            </GatewayProductPreview>
+            </ProductPreview>
           }
         />
 
@@ -522,8 +526,8 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p>
                 {text(
-                  "开箱即用支持产研与业务 8 大职能场景；底层可直接对接开源 AI-Gateway 进行模型供应与费用管控，并接收从 Solir 导出的 skybot.bundle/v1 数字员工资产包。",
-                  "Ready across 8 enterprise functions. Connect your self-hosted AI-Gateway for model routing and import skybot.bundle/v1 employee packages crafted in Solir.",
+                  "覆盖产研与业务八类场景。团队可以参考 Solir 中验证过的角色指令配置数字员工，通过 AI-Gateway 管理模型和费用。",
+                  "Cover eight business and engineering workflows. Use instructions tested in Solir to configure team agents and manage model access and costs through AI-Gateway.",
                 )}
               </p>
             </header>

@@ -33,11 +33,11 @@
   border-radius: 10px;
   box-shadow: 0 2px 5px #0a152610, 0 20px 60px -20px #0a15264a;
 }
-:global(html[data-theme="dark"]) .root:not([data-screen="ai-gateway"]) .screen {
+:global(html[data-theme="dark"]) .root[data-screen="harness"] .screen {
   border-color: #ffffff30;
   box-shadow: 0 1px 3px #0003, 0 24px 72px -20px #0009;
 }
-.root[data-screen="ai-gateway"] .screen {
+.root:is([data-screen="ai-gateway"], [data-screen="solir"]) .screen {
   background: transparent;
   box-shadow: none;
   border-color: transparent;
@@ -249,13 +249,9 @@
   width: max(200%, 1920px);
 }
 
-.imageViewport picture {
-  display: block;
-  background: #f8f7f2;
-}
-:global(html[data-theme="dark"]) .imageViewport picture {
-  background: #131314;
-}
+.imageViewport picture { display: block; }
+.imageViewport[data-product="ai-gateway"] picture { background: #f8f7f2; }
+:global(html[data-theme="dark"]) .imageViewport[data-product="ai-gateway"] picture { background: #131314; }
 
 @media (aspect-ratio > 1/1) {
   .views + .figure .imageViewport[data-zoomed="false"] {
@@ -271,6 +267,10 @@
 @media (max-aspect-ratio: 1/1) {
   .imageViewport[data-zoomed="true"] picture img {
     width: 200%;
+  }
+
+  .imageViewport[data-zoomed="true"][data-thread="true"] picture img {
+    min-width: 840px;
   }
 }
 
@@ -305,12 +305,12 @@
   border-color: currentColor;
 }
 
-.gatewayProduct {
+.productPreview {
   position: relative;
   min-width: 0;
 }
 
-.gatewayProduct > button {
+.productPreview > button {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -318,7 +318,7 @@
   cursor: zoom-in;
 }
 
-.gatewayProduct > button:focus-visible,
+.productPreview > button:focus-visible,
 .root button:focus-visible,
 .dialog button:focus-visible,
 .dialog .imageViewport:focus-visible {

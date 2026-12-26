@@ -1,79 +1,48 @@
 ---
 title: Architecture & Clef Protocol
-description: Deep dive into Solir's Stave × Clef architecture, 18 zero-business device primitives, 5-byte binary wire protocol, zero-port stdin handshake, and zero-SQLite causal storage.
+description: Understand Solir's shared canvas, Stave client state, Clef protocol, and local daemon.
 ---
 
-Solir unifies its desktop clients (macOS Tier 1 flagship, Windows/Linux Tauri 2) and mobile shells (iOS, Android) around two complementary layers, with **zero standalone browser Web surface** and **zero HTTP/WS control-plane listening ports**:
-
-- **`Stave` (`@solir/stave`)**: The shared, framework-agnostic TypeScript client kernel owning all state machines, serializable intents (`INV-04`), atomic block projections (`INV-07`), and offline blob caches (`INV-08`).
-- **`Clef` (`proto/solir/clef/v1/*.proto` + `internal/clef`)**: The unified Protobuf binary wire protocol, zero-port local gateway, cryptographic trust boundary (`INV-09`), and OS-native sandbox control plane (`INV-12`).
+Solir uses the local `solird` daemon to own sessions and execution. The shared React canvas uses `Stave` for per-window interaction state and communicates with the daemon through `Clef`. The desktop host supplies device capabilities and native views. The `slr` CLI connects to a standalone daemon.
 
 <SolirArchitectureDiagram />
 
-## 1 Core · 4 Native Clients Topology [#topology]
+## Shared Kernel and Client Topology [#topology]
 
-| Layer | Technology | Responsibility |
+| Layer | Components | Responsibility |
 | --- | --- | --- |
-| **Control Plane (`solird` / `slr`)** | Go `1.26+` (zero-SQLite, zero-CGO) | Sharded append-only JSONL event log, rebuildable `bbolt` search index, 7-day Zstd cold archival, Bearer + PQC device pairing, `[u8 kind][u32 len][payload]` full-duplex binary bus, async approval pause/resume, signed IM webhooks, and Git-tracked `.solir/tasks.json` MCP task board. |
-| **Shared Native Core (`crates/`)** | Rust Workspace (5 crates) | `native-modules` (`redb` L2 storage, `iroh` 1.x decentralized P2P, `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` E2EE, UniFFI exports), `pqc-updater` (TUF 4-role protection + `Ed25519 + ML-DSA-87` dual signatures), `terminal-host` (4 MiB zero-loss PTY handover), and `fs-watcher`. |
-| **Client Kernel (`packages/`)** | Pure TS `@solir/stave` + React 19 | Framework-agnostic `IntentDispatcher`, per-instance `ObjectGraph` DI (`zustand/vanilla`), atomic `useBlock(id)` subscriptions, `@hey-api/openapi-ts` contracts, binary frame decoder, `NativeComponentRegistry`, and single-source `@solir/i18n`. |
-| **Native Shells (`apps/`)** | SwiftUI / Tauri 2 / Compose | Implement strictly 18 zero-business device primitives (`INV-03`) with zero duplicated business logic, delivering Liquid Glass, Vibrancy/Mica, and biometric sign-off. |
+| **Daemon** | `solird`, `internal/clef` | Owns projects, sessions, runtimes, approvals, session logs, and event synchronization. |
+| **Client state** | `@solir/stave` | Creates one object graph per window and partitions drafts, panels, and interaction state by location and session. |
+| **Shared canvas** | `apps/canvas`, `packages/ui-react` | Renders conversations, files, terminals, and the workbench, and dispatches typed intents to Stave. |
+| **Host** | `apps/desktop`, `packages/native-spec` | The Tauri desktop host provides native windows, browser views, system storage, and available device capabilities. The iOS and Android directories contain mobile source; capabilities depend on the platform build. |
+| **Command line** | `slr` | Connects to a standalone daemon over a local Unix socket to inspect status and manage sessions and agent profiles. |
 
 ## Clef Binary Wire Protocol [#binary-wire]
 
-All legacy split HTTP/SSE routes are replaced by a single full-duplex binary frame format using a 5-byte big-endian header `[u8 kind][u32 big-endian len][payload]` (max frame size `16 MiB`):
+`proto/solir/clef/v1` defines typed messages between clients and the daemon. A Clef frame carries a one-byte kind, a four-byte big-endian payload length, and the payload, with a `16 MiB` maximum payload. The protocol carries RPCs, synchronization events, and binary data. Consult the current proto definitions for individual messages.
 
-| Kind | Hex | Payload Encoding | Purpose |
-| --- | :---: | --- | --- |
-| `HEARTBEAT` | `0x05` | Empty | Liveness ping/pong |
-| `RPC_REQ` | `0x10` | Protobuf `RpcRequest` | Bidirectional RPC (client→kernel ops & kernel→client `APPROVAL_REQUEST`) |
-| `RPC_RES` | `0x11` | Protobuf `RpcResponse` | Correlated RPC reply |
-| `SYNC_HELLO` | `0x20` | Protobuf `SyncHello` | Topic cursors `(epoch, last_seq)` + device public key |
-| `SYNC_DELTA` | `0x21` | Protobuf `SyncDelta` | Monotonic causal state deltas (`TURN_*`, `ITEM_*`, `APPROVAL_UPDATED`, `SANDBOX_UPDATED`, `TOOL_LOG`) |
-| `SYNC_SNAPSHOT` | `0x22` | Protobuf `SyncSnapshot` | Full topic hydration on epoch jump or ring overflow |
-| `BLOB_CHUNK` | `0x30` | Raw `[u16 idLen][id][bytes]` | Zero-JSON offloaded blobs > 64 KiB (`solir://blob/<sha256>`) |
-| `PTY_CHUNK` | `0x31` | Raw `[u16 idLen][id][bytes]` | Reserved zero-JSON terminal byte stream (4 MiB zero-loss handover) |
+When a user sends a message, Stave submits the session ID, input, and an idempotency key. The daemon records the event, returns a run ID, and publishes updates through Clef. A repeated submission with the same key in the same session reuses the recorded receipt.
 
-## Zero-Port Desktop Transport & `ExitWithParent` [#zero-port-transport]
+## Local Transport and Daemon Lifecycle [#zero-port-transport]
 
-`solird` operates strictly with zero HTTP/WS listening ports (`--socket <path> --handshake-stdin`, defaulting to `<SOLIR_HOME>/run/solird.sock`):
+A standalone `slr` connects to `$SOLIR_HOME/run/solird.sock`, with `~/.solir` as the default home. The desktop host launches its own daemon sidecar and supplies secrets through a private handshake. Stop a standalone daemon before starting a desktop host with the same home, or use separate homes for separate instances.
 
-1. After spawning `solird`, the native shell writes a single JSON line (`{ bootSecret, devicePubKey, hostName }`) to **stdin**—secrets are never exposed in CLI flags.
-2. `solird` binds the socket with `0600` permissions, emits a single-line JSON ready banner on stdout, and monitors stdin for `EOF`.
-3. If the desktop shell exits or crashes (`kill -9`), stdin hits `EOF` and `solird` immediately cleans up child agent process groups and removes its socket file.
+Clef traffic between clients and the daemon uses a local socket. The sandbox proxy listens on the loopback interface, and plugins can connect to external services separately.
 
-<Callout type="info" title="Frontend HMR Mode">
-  During UI development, `pnpm dev` launches Vite HMR against `@solir/dev-host-modules`. Production embeds (`apps/canvas/dist/`) ship **0 bytes** of dev mock host code and fail closed outside a real native host.
-</Callout>
+## Local State and Session Logs [#storage]
 
-## Zero-SQLite Causal Storage Layout (`~/.solir/`) [#storage]
+Project directories, session membership, profiles, and runtime selection are saved under `$SOLIR_HOME/meta`. `internal/sessionlog` keeps per-session JSONL events, attachment handles, and derived summaries, along with a rebuildable search index. History pages follow sequence order. Rewriting history changes the epoch and invalidates older pages.
 
-The control plane avoids SQLite and CGO completely. Every persisted event receives monotonic `(epoch, seq)` ordering, and duplicate `idempotencyKey` submissions deduplicate without rewriting history:
-
-```text
-~/.solir/
-├── meta/auth.json                      # 0600 local owner token & paired device hashes
-├── sessions/<session-id>/
-│   ├── summary.json                    # Lightweight sidebar summary (instant load)
-│   ├── events.0001.jsonl               # Sharded append-only causal event log ({epoch, seq})
-│   ├── snapshot.json                   # Periodic checkpoint for fast tail-delta hydration
-│   └── attachments/<sha256>            # Content-addressed >64 KiB offloaded blobs (solir://)
-├── archive/<session-id>/
-│   └── events.0001.jsonl.zst           # Cold sessions (>7 days) compressed with pure-Go Zstd
-├── index/sessions.bbolt                # Rebuildable pure-Go bbolt KV & inverted search index
-└── runs/<run-id>/ephemeral/            # Per-run isolated config destroyed on exit (INV-12)
-```
+Multiple sessions can share a working directory. Use an isolated checkout or Git worktree for independent writes. Editing or retrying conversation history does not restore workspace files. File restoration is a separate operation.
 
 ## Control Plane Package Map [#module-map]
 
 | Package | Responsibility |
 | --- | --- |
-| `internal/auth` | Local Bearer tokens, 6-digit PQC device pairing, and dual `Ed25519` signature verification |
-| `internal/sessionlog` | Sharded JSONL logs, `snapshot.json` checkpoints, `bbolt` index, and Zstd cold archival |
-| `internal/bus` | Causal `{epoch, seq}` event bus and Clef 5-byte binary wire codec |
-| `internal/supervisor` | Async Run state machine, `waiting_approval` pauses, and signed resume |
-| `internal/sandbox` | Relocatable 3-layer `&lt;SandboxRoot&gt;`, OS sandbox drivers, and embedded `NetworkProxy` |
-| `internal/isolation` | Per-run `ephemeral/` config isolation ensuring zero host dotfile mutation (`INV-12`) |
-| `internal/runtime` | `agent-compat.json` monotonic CLI capability cache and runtime lifecycle |
-| `internal/im` | `IMPlugin` interface and signed Feishu, DingTalk, WeCom, and Slack webhook handlers |
-| `internal/mcp` | Git-tracked `.solir/tasks.json` multi-agent MCP task board coordinator |
+| `internal/clef` | Control plane for sessions, projects, and client RPCs. |
+| `internal/sessionlog` | Session event persistence, history reads, and derived indexes. |
+| `internal/supervisor` | Coordinates local session runs and execution order. |
+| `internal/sandbox` | Process creation, path grants, protected paths, and platform sandbox drivers. |
+| `internal/isolation` | Creation, ownership, and cleanup of Git worktrees. |
+| `internal/plugins` | Configuration, execution, and adaptation of IM and other plugins. |
+| `internal/auth` | Local trust and authorization for sensitive operations. |

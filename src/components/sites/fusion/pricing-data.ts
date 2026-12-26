@@ -265,18 +265,18 @@ const featureGroups: PlanFeatureGroup[] = [
 
 const solirHighlights: PricingFeature[] = [
   {
-    zh: "每次运行配置隔离，不改动本机 CLI 设置",
-    en: "Isolated per-run config keeps local CLI settings clean",
+    zh: "按会话选择助手、模型与项目权限",
+    en: "Select agents, models and project access per chat",
     href: "/docs/solir/workspace-and-clis#cli-isolation",
   },
   {
-    zh: "局域网与 P2P 加密直连，无需云端账号",
-    en: "Encrypted LAN and P2P sync without a cloud account",
-    href: "/docs/solir/clients-and-p2p#p2p-sync",
+    zh: "在任务总览中查看线程进度和审批",
+    en: "Track threads and approvals in Tasks Overview",
+    href: "/docs/solir/workspace-and-clis#git-task-board",
   },
   {
-    zh: "本地员工与技能配置可一键导入 Harness",
-    en: "Export local agent and skill setups into Harness",
+    zh: "导出单个助手的 JSON 配置",
+    en: "Export an agent profile as JSON",
     href: "/docs/solir/open-core#upgrade-path",
   },
 ];
@@ -311,12 +311,12 @@ const zhPricing: PricingCopy = {
         name: "Solir",
         license: "Apache-2.0",
         priceLabel: "¥0",
-        priceUnit: "永久免费 · 本地多端工作台",
+        priceUnit: "永久免费 · 本地工作台",
         tagline:
-          "多 Agent CLI 工作台，支持 Claude Code、Codex、Gemini CLI 等，覆盖桌面、移动与 Web。",
+          "在同一项目中使用 Claude Code、Codex 等编程助手，分线程处理代码和测试。",
         highlights: solirHighlights,
         primaryLabel: "GitHub 获取源码",
-        primaryHref: "https://github.com/SkyMythos-ai/skybot",
+        primaryHref: "https://github.com/skymythos/Solir",
         secondaryLabel: "了解 Solir",
         secondaryHref: "/solir",
       },
@@ -400,10 +400,10 @@ const enPricing: PricingCopy = {
         priceLabel: "$0",
         priceUnit: "Free forever · Local multi-agent workbench",
         tagline:
-          "Run Claude Code, Codex, Gemini CLI, and Grok across desktop, mobile, and web.",
+          "Use Claude Code, Codex and other agents in separate threads for implementation and testing.",
         highlights: solirHighlights,
         primaryLabel: "View on GitHub",
-        primaryHref: "https://github.com/SkyMythos-ai/skybot",
+        primaryHref: "https://github.com/skymythos/Solir",
         secondaryLabel: "Explore Solir",
         secondaryHref: "/solir",
       },

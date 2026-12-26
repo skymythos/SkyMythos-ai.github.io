@@ -1,106 +1,55 @@
 ---
-title: Quick Start & Build
-description: Install Solir on an Apple Silicon or Intel Mac, open a project, and run your first task. You can also build from source.
+title: Quick Start
+description: Install Solir, connect a local assistant, and open your first project.
 ---
 
 <Steps>
   <Step>
     ### Download and install on macOS [#install-macos]
 
-    Choose the Apple Silicon or Intel DMG for your Mac, open the disk image, and install Solir. The download dialog shows the version and whether it is a prerelease; if a checksum manifest is available, you can optionally verify the downloaded file.
+    Choose the Apple Silicon or Intel DMG for your Mac, open the downloaded image, and install Solir. The download dialog shows the version and whether it is a prerelease. The downloadable version may differ from this guide in appearance and features.
 
     <SolirDownload />
   </Step>
   <Step>
+    ### Connect a local assistant
+
+    Open Solir. If no assistant is available, select **Connect a tool**, or choose **Settings** in the sidebar and open **Safety & Isolation**. Under Local Agent CLI Discovery, enable discovery and check the list. To **Set an executable path**, first choose the assistant, then enter its CLI path and click **Connect a tool**. Follow the prompts to import a local login or sign in to another account inside the sandbox.
+
+    To reuse working instructions, create a role under **Appearance → Roles** and enter a name, preferred tool, and prompt. Selecting a role does not change the current tool or its permissions.
+  </Step>
+  <Step>
     ### Open a workspace [#open-workspace]
 
-    Launch Solir, open a project, and configure an Agent CLI as prompted. Create a task on the board and follow its progress and result. See [Workspaces and CLIs](/docs/solir/workspace-and-clis).
+    Select **Add local project** in the sidebar, choose a local repository folder, and click **Review access**. Check the resolved repository root, current branch, and coordinator, then click **Open project**.
+
+    <ProductScreenshot name="access-window" alt="Reviewing the Orbit repository root, main branch, and coordinator before opening the project" />
+  </Step>
+  <Step>
+    ### Send your first message
+
+    Choose a connected assistant at the top of the project conversation and select **Read only** in the composer. Send a first request such as “Explain the project structure and main entry points without changing files.” Watch for responses and authorization requests. To edit, select **+ (New Thread)** on the project row in the sidebar, then choose **Can edit** in the new thread. On the first send, review the worktree starting point and included files, then confirm. The coordinator conversation offers **Auto-dispatch**.
   </Step>
 </Steps>
 
-The following steps describe building from the [source repository](https://github.com/skymythos/Solir).
+Continue with [Workspace and Tasks](/docs/solir/workspace-and-clis) to browse files, review changes, and track threads.
 
-## Prerequisites [#prerequisites]
+## Build prerequisites [#prerequisites]
 
-- **Go** `1.26+` (zero-SQLite, zero-CGO control plane & CLI)
-- **Node.js** `22+` and **pnpm** `9+` (`@solir/stave` and React 19 canvas workspace)
-- **Rust** `1.92+` (`crates/` native primitives and Tauri 2 desktop client)
-- **macOS 26+ / Xcode** (required only when building the native `Solir.app` Liquid Glass bundle)
+To build from source, see the [Solir repository](https://github.com/skymythos/Solir). The current macOS build requires Node.js 22+, pnpm 9, Rust, Go 1.26, Xcode, and the macOS 26 SDK or later.
 
-## Build & Launch [#build-and-run]
+## Build and launch [#build-and-run]
 
-<Steps>
-  <Step>
-    ### Clone the repository and install JS workspace dependencies
+Run these commands from the repository root.
 
-    ```bash
-    git clone https://github.com/skymythos/Solir.git
-    cd Solir
-    pnpm install
-    ```
-  </Step>
-  <Step>
-    ### Run the TypeScript / Ox quality gate suite
+```bash
+pnpm install --frozen-lockfile
+make build-macos
+open dist/Solir.app
+```
 
-    `pnpm check:stave` verifies 14 NativeModule codegen parity checks, `depcruise` acyclic DAG checks, Ox formatting & complexity rules, strict TypeScript, Vitest profiler & state-machine tests, and production bundle verification:
+`make run-tauri` launches the Tauri desktop client. `pnpm dev` is for local interface development and uses a development preview connection.
 
-    ```bash
-    pnpm check:stave
-    ```
-  </Step>
-  <Step>
-    ### Compile the Go control plane binaries
+## Command-line entry point [#cli-commands]
 
-    ```bash
-    make build
-    ```
-
-    This produces `solird` (daemon), `slr` (Solir CLI), and `skybot` in `./bin/`.
-  </Step>
-  <Step>
-    ### Launch your target client shell
-
-    <Tabs items={["macOS Native Liquid Glass", "Tauri 2 Desktop", "Vite UI Dev Preview"]}>
-      <Tab value="macOS Native Liquid Glass">
-        Build and launch the flagship macOS 26/27 Liquid Glass app (`dist/Solir.app`):
-
-        ```bash
-        make run-macos-native
-        ```
-
-        The SwiftUI host spawns the managed `solird` sidecar via `stdin` handshake and communicates over a `0600` Unix Domain Socket.
-      </Tab>
-      <Tab value="Tauri 2 Desktop">
-        Launch the cross-platform Tauri 2 (`tauri-specta`) client on Windows, Linux, or macOS with system tray, global shortcut (`CmdOrCtrl+Shift+S`), and OS Keychain support:
-
-        ```bash
-        make run-tauri
-        ```
-      </Tab>
-      <Tab value="Vite UI Dev Preview">
-        Iterate quickly on the `@solir/stave` + React 19 canvas using Vite HMR backed by `@solir/dev-host-modules` (0 bytes in production embeds):
-
-        ```bash
-        pnpm dev
-        ```
-      </Tab>
-    </Tabs>
-  </Step>
-</Steps>
-
-## CLI Subcommand Reference [#cli-commands]
-
-The single Go binary exposes subcommands for terminal sessions, non-interactive runs, employee export, and IM webhook simulation:
-
-| Command | Purpose |
-| --- | --- |
-| `skybot tui` | Launch the ANSI terminal UI supporting interactive commands and natural-language goals |
-| `skybot run` | Execute a single goal non-interactively and emit structured output |
-| `skybot employee export &lt;id&gt;` | Export a vetted local employee and confirmed skills into a credential-free `skybot.bundle/v1` JSON archive |
-| `skybot im simulate &lt;adapter&gt; "&lt;msg&gt;"` | Simulate inbound messages and approval card payloads for Feishu, DingTalk, WeCom, or Slack |
-| `skybot model` | Manage local Model Profiles |
-| `skybot version` | Print binary version and build metadata |
-
-<Callout type="warn" title="Explicit Opt-In Tool Discovery">
-  Under `INV-12`, Solir never silently scans host `PATH` or `~/.claude` / `~/.codex` on startup. Grant **DiscoveryAccess** when prompted in the UI, or configure explicit custom binary paths.
-</Callout>
+To use the standalone daemon and CLI, run `make run-solird` in one terminal, then `./bin/slr help` in another. `make run-solird` first runs `make build`, which creates `bin/solird` and `bin/slr`. The default data directory is `~/.solir`. The desktop client starts its own service. Stop the standalone daemon before using the same data directory with the desktop client, or set a separate `SOLIR_HOME` for each instance. See the repository README for more commands.

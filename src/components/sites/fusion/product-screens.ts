@@ -18,7 +18,7 @@ export function productScreen(slug: FlagshipSlug, locale: Locale) {
     solir: {
       light: `${solirScreenRoot}/home/solir/${locale}/tasks-window.png`,
       dark: `${solirScreenRoot}/home/solir/${locale}/tasks-window-dark.webp`,
-      label: zh ? "Solir 任务看板" : "Solir task board",
+      label: zh ? "Solir 任务总览 · Orbit" : "Solir Tasks Overview · Orbit",
     },
   };
   return images[slug];

@@ -38,7 +38,7 @@ function slidesFor(locale: Locale) {
       slug: "solir",
       name: "Solir",
       title: "Solir",
-      description: text("让 Codex 和 Claude Code 在本地并行开发。你来审查改动、批准推送。", "Run Codex and Claude Code on local branches. Review changes and approve pushes."),
+      description: text("在主会话里跟进 Codex 和 Claude Code 的进度，打开任务总览查看待审批操作。", "Follow Codex and Claude Code in chat and check pending approvals in Tasks Overview."),
       action: text("查看工作区", "View workspace"),
     },
   ] as const;

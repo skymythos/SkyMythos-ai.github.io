@@ -1,67 +1,39 @@
 ---
-title: Solir guide
-description: Manage Codex and Claude Code sessions on your Mac and track project tasks and approvals.
+title: Solir User Guide
+description: Install Solir, connect local agent CLIs, and work with conversations, reviews, and tasks in a project.
 ---
 
-Choose the Apple Silicon or Intel installer for macOS. For other platforms, see build instructions in the [Solir repository](https://github.com/skymythos/Solir).
+Solir is a local-first workspace for coding agents. Connect an available assistant such as Claude Code or Codex, describe your goal in a conversation, and keep project files, changes, and task progress close at hand.
 
 ## Recommended Reading Order [#recommended-reading]
 
 <Cards>
-  <Card title="Quick Start & Build" href="/docs/solir/quick-start">
-    Choose a macOS installer and get started, or explore source builds.
+  <Card title="Quick Start" href="/docs/solir/quick-start">
+    Install the app, connect an assistant, and open your first project.
   </Card>
-  <Card title="Multi-CLI Workspace & Tasks" href="/docs/solir/workspace-and-clis">
-    Learn opt-in discovery, agent-compat.json, .solir/tasks.json, and 0-re-render block streaming.
+  <Card title="Workspace and Tasks" href="/docs/solir/workspace-and-clis">
+    Work with conversations, project files, model options, and the task board.
   </Card>
-  <Card title="Native Clients, P2P & IM" href="/docs/solir/clients-and-p2p">
-    Review the 18 NativeModules primitives, iroh PQC P2P sync, and enterprise IM adapters.
-  </Card>
-  <Card title="OS Sandbox & Dual-Signed Approvals" href="/docs/solir/sandbox-and-approvals">
-    Inspect the 3-layer SandboxRoot, ProtectedPaths locks, NetworkProxy pauses, and INV-09 signing.
-  </Card>
-  <Card title="Architecture & Clef Protocol" href="/docs/solir/architecture">
-    Explore the Stave × Clef blueprint, 5-byte binary framing, zero-port handshake, and zero-SQLite storage.
-  </Card>
-  <Card title="Invariants & Harness Migration" href="/docs/solir/invariants-and-gates">
-    Inspect INV-01 – INV-13 gates, TLA+ formal checks, and skybot.bundle/v1 migration to Harness.
+  <Card title="Frequently Asked Questions" href="/docs/solir/faq">
+    Troubleshoot assistant connections, project access, and runs.
   </Card>
 </Cards>
 
-<SolirArchitectureDiagram />
+## Work in Solir [#core-capabilities]
 
-## Core Capabilities [#core-capabilities]
+- **Connect an assistant.** Choose an installed CLI and sign in when prompted. You can also create a role to reuse instructions.
+- **Open a project.** Check the repository root and branch, then choose the project access appropriate for the conversation.
+- **Follow the work.** Read responses in the conversation and use the workbench to browse files, review changes, or open a terminal.
+- **Track tasks.** Open Tasks Overview from the project sidebar to filter threads by status and inspect their details.
 
-- **Unified Multi-CLI Orchestration & Zero-Intrusion Isolation**: Run **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** side by side. Each run writes ephemeral configuration into `<SandboxRoot>` and `~/.solir/runs/<runId>/ephemeral/` without modifying your host `~/.claude`, `~/.codex`, `~/.gemini`, or `~/.grok`.
-- **1 Core · 4 Native Clients · Zero Standalone Browser Web Surface**: The control plane opens zero HTTP/WS listening ports, communicating over a `0600` Unix socket / Named Pipe (`stdin` handshake + `ExitWithParent`). All UI state and logic live in `@solir/stave` while native hosts implement 18 zero-business device primitives.
-- **OS-Native Dual-Boundary Sandbox & Live Proxy Gates**: Enforces macOS `sandbox-exec` (Seatbelt), Linux `bubblewrap`, and Windows Restricted Token boundaries over immutable `ProtectedPaths`, pausing unknown outbound hosts mid-`CONNECT` inside an embedded `NetworkProxy`.
-- **Non-Optimistic Dual-Signed Approvals (`INV-09`)**: Clients never unlock high-risk actions optimistically. Every approval requires a device Keychain / biometric `Ed25519` signature plus a single-use nonce counter-signed by `solird`'s `ServerApprovedStamp`.
-- **Post-Quantum P2P & Dual-Signed TUF Updates**: Local LAN mDNS and `iroh` 1.x QUIC P2P operate with zero cloud accounts using `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM`; software updates require both `Ed25519` and NIST FIPS 204 `ML-DSA-87` signatures with TUF anti-rollback.
-- **Zero-SQLite Causal Storage & Harness Migration**: Persists `{epoch, seq}` events in sharded append-only JSONL, rebuildable `bbolt` indexes, and 7-day Zstd cold archives, and exports credential-free `skybot.bundle/v1` packages for **SkyMythos Harness**. Review the [Harness editions](/docs/licensing-and-support#editions) and the target release before migrating.
+## Organize projects and conversations [#comparison]
 
-## Standalone Terminal CLIs vs. Solir Local ADE [#comparison]
+A project can contain a coordinator conversation and multiple threads. Use Tasks Overview to see their status, then open a conversation to continue the work or respond to a pending request. Check the workspace, branch, and access mode before starting an edit.
 
-| Dimension | Ad-hoc Terminal CLIs | Solir Local ADE |
-| --- | --- | --- |
-| **Multi-Tool Coordination** | Switching across disconnected terminal windows and histories | Parallel orchestration on one canvas backed by Git-tracked `.solir/tasks.json` |
-| **Host Dotfile Hygiene** | Plugins, MCP entries, and caches mutate host `~/.claude` etc. | Ephemeral virtual HOME + `runs/<id>/ephemeral/` leaves host config untouched |
-| **File & Egress Boundaries** | Agents inherit full user filesystem and outbound network rights | Explicit R/W & R/O grants, `ProtectedPaths` locks, and live `NetworkProxy` gates |
-| **Streaming Performance** | Long sessions re-render large DOM trees on every token | Atomic `useBlock(id)` subscriptions guarantee **0 historical re-renders** |
-| **Remote & Mobile Sign-Off** | Blocked when away from your desk | Approve via PQC P2P mobile shells or Feishu/DingTalk/WeCom/Slack cards |
+## Agent CLIs [#supported-clis]
 
-## Supported Agent CLIs [#supported-clis]
+Solir recognizes tools including Claude Code, OpenAI Codex, Antigravity, Qwen Code, Pi Coding Agent, and OpenCode. The selector shows CLIs detected and enabled on your computer. Running them also depends on sign-in and tool configuration. The list may vary by Solir version. In **Settings → Safety & Isolation**, set an executable path or enable local discovery and check the list. Your assistant may send messages, files, and code to its provider, so review the content before sending.
 
-| Agent CLI | Compatibility Probing | Runtime Isolation |
-| --- | --- | --- |
-| **Claude Code** | Monotonic capability cache persisted in `agent-compat.json` | Virtual HOME + `runs/<id>/ephemeral/` per-run config |
-| **OpenAI Codex** | Probed only after explicit `DiscoveryAccess` consent | OS sandbox driver isolation; host `~/.codex` stays protected |
-| **Gemini CLI** | Managed via declarative `ToolRegistry` with custom binary overrides | Scoped runtime environment and authorized workspace mounts |
-| **Grok** | Connected to the shared Clef binary bus and approval state machine | Audited and gated by the same embedded `NetworkProxy` |
+## Interface and versions [#design-system]
 
-## Design System & Material Hierarchy [#design-system]
-
-Solir pairs a focused reading canvas with unmistakable visual separation for security gates:
-
-- **Light Mode (Warm Paper + Ink Black)**: `#F7F3EC` paper canvas, `#EFE9DF` oat-beige surfaces, `#FBF8F3` elevated cards, and `#161513` deep ink brand accent.
-- **Dark Mode (Achromatic Graphite)**: `#131314` neutral carbon canvas, `#1B1B1D` elevated cards, `#F2F2F3` off-white text, and `#F4F4F5` monochrome accent with zero color cast.
-- **Three Material Layers**: **Layer 0** opaque solid canvas for reading and code; **Layer 1** native macOS 26/27 Liquid Glass for floating navigation chrome (0 KB dev WebGL2 code in production); **Layer 2** high-contrast opaque `SecuritySurface` for `INV-09` approvals.
+This guide shows the newer workspace. The downloadable release may differ in appearance and available features. See the [Solir repository](https://github.com/skymythos/Solir) for source and build instructions.

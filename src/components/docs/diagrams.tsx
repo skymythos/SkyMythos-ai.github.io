@@ -16,7 +16,6 @@ import {
   RefreshCw,
   Server,
   ShieldCheck,
-  Terminal,
   Workflow,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
@@ -1025,196 +1024,117 @@ export function IMIntegrationDiagram({ locale }: DiagramProps) {
 
 export function SolirArchitectureDiagram({ locale }: DiagramProps) {
   const zh = locale === "zh";
+  const layers = zh
+    ? [
+        {
+          title: "1. 客户端与宿主",
+          meta: "桌面 · 移动端源码 · CLI",
+          icon: Layers,
+          nodes: [
+            { title: "Tauri Desktop", desc: "桌面宿主加载共享画布，提供窗口、浏览器与可用的系统能力。" },
+            { title: "Shared Canvas", desc: "React 画布呈现会话、文件、终端和工作台。" },
+            { title: "iOS / Android", desc: "移动端源码与绑定按平台构建，具体功能以发行情况为准。" },
+            { title: "slr", desc: "命令行通过本地 Unix socket 连接独立守护进程。" },
+          ],
+        },
+        {
+          title: "2. 客户端状态与协议",
+          meta: "Stave · Clef",
+          icon: Workflow,
+          nodes: [
+            { title: "Stave", desc: "每个窗口拥有独立对象图，草稿和面板按位置与会话分区。" },
+            { title: "Typed Intents", desc: "界面动作通过类型化意图进入客户端状态与控制器。" },
+            { title: "Native Capabilities", desc: "宿主提供存储、连接、信任和可选桌面能力。" },
+            { title: "Clef", desc: "类型化消息与二进制帧连接客户端和守护进程。" },
+          ],
+        },
+        {
+          title: "3. 本地守护进程",
+          meta: "solird · sandbox · session log",
+          icon: Cpu,
+          nodes: [
+            { title: "Sessions & Runtime", desc: "守护进程管理会话、运行时和执行状态。" },
+            { title: "Session Log", desc: "JSONL 事件、附件句柄和可重建索引支持历史读取。" },
+            { title: "Sandbox & Trust", desc: "路径授权、平台驱动和可信审批共同管理执行边界。" },
+            { title: "Plugins", desc: "IM 插件将入站消息路由至会话并维护回复路径。" },
+          ],
+        },
+      ]
+    : [
+        {
+          title: "1. Clients & Hosts",
+          meta: "Desktop · Mobile source · CLI",
+          icon: Layers,
+          nodes: [
+            { title: "Tauri Desktop", desc: "The desktop host loads the shared canvas and supplies windows, browser views, and available system capabilities." },
+            { title: "Shared Canvas", desc: "The React canvas renders conversations, files, terminals, and the workbench." },
+            { title: "iOS / Android", desc: "Mobile source and bindings depend on the platform build and release." },
+            { title: "slr", desc: "The CLI connects to a standalone daemon over a local Unix socket." },
+          ],
+        },
+        {
+          title: "2. Client State & Protocol",
+          meta: "Stave · Clef",
+          icon: Workflow,
+          nodes: [
+            { title: "Stave", desc: "Each window has an object graph, with drafts and panels partitioned by location and session." },
+            { title: "Typed Intents", desc: "UI actions enter client state and controllers through typed intents." },
+            { title: "Native Capabilities", desc: "Hosts provide storage, link, trust, and optional desktop capabilities." },
+            { title: "Clef", desc: "Typed messages and binary frames connect clients with the daemon." },
+          ],
+        },
+        {
+          title: "3. Local Daemon",
+          meta: "solird · sandbox · session log",
+          icon: Cpu,
+          nodes: [
+            { title: "Sessions & Runtime", desc: "The daemon owns sessions, runtimes, and execution state." },
+            { title: "Session Log", desc: "JSONL events, attachment handles, and a rebuildable index support history reads." },
+            { title: "Sandbox & Trust", desc: "Path grants, platform drivers, and trusted approvals manage execution boundaries." },
+            { title: "Plugins", desc: "IM plugins route inbound messages to sessions and maintain return routes." },
+          ],
+        },
+      ];
+
   return (
     <figure className={styles.diagram}>
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>
-            {zh ? "SOLIR ARCHITECTURE · STAVE × CLEF" : "SOLIR ARCHITECTURE · STAVE × CLEF"}
-          </p>
+          <p className={styles.eyebrow}>SOLIR · LOCAL-FIRST ARCHITECTURE</p>
           <p className={styles.title}>
-            {zh
-              ? "1 核心 · 4 原生端：Stave 内核与 Clef 二进制控制面"
-              : "1 Core · 4 Native Clients: Stave Kernel & Clef Binary Control Plane"}
-          </p>
-          <p className={styles.subtitle}>
-            {zh
-              ? "零独立浏览器 Web 壳、零 HTTP 监听端口，一套 Go + Rust + React 19 核心驱动桌面与移动端原生体验。"
-              : "Zero standalone browser Web surface and zero HTTP listening ports—one Go, Rust, and React 19 core driving native desktop and mobile shells."}
+            {zh ? "共享画布、客户端状态与本地守护进程" : "Shared Canvas, Client State & Local Daemon"}
           </p>
         </div>
       </div>
-
       <div className={styles.layerStack}>
-        <div className={styles.layer}>
-          <div className={styles.layerHeader}>
-            <div className={styles.layerTitleGroup}>
-              <Terminal size={16} className={styles.layerIcon} aria-hidden="true" />
-              <p className={styles.layerTitle}>
-                {zh ? "1. 四大原生客户端外壳（零业务逻辑重复）" : "1. Four Native Client Shells (Zero Duplicated Logic)"}
-              </p>
+        {layers.map((layer, index) => {
+          const Icon = layer.icon;
+          return (
+            <div key={layer.title} className={`${styles.layer} ${index === 1 ? styles.layerHighlighted : ""}`}>
+              <div className={styles.layerHeader}>
+                <div className={styles.layerTitleGroup}>
+                  <Icon size={16} className={styles.layerIcon} aria-hidden="true" />
+                  <p className={styles.layerTitle}>{layer.title}</p>
+                </div>
+                <span className={styles.layerMeta}>{layer.meta}</span>
+              </div>
+              <div className={styles.nodeGrid4}>
+                {layer.nodes.map((node) => (
+                  <div key={node.title} className={styles.nodeBox}>
+                    <p className={styles.nodeTitle}>{node.title}</p>
+                    <p className={styles.nodeDesc}>{node.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <span className={styles.layerMeta}>macOS Tier 1 · Tauri 2 · iOS · Android</span>
-          </div>
-          <div className={styles.nodeGrid4}>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>macOS (apps/macos)</p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "Swift 6.2 + Liquid Glass 悬浮侧栏与顶部胶囊、Layer 2 原生审批面板与全铺 WKWebView 画布。"
-                  : "Swift 6.2 Liquid Glass floating chrome, Layer 2 native approval sheet, and edge-to-edge WKWebView canvas."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>Win / Linux (apps/desktop)</p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "Tauri 2 + Vibrancy/Mica 窗体、系统托盘、全局快捷键、Raw Binary IPC 与托管 solird 边车。"
-                  : "Tauri 2 Vibrancy/Mica windowing, tray, global shortcut, Raw Binary IPC, and managed solird sidecar."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>iOS (apps/ios)</p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "SwiftUI + WKWebView、solir:// 拦截、Keychain 密钥存储与 FaceID / TouchID 生物识别审批门禁。"
-                  : "SwiftUI + WKWebView, solir:// scheme handling, Keychain storage, and FaceID / TouchID approval gates."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>Android (apps/android)</p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "Jetpack Compose + WebView、AndroidKeyStore、BiometricPrompt 签名审批与 UniFFI 原生绑定。"
-                  : "Jetpack Compose + WebView, AndroidKeyStore, BiometricPrompt signing, and UniFFI native bindings."}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.connectorRow}>
-          <ArrowDown size={14} aria-hidden="true" />
-          <span>
-            {zh
-              ? "Stave NativeComponentRegistry · 18 个零业务设备原语（INV-03）· 动态安全区 CSS 变量（--solir-safe-*）"
-              : "Stave NativeComponentRegistry · 18 Zero-Business Device Primitives (INV-03) · Dynamic Safe-Area CSS (--solir-safe-*)"}
-          </span>
-        </div>
-
-        <div className={`${styles.layer} ${styles.layerHighlighted}`}>
-          <div className={styles.layerHeader}>
-            <div className={styles.layerTitleGroup}>
-              <Layers size={16} className={styles.layerIcon} aria-hidden="true" />
-              <p className={styles.layerTitle}>
-                {zh ? "2. 共享客户端内核（@solir/stave + React 19）" : "2. Shared Client Kernel (@solir/stave + React 19)"}
-              </p>
-            </div>
-            <span className={styles.layerMeta}>INV-01 ~ INV-07 · Zero useEffect in UI</span>
-          </div>
-          <div className={styles.nodeGrid3}>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>IntentDispatcher & ObjectGraph DI</p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "框架无关 TS 状态机，每实例独立 zustand/vanilla Store（INV-02），所有交互收敛为可序列化 AppIntent。"
-                  : "Framework-agnostic TS state kernel with per-instance zustand/vanilla stores (INV-02) and serializable AppIntent records."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "原子级 Block 订阅（0 历史重绘）" : "Atomic Block Subscriptions (0 Re-Renders)"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "StreamBlockRow 仅通过 useBlock(id) 订阅自身数据块（INV-07），流式追加 token 不触发历史块重渲染。"
-                  : "Each StreamBlockRow subscribes solely to its own blockId via useBlock(id) (INV-07) so streaming never re-renders prior blocks."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "Clef 5 字节二进制线协议" : "Clef 5-Byte Binary Wire Framing"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "统一 [u8 kind][u32 len][payload] 全双工帧承载 RPC、SYNC_DELTA 增量同步与 >64 KiB 二进制块卸载。"
-                  : "Unified [u8 kind][u32 len][payload] full-duplex frames carrying RPC, SYNC_DELTA streams, and >64 KiB blob chunks."}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.connectorRow}>
-          <ArrowDown size={14} aria-hidden="true" />
-          <span>
-            {zh
-              ? "零端口 0600 Unix Socket / Named Pipe（stdin 握手 + ExitWithParent）· Iroh 1.x QUIC 后量子端到端加密"
-              : "Zero-Port 0600 Unix Socket / Named Pipe (stdin handshake + ExitWithParent) · Iroh 1.x QUIC PQC E2EE"}
-          </span>
-        </div>
-
-        <div className={styles.layer}>
-          <div className={styles.layerHeader}>
-            <div className={styles.layerTitleGroup}>
-              <Cpu size={16} className={styles.layerIcon} aria-hidden="true" />
-              <p className={styles.layerTitle}>
-                {zh ? "3. Go 控制面（solird / slr）与 Rust 原生底座（crates/）" : "3. Go Control Plane (solird / slr) & Rust Native Crates"}
-              </p>
-            </div>
-            <span className={styles.layerMeta}>Go 1.26 (Zero-SQLite) · Rust 1.92 (5 Crates)</span>
-          </div>
-          <div className={styles.nodeGrid4}>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "零 SQLite 因果事件存储" : "Zero-SQLite Causal Storage"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "分片追加写 JSONL（{epoch, seq}）、可重建 bbolt 检索索引与 7 天纯 Go Zstd 冷归档。"
-                  : "Sharded append-only JSONL ({epoch, seq}), rebuildable bbolt inverted index, and 7-day pure-Go Zstd cold archive."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "OS 原生沙箱与 NetworkProxy" : "OS-Native Sandbox & NetworkProxy"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "Seatbelt / bubblewrap / Restricted Token 隔离虚拟 HOME，内嵌代理实时拦截未授权外联并发起审批。"
-                  : "Seatbelt, bubblewrap, and Restricted Token isolate virtual HOME dirs while embedded proxy gates unknown outbound hosts."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "后量子安全与双签名更新" : "PQC Security & Dual-Signed TUF"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "redb 二级缓存、X25519 + ML-KEM-1024 加密 P2P，以及 Ed25519 + ML-DSA-87 双签名防回滚更新。"
-                  : "redb L2 cache, X25519 + ML-KEM-1024 P2P E2EE, and dual Ed25519 + ML-DSA-87 TUF update verification."}
-              </p>
-            </div>
-            <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>
-                {zh ? "IM 插件与 Git 任务板" : "IM Webhooks & .solir/tasks.json"}
-              </p>
-              <p className={styles.nodeDesc}>
-                {zh
-                  ? "签名飞书、钉钉、企业微信、Slack 审批卡片回调，以及 Git 托管的多 Agent MCP 任务板。"
-                  : "Signed Feishu, DingTalk, WeCom, and Slack approval cards alongside a Git-tracked MCP task board."}
-              </p>
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </div>
-
-      <div className={styles.loopBar}>
-        <RefreshCw size={15} className={styles.loopIcon} aria-hidden="true" />
-        <span>
-          {zh
-            ? "架构不变量保证：INV-01 至 INV-13 经由 pnpm check:stave、go-complexity-check.go、cargo test 与 ClefSync.tla 形式化模型自动验证。"
-            : "Invariant guarantee: INV-01 through INV-13 are machine-verified across pnpm check:stave, go-complexity-check.go, cargo test, and ClefSync.tla."}
-        </span>
-      </div>
+      <p className={styles.caption}>
+        {zh
+          ? "实际设备能力、隔离能力与发布情况取决于平台构建和配置。"
+          : "Available device capabilities, isolation, and releases depend on the platform build and configuration."}
+      </p>
     </figure>
   );
 }
@@ -1224,70 +1144,70 @@ export function SolirSandboxApprovalDiagram({ locale }: DiagramProps) {
   const steps: StepItem[] = zh
     ? [
         {
-          code: "01 / 显式授权发现",
-          title: "Opt-In 工具发现",
-          desc: "启动时不静默扫描宿主目录，仅在 DiscoveryAccess 授权后探测 PATH / mise 与 Agent CLI 登录态。",
-          tags: ["DiscoveryAccess", "ToolRegistry"],
+          code: "01 / 授权发现",
+          title: "用户允许工具发现",
+          desc: "宿主工具发现需要用户授权，按需检查可用运行时。",
+          tags: ["Discovery", "Consent"],
         },
         {
-          code: "02 / 三层沙箱根目录",
-          title: "独立 <SandboxRoot>",
-          desc: "隔离写入 bin/、profiles/<name>/home/ 与 sessions/<id>/，本机 ~/.claude、~/.codex 零污染。",
-          tags: ["INV-12", "ephemeral/"],
+          code: "02 / 选择工作区",
+          title: "配置目录与访问范围",
+          desc: "使用项目目录或隔离 checkout，并配置所需路径授权。",
+          tags: ["Workspace", "Path grants"],
         },
         {
-          code: "03 / OS 内核边界",
-          title: "OS 原生驱动隔离",
-          desc: "通过 Seatbelt / bubblewrap / Restricted Token 强制执行 R/W 授权与 ProtectedPaths 红线拦截。",
-          tags: ["Seatbelt", "bubblewrap", "ProtectedPaths"],
+          code: "03 / 受控执行",
+          title: "沙箱与平台驱动",
+          desc: "守护进程通过沙箱启动工具，保护路径和网络策略按平台与配置生效。",
+          tags: ["Sandbox", "Protected paths"],
           tone: "accent",
         },
         {
-          code: "04 / 网络代理与双签",
-          title: "NetworkProxy + INV-09",
-          desc: "未知域名在 CONNECT 协程原地挂起，经 Layer 2 / 生物识别与 Ed25519 双签确认 ONCE / PROJECT / DENY。",
-          tags: ["Ed25519", "TrustModule"],
+          code: "04 / 人工决定",
+          title: "可信客户端审批",
+          desc: "高风险和关键审批需要可信客户端，IM 卡片可处理获准的低风险审批。",
+          tags: ["Trusted client", "Approval"],
           tone: "positive",
         },
         {
-          code: "05 / 会话退出与导出",
-          title: "销毁临时现场与迁移",
-          desc: "会话删除即销毁临时运行目录；成熟数字员工与技能可通过 skybot.bundle/v1 脱敏导出到 Harness。",
-          tags: ["Clean Exit", "skybot.bundle/v1"],
+          code: "05 / 状态与结果",
+          title: "验证响应后更新",
+          desc: "守护进程验证授权响应，记录并同步会话状态。",
+          tags: ["Daemon", "Session log"],
         },
       ]
     : [
         {
-          code: "01 / Opt-In Discovery",
-          title: "DiscoveryAccess Consent",
-          desc: "Zero silent host scanning at startup; PATH, mise shims, and CLI logins are probed only after explicit consent.",
-          tags: ["DiscoveryAccess", "ToolRegistry"],
+          code: "01 / Discovery",
+          title: "User Grants Discovery",
+          desc: "Host tool discovery requires consent before checking available runtimes.",
+          tags: ["Discovery", "Consent"],
         },
         {
-          code: "02 / Relocatable Root",
-          title: "3-Layer <SandboxRoot>",
-          desc: "Isolates bin/, profiles/*/home/, and sessions/<id>/ so host ~/.claude and ~/.codex remain untouched.",
-          tags: ["INV-12", "ephemeral/"],
+          code: "02 / Workspace",
+          title: "Choose Access Scope",
+          desc: "Use a project directory or isolated checkout and configure the required path grants.",
+          tags: ["Workspace", "Path grants"],
         },
         {
-          code: "03 / OS-Native Drivers",
-          title: "OS Kernel Isolation",
-          desc: "macOS Seatbelt, Linux bubblewrap, and Windows Restricted Token enforce R/W grants and immutable ProtectedPaths.",
-          tags: ["Seatbelt", "bubblewrap", "ProtectedPaths"],
+          code: "03 / Execution",
+          title: "Sandbox & Platform Driver",
+          desc: "The daemon launches tools through the sandbox. Path and network protections depend on the platform and configuration.",
+          tags: ["Sandbox", "Protected paths"],
           tone: "accent",
         },
         {
-          code: "04 / Live Proxy & INV-09",
-          title: "NetworkProxy + Dual Sign",
-          desc: "Unknown domains pause mid-CONNECT and require Keychain/biometric Ed25519 + ServerApprovedStamp confirmation.",
-          tags: ["Ed25519", "TrustModule"],
+          code: "04 / Decision",
+          title: "Trusted-Client Approval",
+          desc: "High and critical approvals require a trusted client. IM cards can handle permitted lower-risk approvals.",
+          tags: ["Trusted client", "Approval"],
           tone: "positive",
         },
         {
-          code: "05 / Teardown & Export",
-          title: "Clean Exit & Bundle",
-          desc: "Deleting a session removes ephemeral workspaces; vetted employees export via credential-free skybot.bundle/v1.",
-          tags: ["Clean Exit", "skybot.bundle/v1"],
+          code: "05 / Result",
+          title: "Verify & Update",
+          desc: "The daemon verifies the authorization response, records it, and synchronizes session state.",
+          tags: ["Daemon", "Session log"],
         },
       ];
 
@@ -1295,22 +1215,17 @@ export function SolirSandboxApprovalDiagram({ locale }: DiagramProps) {
     <figure className={styles.diagram}>
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>
-            {zh ? "ISOLATION & TRUST · INV-09 & INV-12" : "ISOLATION & TRUST · INV-09 & INV-12"}
-          </p>
+          <p className={styles.eyebrow}>ISOLATION & TRUST</p>
           <p className={styles.title}>
-            {zh
-              ? "Solir 双边界 OS 沙箱与非乐观双签审批流程"
-              : "Solir Dual-Boundary OS Sandbox & Non-Optimistic Dual-Signed Approvals"}
+            {zh ? "Solir 沙箱与可信审批" : "Solir Sandbox & Trusted Approvals"}
           </p>
           <p className={styles.subtitle}>
             {zh
-              ? "从显式工具发现、虚拟 HOME 隔离、出站域名实时拦截到双端 Ed25519 签名放行的完整安全链条。"
-              : "End-to-end security chain from opt-in tool discovery and isolated virtual homes to live network pause and dual Ed25519 sign-off."}
+              ? "从工具发现、工作区授权到执行和人工审批的主要边界。"
+              : "The main boundaries from tool discovery and workspace grants to execution and human approval."}
           </p>
         </div>
       </div>
-
       <div className={styles.flowRow}>
         {steps.map((step) => (
           <div
@@ -1323,11 +1238,7 @@ export function SolirSandboxApprovalDiagram({ locale }: DiagramProps) {
                   : ""
             }`}
           >
-            <span
-              className={`${styles.stepBadge} ${
-                step.tone === "positive" ? styles.stepBadgePositive : ""
-              }`}
-            >
+            <span className={`${styles.stepBadge} ${step.tone === "positive" ? styles.stepBadgePositive : ""}`}>
               {step.tone === "positive" ? (
                 <CheckCircle2 size={13} aria-hidden="true" />
               ) : (
@@ -1339,21 +1250,18 @@ export function SolirSandboxApprovalDiagram({ locale }: DiagramProps) {
             <p className={styles.stepDesc}>{step.desc}</p>
             <div className={styles.stepTags}>
               {step.tags.map((tag) => (
-                <span key={tag} className={styles.tag}>
-                  {tag}
-                </span>
+                <span key={tag} className={styles.tag}>{tag}</span>
               ))}
             </div>
           </div>
         ))}
       </div>
-
       <div className={styles.loopBar}>
         <Lock size={15} className={styles.loopIcon} aria-hidden="true" />
         <span>
           {zh
-            ? "安全红线：ProtectedPaths（~/.ssh、~/.aws、*.pem、.env 等）默认不可读取；任何客户端 UI 状态均无法绕过服务端 ServerApprovedStamp 校验。"
-            : "Hard boundary: ProtectedPaths (~/.ssh, ~/.aws, *.pem, .env) stay blocked by default, and no client UI action can bypass ServerApprovedStamp verification."}
+            ? "平台驱动能力不同，使用前应核实当前系统的隔离与授权范围。"
+            : "Platform drivers differ. Verify the isolation and authorization scope on the current system."}
         </span>
       </div>
     </figure>

@@ -1,16 +1,22 @@
 .frame {
-  position: absolute;
-  inset: 0;
-  --canvas: #f8f7f2;
+  --ratio: calc(8 / 5);
   --image: var(--window);
   --dark-image: var(--window-dark);
-  background: var(--canvas) var(--image) center / contain no-repeat;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100%, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  border-radius: 10px;
+  background: var(--image) center / contain no-repeat;
+  box-shadow: inset 0 0 0 1px #141e321a;
   opacity: 0;
 }
 
 :global(html[data-theme="dark"]) .frame {
-  --canvas: #131314;
   background-image: var(--dark-image);
+  box-shadow: inset 0 0 0 1px #ffffff30;
 }
 
 .frame[data-active="true"] {
@@ -23,74 +29,18 @@
   .frame[data-active="false"] { transition: opacity 0s .32s; }
 }
 
-@container (aspect-ratio > 8/5) {
+@container (aspect-ratio > 1.94) {
   .frame {
-    --sidebar-width: calc(266 / 1600 * 100%);
-    --settings-top: calc(100% - 6cqw);
-    --composer-top: calc(100% - 12.5cqw);
-    background-position: top;
-    background-size: 100% auto;
-  }
-  .frame::before,
-  .frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: inherit;
-  }
-  .frame::before {
-    background-position: center;
-    clip-path: inset(6cqw 0 10cqw var(--sidebar-width));
-  }
-  .frame[data-view="session"]::before {
-    clip-path: inset(6cqw 80% 6cqw var(--sidebar-width));
-  }
-  .frame[data-view="tasks"]::before { content: none; }
-  .frame::after {
-    background-position: bottom;
-    clip-path: polygon(
-      0 var(--settings-top), var(--sidebar-width) var(--settings-top),
-      var(--sidebar-width) var(--composer-top), 100% var(--composer-top),
-      100% 100%, 0 100%
-    );
+    --ratio: calc(1400 / 596);
+    --image: var(--wide);
+    --dark-image: var(--wide-dark);
   }
 }
 
-@media (max-aspect-ratio: 1/1) and (width < 1200px) {
+@container (aspect-ratio < 1.08) {
   .frame {
+    --ratio: calc(600 / 824);
     --image: var(--compact);
     --dark-image: var(--compact-dark);
-    background-size: contain;
-    background-position: top;
-  }
-  .frame::after, .frame::before { content: none; }
-  .frame[data-view="tasks"] {
-    background-size: min(100%, 104cqh) auto;
-  }
-  @container (aspect-ratio < 920/984) {
-    .frame:not([data-view="tasks"])::before,
-    .frame:not([data-view="tasks"])::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-    }
-    .frame::before {
-      inset-block: 70cqw 0;
-      background-color: inherit;
-    }
-    .frame[data-view="project"]::before {
-      inset-block: 21cqw 36cqw;
-      border-block: max(0px, 50cqh - 53.5cqw) solid var(--canvas);
-      background: inherit;
-      background-size: 100% auto;
-      background-position: center -21cqw;
-    }
-    .frame::after {
-      bottom: 0;
-      height: 37cqw;
-      background: inherit;
-      background-position: bottom;
-      background-size: 100% auto;
-    }
   }
 }

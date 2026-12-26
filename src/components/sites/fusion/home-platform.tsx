@@ -24,8 +24,8 @@ export function HomePlatform({ locale }: { locale: Locale }) {
           </div>
           <p className={styles.intro}>
             {text(
-              "在 Solir 中打包技能，导入 Harness 供团队使用。模型请求可通过 AI-Gateway 统一路由。",
-              "Package skills in Solir and import them into Harness for your team. Route model requests through AI-Gateway.",
+              "在 Solir 里验证助手指令，经团队审核后在 Harness 中复用。模型请求可通过 AI-Gateway 统一路由。",
+              "Test agent instructions in Solir and review them with your team before reusing them in Harness. Route model requests through AI-Gateway.",
             )}
           </p>
         </header>
@@ -54,8 +54,8 @@ export function HomePlatform({ locale }: { locale: Locale }) {
                     <div><span>›</span> Gemini CLI</div>
                   </div>
                   <div className={styles.exportRow}>
-                    <span>{text("导出能力包", "Export bundle")}</span>
-                    <code>skybot.bundle/v1</code>
+                    <span>{text("导出助手配置", "Export profile")}</span>
+                    <code>slr agent export</code>
                   </div>
                 </div>
               </div>
@@ -63,10 +63,10 @@ export function HomePlatform({ locale }: { locale: Locale }) {
 
             <div className={styles.connector}>
               <span className={styles.connectorLabel}>
-                {text("员工与技能包", "Skill bundle")}
+                {text("助手指令", "Instructions")}
               </span>
               <span className={styles.wire} aria-hidden="true"><i /></span>
-              <span className={styles.connectorDetail}>{text("导出 / 导入", "Export / import")}</span>
+              <span className={styles.connectorDetail}>{text("团队审核", "Team review")}</span>
             </div>
 
             <article className={styles.product}>

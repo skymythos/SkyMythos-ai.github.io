@@ -3,7 +3,7 @@
 import { harnessScreenRoot } from "@/lib/screenshot-roots";
 import Image from "next/image";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
@@ -75,6 +75,14 @@ function Screenshot(props: ScreenshotProps) {
   const [zoomed, setZoomed] = useState(false);
   const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
   const solir = kind === "solir";
+  const thread = solir && props.view === "thread";
+  const viewport = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const area = viewport.current;
+    if (!thread || !area) return;
+    area.scrollLeft = zoomed ? area.scrollWidth : 0;
+    area.scrollTop = zoomed ? area.scrollHeight * 0.22 : 0;
+  }, [thread, zoomed]);
   const image = productScreen("harness", locale);
 
   return (
@@ -86,7 +94,7 @@ function Screenshot(props: ScreenshotProps) {
           {zoomed ? text("适应窗口", "Fit to window") : text("放大查看", "Zoom in")}
         </button>
       </div>
-      <div className={styles.imageViewport} data-zoomed={zoomed} tabIndex={0} aria-label={text("可滚动的界面原图", "Scrollable screenshot")}>
+      <div ref={viewport} className={styles.imageViewport} data-product={kind} data-thread={thread} data-zoomed={zoomed} tabIndex={0} aria-label={text("可滚动的界面原图", "Scrollable screenshot")}>
         {solir ? (
           <SolirFrame locale={locale} view={props.view} dark={dark} alt={props.alt} />
         ) : kind === "ai-gateway" ? (
@@ -134,11 +142,13 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
     project: text("项目工作区", "Project"),
     session: text("主会话", "Chat"),
     tasks: text("任务总览", "Tasks"),
+    thread: text("线程详情", "Thread"),
   };
   const descriptions = {
-    project: text("Orbit 本地项目的分支会话、快捷操作和助手选择", "Local Orbit project with branch sessions, quick actions and assistant selection"),
-    session: text("Claude Code 在主会话中汇总待批准的分支推送与待验收的文档", "Claude Code summarizing a pending branch push and documentation review"),
-    tasks: text("Orbit 任务看板，显示待审批、运行中、待验收和已完成的任务", "Orbit tasks grouped by needs action, running, ready to review and completed"),
+    project: text("Orbit 项目中可选择 Claude Code 或 OpenAI Codex，输入区显示只读权限和当前分支", "Orbit with the Claude Code and OpenAI Codex selector, read-only access and the current branch"),
+    session: text("Claude Code 汇报重试策略的进度，输入区提示可按 Tab 采纳下一条消息", "Claude Code reports on the retry fix and suggests a follow-up you can accept with Tab"),
+    tasks: text("Orbit 任务总览按状态分组，重试策略的分支推送正在等待审批", "Orbit threads grouped by status, with the retry branch awaiting approval to push"),
+    thread: text("重试策略线程的详情显示待审批的推送、分支和变更统计", "Retry policy thread showing the pending push, branch and change counts"),
   };
   return (
     <div className={styles.detailBody}>
@@ -193,20 +203,28 @@ function ProductDialog({ locale, product, phase, detailsOpen, onClose }: DialogP
   );
 }
 
-export function GatewayProductPreview({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function ProductPreview({ product, locale, children }: {
+  product: "ai-gateway" | "solir";
+  locale: Locale;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
+  const solir = product === "solir";
+  const label = solir
+    ? (locale === "zh" ? "放大查看 Solir 工作区" : "Enlarge Solir workspace")
+    : (locale === "zh" ? "放大查看 Lyra 控制台" : "Enlarge Lyra console");
   return (
     <>
-      <div className={styles.gatewayProduct}>
+      <div className={styles.productPreview}>
         {children}
         <button
           type="button"
-          aria-label={locale === "zh" ? "放大查看 Lyra 控制台" : "Enlarge Lyra console"}
+          aria-label={label}
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         />
       </div>
-      <ProductDialog locale={locale} product="ai-gateway" phase={gatewayDagPhase} detailsOpen={open} onClose={() => setOpen(false)} />
+      <ProductDialog locale={locale} product={product} phase={solir ? solirViews.indexOf("tasks") : gatewayDagPhase} detailsOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }

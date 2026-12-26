@@ -1,51 +1,38 @@
 ---
-title: 多 CLI 工作区与任务板
-description: 了解 Solir 如何协同调度 Claude Code、OpenAI Codex、Gemini CLI 与 Grok，以及 Opt-In 工具发现、agent-compat.json 兼容缓存、Git 任务板与 0 重绘流式渲染。
+title: 工作区与任务总览
+description: 在 Solir 中连接助手，管理项目会话并查看任务和变更。
 ---
-
-Solir 的核心设计目标之一，是让开发者在一个有序的工作台中同时使用多款专业 Agent CLI，同时彻底消除“多工具混跑改乱本机配置”“流式输出卡顿”和“多 Agent 协作缺乏共享状态”三类常见痛点。
 
 ## 在项目中工作 [#project-workspace]
 
-左侧导航提供新建对话、自动化、员工和插件入口，并列出项目及其会话。选择项目后，中央显示当前项目，底部输入区可选择项目、分支和 Agent，并输入工作目标。
+在侧边栏打开项目及其会话。输入区显示当前项目和分支，点击项目名称可切换项目，点击分支可查看关联目录。在会话顶部选择助手，发送前检查角色和项目访问方式。
 
-<ProductScreenshot name="project-window" alt="Solir 项目工作区、侧边栏和输入区" />
+<ProductScreenshot name="project-window" alt="Orbit 项目顶部的助手选择菜单，列出 Claude Code 和 OpenAI Codex" />
 
-打开项目下的会话，可在中央阅读对话及 Agent 的回复，并在底部继续输入。顶部标签可在已打开的会话和任务总览之间切换。
+选择会话后，在中央查看消息和助手回复。工作台可用于浏览项目文件、查看变更或打开终端，具体入口和可用操作取决于当前会话与访问方式。
 
-<ProductScreenshot name="session-window" alt="Solir 会话中的提问和 Agent 回复" />
+<ProductScreenshot name="session-window" alt="Orbit 主会话中的回复、下一条消息建议和右侧摘要" />
 
-在任务总览中，查看需要处理、进行中、待验收和已完成等状态；打开任务可进入对应工作。任务卡上的状态与操作以当前工作区实际显示为准。
+## 连接助手与选择模型 [#cli-isolation]
 
-## 支持的 Agent CLI 与零入侵隔离 [#cli-isolation]
+点击侧边栏**设置**，在**安全与隔离**中连接已安装的 CLI。选择器显示本机已检测并启用的 CLI，能否运行还取决于登录状态和工具配置。会话顶部可选择助手，输入区可选择其支持的模型和推理强度。选择**默认**时，优先使用当前会话上报的模型，如无则使用工具默认模型。可用选项由助手决定。
 
-Solir 统一封装 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**，并在运行前完成三项隔离动作：
+打开项目后默认进入协调者主会话，可选择**仅聊天**、**只读**或**自动分派**。如需使用**可编辑**，在侧边栏项目行点击 **+（新建线程）**，在新线程的输入区选择该模式。首次发送时核对单独工作区的起点和需要带入的文件，再确认继续。助手可能将请求及相关文件发送给其服务商。
 
-1. **按运行实例生成临时环境**：控制面 `internal/isolation` 在每次任务启动前创建独立目录 `~/.solir/runs/<runId>/ephemeral/`，并将当前运行所需的临时参数与会话配置写入其中。
-2. **宿主目录零修改**：宿主原有的 `~/.claude`、`~/.codex`、`~/.gemini` 与 `~/.grok` 保持只读或完全隔离（受 `INV-12` 约束），运行退出后临时目录自动销毁。
-3. **单调收敛的兼容探测缓存（`agent-compat.json`）**：不同 CLI 版本在 Flag 与输出协议上存在差异。`solird` 通过 `agent-compat.json` 持久化记录经过验证的 CLI 能力矩阵，保证多次启动间的参数探测行为稳定且可预测，不会因外部环境波动发生回退。
+## 发现本机工具与复用角色 [#tool-discovery]
 
-## Opt-In 工具发现与 `ToolRegistry` [#tool-discovery]
+在“发现本机已安装的助手”中开启发现，或手动指定可执行文件。需要登录时，按界面提示导入本机登录信息，或使用其他账号。角色可保存名称、首选工具和提示词，在输入区选择角色后复用工作要求。选择角色不会改变当前工具或权限。
 
-不同于某些工具在启动瞬间全盘扫描宿主环境变量与私密目录的做法，Solir 采用受控的 **Opt-In 发现模型（`DiscoveryAccess`）**：
+## 会话回复与消息预测 [#streaming-performance]
 
-- **启动零静默扫描**：未获得明确授权前，控制面不会读取宿主机 `PATH`、`mise` shims 或用户本地 CLI 登录状态。
-- **授权后统一纳管**：用户在工作台授予 `DiscoveryAccess` 后，控制面通过受 `mise` 启发的声明式 `ToolRegistry` 统一登记可用工具、版本与二进制路径。
-- **自定义二进制覆盖**：即使某个团队内部使用定制版 CLI 或非标准安装路径，也可以在设置中覆盖指定二进制路径而无需修改系统全局 `PATH`。
+助手完成回复后，支持预测的工具可能在空输入区显示下一条消息建议。可在**设置 → 外观与语言**中打开或关闭**显示预测**。显示建议时按 `Tab` 采纳为草稿，核对或编辑后再发送。预测是否出现取决于工具和会话状态，可能消耗 Agent 额度。
 
-## Git 托管的 MCP 任务板（`.solir/tasks.json`） [#git-task-board]
+## 查看项目任务 [#git-task-board]
 
-当多个 Agent（例如一个负责排查架构的 Claude Code 会话与一个负责修改代码的 Codex 会话）围绕同一个代码仓库并行工作时，会话内的局部聊天记录很容易彼此割裂。
+将鼠标移到侧边栏项目行，点击**任务总览**按钮，也可右键项目并选择**任务总览**。在显示顶部项目标签的布局中，也可点击**协调者**旁的**任务总览**。在线程页切换**看板**或**分组列表**，按**需我处理**、**运行中**、**待验收**等状态筛选，也可按标题、分支或 CLI 搜索。总览顶部还提供**项目决定**、**产出物**和**协作进度**入口。
 
-Solir 通过 `internal/mcp` 提供面向仓库的协作枢纽——将共享任务状态直接落盘在代码仓库的 **`.solir/tasks.json`** 中：
+<ProductScreenshot name="tasks-window" alt="Orbit 项目任务总览的线程看板" />
 
-- **可随 Git 版本化追踪**：任务拆解、认领状态、验收检查项与关联变更均随代码分支同步保存与审阅。
-- **跨 Agent 实时同步**：多个本地 CLI 实例通过内置 MCP 工具读写同一份任务板，避免重复改写同一文件或遗漏前置依赖。
+点击任务卡，在右侧查看概览与状态、变更 / Worktree 和对话预览。可从详情打开完整对话，并处理显示的审批请求。看板中展示的是项目线程及其状态，具体操作以当前线程为准。
 
-## 原子级流式渲染与大附件卸载 [#streaming-performance]
-
-在多 Agent 并发高速输出代码块和终端日志时，传统整页状态树刷新会导致浏览器与 WebView 严重掉帧。Solir 在前端内核 `@solir/stave` 与存储层做了双重优化：
-
-- **原子级 Block 订阅（`INV-07`）**：每条输出消息被拆分为独立的数据块，React 组件 `StreamBlockRow` 仅通过 `useBlock(blockId)`（基于 `useSyncExternalStore`）订阅自身对应的块 ID。新 token 追加时，**所有历史消息块触发 0 次重渲染**（由 `React.Profiler` 自动化测试强制断言）。
-- **大载荷零拷贝卸载（`INV-08`）**：任何超过 `64 KiB` 的工具输出、截图或文件预览载荷不会塞入 JSON 状态流，而是按 SHA-256 内容寻址落盘到 `sessions/<id>/attachments/<sha256>`，线协议通过 `BLOB_CHUNK`（`0x30`）与 `solir://attachments/<sessionId>/<sha256>` 句柄零拷贝引用；桌面端直接走 Tauri Raw Binary IPC（`ArrayBuffer`）。
-- **4 MiB 零丢包 PTY 接管**：Rust Crate `terminal-host` 维护 `4 MiB` 环形缓冲，确保高频刷屏终端输出与交互接管不丢字节。
+<ProductScreenshot name="thread-window" alt="Orbit 分组列表右侧的线程详情与待审批请求" />

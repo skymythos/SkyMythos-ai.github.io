@@ -180,11 +180,11 @@ export const enEnterprisePages: PaperPage[] = [
     section: "Product selection",
     title: "Solir for day-to-day development",
     lead:
-      "Solir is an open-source workspace for local development. Developers can use approved coding assistants such as Codex and Claude Code in separate sessions on the same project. Suppose the app saves a configuration whose name contains only spaces. Start by recording that input on the task board.",
+      "Solir is an open-source workspace for local development. Developers can use approved coding assistants such as Codex and Claude Code in separate sessions on the same project. Suppose the app saves a configuration whose name contains only spaces. Start by describing the input and how to reproduce the issue in a project chat.",
     points: [
       [
         "Divide the work by session",
-        "Select a repository and branch. Ask one assistant to read the API specification and calling code, then list the behavior to preserve. In another session, add these constraints and the files the assistant may edit to the task card. Ask for validation logic and regression tests.",
+        "Check the repository and branch. Use the main chat in read-only mode to inspect the API specification and callers. List the behavior to preserve, then start an editable thread. Specify which files can change and ask for validation logic and regression tests.",
       ],
       [
         "Verify access locally",
@@ -201,7 +201,7 @@ export const enEnterprisePages: PaperPage[] = [
     },
     takeaway: [
       "Ask a colleague to verify the fix",
-      "Mark the task ready for review with the branch, test commands and results. Ask a colleague to rerun the cases that used to fail and inspect the diff before submitting the change for code review.",
+      "Open a thread under Ready to Review in Tasks Overview and inspect the branch and diff. Share the commit ID, test commands and results so a colleague can rerun the failing cases before code review.",
     ],
     continuations: [
       {

@@ -18,7 +18,8 @@ export type DocScreenshotProps = {
   annotations?: ScreenshotAnnotationItem[];
 };
 
-type ProductScreen = "project-window" | "session-window" | "console-overview" |
+type SolirScreen = `${"access" | "project" | "session" | "tasks" | "thread"}-window`;
+type ProductScreen = SolirScreen | "console-overview" |
   "providers-ledger" | "model-catalog-v1" | "api-keys-quotas" | "billing-audit-health" |
   "lyra-orchestration-detail";
 
@@ -27,7 +28,7 @@ export function ProductScreenshot({ locale, name, alt }: {
   name: ProductScreen;
   alt: string;
 }) {
-  const solir = name === "project-window" || name === "session-window";
+  const solir = name.endsWith("-window");
   const directory = solir ? `${solirScreenRoot}/home/solir` : `${lyraScreenRoot}/lyra-whitepaper`;
   const path = `${directory}/${locale}/${name}`;
   return (

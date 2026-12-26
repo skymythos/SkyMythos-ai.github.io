@@ -1,79 +1,48 @@
 ---
 title: 系统架构与 Clef 协议
-description: 深入解析 Solir 的 Stave × Clef 双层架构、18 个零业务设备原语、5 字节二进制线协议、零端口 stdin 握手与零 SQLite 因果事件存储。
+description: 了解 Solir 的共享画布、Stave 客户端状态、Clef 协议与本地守护进程的职责。
 ---
 
-Solir 围绕互补的两层架构统一桌面端（macOS Tier 1 旗舰、Windows/Linux Tauri 2）与移动端（iOS、Android），**不包含独立浏览器 Web 界面，也不监听任何 HTTP/WS 控制端口**：
-
-- **`Stave`（`@solir/stave`）**：框架无关的 TypeScript 客户端内核，管理全部状态机、强类型意图（`INV-04`）、原子级消息块投影（`INV-07`）与离线附件缓存（`INV-08`）。
-- **`Clef`（`proto/solir/clef/v1/*.proto` + `internal/clef`）**：统一的 Protobuf 二进制线协议、零端口本地网关、密码学信任边界（`INV-09`）与 OS 原生沙箱控制面（`INV-12`）。
+Solir 使用本地守护进程 `solird` 管理会话和执行。共享 React 画布通过 `Stave` 管理每个窗口的交互状态，并使用 `Clef` 与守护进程通信。桌面宿主负责设备能力与原生视图，`slr` 则连接独立运行的守护进程。
 
 <SolirArchitectureDiagram />
 
-## 1 核心 · 4 原生端分层拓扑 [#topology]
+## 共享内核与客户端拓扑 [#topology]
 
-| 架构层级 | 核心组件与技术栈 | 核心职责 |
+| 层级 | 组件 | 职责 |
 | --- | --- | --- |
-| **Go 控制面（`solird` / `slr`）** | Go `1.26+`（零 SQLite、零 CGO） | 分片追加写 JSONL 事件日志、可重建 `bbolt` 检索索引、7 天 Zstd 冷归档、Bearer + PQC 设备配对、`[u8 kind][u32 len][payload]` 全双工二进制事件总线、异步审批恢复、签名 IM Webhook 与 Git 托管 `.solir/tasks.json` 任务板。 |
-| **共享原生底座（`crates/`）** | Rust Workspace（5 个 Crate） | `native-modules`（`redb` 二级存储、`iroh` 1.x 去中心化 P2P、`X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 端到端加密、UniFFI 导出）、`pqc-updater`（TUF 四角色保护 + `Ed25519 + ML-DSA-87` 双签名）、`terminal-host`（4 MiB 零丢包 PTY 接管）与 `fs-watcher`。 |
-| **客户端内核（`packages/`）** | 纯 TS `@solir/stave` + React 19 | 框架无关 `IntentDispatcher`、多实例 `ObjectGraph` 依赖注入（`zustand/vanilla`）、原子级 `useBlock(id)` 订阅、`@hey-api/openapi-ts` 契约、二进制帧解码、`NativeComponentRegistry` 与单源 `@solir/i18n`。 |
-| **原生客户端外壳（`apps/`）** | SwiftUI / Tauri 2 / Compose | 仅实现 18 个零业务设备原语（`INV-03`），不携带任何重复业务状态，按平台特性提供 Liquid Glass、Vibrancy/Mica 与生物识别审批。 |
+| **守护进程** | `solird`、`internal/clef` | 管理项目、会话、运行时、审批、会话日志和事件同步。 |
+| **客户端状态** | `@solir/stave` | 每个窗口拥有独立对象图，按位置和会话保存草稿、面板与交互状态。 |
+| **共享画布** | `apps/canvas`、`packages/ui-react` | 渲染会话、文件、终端和工作台，向 Stave 发送类型化意图。 |
+| **宿主** | `apps/desktop`、`packages/native-spec` | Tauri 桌面宿主提供原生窗口、浏览器、系统存储与其他可用设备能力。iOS 和 Android 目录包含移动端源码，实际能力以平台构建为准。 |
+| **命令行** | `slr` | 使用本地 Unix socket 连接独立守护进程，查看状态、管理会话和 Agent 配置。 |
 
 ## Clef 二进制线协议 [#binary-wire]
 
-Solir 已移除早期拆分的 HTTP/SSE 路由，所有客户端与控制面交互统一收敛至全双工二进制帧格式（5 字节大端序帧头 `[u8 kind][u32 big-endian len][payload]`，单帧上限 `16 MiB`）：
+`proto/solir/clef/v1` 定义守护进程和客户端之间的类型化消息。Clef 帧使用一个字节表示类型、四字节大端长度和载荷，单帧载荷上限为 `16 MiB`。协议承载 RPC、同步事件与二进制数据，具体消息以当前 proto 定义为准。
 
-| 帧类型（Kind） | 十六进制 | 载荷编码 | 核心用途 |
-| --- | :---: | --- | --- |
-| `HEARTBEAT` | `0x05` | 空载荷 | 双向保活探测（Ping/Pong） |
-| `RPC_REQ` | `0x10` | Protobuf `RpcRequest` | 双向 RPC 请求（客户端意图下发，以及控制面向客户端反向发送 `APPROVAL_REQUEST`） |
-| `RPC_RES` | `0x11` | Protobuf `RpcResponse` | 与请求 ID 关联的 RPC 响应 |
-| `SYNC_HELLO` | `0x20` | Protobuf `SyncHello` | 同步各 Topic 游标 `(epoch, last_seq)` 与设备公钥 |
-| `SYNC_DELTA` | `0x21` | Protobuf `SyncDelta` | 单调因果状态增量（`TURN_*`、`ITEM_*`、`APPROVAL_UPDATED`、`SANDBOX_UPDATED`、`TOOL_LOG`） |
-| `SYNC_SNAPSHOT` | `0x22` | Protobuf `SyncSnapshot` | 当发生 epoch 跃迁或环形缓冲区溢出时执行全量主题水合 |
-| `BLOB_CHUNK` | `0x30` | 裸二进制 `[u16 idLen][id][bytes]` | 零 JSON 开销的大对象分块卸载（大于 64 KiB 的 `solir://blob/<sha256>`） |
-| `PTY_CHUNK` | `0x31` | 裸二进制 `[u16 idLen][id][bytes]` | 预留的零 JSON 终端原始字节流（4 MiB 零丢包接管） |
+用户发送消息时，Stave 提交会话 ID、输入和幂等键。守护进程记录事件并返回运行 ID，随后通过 Clef 推送状态变化。相同会话内重复提交相同幂等键会复用已记录的回执。
 
-## 零端口本地传输与 `ExitWithParent` 生命周期 [#zero-port-transport]
+## 本地传输与守护进程生命周期 [#zero-port-transport]
 
-`solird` 严格不开启任何本地 HTTP/WS 监听端口（启动参数 `--socket <path> --handshake-stdin`，默认绑定 `<SOLIR_HOME>/run/solird.sock`）：
+独立运行的 `slr` 连接 `$SOLIR_HOME/run/solird.sock`，默认 `SOLIR_HOME` 为 `~/.solir`。桌面宿主启动自己的守护进程边车，并通过私有握手提供密钥。使用相同 home 时，应先停止独立守护进程，或为不同实例指定不同的 home。
 
-1. 原生桌面外壳拉起 `solird` 边车进程后，通过**标准输入（stdin）**写入单行握手 JSON（`{ bootSecret, devicePubKey, hostName }`），绝不通过命令行参数暴露秘密字段。
-2. `solird` 创建并绑定 Socket 文件，强制设置为 `0600` 权限，随后向标准输出（stdout）打印单行 JSON 就绪横幅，并持续监听 stdin 的 `EOF`。
-3. 一旦桌面外壳正常退出或意外崩溃（`kill -9`），stdin 立即触发 `EOF`，`solird` 随之自动清理所有子 Agent 进程组并删除 Socket 文件，杜绝孤儿后台进程。
+客户端通过本地套接字与守护进程进行 Clef 通信。沙箱网络代理在本机回环地址监听，插件可单独连接外部服务。
 
-<Callout type="info" title="前端 UI 热更新模式">
-  开发期运行 `pnpm dev` 时，Vite HMR 仅连接开发态模拟宿主 `@solir/dev-host-modules`；生产构建产物 `apps/canvas/dist/` 中该模拟模块体积为 **0 KB**，且在非原生宿主环境下会自动 Fail-Closed 拒绝运行。
-</Callout>
+## 本地状态与会话日志 [#storage]
 
-## 零 SQLite 因果存储布局（`~/.solir/`） [#storage]
+项目、会话成员关系、配置与运行时选择保存在 `$SOLIR_HOME/meta`。`internal/sessionlog` 为会话保存 JSONL 事件、附件句柄和派生摘要，并维护可重建的搜索索引。会话历史按序号读取，历史重写会更新 epoch 并使旧分页失效。
 
-控制面不引入 SQLite 或 CGO 依赖。所有因果事件按照严格单调的 `(epoch, seq)` 排序追加写落盘，幂等 `idempotencyKey` 重复提交不会改写既有历史：
-
-```text
-~/.solir/
-├── meta/auth.json                      # 0600 本机访问令牌与已配对设备公钥哈希
-├── sessions/<session-id>/
-│   ├── summary.json                    # 侧栏轻量摘要（打开应用秒级加载）
-│   ├── events.0001.jsonl               # 分片追加写因果事件日志（{epoch, seq}）
-│   ├── snapshot.json                   # 周期性检查点，加速增量 tail-delta 水合
-│   └── attachments/<sha256>            # 大于 64 KiB 的附件按内容寻址卸载（solir://）
-├── archive/<session-id>/
-│   └── events.0001.jsonl.zst           # 超过 7 天的冷会话使用纯 Go Zstd 压缩归档
-├── index/sessions.bbolt                # 可随时重建的纯 Go bbolt 键值与倒排检索索引
-└── runs/<run-id>/ephemeral/            # 每次运行的独立临时配置目录，退出即销毁（INV-12）
-```
+工作目录可以由多个会话共享。需要独立写入时，应使用隔离 checkout 或 Git worktree。编辑或重试对话历史不会自动还原工作区文件，文件恢复是单独操作。
 
 ## 控制面内部模块地图 [#module-map]
 
-| 包路径 | 职责边界 |
+| 包路径 | 职责 |
 | --- | --- |
-| `internal/auth` | 本机 Bearer 令牌签发、6 位 PQC 设备配对与双重 `Ed25519` 签名验真 |
-| `internal/sessionlog` | 分片 JSONL 事件日志、`snapshot.json` 检查点、`bbolt` 索引与 Zstd 冷归档 |
-| `internal/bus` | 因果 `{epoch, seq}` 事件总线与 Clef 5 字节二进制线协议编解码 |
-| `internal/supervisor` | 异步 Run 状态机、`waiting_approval` 挂起及审批确认后的恢复执行 |
-| `internal/sandbox` | 可迁移三层 `&lt;SandboxRoot&gt;`、OS 沙箱驱动与内嵌 `NetworkProxy` |
-| `internal/isolation` | 每次运行隔离写入 `ephemeral/` 临时配置，确保零宿主配置入侵（`INV-12`） |
-| `internal/runtime` | `agent-compat.json` 单调 CLI 能力探测缓存与运行时生命周期管理 |
-| `internal/im` | `IMPlugin` 统一接口与飞书、钉钉、企业微信、Slack 签名回调适配 |
-| `internal/mcp` | Git 托管 `.solir/tasks.json` 多 Agent MCP 任务板协调 |
+| `internal/clef` | 会话、项目和客户端 RPC 的控制面。 |
+| `internal/sessionlog` | 会话事件持久化、历史读取与派生索引。 |
+| `internal/supervisor` | 在本机会话内协调运行和执行顺序。 |
+| `internal/sandbox` | 进程启动、路径授权、保护路径与平台沙箱驱动。 |
+| `internal/isolation` | Git worktree 的创建、归属与清理。 |
+| `internal/plugins` | IM 等插件的配置、运行和适配。 |
+| `internal/auth` | 本地信任与敏感操作授权。 |

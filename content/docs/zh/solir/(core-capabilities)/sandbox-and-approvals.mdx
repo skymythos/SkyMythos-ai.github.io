@@ -1,70 +1,36 @@
 ---
-title: OS 原生双边界沙箱与双签审批
-description: 深入了解 Solir 的可迁移三层 SandboxRoot、macOS Seatbelt / Linux bubblewrap / Windows Restricted Token 驱动、ProtectedPaths 红线保护、内嵌 NetworkProxy 实时拦截与 INV-09 非乐观双签审批。
+title: 沙箱与审批
+description: 了解 Solir 的沙箱目录、平台驱动、网络策略和可信客户端审批。
 ---
 
-当本地 AI Agent 拥有执行 Shell 命令、修改代码仓库以及访问网络的能力时，“靠提示词自觉遵守安全规范”是不可靠的。Solir 通过 **`INV-12` OS 原生双边界沙箱**与 **`INV-09` 非乐观双签审批**在操作系统和进程边界上建立硬防线。
+Solir 通过 `internal/sandbox` 管理工具进程、路径授权和保护路径。需要审批的操作由守护进程和可信客户端协同处理，具体保护能力取决于平台驱动和实际配置。
 
 <SolirSandboxApprovalDiagram />
 
-## 可迁移的三层 `<SandboxRoot>` 目录布局 [#sandbox-root]
+## 沙箱目录 [#sandbox-root]
 
-Solir 将所有受控工具链、虚拟用户目录与会话临时文件集中收敛到独立的三层根目录中，支持随时通过控制面指令 `CLEF_OP_SANDBOX_MOVE_ROOT` 迁移至外置磁盘或大容量分区：
+沙箱根目录包含托管工具、配置档的虚拟 HOME 和会话目录。默认位置如下。
 
-| 操作系统 | 默认 `<SandboxRoot>` 路径 |
+| 系统 | 默认根目录 |
 | --- | --- |
-| **macOS** | `~/Library/Application Support/Solir/sandbox` |
-| **Windows** | `%LOCALAPPDATA%\Solir\sandbox` |
-| **Linux** | `${XDG_DATA_HOME:-~/.local/share}/solir/sandbox` |
+| macOS | `~/Library/Application Support/Solir/sandbox` |
+| Windows | `%LOCALAPPDATA%\Solir\sandbox` |
+| Linux | `${XDG_DATA_HOME:-~/.local/share}/solir/sandbox` |
 
-其内部三层目录职责严格隔离：
+`bin/` 用于托管工具，`profiles/<id>/home/` 保存配置档的虚拟 HOME，`sessions/<id>/` 包含会话配置、临时文件和产物目录。登录信息可以在隔离配置档内设置，部分工具支持经用户授权从宿主导入已有登录信息。
 
-```text
-<SandboxRoot>/
-├── bin/                                # Solir 托管的受控 CLI 二进制
-├── profiles/<default|work>/home/       # 隔离的虚拟 HOME 与 XDG_*（零宿主 dotfile 污染）
-└── sessions/<session-id>/
-    ├── config/                         # 当前会话专属临时配置
-    ├── tmp/                            # 沙箱内临时工作文件
-    └── artifacts/                      # 产物暂存区（删除会话即完整销毁）
-```
+## 平台驱动与保护路径 [#os-drivers-and-paths]
 
-在虚拟 `profiles/&lt;name&gt;/home/` 中，支持两种凭据模式：开发者既可以在沙箱内**独立登录**，也可以在明确知情的情况下执行**一次性授权拷贝导入**，始终不直接暴露宿主机的完整用户目录。
+macOS 使用 Seatbelt，Linux 使用 `bubblewrap` 驱动。Windows 当前驱动准备进程环境和目录，暂未提供操作系统级权限隔离。平台、依赖或所需隔离能力不可用时，应以实际错误和运行状态为准。
 
-## OS 原生驱动与 `ProtectedPaths` 红线 [#os-drivers-and-paths]
+路径授权区分访问范围，保护路径规则覆盖诸如 `~/.ssh`、`~/.aws`、`~/.kube`、`.env` 和 `.pem` 的敏感路径或文件模式。宿主工具发现需要先获得授权。
 
-控制面 `internal/sandbox` 通过可插拔的 `SandboxDriver` 接口调用宿主操作系统原生的进程隔离机制（同时预留了 microVM 驱动槽位）：
+## 网络代理 [#network-proxy]
 
-- **macOS**：`sandbox-exec`（Seatbelt）沙箱策略轮廓
-- **Linux**：`bubblewrap`（命名空间与挂载点隔离）
-- **Windows**：Restricted Token（受限令牌权限收窄）
+沙箱网络代理在本机回环地址运行，按已配置的域名规则处理代理请求。需要新增授权的请求可触发审批，是否允许及授权范围由当前策略和审批结果决定。不同平台驱动的网络隔离能力可能不同。
 
-目录访问遵循**最小权限分段授权**：
+## 可信客户端审批 [#inv-09-dual-signing]
 
-- **可读写工作目录（R/W）**：仅限用户显式授权的当前项目仓库目录。
-- **只读参考目录（R/O）**：按需挂载的参考代码库或本地文档目录。
-- **不可变保护路径（`ProtectedPaths`）**：以下敏感路径默认被沙箱驱动强制屏蔽（且在 `ClefSync.tla` 中通过 `ProtectedPathsBlocked` 不变量验证）：
-  - 凭据与密钥目录：`~/.ssh`、`~/.aws`、`~/.kube`、`~/.gnupg`、`~/Library/Keychains`
-  - 个人敏感目录：`~/Desktop`、`~/Documents`、`~/Downloads`
-  - 敏感文件模式：`.env`、`*.pem` 以及宿主原生的 `~/.claude`、`~/.codex`
+敏感审批通过可信授权路径处理。桌面端由主画布显示待处理决定，宿主校验挑战并向原连接发送签名响应，守护进程验证后更新状态。
 
-## 内嵌 `NetworkProxy` 与未知域名实时暂停 [#network-proxy]
-
-所有沙箱内进程均被禁止直接发起裸 Socket 外联，必须经由控制面内嵌的 `NetworkProxy` 代理出站：
-
-1. **默认静默放行已知列表**：常规大模型 API 与标准软件源域名直接放行，不打断正常研发流。
-2. **未知域名原地挂起**：当沙箱内的某个脚本或 Agent 尝试连接未知外部域名时，代理会在当前 `CONNECT` 协程上**原地暂停**该连接（**不会粗暴杀死正在运行的 Agent 进程**）。
-3. **反向推送审批请求**：控制面通过 Clef 线协议反向向客户端发送 `APPROVAL_REQUEST`，用户可当场选择：
-   - **仅本次放行（`ONCE`）**
-   - **当前项目内放行（`PROJECT`）**
-   - **拒绝请求（`DENY`）**
-
-确认结果后，挂起中的 `CONNECT` 连接无缝继续或返回拒绝错误，整个 Agent 上下文完整保留。
-
-## `INV-09` 非乐观双签安全审批（`TrustModule`） [#inv-09-dual-signing]
-
-在涉及高风险命令或跨边界授权时，Solir 严禁“客户端先解锁状态再异步通知后端”的乐观模式：
-
-- **硬件与钥匙串签名**：在 **Layer 2** 高对比度独立安全面板（macOS 原生审批 Sheet、桌面安全窗或移动端 FaceID / TouchID / BiometricPrompt）确认操作时，客户端调用设备 `TrustModule` 使用保存在系统 Keychain / Credential Manager / Keystore 中的 `Ed25519` 私钥对请求与**单次 Nonce** 签名。
-- **服务端复核印章**：`solird` 控制面验证设备签名与 Nonce 有效性后，签发自己的 `Ed25519` **`ServerApprovedStamp`** 并推进事件日志状态。
-- **形式化验证保障**：`formal/clef/ClefSync.tla` 中的 `NoUnsignedApproval` 不变量确保任何未经过双端有效签名链的动作都无法进入执行阶段。
+IM 卡片可处理决策门禁和允许通过 IM 处理的低风险审批。高风险和关键审批需要可信客户端，不能仅凭 IM 卡片放行。有关模型和检查范围，请参阅[架构不变量与自动化门禁](/zh/docs/solir/invariants-and-gates)。

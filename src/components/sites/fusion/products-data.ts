@@ -81,16 +81,16 @@ const enProducts: FlagshipProduct[] = [
     edition: "opensource",
     editionBadge: "Open Source · Apache-2.0",
     licenseLabel: "Apache-2.0",
-    shortTagline: "Open-source multi-Agent CLI workbench across desktop, mobile, and Web",
-    heroTitle: "Your Agent CLIs,\none workspace",
+    shortTagline: "A local workspace for coding agents, projects and code review",
+    heroTitle: "Your coding agents,\none workspace",
     heroDescription:
-      "Use Claude Code, Codex, Gemini CLI, and Grok together with isolated run configurations and encrypted device sync.",
+      "Run Claude Code and Codex in separate threads on the same project. Open Tasks Overview to track progress, change counts and pending approvals.",
     portfolioSummary:
-      "Open-source multi-Agent CLI workbench uniting Claude Code, Codex, Gemini CLI, and Grok across desktop, mobile, and Web.",
+      "Work with local coding agents and track each thread’s branch, changes and approval requests.",
     highlights: [
-      "Run Claude Code, Codex, Gemini CLI, and Grok side by side",
-      "Per-run config isolation leaves personal CLI settings untouched",
-      "Native apps for macOS, Windows, Linux, iOS, Android, and Web",
+      "Choose from installed agents and available models",
+      "Review files, terminals and diffs alongside your conversation",
+      "Follow parallel threads and approvals in Tasks Overview",
     ],
     route: "/solir",
     docsRoute: "/docs/solir",
@@ -104,44 +104,44 @@ const enProducts: FlagshipProduct[] = [
       label: "Compare editions",
       href: "/pricing",
     },
-    featuresTitle: "Built for local speed, privacy, and native feel",
+    featuresTitle: "From opening a project to reviewing changes",
     featuresSubtitle:
-      "A Go control plane, Rust native storage and P2P crates, and a shared React workspace wrapped in thin native shells.",
+      "Check which directory your agents can access, then split investigation, implementation and tests across threads.",
     features: [
       {
-        title: "Multiple Agent CLIs, One Workspace",
+        title: "Check project access",
         description:
-          "Launch Claude Code, Codex, Gemini CLI, and Grok from the same interface. Ephemeral run directories isolate each execution so your personal ~/.claude, ~/.codex, ~/.gemini, and ~/.grok configs stay clean.",
+          "Choose a local repository, verify its root and branch, and select a coordinator. You can also start a standalone conversation without a project.",
       },
       {
-        title: "Fast Append-Only Session History",
+        title: "Choose an agent and model",
         description:
-          "Sessions persist as sharded JSONL logs with a rebuildable bbolt search index, 7-day Zstd archival, and automatic offloading for large file attachments.",
+          "Connect an installed CLI and select the agent at the top of the chat. The composer shows the models and reasoning levels available for that session.",
       },
       {
-        title: "Native Shells on Five Platforms",
+        title: "Separate research from edits",
         description:
-          "One shared TypeScript client core drives macOS (SwiftUI Liquid Glass), Windows and Linux (Tauri 2), iOS, Android, and Web without duplicating product logic.",
+          "Use the main chat to investigate or delegate work. For edits, open a writable thread and review the starting point and files for its separate working copy.",
       },
       {
-        title: "Encrypted Direct P2P Sync",
+        title: "Inspect files alongside chat",
         description:
-          "Pair your laptop and phone over LAN or Iroh P2P with hybrid post-quantum encryption and no cloud account required. App updates verify dual signatures before install.",
+          "Open Summary to see project conversations and change counts. View files, review diffs or run a terminal in a split pane while keeping your chat open.",
       },
       {
-        title: "Server-Signed Approval Prompts & IM Hooks",
+        title: "Track parallel work",
         description:
-          "Sensitive tool actions pause cleanly for explicit confirmation on a high-contrast native approval sheet, alongside signed webhook support for Feishu, DingTalk, WeCom, and Slack.",
+          "Open Tasks Overview from the project row. Switch between Kanban and Grouped List, then select a thread to check its branch, change counts and approval requests.",
       },
       {
-        title: "Export Skills to Your Team",
+        title: "Edit a suggested follow-up",
         description:
-          "Track tasks alongside your repo in .solir/tasks.json, and export proven employees and skills into a portable JSON bundle ready for SkyMythos Harness.",
+          "Supported agents can suggest a next message after a reply. Press Tab to put it in your draft, edit it and send when ready. Press Esc to dismiss the suggestion.",
       },
     ],
-    architectureTitle: "System Architecture",
+    architectureTitle: "How the local workspace runs",
     architectureSubtitle:
-      "One Go daemon and Rust native core shared across five native client shells and Web.",
+      "The desktop app starts a private daemon. History stays on your computer. Your agent may send messages, files and code to its provider.",
     architectureHeaders: {
       layer: "Layer",
       tech: "Technology",
@@ -149,57 +149,41 @@ const enProducts: FlagshipProduct[] = [
     },
     architectureRows: [
       {
-        layer: "Control Plane (solird / slr)",
-        tech: "Go 1.26+ (zero SQLite / CGO)",
-        responsibility:
-          "Sharded JSONL event logs, bbolt search index, Zstd cold archive, PQC device pairing, async approval resume, signed IM webhooks, and ephemeral per-run config isolation.",
+        layer: "Local daemon and CLI",
+        tech: "Go · solird / slr",
+        responsibility: "solird manages projects, sessions, agent processes and approvals. The slr CLI connects to a standalone daemon.",
       },
       {
-        layer: "Shared Native Core (crates/)",
-        tech: "Rust Workspace (5 crates)",
-        responsibility:
-          "redb storage, iroh 1.x P2P networking, X25519 + ML-KEM-1024 E2EE, Ed25519 + ML-DSA-87 TUF updates, 4 MiB PTY handover buffer, and filesystem watching.",
+        layer: "Client transport",
+        tech: "Clef · Protobuf",
+        responsibility: "Carries requests, events and terminal data over a local Unix socket.",
       },
       {
-        layer: "Client Kernel (packages/)",
-        tech: "TypeScript @solir/stave + React 19",
-        responsibility:
-          "Framework-agnostic intent dispatcher, per-instance store, generated REST SDK, binary stream decoder, and native component registry.",
+        layer: "Chat and workbench",
+        tech: "Stave · TypeScript · React",
+        responsibility: "Keeps drafts, tool tabs and panel layouts separate by session and location. Supports split and full views.",
       },
       {
-        layer: "macOS App (apps/macos)",
-        tech: "Swift 6.2 + SwiftUI",
-        responsibility:
-          "Liquid Glass floating sidebar and header, native approval sheet, and full-bleed WKWebView canvas with dynamic safe-area insets.",
-      },
-      {
-        layer: "Windows / Linux (apps/desktop)",
-        tech: "Tauri 2 + tauri-specta",
-        responsibility:
-          "Vibrancy/Mica window styling, system tray, global shortcut, OS Keychain storage, binary IPC, and managed solird sidecar.",
-      },
-      {
-        layer: "Mobile Apps (apps/ios, apps/android)",
-        tech: "SwiftUI / Jetpack Compose",
-        responsibility:
-          "Thin native shells hosting the shared workspace with FaceID / BiometricPrompt approval gates and UniFFI bindings.",
+        layer: "Desktop host",
+        tech: "Tauri · Rust",
+        responsibility: "Loads the shared interface and manages native windows, secure storage, directory selection and browser views.",
       },
     ],
-    quickStartTitle: "Build Solir from source",
+    quickStartTitle: "Build the macOS app from source",
     quickStartSubtitle:
-      "Requires Go 1.26+, Node.js 22+ with pnpm 9+, and Rust 1.92+ (plus Xcode for macOS).",
+      "Run these commands from the Solir repository root with Go 1.26, Node.js 22+, pnpm 9, Rust, Xcode and the macOS 26 SDK or later.",
     quickStartCommands: [
       {
-        label: "1. Install dependencies & verify workspace checks",
-        code: "pnpm install\npnpm check:stave",
+        label: "1. Install dependencies",
+        code: "pnpm install --frozen-lockfile",
       },
       {
-        label: "2. Build Go binaries (solird, slr, skybot)",
-        code: "make build",
+        label: "2. Build the desktop app",
+        code: "make build-macos",
       },
       {
-        label: "3. Launch macOS, Tauri desktop, or local Web",
-        code: "# macOS native app\nmake run-macos-native\n\n# Windows / Linux / macOS Tauri desktop\nmake run-tauri\n\n# Local Web workbench\n./bin/solird --addr 127.0.0.1:18790",
+        label: "3. Launch Solir",
+        code: "open dist/Solir.app",
       },
     ],
     boundaryTitle: "Solir and Harness Enterprise",
@@ -218,7 +202,7 @@ const enProducts: FlagshipProduct[] = [
       },
       {
         dimension: "Execution Environment",
-        ossValue: "Local workstation process (~/.solir)",
+        ossValue: "Local project directory or Git worktree",
         enterpriseValue: "Isolated Kubernetes / gVisor / E2B cloud sandboxes",
       },
       {
@@ -238,15 +222,15 @@ const enProducts: FlagshipProduct[] = [
       },
       {
         dimension: "Knowledge & Reporting",
-        ossValue: "Git repo tasks & local session history",
+        ossValue: "Project memory and local conversation history",
         enterpriseValue: "Permissioned team knowledge base & usage dashboards",
       },
     ],
     upgradeNote: {
-      title: "Portable Export to SkyMythos Harness",
+      title: "Share an agent profile",
       description:
-        "Export employees and confirmed skills refined locally in Solir into a credential-free JSON bundle (skybot.bundle/v1) and import them straight into SkyMythos Harness.",
-      command: "skybot employee export <employee-id>",
+        "With the standalone daemon running, run ./bin/slr agent list from the repository root. Replace AGENT_ID with a listed ID to export one profile as JSON. Check the instructions for sensitive information before sharing.",
+      command: "./bin/slr agent export AGENT_ID",
     },
   },
   {
@@ -419,7 +403,7 @@ const enProducts: FlagshipProduct[] = [
       {
         title: "AI Employees",
         description:
-          "Package role responsibilities, skills, and knowledge for reuse—and import employee bundles exported from Solir.",
+          "Define reusable roles, skills and knowledge for your team using instructions you have tested in Solir.",
       },
       {
         title: "Tasks & Flows",
@@ -505,16 +489,16 @@ const zhProducts: FlagshipProduct[] = [
     edition: "opensource",
     editionBadge: "开源 · Apache-2.0",
     licenseLabel: "Apache-2.0",
-    shortTagline: "开源多 Agent CLI 的 ADE，支持桌面、移动与 Web",
-    heroTitle: "多个 Agent CLI，\n一个本地工作台",
+    shortTagline: "管理本地项目、编程助手和代码变更",
+    heroTitle: "多个编程助手，\n一个本地工作台",
     heroDescription:
-      "在同一工作台使用 Claude Code、Codex、Gemini CLI 和 Grok，运行配置相互隔离，设备间加密同步。",
+      "让 Claude Code 和 Codex 在同一项目中分头工作。打开任务总览，查看各线程的进度、变更统计和待审批操作。",
     portfolioSummary:
-      "开源多 Agent CLI 工作台，统一使用 Claude Code、Codex、Gemini CLI 与 Grok，覆盖桌面、移动端与 Web。",
+      "在本地项目中使用多款编程助手，按线程查看分支、变更和待审批操作。",
     highlights: [
-      "同时使用 Claude Code、Codex、Gemini CLI 与 Grok",
-      "每次运行独立隔离配置，不改动本机原有 CLI 环境",
-      "原生支持 macOS、Windows、Linux、iOS、Android 与 Web",
+      "从本机已安装的助手中选择工具和模型",
+      "对照会话查看文件、终端和代码差异",
+      "在任务总览中跟进并行工作和审批",
     ],
     route: "/solir",
     docsRoute: "/docs/solir",
@@ -528,44 +512,44 @@ const zhProducts: FlagshipProduct[] = [
       label: "对比开源版与企业版",
       href: "/pricing",
     },
-    featuresTitle: "本地响应快、环境干净、多端原生体验一致",
+    featuresTitle: "从打开项目到审查改动",
     featuresSubtitle:
-      "底层由 Go 守护进程与 Rust 存储/网络模块驱动，前端通过同一套内核适配五大系统。",
+      "先核对助手可以访问的目录，再把排查、修改和测试分到不同线程。",
     features: [
       {
-        title: "多款 Agent CLI 统一工作台",
+        title: "确认项目范围",
         description:
-          "在一个界面里直接调用 Claude Code、Codex、Gemini CLI 与 Grok。每次运行的临时目录严格隔离在 ~/.solir/runs/<runId>/ephemeral/，不会污染你原有的 ~/.claude、~/.codex、~/.gemini 或 ~/.grok。",
+          "选择本地仓库，查看实际根目录和分支，再指定协调者。只想讨论一个问题时，也可以打开独立对话。",
       },
       {
-        title: "轻量持久化会话与全文检索",
+        title: "选择助手和模型",
         description:
-          "会话采用分片 JSONL 追加写入，搭配可重建的 bbolt 索引和 7 天冷数据 Zstd 压缩，大文件附件自动按内容寻址卸载。",
+          "连接本机安装的 CLI，在会话顶部选择助手。输入区会列出可用的模型和推理强度，选项随助手和会话而变化。",
       },
       {
-        title: "一套内核覆盖五端原生体验",
+        title: "分开阅读和编辑",
         description:
-          "共享 TypeScript 内核与 React 19 画布，原生适配 macOS（SwiftUI Liquid Glass）、Windows/Linux（Tauri 2）、iOS、Android 与 Web，不重复造界面逻辑。",
+          "在主会话中梳理问题或分派工作。需要改代码时，打开可编辑的线程，核对独立工作区的起点和要带入的文件。",
       },
       {
-        title: "加密直连协同与双签名更新",
+        title: "边聊边核对文件",
         description:
-          "支持局域网 mDNS 与 Iroh P2P 点对点直连，采用后量子混合端到端加密，无需注册云端账号；应用更新严格校验双签名。",
+          "打开摘要查看项目对话和变更统计。在工作台分屏查看文件、审查代码差异或运行终端，保留当前会话。",
       },
       {
-        title: "关键操作人工确认与办公 IM 接入",
+        title: "跟进并行任务",
         description:
-          "涉及高风险命令时自动挂起并在高对比原生审批面板中请求确认，同时支持飞书、钉钉、企业微信与 Slack 签名回调。",
+          "从项目行打开任务总览，在看板与分组列表之间切换。选择线程查看分支、变更统计和待审批请求，再决定是否继续。",
       },
       {
-        title: "任务板跟随仓库，技能可导出给团队",
+        title: "编辑下一条消息",
         description:
-          "任务记录在仓库 .solir/tasks.json 中协作推进；个人打磨好的数字员工和技能可一键导出为脱敏配置包，直接导入团队版 SkyMythos Harness。",
+          "支持预测的助手可在回复结束后建议下一步。按 Tab 将建议填入草稿，确认或修改后再发送，按 Esc 可以忽略建议。",
       },
     ],
-    architectureTitle: "系统架构",
+    architectureTitle: "本地工作台的系统架构",
     architectureSubtitle:
-      "Go 守护进程（无 SQLite / 无 CGO）搭配 Rust 原生模块与跨端客户端内核。",
+      "桌面应用启动专用的本地守护进程。会话历史保存在本机，所选助手可能将消息、文件和代码发送给服务商。",
     architectureHeaders: {
       layer: "模块",
       tech: "技术栈",
@@ -573,57 +557,41 @@ const zhProducts: FlagshipProduct[] = [
     },
     architectureRows: [
       {
-        layer: "控制面（solird / slr）",
-        tech: "Go 1.26+（零 SQLite / 零 CGO）",
-        responsibility:
-          "分片 JSONL 会话日志、bbolt 检索索引、Zstd 归档、设备配对、异步审批恢复、IM 签名回调与每次运行的独立环境隔离。",
+        layer: "本地守护进程与命令行",
+        tech: "Go · solird / slr",
+        responsibility: "solird 管理项目、会话、助手进程和审批。slr 可连接独立运行的守护进程。",
       },
       {
-        layer: "原生核心（crates/）",
-        tech: "Rust Workspace（5 个 Crate）",
-        responsibility:
-          "redb 本地存储、iroh 1.x 点对点传输、X25519 + ML-KEM-1024 加密、Ed25519 + ML-DSA-87 更新校验、4 MiB 终端缓冲与文件监听。",
+        layer: "客户端通信",
+        tech: "Clef · Protobuf",
+        responsibility: "通过本地 Unix 套接字传递请求、同步事件和终端数据。",
       },
       {
-        layer: "客户端内核（packages/）",
-        tech: "TypeScript @solir/stave + React 19",
-        responsibility:
-          "跨框架 Intent 分发、多实例状态隔离、OpenAPI REST SDK、二进制事件解码与原生组件桥接。",
+        layer: "会话与工作台",
+        tech: "Stave · TypeScript · React",
+        responsibility: "按会话和工作位置保留草稿、工具标签页和面板布局，支持分屏和完整视图。",
       },
       {
-        layer: "macOS 应用（apps/macos）",
-        tech: "Swift 6.2 + SwiftUI",
-        responsibility:
-          "原生 Liquid Glass 悬浮侧栏与顶部胶囊栏、Layer 2 原生审批弹窗以及全屏自适应 WKWebView 画布。",
-      },
-      {
-        layer: "Windows / Linux（apps/desktop）",
-        tech: "Tauri 2 + tauri-specta",
-        responsibility:
-          "系统毛玻璃效果、托盘菜单、CmdOrCtrl+Shift+S 全局快捷键、系统钥匙串凭据托管与二进制 IPC。",
-      },
-      {
-        layer: "移动端（apps/ios / apps/android）",
-        tech: "SwiftUI / Jetpack Compose",
-        responsibility:
-          "轻量原生壳承载共享工作台，集成 FaceID / 指纹生物识别审批与系统安全存储。",
+        layer: "桌面宿主",
+        tech: "Tauri · Rust",
+        responsibility: "加载共享界面，管理原生窗口、安全存储、项目目录选择和浏览器视图。",
       },
     ],
-    quickStartTitle: "从源码构建 Solir",
+    quickStartTitle: "从源码构建 macOS 客户端",
     quickStartSubtitle:
-      "需要 Go 1.26+、Node.js 22+（含 pnpm 9+）和 Rust 1.92+（编译 macOS 原生应用需 Xcode）。",
+      "在 Solir 源码根目录执行。需要 Go 1.26、Node.js 22+、pnpm 9、Rust、Xcode 和 macOS 26 或更高版本的 SDK。",
     quickStartCommands: [
       {
-        label: "1. 安装依赖并运行校验",
-        code: "pnpm install\npnpm check:stave",
+        label: "1. 安装依赖",
+        code: "pnpm install --frozen-lockfile",
       },
       {
-        label: "2. 编译 Go 控制面程序（solird, slr, skybot）",
-        code: "make build",
+        label: "2. 构建桌面应用",
+        code: "make build-macos",
       },
       {
-        label: "3. 启动桌面端或本地 Web 工作台",
-        code: "# 启动 macOS 原生应用\nmake run-macos-native\n\n# 启动 Tauri 2 跨平台桌面端\nmake run-tauri\n\n# 或直接运行本地 Web 版\n./bin/solird --addr 127.0.0.1:18790",
+        label: "3. 启动 Solir",
+        code: "open dist/Solir.app",
       },
     ],
     boundaryTitle: "Solir 与 Harness 企业版",
@@ -642,7 +610,7 @@ const zhProducts: FlagshipProduct[] = [
       },
       {
         dimension: "运行位置",
-        ossValue: "本地开发机进程（~/.solir）",
+        ossValue: "本地项目目录或独立 Git 工作区",
         enterpriseValue: "企业集群内的隔离云沙箱（K8s / gVisor / E2B）",
       },
       {
@@ -662,15 +630,15 @@ const zhProducts: FlagshipProduct[] = [
       },
       {
         dimension: "知识与统计",
-        ossValue: "Git 仓库任务板与本地记录",
+        ossValue: "项目记忆与本地会话历史",
         enterpriseValue: "按权隔离的企业知识库（LightRAG）与用量看板",
       },
     ],
     upgradeNote: {
-      title: "本地技能一键导出到 SkyMythos Harness",
+      title: "分享本地助手配置",
       description:
-        "在 Solir 中配置并验证好用的数字员工和技能，可用一条命令导出为不含个人密钥的 JSON 配置包，直接导入企业版使用。",
-      command: "skybot employee export <employee-id>",
+        "启动独立守护进程后，在源码根目录运行 ./bin/slr agent list。用列表中的 ID 替换 AGENT_ID，导出单个助手的 JSON 配置。分享前请检查指令中的敏感信息。",
+      command: "./bin/slr agent export AGENT_ID",
     },
   },
   {
@@ -843,7 +811,7 @@ const zhProducts: FlagshipProduct[] = [
       {
         title: "数字员工（AI Employee）",
         description:
-          "沉淀不同岗位的职责、技能与常用资料，并支持直接导入团队成员从 Solir 导出的配置包。",
+          "参考团队成员在 Solir 中验证过的指令，配置不同岗位的职责、技能和常用资料。",
       },
       {
         title: "研发任务与流程",

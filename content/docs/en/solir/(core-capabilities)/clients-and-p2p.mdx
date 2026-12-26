@@ -1,53 +1,34 @@
 ---
-title: Native Clients, PQC P2P & Updates
-description: Learn about Stave's NativeComponentRegistry, 18 zero-business device primitives (INV-03), macOS Liquid Glass full-bleed safe areas, zero-cloud iroh PQC P2P, and dual-signed TUF updates.
+title: Clients, Device Capabilities & Connectivity
+description: Learn about Solir's shared canvas, Tauri desktop host, device capabilities, connectivity, and update verification.
 ---
 
-Apple Silicon and Intel DMGs are available for macOS. Other platforms do not currently have downloadable packages. The client details below describe source and architecture; availability depends on the platform build.
+Apple Silicon and Intel DMGs are available for macOS. Source code or build support for another platform does not imply that a downloadable release is available.
 
+## Shared Canvas and Desktop Host [#native-registry]
 
-Solir uses a "1 Core · 4 Native Clients" architecture: all business logic lives once inside `@solir/stave` + React 19 while native shells deliver platform chrome, secure key storage, and biometric sign-off.
+The Tauri desktop host loads the shared canvas from `apps/canvas/dist`. React renders the interface, `@solir/stave` owns each window's state and intents, and the host supplies device capabilities. The desktop adapter is `apps/canvas/src/bootstrap/tauriNativeModules.ts`.
 
-## Stave `NativeComponentRegistry` & Full-Bleed Safe Areas [#native-registry]
+Docked, full, and detached workbench views use shared components. Desktop browser tabs use separate child WebViews, with browser profiles and permissions owned by the host.
 
-At startup, each shell populates `window.solirRegisteredComponents` via `packages/native-spec/src/component-registry.ts`:
+## Device Capability Boundary [#native-modules]
 
-- **macOS Tier 1 Takeover**: `apps/macos` registers `["solir.sidebar", "solir.toolbar", "solir.inspector", "solir.security-modal"]`, rendering native macOS 26/27 Liquid Glass floating sidebars, top capsules, and Layer 2 approval sheets. The underlying `WKWebView` spans 100% edge-to-edge; as panes open or resize, SwiftUI updates `--solir-safe-top`, `--solir-safe-left`, and `--solir-safe-right` so `<main>` reflows smoothly while centered modals (`⌘K` Spotlight, Settings) remain centered across the full window.
-- **Cross-Platform Fallback**: Windows / Linux (Tauri 2) registers `[]`, delegating the entire surface to the shared React 19 + `radix-nova` shadcn/ui canvas.
-- **Bidirectional Intent Loop**: Native controls hold zero domain state—every tap dispatches a typed `AppIntent` via `window.solirDispatchIntent(...)`, and `@solir/stave` pushes deduplicated `HostShellProjection` snapshots back to native state.
+`packages/native-spec` defines cache, preferences, host UI, binary link, secure storage, and trust capabilities. Desktop hosts can also expose directory selection, file opening, computer use, browser, and terminal capabilities. Check whether a capability is present before using it. Session, project, and runtime operations go through Clef.
 
-## 18 Zero-Business Device Primitives (`INV-03`) [#native-modules]
+After changing a device capability, run `node scripts/check-native-spec.mjs` to check platform implementations and call sites.
 
-Native hosts implement zero domain RPCs. All four platforms expose 16 universal `NativeBaseModules`, and desktop hosts add 2 `file.*` methods (18 total, enforced by `scripts/check-native-spec.mjs` and Rust `SUPPORTED_NATIVE_METHODS`):
+## Clients and Platforms [#client-matrix]
 
-| Module | Methods | Responsibility |
-| --- | --- | --- |
-| `cache` | `get`, `put`, `evict` | `redb` ACID L2 offline blob cache (`INV-08`) |
-| `storage` | `getString`, `setString`, `remove` | Local preferences & locale persistence |
-| `file` (desktop only) | `pickDirectory`, `openInHost` | OS file pickers & host reveal |
-| `secureStorage` | `hasKey`, `setSecret`, `deleteSecret` | OS Keychain / Credential Manager / Keystore |
-| `hostUI` | `setColorScheme`, `copyToClipboard`, `notify` | Native theme, clipboard & OS notifications |
-| `link` | `send`, `onFrame` | Opaque binary frame relay (`0600` Unix socket / Named Pipe / Iroh PQC) |
-| `trust` | `publicKey`, `authorize` | Hardware / Keychain `Ed25519` signing + Layer 2 / TouchID / FaceID |
+| Platform | Source and capabilities |
+| --- | --- |
+| **Desktop** | `apps/desktop` uses Tauri to host the shared canvas and daemon sidecar. The macOS build includes native system integration. |
+| **iOS** | `apps/ios` contains mobile host and binding source. Features depend on the build and release. |
+| **Android** | `apps/android` contains mobile host and binding source. Features depend on the build and release. |
 
-## Native Client Matrix [#client-matrix]
+## P2P and Self-Hosted Relay [#p2p-sync]
 
-| Platform | Stack | Native Capabilities & Security |
-| --- | --- | --- |
-| **macOS (Tier 1)** | Swift 6.2 + SwiftUI (`sdk 27.2`) | Liquid Glass floating chrome, full-bleed `WKWebView` with dynamic safe areas, native Layer 2 `INV-09` approval sheet, Keychain + TouchID. |
-| **Windows / Linux** | Tauri 2 + `tauri-specta` | Vibrancy / Mica window effects, tray, global shortcut (`CmdOrCtrl+Shift+S`), Raw Binary IPC (`ArrayBuffer`), `solir://` scheme, managed `solird` sidecar. |
-| **iOS** | SwiftUI + `WKWebView` | Thin native shell with `solir://` interception, Keychain storage, FaceID / TouchID `INV-09` gates, and UniFFI bindings. |
-| **Android** | Jetpack Compose + `WebView` | `AndroidKeyStore`, `BiometricPrompt` approval signing, and UniFFI native bindings. |
+Local use does not require a hosted relay. `crates/native-modules` contains local-first P2P configuration and supports an explicitly configured self-hosted relay. Cross-device availability depends on the client, network, and deployment configuration.
 
-## Zero-Cloud Post-Quantum P2P & BYO Relay (`INV-13`) [#p2p-sync]
+## Update Verification [#pqc-updates]
 
-- **Out-of-the-Box Zero-Cloud Sync**: Local LAN mDNS and `iroh` 1.x QUIC P2P run with `RelayMode::Disabled`, requiring zero cloud accounts or vendor servers.
-- **Self-Hosted Cross-Network Relay**: Teams spanning subnets can optionally deploy `deploy/byo-relay/` (`RelayMode::Custom`).
-- **Hybrid PQC E2EE**: Peer payloads in `crates/native-modules` use **`X25519` + NIST FIPS 203 `ML-KEM-1024` + `HKDF-SHA256` + `AES-256-GCM`**.
-
-## Dual-Signed Post-Quantum Updates (`INV-11`) [#pqc-updates]
-
-`crates/pqc-updater` protects desktop installers and mobile OTA bundles with dual signatures and TUF 4-role validation:
-
-- **Dual Signatures**: Requires both classical `Ed25519` and post-quantum **NIST FIPS 204 `ML-DSA-87`** signatures.
-- **TUF Rollback & Freeze Defense**: Enforces monotonic manifest sequence numbers, timestamp freeze checks, mix-and-match protection, SHA-512 snapshot bindings, and exact byte-length verification.
+`crates/pqc-updater` and the daemon verify update metadata and payloads. Supported update paths and platforms depend on the build and release.

@@ -1,51 +1,38 @@
 ---
-title: Multi-CLI Workspace & Tasks
-description: Learn how Solir coordinates Claude Code, OpenAI Codex, Gemini CLI, and Grok with opt-in DiscoveryAccess, monotonic agent-compat.json probing, Git-tracked .solir/tasks.json, and 0-re-render streaming.
+title: Workspace and Tasks
+description: Connect assistants, manage project conversations, and inspect tasks and changes in Solir.
 ---
-
-Solir lets developers coordinate multiple specialized Agent CLIs inside one coherent workspace while eliminating dotfile pollution, UI lag during high-speed token streams, and fragmented task state across parallel runs.
 
 ## Work in a project [#project-workspace]
 
-The left navigation provides access to new chats, automations, agents and plugins, along with projects and their sessions. Select a project to see its workspace; use the composer below to select a project, branch and agent and enter a goal.
+Open a project and its conversations from the sidebar. The composer shows the current project and branch. Select the project name to switch projects, or select the branch to inspect its associated folder. Choose an assistant at the top of the conversation, and check the role and project access mode before sending.
 
-<ProductScreenshot name="project-window" alt="Solir project workspace with sidebar and composer" />
+<ProductScreenshot name="project-window" alt="Orbit assistant selector listing Claude Code and OpenAI Codex" />
 
-Open a session under the project to read the conversation and agent responses, then continue from the composer. The tabs at the top switch between open sessions and the task overview.
+Select a conversation to read messages and assistant responses. Use the workbench to browse project files, review changes, or open a terminal. Available controls depend on the conversation and its access mode.
 
-<ProductScreenshot name="session-window" alt="Question and agent response in a Solir session" />
+<ProductScreenshot name="session-window" alt="An assistant response, next-message suggestion, and summary in the Orbit main chat" />
 
-In the task overview, review items needing action, running, ready for review, and completed. Open a task to return to its work; available statuses and actions depend on the current workspace.
+## Connect an assistant and choose a model [#cli-isolation]
 
-## Multi-CLI Orchestration & Ephemeral Isolation [#cli-isolation]
+Connect an installed CLI in **Settings → Safety & Isolation**. The selector shows CLIs detected and enabled on your computer. Running them also depends on sign-in and tool configuration. Choose an assistant at the top of the conversation, then select a supported model and reasoning level in the composer. **Default** first uses the model reported by the current conversation when available, then the tool's default model. Available choices depend on the assistant.
 
-Solir wraps **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** behind three isolation guarantees:
+Opening a project takes you to the coordinator conversation, where you can choose **Chat only**, **Read only**, or **Auto-dispatch**. To use **Can edit**, select **+ (New Thread)** on the project row in the sidebar, then choose that mode in the new thread. On the first send, review the separate worktree's starting point and included files, then confirm. The assistant may send your request and related files to its provider.
 
-1. **Per-Run Ephemeral Directories**: Before any CLI executes, `internal/isolation` creates `~/.solir/runs/<runId>/ephemeral/` for transient flags, environment state, and session configuration.
-2. **Zero Host Dotfile Pollution**: Host `~/.claude`, `~/.codex`, `~/.gemini`, and `~/.grok` remain protected (`INV-12`). Ephemeral run folders are torn down on exit.
-3. **Monotonic Capability Cache (`agent-compat.json`)**: `solird` maintains `agent-compat.json` as a monotonic capability cache so CLI flag probing stays deterministic and never regresses across runs.
+## Discover local tools and reuse roles [#tool-discovery]
 
-## Opt-In Discovery (`DiscoveryAccess`) & `ToolRegistry` [#tool-discovery]
+Enable Local Agent CLI Discovery or set an executable path manually. If sign-in is needed, follow the prompts to import a local login or use another account. A role can save a name, preferred tool, and prompt. Select it in the composer to reuse its instructions. Selecting a role does not change the current tool or permissions.
 
-Rather than scraping your home directory and environment variables silently on boot, Solir enforces an explicit **Opt-In Discovery** boundary:
+## Responses and message predictions [#streaming-performance]
 
-- **Zero Silent Host Scanning**: Until you grant `DiscoveryAccess`, Solir never reads host `PATH`, `mise` shims, or local CLI login files.
-- **Declarative `ToolRegistry`**: Once consented, a `mise`-inspired `ToolRegistry` inventories available runtimes and versions cleanly.
-- **Custom Binary Overrides**: Pin team-specific or non-standard CLI binary paths directly per tool without modifying your global shell `PATH`.
+After an assistant response, a supported tool may suggest your next message in an empty composer. Turn **Show predictions** on or off under **Settings → Appearance**. Press `Tab` to accept a suggestion as a draft, then review or edit it before sending. Availability depends on the tool and conversation state. Predictions may use agent quota.
 
-## Git-Tracked MCP Task Board (`.solir/tasks.json`) [#git-task-board]
+## Review project tasks [#git-task-board]
 
-When multiple agents work on the same repository concurrently (for example, Claude Code reviewing architecture while Codex implements fixes), keeping state trapped inside individual chat transcripts causes drift and file conflicts.
+Hover over the project row in the sidebar and select **Tasks Overview**, or right-click the project and choose **Tasks Overview**. When project tabs are shown at the top, you can also select **Tasks Overview** beside **Coordinator**. On the Threads tab, switch between **Kanban** and **Grouped List**, filter by Needs Action, Running, Ready to Review, or another status, and search by title, branch, or CLI. The overview also provides access to project decisions, artifacts, and workflow.
 
-`internal/mcp` coordinates parallel agents through a shared, Git-tracked **`.solir/tasks.json`** task board inside the repository:
+<ProductScreenshot name="tasks-window" alt="Thread board in Orbit project Tasks Overview" />
 
-- **Versioned Alongside Code**: Task breakdowns, ownership, acceptance checklists, and status live in the branch and can be reviewed in PRs.
-- **Shared MCP Surface**: Every active Agent CLI reads and updates the same task board over built-in MCP tools.
+Select a task card to inspect its overview, Worktree & Diff, and conversation preview on the right. Open the full conversation from the details and respond to any displayed approval request. The board reflects project threads and their status, with actions based on the selected thread.
 
-## Atomic Block Streaming & Blob Offloading [#streaming-performance]
-
-High-throughput agent output can bog down standard React trees. Solir enforces two invariants in `@solir/stave` and `internal/sessionlog`:
-
-- **0 Historical Re-Renders (`INV-07`)**: Each `StreamBlockRow` subscribes solely to its own `blockId` via `useBlock(blockId)` (`useSyncExternalStore`). Appending streaming tokens to the active block triggers **0 re-renders** on previous blocks, asserted automatically by `React.Profiler` tests.
-- **Zero-Copy Large Payload Offloading (`INV-08`)**: Payloads exceeding `64 KiB` are offloaded to content-addressed `sessions/<id>/attachments/<sha256>` files and referenced over `BLOB_CHUNK` (`0x30`) frames via `solir://attachments/<sessionId>/<sha256>`, with Tauri desktop clients transferring Raw Binary IPC (`ArrayBuffer`).
-- **4 MiB Zero-Loss PTY Handover**: `crates/terminal-host` maintains a `4 MiB` buffer so rapid terminal bursts and interactive PTY handovers never drop bytes.
+<ProductScreenshot name="thread-window" alt="Thread details and a pending approval beside the Orbit grouped list" />

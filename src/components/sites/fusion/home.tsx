@@ -52,7 +52,7 @@ function HomeResources({ locale }: { locale: Locale }) {
           </p>
           <div className={styles.links}>
             <Link href={localizeHref("/docs/licensing-and-support#editions", locale)}>{zh ? "Skyloom 版本说明" : "Skyloom editions"} <ArrowRight size={16} /></Link>
-            <a href="https://github.com/SkyMythos-ai/skybot">Solir <ArrowUpRight size={16} /></a>
+            <a href="https://github.com/skymythos/Solir">Solir <ArrowUpRight size={16} /></a>
             <a href={lyraRepositoryUrl}>AI-Gateway <ArrowUpRight size={16} /></a>
           </div>
         </div>

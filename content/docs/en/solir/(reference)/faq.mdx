@@ -1,46 +1,51 @@
 ---
 title: Solir FAQ
-description: Answers to common developer and security questions about Solir's zero-port architecture, zero-SQLite storage, OS sandbox isolation, PQC P2P, and Harness migration.
+description: Troubleshoot local assistants, project access, task overview, and conversation runs.
 ---
 
-Common questions from developers and security teams evaluating Solir.
-
-## Architecture & Storage [#architecture-and-storage]
+## Clients and versions [#architecture-and-storage]
 
 <Accordions type="multiple">
-  <Accordion id="solir-faq-no-web" title="Does Solir expose a standalone browser Web UI on localhost?">
-    No. Under the `Stave × Clef` architecture, Solir ships **zero standalone browser Web surface** and **zero HTTP/WS control-plane ports**. Native desktop and mobile clients communicate over a `0600` Unix socket / Named Pipe (`stdin` handshake + `ExitWithParent`) or PQC P2P using 5-byte binary frames. `pnpm dev` runs a dev-only mock host that compiles to **0 bytes** in production embeds.
+  <Accordion id="solir-faq-no-web" title="Can I use Solir in a browser?">
+    This guide covers the desktop client. In the source repository, `pnpm dev` is an interface development mode with a preview connection. The production client requires a native host. See the download dialog for available releases and installation instructions.
   </Accordion>
-
-  <Accordion id="solir-faq-no-sqlite" title="Why JSONL + bbolt + Zstd instead of SQLite?">
-    Avoiding SQLite eliminates all CGO cross-compilation complexity while append-only sharded JSONL (`{epoch, seq}`) makes causal recovery, auditing, and P2P sync straightforward. Sessions older than 7 days compress via pure-Go Zstd, and `sessions.bbolt` acts purely as a rebuildable search index.
-  </Accordion>
-
-  <Accordion id="solir-faq-stave-no-useeffect" title="Why are useEffect and switch banned in product React components (INV-06)?">
-    `INV-06` prevents effect races, hidden side effects, and token-streaming jank. Timers and async orchestration live in `StaveScheduler` and framework-agnostic controllers, while `StreamBlockRow` uses `useBlock(id)` (`useSyncExternalStore`) for **0 historical re-renders**.
+  <Accordion id="solir-faq-version" title="Why does my interface look different from the screenshots?">
+    The screenshots show the newer workspace. Your downloaded version may differ. Check its version and prerelease label in the download dialog, then use the controls available in your client.
   </Accordion>
 </Accordions>
 
-## Isolation, Sandbox & Approvals [#isolation-and-approvals]
+## Assistant connections and access [#isolation-and-approvals]
 
 <Accordions type="multiple">
-  <Accordion id="solir-faq-cli-config" title="Will running Claude Code and Codex in Solir mutate my ~/.claude or ~/.codex?">
-    No. Every run writes ephemeral settings into `~/.solir/runs/<runId>/ephemeral/` and `<SandboxRoot>/profiles/<name>/home/`. Your host `~/.claude`, `~/.codex`, `~/.gemini`, and `~/.grok` remain protected by `ProtectedPaths`, and ephemeral run folders are cleaned up on exit.
+  <Accordion id="solir-faq-cli-config" title="What if I cannot find or sign in to my assistant?">
+    Check that the CLI is installed and executable. In **Settings → Safety & Isolation**, enable local discovery and scan again, or set the executable path manually. Follow the prompts to import a local login or sign in to another account inside the sandbox.
   </Accordion>
-
-  <Accordion id="solir-faq-network-pause" title="What happens if an agent inside the sandbox tries to contact an unknown domain?">
-    `NetworkProxy` pauses that `CONNECT` goroutine in place without killing the agent process and pushes an `APPROVAL_REQUEST` (`ONCE` / `PROJECT` / `DENY`) to your client. Once you decide, execution resumes cleanly.
+  <Accordion id="solir-faq-access" title="What should I check before opening and editing a project?">
+    Review the resolved repository root and branch before opening. The project opens in the coordinator conversation, where **Auto-dispatch** is available. To edit directly, select **+ (New Thread)** on the project row in the sidebar and choose **Can edit** in the new thread. On the first send, review the separate worktree's starting point and included files, then confirm. See [Workspace and Tasks](/docs/solir/workspace-and-clis).
+  </Accordion>
+  <Accordion id="solir-faq-network-pause" title="What should I do when Solir asks for authorization?">
+    Review the requested action and its scope before allowing or declining it. An assistant may send messages, files, and code to its provider, so check the content before sending.
   </Accordion>
 </Accordions>
 
-## P2P Sync & Enterprise Upgrade [#p2p-and-upgrade]
+## Conversations and tasks [#conversations-and-tasks]
 
 <Accordions type="multiple">
-  <Accordion id="solir-faq-p2p-cloud" title="Does P2P sync between desktop and mobile require an official Solir cloud account?">
-    No (`INV-13`). LAN mDNS and `iroh` 1.x QUIC work out of the box with `RelayMode::Disabled`, or you can self-host `deploy/byo-relay/` across subnets. All payloads use `X25519 + ML-KEM-1024 + AES-256-GCM` E2EE.
+  <Accordion id="solir-faq-tasks" title="Where is Tasks Overview?">
+    Hover over the project row in the sidebar and select **Tasks Overview**, or right-click the project and choose **Tasks Overview**. When project tabs are shown at the top, select **Tasks Overview** beside **Coordinator**. Select a card in Kanban or Grouped List to inspect its details on the right.
   </Accordion>
+  <Accordion id="solir-faq-prediction" title="Why don't I see a next-message suggestion?">
+    Check **Show predictions** under **Settings → Appearance**. The switch appears when a supported assistant is available. Suggestions also depend on the conversation state and may appear in an empty composer after a response. Review the accepted draft and send it yourself.
+  </Accordion>
+  <Accordion id="solir-faq-disconnected" title="What if the local service disconnects or a run has an unknown result?">
+    Copy any unsent draft, then quit and reopen Solir. If the last run's result is unknown, check files and running processes. Mark it interrupted only after confirming it has stopped. Runs do not retry automatically.
+  </Accordion>
+</Accordions>
 
-  <Accordion id="solir-faq-upgrade-harness" title="Does skybot employee export leak my local API keys when moving to SkyMythos Harness?">
-    Never. `skybot.bundle/v1` explicitly strips all local API keys, Git tokens, and personal credentials, exporting only role definitions, rules, and confirmed skills.
+## Connecting devices [#p2p-and-upgrade]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-p2p-cloud" title="Can I connect another device?">
+    Local work does not require a relay. Cross-device availability depends on the client version, network, and deployment. See [Clients and Connectivity](/docs/solir/clients-and-p2p#p2p-sync).
   </Accordion>
 </Accordions>

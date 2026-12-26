@@ -1,47 +1,31 @@
 ---
 title: Solir and Harness Editions
-description: Compare open-source Solir (Apache-2.0) with Harness, understand the Harness editions, and export vetted AI employees via credential-free skybot.bundle/v1 packages.
+description: Understand Solir's local capabilities, the Harness team governance boundary, and agent profile export.
 ---
 
-**Solir** and **SkyMythos Harness** share the same operational mental model (**Supervisor + Role-Based AI Employees + Enterprise IM + Human Sign-Off + Skill Distillation**), serving individual local work and team governance respectively. Solir is Apache-2.0 open source. Harness offers the source-available Skyloom Community Edition for self-hosting and a proprietary Skyloom Enterprise Edition for private deployment and customization; see the [Harness edition comparison](/docs/licensing-and-support#editions).
-
-The comparison below highlights Enterprise Edition capabilities; consult the edition comparison for the Community Edition scope. Check the selected edition and release when planning a migration.
+Solir is a local-first agent workspace licensed under Apache-2.0. SkyMythos Harness supports team collaboration and governance through Community and Enterprise editions. See the [Harness edition comparison](/docs/licensing-and-support#editions). Enterprise capabilities depend on the selected edition and deployment.
 
 ## Capability Boundary Comparison [#comparison]
 
-| Dimension | Solir Local (Apache-2.0) | SkyMythos Harness (Enterprise Edition) |
+| Dimension | Local Solir | Harness team governance |
 | --- | --- | --- |
-| **Target Audience** | Individual developers & small agile teams | 50–5,000+ engineering and business organizations |
-| **Execution Boundary** | Local workstation + OS-native sandbox (`<SandboxRoot>` / `~/.solir`) | Multi-cluster isolated cloud sandboxes (K8s / gVisor / E2B pools) & persistent Cloud Computers |
-| **Credential Security** | OS Keychain & isolated virtual HOME (`INV-12`) | Zero-plaintext **Vault Gateway** (`allowedHosts` allowlists; secrets never enter sandboxes) |
-| **Availability & Recovery** | Active while workstation runs; local checkpoint resume | 7×24 unattended durable execution (`RunJournal v2`) across sleeps and Pod restarts |
-| **Identity & Compliance** | Local Bearer tokens + PQC device pairing & `INV-09` dual signing | Enterprise OIDC/SSO (Feishu/Lark/Slack), multi-workspace RBAC, offboarding, and full audit trails |
-| **Knowledge Scope** | Personal logs, Git `.solir/tasks.json`, and local skills | Permission-scoped LightRAG knowledge bases with exact source citations |
-| **Cost & Observability** | Local Model Profiles | Unified **AI-Gateway** budgets, ROI dashboards, and OpenTelemetry + GreptimeDB traces |
+| Execution and recovery | A user-operated local daemon and locally persisted session history. | Centrally managed execution and recovery capabilities depend on the deployment. |
+| Identity and credentials | Host credential storage and paired devices. | Team identity, membership, and organization policies depend on the edition. |
+| Controls | Local project grants, approvals, and records. | Organization-wide roles and governance can be configured according to the deployment. |
+| Knowledge | Local project memory, artifacts, and agent profiles. | Shared knowledge and access controls depend on the edition. |
 
-## Seamless Upgrade Path (`skybot.bundle/v1`) [#upgrade-path]
+## Agent Profile Export and Migration Review [#upgrade-path]
 
-<Steps>
-  <Step>
-    ### Validate Skills Locally
+Start the [standalone daemon](/docs/solir/quick-start#cli-commands) and list local agents from the Solir repository root. Replace `AGENT_ID` in the second command with an ID from the list to print the profile as JSON.
 
-    Refine employee prompts, boundaries, and confirmed skills inside your local Solir workspace.
-  </Step>
-  <Step>
-    ### Export a Credential-Free Bundle
+```bash
+./bin/slr agent list
+./bin/slr agent export AGENT_ID
+```
 
-    ```bash
-    skybot employee export <employee-id>
-    ```
+The export covers one agent profile. Session history, host credentials, and workspace files remain on the host. Instructions and other user-authored fields can contain sensitive information, so review them before sharing.
 
-    This produces a self-contained JSON bundle (`schema: "skybot.bundle/v1"`) preserving role instructions and vetted skills while **strictly excluding local API keys, Git tokens, and personal credentials**.
-  </Step>
-  <Step>
-    ### Import into SkyMythos Harness
-
-    Import `skybot.bundle/v1` into any team workspace in SkyMythos Harness—members run the shared employee under their own authorized gateway quotas and connector grants.
-  </Step>
-</Steps>
+Before moving content to Harness, confirm the target edition's supported configuration, import methods, and permissions, then prepare the content according to the available features.
 
 <Callout type="info" title="Continue Evaluating Enterprise">
   - [Compare Harness Editions & Licensing](/docs/licensing-and-support#editions)

@@ -1,53 +1,34 @@
 ---
-title: 多端原生壳、后量子 P2P 与安全更新
-description: 了解 Stave NativeComponentRegistry、18 个零业务设备原语（INV-03）、macOS Liquid Glass 与全铺安全区、iroh 后量子端到端加密直连及双签名 TUF 更新。
+title: 客户端、设备能力与连接
+description: 了解 Solir 共享画布、Tauri 桌面宿主、设备能力、连接与更新校验。
 ---
 
-当前提供 macOS 的 Apple Silicon 与 Intel DMG；其他平台暂无现成下载包。以下多端内容描述源码和架构，请以各平台实际构建与可用性为准。
+当前提供 macOS 的 Apple Silicon 与 Intel DMG。其他平台的源码与构建状态不代表已有可下载版本，请以实际发布为准。
 
+## 共享画布与桌面宿主 [#native-registry]
 
-Solir 采用“1 套核心、4 个原生壳”的跨端工程设计，避免在不同平台上重复编写业务逻辑或状态机：客户端画布由共享的 `@solir/stave` + React 19 驱动，而原生桌面与移动端外壳只负责系统外观、安全存储与硬件生物识别。
+Tauri 桌面宿主从 `apps/canvas/dist` 加载共享画布。React 负责展示，`@solir/stave` 负责每个窗口的状态和意图，宿主提供系统能力。桌面适配器位于 `apps/canvas/src/bootstrap/tauriNativeModules.ts`。
 
-## Stave `NativeComponentRegistry` 与全铺安全区 [#native-registry]
+工作台的停靠、全屏和独立窗口使用共享组件。桌面浏览器标签由独立子 WebView 承载，浏览器资料与权限由宿主管理。
 
-各端外壳启动时通过 `packages/native-spec/src/component-registry.ts` 与全局 `window.solirRegisteredComponents` 声明自身原生接管的界面区域：
+## 设备能力边界 [#native-modules]
 
-- **macOS 旗舰接管**：`apps/macos` 原生接管 `["solir.sidebar", "solir.toolbar", "solir.inspector", "solir.security-modal"]`，呈献 macOS 26/27 原生 Liquid Glass 悬浮侧栏、顶部胶囊栏、右工作台与 Layer 2 安全审批窗。底层共享 `WKWebView` 100% 全铺至窗口四边；当原生面板展开或收起时，SwiftUI 实时同步 `--solir-safe-top`、`--solir-safe-left` 与 `--solir-safe-right` CSS 变量，让 `<main>` 平滑重排，同时保持 `⌘K` Spotlight 等居中模态框相对整个窗口居中。
-- **跨平台回落**：Windows / Linux（Tauri 2）注册 `[]`，自动使用同一份 React 19 + `radix-nova` shadcn/ui 画布完整接管。
-- **双向意图闭环**：原生按钮不保存业务状态，点击触发强类型 `window.solirDispatchIntent(...)` 进入 `@solir/stave`；`@solir/stave` 计算完成后向原生侧推送去重后的 `HostShellProjection` 快照。
+`packages/native-spec` 定义缓存、偏好设置、宿主 UI、二进制连接、安全存储与信任能力。桌面端还有目录选择、打开文件、计算机操作、浏览器和终端等可选能力。使用前应检查当前宿主是否提供对应能力，会话、项目和运行时操作通过 Clef 处理。
 
-## 18 个零业务设备原语（`INV-03`） [#native-modules]
+新增或调整设备能力后，运行 `node scripts/check-native-spec.mjs` 检查各平台的实现和调用。
 
-原生桥梁禁止暴露任何业务领域 RPC。四端共同实现 16 个通用 `NativeBaseModules`，桌面端额外增加 2 个 `file.*` 原语（合计 18 个，由 `scripts/check-native-spec.mjs` 与 Rust `SUPPORTED_NATIVE_METHODS` 强制校验）：
+## 客户端与平台 [#client-matrix]
 
-| 模块 | 方法清单 | 核心职责 |
-| --- | --- | --- |
-| `cache` | `get`、`put`、`evict` | 基于 `redb` 的 ACID 二级离线二进制缓存（`INV-08`） |
-| `storage` | `getString`、`setString`、`remove` | 本地偏好设置与多语言持久化 |
-| `file`（仅桌面） | `pickDirectory`、`openInHost` | OS 原生目录选择器与宿主访达/资源管理器打开 |
-| `secureStorage` | `hasKey`、`setSecret`、`deleteSecret` | 系统钥匙串 / Credential Manager / Keystore 安全存取 |
-| `hostUI` | `setColorScheme`、`copyToClipboard`、`notify` | 原生主题、剪贴板与系统通知 |
-| `link` | `send`、`onFrame` | 透传二进制帧通道（`0600` Unix Socket / Named Pipe / Iroh PQC） |
-| `trust` | `publicKey`、`authorize` | 硬件 / 钥匙串 `Ed25519` 签名与 Layer 2 / TouchID / FaceID 审批 |
+| 平台 | 源码与能力 |
+| --- | --- |
+| **桌面端** | `apps/desktop` 使用 Tauri 承载共享画布与守护进程边车。macOS 构建包含原生系统集成。 |
+| **iOS** | `apps/ios` 包含移动端宿主与绑定源码，具体功能以构建和发行情况为准。 |
+| **Android** | `apps/android` 包含移动端宿主与绑定源码，具体功能以构建和发行情况为准。 |
 
-## 四大原生客户端特性对比 [#client-matrix]
+## P2P 与自建中继 [#p2p-sync]
 
-| 平台 | 技术栈 | 原生特性与安全底座 |
-| --- | --- | --- |
-| **macOS（Tier 1 旗舰）** | Swift 6.2 + SwiftUI（`sdk 27.2`） | Liquid Glass 悬浮导航与胶囊、全铺 `WKWebView` 动态安全区、Layer 2 原生 `INV-09` 审批 Sheet、Keychain + TouchID。 |
-| **Windows / Linux** | Tauri 2 + `tauri-specta` | 原生 Vibrancy / Mica 窗体质感、系统托盘、全局快捷键 `CmdOrCtrl+Shift+S`、Raw Binary IPC（`ArrayBuffer`）、`solir://` 协议与托管 `solird` 边车。 |
-| **iOS** | SwiftUI + `WKWebView` | 轻薄原生壳、`solir://` 拦截、Keychain 存储、FaceID / TouchID 生物识别审批门禁与 UniFFI 原生绑定。 |
-| **Android** | Jetpack Compose + `WebView` | `AndroidKeyStore`、`BiometricPrompt` 生物识别签名审批与 UniFFI 原生绑定。 |
+本地使用不要求托管中继。`crates/native-modules` 包含本地优先的 P2P 配置，也支持显式配置自建中继。跨设备连接的实际可用性取决于客户端、网络和部署配置。
 
-## 无云后量子 P2P 与 BYO 中继（`INV-13`） [#p2p-sync]
+## 更新校验 [#pqc-updates]
 
-- **开箱即用零账号直连**：局域网 mDNS 自动发现与 `iroh` 1.x QUIC P2P 默认以 `RelayMode::Disabled` 运行，不依赖任何官方云账号或中心服务器。
-- **可控跨网自建中继**：对于跨办公室、跨公私网同步需求，可直接部署仓库内自带的 `deploy/byo-relay/`（`RelayMode::Custom`），流量与中继完全掌握在团队手中。
-- **混合抗量子端到端加密**：P2P 设备间配对与同步载荷由 `crates/native-modules` 采用 **`X25519` + NIST FIPS 203 `ML-KEM-1024` + `HKDF-SHA256` + `AES-256-GCM`** 混合加密，即使未来量子计算普及，历史捕获密文也无法被回溯破解。
-
-## 后量子双签名安全更新（`INV-11`） [#pqc-updates]
-
-桌面安装包与移动端 Web OTA 热更新包由 `crates/pqc-updater` 强制执行双重签名与防降级策略：
-
-- **双算法同时验证**：更新清单必须**同时**携带传统 `Ed25519` 签名与抗量子 **NIST FIPS 204 `ML-DSA-87`** 签名，缺一不可。
-- **TUF 四角色安全门禁**：校验清单序列号单调递增（防回滚）、时间戳防冻结、快照防混搭（Mix-and-Match）与 SHA-512 精确字节长度一致性。
+`crates/pqc-updater` 与守护进程负责更新元数据和载荷的校验。具体支持的更新路径及平台以相应版本的构建和发布说明为准。

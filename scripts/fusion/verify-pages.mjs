@@ -126,7 +126,12 @@ try {
     const prefix = locale === "zh" ? "/zh" : "";
     for (const [route, image] of [
       ["getting-started", `${roots.harness}/docs/${locale}/inbox-management.png`],
-      ["solir/workspace-and-clis", `${roots.solir}/home/solir/${locale}/project-window.png`],
+      ...["access", "project", "session", "tasks", "thread"].flatMap(view =>
+        [".png", "-dark.webp"].map(suffix => [
+          view === "access" ? "solir/quick-start" : "solir/workspace-and-clis",
+          `${roots.solir}/home/solir/${locale}/${view}-window${suffix}`,
+        ]),
+      ),
       ["lyra/quick-start", `${roots.lyra}/lyra-whitepaper/${locale}/console-overview.png`],
       ["lyra/lyra-models", `${roots.lyra}/lyra-whitepaper/${locale}/lyra-orchestration-detail.png`],
     ]) {
