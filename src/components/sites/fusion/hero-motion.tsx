@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import { harnessScreenRoot, lyraScreenRoot, solirScreenRoot } from "@/lib/screenshot-roots";
 import { gatewayDagPhase } from "./gateway-preview";
-import { HomeProductScene } from "./home-product-scenes";
+import { HomeProductScene, ProductWindow } from "./home-product-scenes";
 import { useSiteMotion } from "./site-motion";
 import styles from "./hero-motion.module.css";
 
@@ -46,6 +45,10 @@ function slidesFor(locale: Locale) {
 
 type Slide = ReturnType<typeof slidesFor>[number];
 
+function previewPhase(product: Slide["slug"]) {
+  return product === "ai-gateway" ? gatewayDagPhase : slideMilestones[product].length;
+}
+
 function Neighbor({ locale, slide, direction, onSelect, onHover }: {
   locale: Locale;
   slide: Slide;
@@ -53,11 +56,6 @@ function Neighbor({ locale, slide, direction, onSelect, onHover }: {
   onSelect: () => void;
   onHover: (hovered: boolean) => void;
 }) {
-  const src = {
-    harness: `${harnessScreenRoot}/home/harness/${locale}-delivery`,
-    "ai-gateway": `${lyraScreenRoot}/home/lyra/${locale}-standard`,
-    solir: `${solirScreenRoot}/home/solir/${locale}/tasks-window`,
-  }[slide.slug];
   const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
   return (
     <button
@@ -69,18 +67,11 @@ function Neighbor({ locale, slide, direction, onSelect, onHover }: {
       onMouseLeave={() => onHover(false)}
       onClick={onSelect}
     >
-      <span
-        aria-hidden="true"
-        data-preview={slide.slug}
-        className={styles.preview}
-        style={{
-          "--light": `url("${src}.${slide.slug === "solir" ? "png" : "webp"}")`,
-          "--dark": `url("${src}-dark.webp")`,
-        } as CSSProperties}
-      />
       <span className={styles.label} data-preview-label>
-        <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-        {slide.name}
+        <span key={slide.slug} className={styles.caption}>
+          <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+          {slide.name}
+        </span>
       </span>
     </button>
   );
@@ -91,7 +82,10 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const count = slides.length;
   const text = (zh: string, en: string) => locale === "zh" ? zh : en;
   const { running, reducedMotion } = useSiteMotion();
-  const [active, setActive] = useState(0);
+  const [{ position, outgoing }, setCursor] = useState<{
+    position: number;
+    outgoing?: { position: number; phase: number };
+  }>({ position: 0 });
   const [phase, setPhase] = useState(0);
   const [playback, setPlayback] = useState<"auto" | "paused" | "selected">("auto");
   const remaining = useRef<number | null>(null);
@@ -101,14 +95,20 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const [hovered, setHovered] = useState(false);
   const section = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const slide = slides[active];
+  const slideAt = (index: number) => slides[((index % count) + count) % count];
+  const slide = slideAt(position);
   const milestones = slideMilestones[slide.slug];
-  const staticPhase = slide.slug === "ai-gateway" ? gatewayDagPhase : milestones.length;
+  const visiblePhase = reducedMotion || playback === "selected" ? previewPhase(slide.slug) : phase;
   const hold = hovered || focused;
   const auto = playback === "auto";
   const playing = auto && running && inView && !detailsOpen && (!hold || phase < milestones.length);
-  const previous = (active + count - 1) % count;
-  const next = (active + 1) % count;
+  const move = useCallback((step: -1 | 1, fromPhase: number) => {
+    setCursor(cursor => ({
+      position: cursor.position + step,
+      outgoing: { position: cursor.position, phase: fromPhase },
+    }));
+    setPhase(0);
+  }, []);
 
   useEffect(() => {
     const node = section.current;
@@ -128,8 +128,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
       if (phase < milestones.length) {
         setPhase(phase + 1);
       } else {
-        setActive(index => (index + 1) % count);
-        setPhase(0);
+        move(1, phase);
       }
     }, delay);
     return () => {
@@ -137,12 +136,16 @@ export function HomeHero({ locale }: { locale: Locale }) {
       window.clearTimeout(timer);
       remaining.current = Math.max(0, deadline - performance.now());
     };
-  }, [active, count, milestones, playing, phase]);
+  }, [milestones, move, playing, phase]);
 
-  function select(index: number) {
+  function select(step: -1 | 1) {
+    if (outgoing?.position === position - step) {
+      section.current?.querySelectorAll("[data-slot]").forEach(node => {
+        node.getAnimations().forEach(animation => animation.finish());
+      });
+    }
     setPlayback("selected");
-    setActive(index);
-    setPhase(0);
+    move(step, visiblePhase);
   }
 
   function togglePlayback() {
@@ -167,7 +170,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
       onKeyDown={event => {
         if (detailsOpen || event.altKey || event.metaKey || event.ctrlKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
         event.preventDefault();
-        select(event.key === "ArrowRight" ? next : previous);
+        select(event.key === "ArrowRight" ? 1 : -1);
       }}
       onTouchStart={event => {
         const first = event.touches[0];
@@ -178,7 +181,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
         const dx = event.changedTouches[0].clientX - touch.current.x;
         const dy = event.changedTouches[0].clientY - touch.current.y;
         touch.current = null;
-        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.6)) select(dx > 0 ? previous : next);
+        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.6)) select(dx > 0 ? -1 : 1);
       }}
       onTouchCancel={() => { touch.current = null; }}
     >
@@ -206,19 +209,26 @@ export function HomeHero({ locale }: { locale: Locale }) {
             )}
           </div>
         </div>
-        <div className={styles.gallery}>
-          <Neighbor locale={locale} slide={slides[previous]} direction="previous" onSelect={() => select(previous)} onHover={setHovered} />
+        <div className={styles.gallery} data-switched={!!outgoing}>
+          <Neighbor locale={locale} slide={slideAt(position - 1)} direction="previous" onSelect={() => select(-1)} onHover={setHovered} />
           <HomeProductScene
             locale={locale}
             product={slide.slug}
-            phase={reducedMotion || playback === "selected" ? staticPhase : phase}
+            phase={visiblePhase}
             paused={!playing}
             onHover={setHovered}
             onDetails={showDetails}
             detailsOpen={detailsOpen}
             onClose={() => setDetailsOpen(false)}
-          />
-          <Neighbor locale={locale} slide={slides[next]} direction="next" onSelect={() => select(next)} onHover={setHovered} />
+          >
+            {[-2, -1, 0, 1, 2].map(slot => {
+              const index = position + slot;
+              const product = slideAt(index).slug;
+              const frame = slot === 0 ? visiblePhase : outgoing?.position === index ? outgoing.phase : previewPhase(product);
+              return <ProductWindow key={index} slot={slot} locale={locale} product={product} phase={frame} />;
+            })}
+          </HomeProductScene>
+          <Neighbor locale={locale} slide={slideAt(position + 1)} direction="next" onSelect={() => select(1)} onHover={setHovered} />
         </div>
       </div>
     </section>

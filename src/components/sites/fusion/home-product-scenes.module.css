@@ -9,7 +9,6 @@
   color: var(--f-text);
   display: grid;
   place-items: center;
-  container-type: size;
 }
 :global(html[data-theme="dark"]) .root {
   --scene-canvas: #191e26;
@@ -23,25 +22,52 @@
 .root .screen {
   position: relative;
   display: block;
-  width: min(100%, 250cqh);
+  width: 100%;
   height: 100%;
-  overflow: hidden;
   text-align: left;
-  background: var(--scene-canvas);
   cursor: zoom-in;
+  overflow: visible;
+}
+@property --carousel-edge {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+.window {
+  --side-scale: .84;
+  --carousel-edge: clamp(-1, var(--slot), 1);
+  --stride: calc(50% * (1 + var(--side-scale)) + var(--gap));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--scene-canvas);
   border: 1px solid #141e321a;
   border-radius: 10px;
   box-shadow: 0 2px 5px #0a152610, 0 20px 60px -20px #0a15264a;
+  transform: translateX(calc(var(--slot) * var(--stride))) scale(var(--side-scale));
+  opacity: .24;
 }
-:global(html[data-theme="dark"]) .root[data-screen="harness"] .screen {
+.window[data-slot="0"] {
+  transform: translateX(0) scale(1);
+  opacity: 1;
+}
+.window:is([data-slot="-2"], [data-slot="2"]) {
+  opacity: 0;
+}
+:global(html[data-theme="dark"]) .window[data-product="harness"] {
   border-color: #ffffff30;
   box-shadow: 0 1px 3px #0003, 0 24px 72px -20px #0009;
 }
-.root:is([data-screen="ai-gateway"], [data-screen="solir"]) .screen {
+.window:is([data-product="ai-gateway"], [data-product="solir"]) {
   background: transparent;
   box-shadow: none;
   border-color: transparent;
   filter: drop-shadow(0 16px 20px #0a152626);
+}
+.window[data-product="solir"] [data-view],
+.window[data-product="ai-gateway"] [data-current] {
+  transform: translateX(calc(var(--carousel-edge) * (50% - 50cqw)));
 }
 .display {
   display: block;
@@ -129,10 +155,14 @@
   .workspace[data-active="true"] { transition: opacity .32s ease; }
   .workspace[data-active="false"] { transition: opacity 0s .32s; }
   .compact [data-visible] { transition: opacity .4s ease; }
-  .display { animation: reveal .3s ease-out; }
-}
-@keyframes reveal {
-  from { opacity: .55; transform: translateX(6px); }
+  :global([data-site-motion="active"]) .window {
+    --slide: .56s cubic-bezier(.26, .74, .22, 1);
+    --fade: ease-in;
+    transition: transform var(--slide), --carousel-edge var(--slide), opacity .5s var(--fade);
+  }
+  :global([data-site-motion="active"]) .window[data-slot="0"] {
+    --fade: ease-out;
+  }
 }
 .imageToolbar button,
 .closeButton {

@@ -12,6 +12,7 @@ import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-pr
 import styles from "./home-product-scenes.module.css";
 
 type SceneProps = {
+  children: ReactNode;
   locale: Locale;
   product: FlagshipSlug;
   phase: number;
@@ -229,7 +230,26 @@ export function ProductPreview({ product, locale, children }: {
   );
 }
 
-export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose }: SceneProps) {
+export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps, "locale" | "product" | "phase"> & { slot: number }) {
+  return (
+    <span className={styles.window} data-slot={slot} data-product={product} aria-hidden="true" style={{ "--slot": slot } as CSSProperties}>
+      <span className={styles.display}>
+        {product === "solir" ? (
+          <SolirPreview phase={phase} locale={locale} />
+        ) : product === "ai-gateway" ? (
+          <GatewayPreview locale={locale} phase={phase} />
+        ) : (
+          <>
+            <WorkspacePreview phase={phase} locale={locale} />
+            <CompactWorkspace phase={phase} text={(zh, en) => locale === "zh" ? zh : en} />
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
+export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose, children }: SceneProps) {
   const text: Text = (zh, en) => locale === "zh" ? zh : en;
   return (
     <div className={styles.root} data-phase={phase} data-paused={paused} data-screen={product}>
@@ -242,18 +262,7 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
         aria-haspopup="dialog"
         aria-label={product === "harness" ? text("放大查看 SkyBot 工作区", "Enlarge SkyBot workspace") : product === "ai-gateway" ? text("放大查看 Lyra 控制台", "Enlarge Lyra console") : text("放大查看 Solir 工作区", "Enlarge Solir workspace")}
       >
-        <span key={product} className={styles.display} aria-hidden="true">
-          {product === "solir" ? (
-            <SolirPreview phase={phase} locale={locale} />
-          ) : product === "ai-gateway" ? (
-            <GatewayPreview locale={locale} phase={phase} />
-          ) : (
-            <>
-              <WorkspacePreview phase={phase} locale={locale} />
-              <CompactWorkspace phase={phase} text={text} />
-            </>
-          )}
-        </span>
+        {children}
       </button>
       <ProductDialog locale={locale} product={product} phase={phase} detailsOpen={detailsOpen} onClose={onClose} />
     </div>

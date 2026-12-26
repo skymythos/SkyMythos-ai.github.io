@@ -27,23 +27,124 @@ const productNames = { harness: "Harness", "ai-gateway": "AI-Gateway", solir: "S
 const staticPhases = ["3", "1", "2"];
 
 async function checkNeighbors(hero, language, dark, current) {
-  const expected = {
-    harness: `${roots.harness}/home/harness/${language}-delivery${dark ? "-dark" : ""}.webp`,
-    "ai-gateway": `${roots.lyra}/home/lyra/${language}-standard${dark ? "-dark" : ""}.webp`,
-    solir: `${roots.solir}/home/solir/${language}/tasks-window${dark ? "-dark.webp" : ".png"}`,
-  };
+  const screen = hero.locator('[data-screen][data-phase] button[aria-haspopup="dialog"]');
+  assert.equal(await screen.locator("[data-slot]").count(), 5);
   for (const [direction, offset] of [["previous", -1], ["next", 1]]) {
     const product = products[(current + offset + products.length) % products.length];
     const neighbor = hero.locator(`button[data-neighbor="${direction}"]`);
     const label = neighbor.locator("[data-preview-label]");
-    const preview = neighbor.locator("[data-preview]");
+    const slot = screen.locator(`[data-slot="${offset}"]`);
+    const active = slot.locator('[data-view][data-active="true"]');
     assert.equal(await neighbor.count(), 1);
     assert.equal(await neighbor.getAttribute("aria-label"), language === "zh" ? `切换到 ${productNames[product]}` : `Switch to ${productNames[product]}`);
     assert(await label.isVisible());
     assert((await label.innerText()).includes(productNames[product]));
-    assert.equal(await preview.getAttribute("data-preview"), product);
-    assert.equal((await previewImage(preview)).path, expected[product]);
+    assert.equal(await slot.getAttribute("data-product"), product);
+    const view = await active.getAttribute("data-view");
+    if (product === "harness") {
+      assert(["request", "response", "delivery"].includes(view));
+      assert.deepEqual(await previewImage(active), {
+        path: `${roots.harness}/home/harness/${language}-${view}${dark ? "-dark" : ""}.webp`, width: 3600, height: 3150,
+      });
+    } else if (product === "ai-gateway") {
+      assert(["logs", "detail", "timeline"].includes(view));
+      const image = await previewImage(active, "::before");
+      const size = image.path.match(/-(portrait|tablet|standard|desktop|laptop|wide)(?:-dark)?\.webp$/)?.[1];
+      const sizes = { portrait: [1280, 1584], tablet: [1856, 1480], standard: [2368, 1480], desktop: [2592, 1312], laptop: [2912, 1312], wide: [3280, 1312] };
+      assert(size, image.path);
+      assert.deepEqual(image, {
+        path: `${roots.lyra}/home/lyra/${language}-${view === "detail" ? "" : view + "-"}${size}${dark ? "-dark" : ""}.webp`,
+        width: sizes[size][0], height: sizes[size][1],
+      });
+    } else {
+      assert(["project", "session", "tasks"].includes(view));
+      const image = await previewImage(active);
+      const suffix = image.path.match(/(-compact|-window)?(?:-dark\.webp|\.png)$/)?.[1] || "";
+      const size = suffix === "-compact" ? [1200, 1648] : suffix === "-window" ? [2800, 1750] : [2800, 1192];
+      assert.deepEqual(image, {
+        path: `${roots.solir}/home/solir/${language}/${view}${suffix}${dark ? "-dark.webp" : ".png"}`, width: size[0], height: size[1],
+      });
+    }
   }
+}
+
+async function waitWindow(slot) {
+  await slot.evaluate(async node => {
+    let transitions = node.getAnimations().filter(animation => animation.transitionProperty === "transform");
+    while (transitions.length) {
+      await Promise.all(transitions.map(animation => animation.finished.catch(() => {})));
+      transitions = node.getAnimations().filter(animation => animation.transitionProperty === "transform");
+    }
+  });
+}
+
+async function checkWindowMotion(hero, direction, reduced = false) {
+  const screen = hero.locator('[data-screen][data-phase] button[aria-haspopup="dialog"]');
+  await Promise.all([
+    waitWindow(screen.locator('[data-slot="0"]')),
+    waitWindow(screen.locator(`[data-slot="${direction === "next" ? 1 : -1}"]`)),
+  ]);
+  const result = await hero.evaluate(async (hero, { direction, reduced }) => {
+    const screen = hero.querySelector('[data-screen][data-phase] button[aria-haspopup="dialog"]');
+    const windows = [screen.querySelector('[data-slot="0"]'), screen.querySelector(`[data-slot="${direction === "next" ? 1 : -1}"]`)];
+    const snapshot = () => ({
+      screen: screen.getBoundingClientRect().toJSON(),
+      windows: windows.map(node => ({ box: node.getBoundingClientRect().toJSON(), slot: node.dataset.slot, product: node.dataset.product, connected: node.isConnected })),
+      sameScreen: hero.querySelector('[data-screen][data-phase] button[aria-haspopup="dialog"]') === screen,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    });
+    const before = snapshot();
+    hero.querySelector(`button[data-neighbor="${direction}"]`).click();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const animations = windows.map(node => node.getAnimations().find(item => item.transitionProperty === "transform"));
+    if (reduced) return { before, end: snapshot(), transitions: animations.filter(Boolean).length };
+    if (animations.some(item => !item)) return { error: "未检测到两个窗口的 transform 过渡" };
+    for (const item of animations) item.pause();
+    const seek = fraction => {
+      for (const item of animations) {
+        const { delay, duration } = item.effect.getTiming();
+        if (typeof duration !== "number" || !Number.isFinite(duration) || duration <= 0) throw new Error("窗口过渡时长无效");
+        item.currentTime = delay + duration * fraction;
+      }
+      return snapshot();
+    };
+    const start = seek(0);
+    const middle = seek(0.5);
+    const end = seek(1);
+    for (const item of animations) item.finish();
+    return { before, start, middle, end };
+  }, { direction, reduced });
+  assert(!result.error, result.error);
+  const { before, end } = result;
+  const snapshots = reduced ? [before, end] : [before, result.start, result.middle, end];
+  for (const state of snapshots) {
+    assert(state.sameScreen && state.windows.every(node => node.connected) && !state.overflow, `轮播窗口节点或页面溢出异常 ${direction}`);
+    for (const field of ["x", "y", "width", "height"]) {
+      assert(Math.abs(state.screen[field] - before.screen[field]) < 1, `中心按钮位置或尺寸变化 ${direction}`);
+    }
+  }
+  assert.deepEqual(before.windows.map(node => node.slot), ["0", direction === "next" ? "1" : "-1"]);
+  assert.deepEqual(end.windows.map(node => node.slot), [direction === "next" ? "-1" : "1", "0"]);
+  assert.notEqual(before.windows[0].product, before.windows[1].product);
+  assert.deepEqual(end.windows.map(node => node.product), before.windows.map(node => node.product));
+  const center = box => box.x + box.width / 2;
+  assert(Math.abs(center(end.windows[1].box) - center(end.screen)) < 1, `进入窗口未居中 ${direction}`);
+  if (reduced) {
+    assert.equal(result.transitions, 0, `减少动态时仍有窗口过渡 ${direction}`);
+    return;
+  }
+  const sign = direction === "next" ? -1 : 1;
+  for (const index of [0, 1]) {
+    const start = center(result.start.windows[index].box);
+    const middle = center(result.middle.windows[index].box);
+    const finish = center(end.windows[index].box);
+    assert(Math.abs(start - center(before.windows[index].box)) < 1, `窗口起点不连续 ${direction} ${index}`);
+    assert((middle - start) * sign > 1 && (finish - middle) * sign > 1, `窗口未向同一方向连续移动 ${direction} ${index}`);
+  }
+  const currentShift = center(end.windows[0].box) - center(result.start.windows[0].box);
+  const incomingShift = center(end.windows[1].box) - center(result.start.windows[1].box);
+  assert(Math.abs(currentShift - incomingShift) < 1, `窗口移动距离不一致 ${direction}`);
 }
 
 async function checkNeighborLayout(hero, frame, width, height, label) {
@@ -97,6 +198,7 @@ async function checkWorkspace(screen, language, dark) {
 }
 
 async function checkGateway(screen, language, dark, current = "detail") {
+  await waitWindow(screen);
   const frame = screen.locator(`[data-current="${current}"]`);
   const active = frame.locator('[data-active="true"]');
   assert.equal(await active.getAttribute("data-view"), current);
@@ -206,9 +308,10 @@ try {
   const title = hero.getByRole("heading", { level: 1 });
   const scene = hero.locator("[data-phase]");
   const screen = scene.locator("button[aria-haspopup=dialog]");
+  const center = screen.locator('[data-slot="0"]');
   const playback = hero.locator("button[data-playback]");
   const dialog = hero.getByRole("dialog");
-  const first = await previewImage(screen.locator('[data-view="request"]'));
+  const first = await previewImage(center.locator('[data-view="request"]'));
   if (process.env.GITHUB_PAGES === "true" || origin.startsWith("https://") || first.path.startsWith("/sites/fusion/harness/")) {
     for (const product of Object.keys(roots)) roots[product] = (await screenshotAssets("public/sites/fusion", product)).root;
   }
@@ -217,13 +320,25 @@ try {
   assert.equal(await hero.getByRole("button").count(), 4);
   assert.equal(await button(hero, "暂停演示").count(), 1);
   await checkNeighbors(hero, "zh", false, 0);
+  await checkWindowMotion(hero, "next");
+  assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
+  await checkWindowMotion(hero, "previous");
+  assert.equal(await scene.getAttribute("data-screen"), "harness");
+  await screen.focus();
+  const screenHandle = await screen.elementHandle();
+  for (const key of ["ArrowRight", "ArrowLeft"]) {
+    await screen.press(key);
+    assert(await screen.evaluate((node, original) => node === original && node === document.activeElement, screenHandle));
+  }
+  await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
   await title.filter({ hasText: "AI-Gateway" }).waitFor();
   for (const [view, label] of [["logs", "调用日志"], ["detail", "依赖图"], ["timeline", "时间线"]]) {
-    await checkGateway(screen, "zh", false, view);
+    await checkGateway(center, "zh", false, view);
     const state = await screen.evaluate(async node => {
-      await Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished));
-      const drawer = getComputedStyle(node.querySelector('[data-view="detail"]'), "::after");
-      const timeline = getComputedStyle(node.querySelector('[data-view="timeline"]'));
+      const center = node.querySelector('[data-slot="0"]');
+      await Promise.all(center.getAnimations({ subtree: true }).map(animation => animation.finished));
+      const drawer = getComputedStyle(center.querySelector('[data-view="detail"]'), "::after");
+      const timeline = getComputedStyle(center.querySelector('[data-view="timeline"]'));
       return { open: drawer.transform === "none", timeline: timeline.opacity === "1" };
     });
     assert.deepEqual(state, { open: view !== "logs", timeline: view === "timeline" });
@@ -256,7 +371,7 @@ try {
   assert.equal(await button(hero, "暂停演示").count(), 1);
   await screen.hover();
   for (const view of ["project", "session", "tasks"]) {
-    const frame = screen.locator(`[data-active="true"][data-view="${view}"]`);
+    const frame = center.locator(`[data-active="true"][data-view="${view}"]`);
     await frame.waitFor();
     await checkSolirFrame(frame, "zh", false);
   }
@@ -321,6 +436,10 @@ try {
   for (const path of ["/zh/", "/"]) {
     const zh = path === "/zh/";
     await page.goto(origin + path, { waitUntil: "networkidle" });
+    if (zh) {
+      await checkWindowMotion(hero, "next", true);
+      await checkWindowMotion(hero, "previous", true);
+    }
     if (!zh) assert.doesNotMatch(await page.locator("main").innerText(), /\p{Script=Han}/u);
     for (const id of ["products", "platform", "solutions", "work", "governance", "pricing-overview-title", "security-timeline-heading", "developers", "about", "contact"]) {
       assert.equal(await page.locator("#" + id).count(), 1);
@@ -423,14 +542,14 @@ try {
     assert.equal(await hero.getByRole("button").count(), 4);
     assert.equal(await playback.count(), 0);
     await checkNeighbors(hero, language, true, 0);
-    await checkWorkspace(screen, language, true);
+    await checkWorkspace(center, language, true);
     await screen.click();
     assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/home/harness/${language}-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
     await checkNeighbors(hero, language, true, 1);
-    await checkGateway(screen, language, true);
+    await checkGateway(center, language, true);
     await screen.click();
     await checkGatewayDialog(dialog, language, true);
     await page.keyboard.press("Escape");
@@ -438,7 +557,7 @@ try {
     await screen.press("ArrowRight");
     await checkNeighbors(hero, language, true, 2);
     for (const view of ["project", "session", "tasks"]) {
-      const frame = screen.locator(`[data-view="${view}"]`);
+      const frame = center.locator(`[data-view="${view}"]`);
       await checkSolirFrame(frame, language, true);
     }
     await screen.click();
@@ -450,10 +569,10 @@ try {
     await checkNeighbors(hero, language, false, 2);
     await screen.press("ArrowLeft");
     await checkNeighbors(hero, language, false, 1);
-    await checkGateway(screen, language, false);
+    await checkGateway(center, language, false);
     await screen.press("ArrowLeft");
     await checkNeighbors(hero, language, false, 0);
-    await checkWorkspace(screen, language, false);
+    await checkWorkspace(center, language, false);
     const actions = zh ? ["查看工作区", "查看控制台"] : ["View workspace", "View console"];
     for (const [index, label] of actions.entries()) {
       if (index > 0) await screen.press("ArrowRight");
@@ -522,11 +641,11 @@ try {
         assert.equal(await hero.getByRole("button").count(), 4);
         assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
         assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
-        if (index === 1) await checkGateway(screen, language, false);
+        if (index === 1) await checkGateway(center, language, false);
         if (index === 2) {
-          assert.equal(await screen.locator('[data-active="true"]').getAttribute("data-view"), "tasks");
+          assert.equal(await center.locator('[data-active="true"]').getAttribute("data-view"), "tasks");
           for (const view of ["project", "session", "tasks"]) {
-            await checkSolirFrame(screen.locator(`[data-view="${view}"]`), language, false);
+            await checkSolirFrame(center.locator(`[data-view="${view}"]`), language, false);
           }
         }
         const label = `${path} ${products[index]} ${width}×${height}`;
@@ -538,7 +657,7 @@ try {
         assert.deepEqual(frame, initialFrame, "轮播切换导致画面移动 " + label);
         assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
         if (index === 0 && width <= 700) {
-          const bottom = await screen.locator("[data-visible]").last().boundingBox();
+          const bottom = await center.locator("[data-visible]").last().boundingBox();
           assert(bottom && bottom.y + bottom.height <= frame.y + frame.height, "紧凑工作区底部被裁切 " + label);
         }
         await checkNeighborLayout(hero, frame, width, height, label);
