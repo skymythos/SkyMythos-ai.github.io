@@ -616,11 +616,15 @@ try {
     const workspace = button(page, zh ? "放大查看 Solir 工作区" : "Enlarge Solir workspace");
     for (const [width, variant] of [[1440, ""], [1024, "-window"], [320, "-compact"]]) {
       await page.setViewportSize({ width, height: 800 });
-      const cover = await workspace.locator("..").locator("figure img:visible").evaluate(async img => {
+      const cover = workspace.locator("..").locator("figure img:visible");
+      const expected = `${roots.solir}/home/solir/${language}/tasks${width === 320 ? "-compact" : "-window"}.png`;
+      await page.waitForFunction(({ img, path }) => img.complete && img.currentSrc === new URL(path, location.href).href,
+        { img: await cover.elementHandle(), path: expected });
+      const image = await cover.evaluate(async img => {
         await img.decode();
-        return new URL(img.currentSrc).pathname;
+        return [new URL(img.currentSrc).pathname, img.naturalWidth, img.naturalHeight];
       });
-      assert.equal(cover, `${roots.solir}/home/solir/${language}/tasks${width === 320 ? "-compact" : "-window"}.png`);
+      assert.deepEqual(image, [expected, ...(width === 320 ? [1200, 1648] : [2800, 1750])]);
       await workspace.press("Enter");
       await preview.waitFor();
       await checkSolirDialog(preview, language, false, variant);
