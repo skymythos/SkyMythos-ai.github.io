@@ -5,11 +5,11 @@ export type PricingPlanCard = {
   id: "community" | "enterprise";
   name: string;
   availabilityLabel: string;
-  modeSubtitle: string;
   priceLabel: string;
-  priceUnit: string;
-  tagline: string;
+  terms: string;
+  summaryParts: string[];
   primaryCta: string;
+  shortCta: string;
   primaryHref: string;
   secondaryAction: { label: string; href: string };
 };
@@ -300,8 +300,8 @@ const gatewayHighlights: PricingFeature[] = [
 ];
 
 const zhPricing: PricingCopy = {
-  title: "Harness 版本对比",
-  subtitle: "两个版本都部署在你的环境中。企业版包含社区版全部功能，并提供安全管控、团队协作与定制服务。",
+  title: "Harness 版本与定价",
+  subtitle: "两个版本都部署在你的环境中，企业版包含社区版的全部功能。",
   openSource: {
     title: "开源产品",
     subtitle: "无席位与节点限制，直接从 GitHub 获取完整源码自托管运行。",
@@ -343,11 +343,11 @@ const zhPricing: PricingCopy = {
       id: "community",
       name: "Skyloom 社区版",
       availabilityLabel: "源码可用",
-      modeSubtitle: "由团队自行部署和维护",
       priceLabel: "免费自用",
-      priceUnit: "限许可允许的用途",
-      tagline: "适合自行部署，用智能体写代码、跑测试并检查交付结果的团队。",
+      terms: "源码可用，限许可允许的用途",
+      summaryParts: ["团队自行部署和维护，用智能体", "写代码、跑测试并检查交付结果。"],
       primaryCta: "查看社区版使用范围",
+      shortCta: "查看许可范围",
       primaryHref: "/docs/licensing-and-support#editions",
       secondaryAction: { label: "阅读使用指南", href: "/docs" },
     },
@@ -355,11 +355,11 @@ const zhPricing: PricingCopy = {
       id: "enterprise",
       name: "Skyloom 企业版",
       availabilityLabel: "商业授权",
-      modeSubtitle: "私有化部署与定制开发",
       priceLabel: "按项目报价",
-      priceUnit: "商业授权与定制服务",
-      tagline: "适合需要统一管理密钥、审计智能体操作、对接内部系统的团队。",
+      terms: "商业授权，提供私有化部署与定制开发",
+      summaryParts: ["支持多智能体协作和密钥管理，", "可审计智能体操作、对接内部系统。"],
       primaryCta: "咨询私有化部署与定制",
+      shortCta: "咨询部署与定制",
       primaryHref: "/poc?enquiry=enterprise",
       secondaryAction: { label: "申请场景试点", href: "/poc" },
     },
@@ -386,8 +386,8 @@ const zhPricing: PricingCopy = {
 };
 
 const enPricing: PricingCopy = {
-  title: "Compare Harness editions",
-  subtitle: "Both editions run on your infrastructure. Enterprise includes all Community features plus security controls, group collaboration and custom integrations.",
+  title: "Harness plans and pricing",
+  subtitle: "Both editions run on your infrastructure. Enterprise includes every Community feature.",
   openSource: {
     title: "Open-source products",
     subtitle:
@@ -430,11 +430,11 @@ const enPricing: PricingCopy = {
       id: "community",
       name: "Skyloom Community",
       availabilityLabel: "Source available",
-      modeSubtitle: "Deploy and maintain it yourself",
       priceLabel: "Free for internal use",
-      priceUnit: "Subject to license terms",
-      tagline: "For teams that manage their own setup and use agents to write code, run tests and review changes.",
+      terms: "Source available, subject to license terms",
+      summaryParts: ["Deploy and maintain Skyloom yourself. Use agents to write code, run tests and review changes."],
       primaryCta: "Review license terms",
+      shortCta: "License terms",
       primaryHref: "/docs/licensing-and-support#editions",
       secondaryAction: { label: "Read the guide", href: "/docs" },
     },
@@ -442,11 +442,11 @@ const enPricing: PricingCopy = {
       id: "enterprise",
       name: "Skyloom Enterprise",
       availabilityLabel: "Commercial license",
-      modeSubtitle: "Private deployment and customization",
       priceLabel: "Custom quote",
-      priceUnit: "Commercial license and services",
-      tagline: "For teams that need managed credentials, agent activity audits and integration with internal systems.",
+      terms: "Commercial license with private deployment and customization",
+      summaryParts: ["Manage credentials, audit agent activity, run group chats and connect internal systems."],
       primaryCta: "Discuss deployment",
+      shortCta: "Get a quote",
       primaryHref: "/poc?enquiry=enterprise",
       secondaryAction: { label: "Request a pilot", href: "/poc" },
     },

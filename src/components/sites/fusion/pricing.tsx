@@ -1,30 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  MessagesSquare,
-  Server,
-  ShieldCheck,
-  Workflow,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Info } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import { getPricingCopy, type PlanFeatureGroup } from "./pricing-data";
+import { PricingComparison } from "./pricing-comparison";
+import { getPricingCopy, type OpenSourceTierCard, type PricingPlanCard } from "./pricing-data";
 import { SiteShell } from "./site-shell";
 import home from "./home.module.css";
 import site from "./site.module.css";
 import styles from "./pricing.module.css";
-
-const featureIcons: Record<PlanFeatureGroup["id"], LucideIcon> = {
-  agents: MessagesSquare,
-  security: ShieldCheck,
-  engineering: Workflow,
-  knowledge: BookOpen,
-  delivery: Server,
-};
 
 export function PricingOverview({ locale = "en" }: { locale?: Locale }) {
   const copy = getPricingCopy(locale).overview;
@@ -56,237 +39,142 @@ export function PricingOverview({ locale = "en" }: { locale?: Locale }) {
   );
 }
 
-function PlanFeatures({
-  groups,
-  enterprise,
-  locale,
-}: {
-  groups: PlanFeatureGroup[];
-  enterprise: boolean;
-  locale: Locale;
-}) {
-  const included = locale === "zh" ? "包含" : "Included";
-  const excluded = locale === "zh" ? "不包含" : "Not included";
-
+function PlanCard({ plan, locale }: { plan: PricingPlanCard; locale: Locale }) {
+  const enterprise = plan.id === "enterprise";
+  const titleId = `plan-${plan.id}-title`;
   return (
-    <div className={styles.planBody}>
-      {groups.map(({ id, title, shared, enterpriseOnly }) => {
-        const Icon = featureIcons[id];
-        return (
-          <section key={id} className={styles.featureGroup}>
-            <h3>
-              <Icon size={17} aria-hidden="true" />
-              {title[locale]}
-            </h3>
-            <ul className={styles.checklist}>
-              {[...shared, ...enterpriseOnly].map((feature, index) => {
-                const available = enterprise || index < shared.length;
-                const Mark = available ? Check : X;
-                return (
-                  <li key={feature.en} className={available ? styles.itemIncluded : styles.itemMuted}>
-                    <Link
-                      className={styles.featureLink}
-                      href={localizeHref(feature.href, locale)}
-                      prefetch={false}
-                    >
-                      <Mark size={15} aria-hidden="true" />
-                      <span className={styles.srOnly}>{available ? included : excluded} </span>
-                      <span>{feature[locale]}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
+    <article className={styles.plan} data-edition={plan.id} aria-labelledby={titleId}>
+      <Image
+        className={styles.art}
+        src={`/sites/fusion/pricing/${plan.id}.svg`}
+        width={300}
+        height={218}
+        alt=""
+        loading="eager"
+        unoptimized
+      />
+      <h2 id={titleId}>{plan.name}</h2>
+      <p className={styles.price}>{plan.priceLabel}</p>
+      <p className={styles.terms}>{plan.terms}</p>
+      <p className={styles.summary}>
+        {plan.summaryParts.map((part) => <span key={part}>{part}</span>)}
+      </p>
+      <div className={styles.actions}>
+        <Link
+          href={localizeHref(plan.primaryHref, locale)}
+          className={enterprise ? styles.primaryButton : styles.button}
+        >
+          {plan.shortCta} <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+        <Link href={localizeHref(plan.secondaryAction.href, locale)} className={styles.link}>
+          {plan.secondaryAction.label} <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function OpenSourceProduct({ card, locale }: { card: OpenSourceTierCard; locale: Locale }) {
+  return (
+    <article className={styles.product}>
+      <header className={styles.productTitle}>
+        <span
+          className={card.id === "solir" ? `${site.solirMark} ${styles.solir}` : site.gatewayMark}
+          aria-hidden="true"
+        />
+        <h3>{card.name}</h3>
+        <span className={styles.license}>{card.license}</span>
+      </header>
+      <p className={styles.productPrice}>
+        <strong>{card.priceLabel}</strong> {card.priceUnit}
+      </p>
+      <p className={styles.summary}>{card.tagline}</p>
+      <ul>
+        {card.highlights.map((feature) => (
+          <li key={feature.href}>
+            <Check size={16} aria-hidden="true" />
+            <Link href={localizeHref(feature.href, locale)} prefetch={false} className={styles.docLink}>
+              <span>{feature[locale]}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.actions}>
+        <a href={card.primaryHref} target="_blank" rel="noopener noreferrer" className={styles.button}>
+          {card.primaryLabel} <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+        <Link href={localizeHref(card.secondaryHref, locale)} className={styles.link}>
+          {card.secondaryLabel} <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+        {card.tertiaryLabel && card.tertiaryHref && (
+          <a href={card.tertiaryHref} target="_blank" rel="noopener noreferrer" className={styles.link}>
+            {card.tertiaryLabel} <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </article>
   );
 }
 
 export function PricingPage({ locale = "en" }: { locale?: Locale }) {
-  const copy = getPricingCopy(locale);
+  const { title, subtitle, plans, featureGroups, openSource, privateBanner } = getPricingCopy(locale);
+  const zh = locale === "zh";
 
   return (
     <SiteShell>
       <main id="main-content" className={styles.page}>
-        <div className={`${site.container} ${styles.pricingContainer}`}>
-          <section id="comparison" aria-labelledby="pricing-page-title">
+        <section id="comparison" className={styles.intro} aria-labelledby="pricing-page-title">
+          <div className={styles.container}>
             <header className={styles.heading}>
-              <h1 id="pricing-page-title">{copy.title}</h1>
-              <p>{copy.subtitle}</p>
+              <h1 id="pricing-page-title">{title}</h1>
+              <p>{subtitle}</p>
             </header>
-
-            <div className={styles.editions}>
-              {copy.plans.map((plan) => (
-                <article
-                  key={plan.id}
-                  className={`${styles.planCard} ${plan.id === "enterprise" ? styles.featuredPlanCard : ""}`}
-                  aria-labelledby={`plan-${plan.id}-title`}
-                >
-                  <header className={styles.planHeader}>
-                    <div className={styles.planTitleRow}>
-                      <h2 id={`plan-${plan.id}-title`}>{plan.name}</h2>
-                      <span
-                        className={
-                          plan.id === "enterprise" ? styles.statusAvailable : styles.statusMuted
-                        }
-                      >
-                        {plan.availabilityLabel}
-                      </span>
-                    </div>
-                    <p className={styles.modeSubtitle}>{plan.modeSubtitle}</p>
-                  </header>
-
-                  <div className={styles.cardSummary}>
-                    <div className={styles.priceRow}>
-                      <span className={styles.priceLabel}>{plan.priceLabel}</span>
-                      <span className={styles.priceUnit}>{plan.priceUnit}</span>
-                    </div>
-                  </div>
-                  <p className={styles.tagline}>{plan.tagline}</p>
-
-                  <div className={styles.planCtaGroup}>
-                    <Link
-                      href={localizeHref(plan.primaryHref, locale)}
-                      className={`${styles.primaryCta} ${
-                        plan.id === "enterprise"
-                          ? styles.primaryCtaFeatured
-                          : styles.primaryCtaSecondary
-                      }`}
-                    >
-                      <span>{plan.primaryCta}</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </Link>
-
-                    <Link
-                      href={localizeHref(plan.secondaryAction.href, locale)}
-                      className={styles.secondaryTextLink}
-                    >
-                      <span>{plan.secondaryAction.label}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  </div>
-
-                  <PlanFeatures
-                    groups={copy.featureGroups}
-                    enterprise={plan.id === "enterprise"}
-                    locale={locale}
-                  />
-                </article>
+            <div className={styles.plans}>
+              {plans.map((plan) => (
+                <PlanCard key={plan.id} plan={plan} locale={locale} />
               ))}
             </div>
-            <p className={styles.pricingNote}>
-              {locale === "zh"
-                ? "模型调用与算力费用由你和供应商另行结算。"
-                : "Your providers bill model usage and compute separately."}
-              {" "}
-              <Link href={localizeHref("/docs/licensing-and-support#editions", locale)}>
-                {locale === "zh" ? "了解授权与支持范围" : "Review licensing and support"}
+            <p className={styles.note}>
+              <span>
+                <Info size={16} aria-hidden="true" />
+                {zh
+                  ? "模型调用与算力费用由你和供应商另行结算。"
+                  : "Your providers bill model usage and compute separately."}
+              </span>
+              <Link href={localizeHref("/docs/licensing-and-support#editions", locale)} className={styles.link}>
+                {zh ? "了解授权与支持范围" : "Review licensing and support"}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className={styles.ossSection} aria-labelledby="oss-pricing-title">
-            <header className={styles.sectionDividerHead}>
-              <h2 id="oss-pricing-title">{copy.openSource.title}</h2>
-              <p>{copy.openSource.subtitle}</p>
+        <div className={styles.container}>
+          <PricingComparison groups={featureGroups} locale={locale} />
+          <section className={styles.openSource} aria-labelledby="oss-pricing-title">
+            <header>
+              <h2 id="oss-pricing-title">{openSource.title}</h2>
+              <p>{openSource.subtitle}</p>
             </header>
-
-            <div className={styles.plansGrid}>
-              {copy.openSource.cards.map((card) => (
-                <article key={card.id} className={styles.ossCard}>
-                  <header className={styles.cardHeader}>
-                    <div className={styles.planTitleRow}>
-                      <h3>{card.name}</h3>
-                      <span className={styles.metaText}>{card.license}</span>
-                    </div>
-                  </header>
-
-                  <div className={styles.cardSummary}>
-                    <div className={styles.priceRow}>
-                      <span className={styles.priceLabel}>{card.priceLabel}</span>
-                      <span className={styles.priceUnit}>{card.priceUnit}</span>
-                    </div>
-                    <p className={styles.tagline}>{card.tagline}</p>
-                  </div>
-
-                  <ul className={styles.ossHighlights}>
-                    {card.highlights.map((feature) => (
-                      <li key={feature.href}>
-                        <Link
-                          className={styles.featureLink}
-                          href={localizeHref(feature.href, locale)}
-                          prefetch={false}
-                        >
-                          <Check size={15} aria-hidden="true" />
-                          <span>{feature[locale]}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <footer className={styles.ossActions}>
-                    <a
-                      href={card.primaryHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.ossPrimaryBtn}
-                    >
-                      <span>{card.primaryLabel}</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                    <div className={styles.ossLinkRow}>
-                      <Link
-                        href={localizeHref(card.secondaryHref, locale)}
-                        className={styles.ossSecondaryLink}
-                      >
-                        <span>{card.secondaryLabel}</span>
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
-                      {card.tertiaryLabel && card.tertiaryHref && (
-                        <a
-                          href={card.tertiaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.ossSecondaryLink}
-                        >
-                          <span>{card.tertiaryLabel}</span>
-                          <ArrowUpRight size={13} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </footer>
-                </article>
+            <div className={styles.products}>
+              {openSource.cards.map((card) => (
+                <OpenSourceProduct key={card.id} card={card} locale={locale} />
               ))}
             </div>
           </section>
 
-          <section
-            id="private"
-            className={styles.privateBanner}
-            aria-labelledby="private-banner-heading"
-          >
-            <div className={styles.privateCopy}>
-              <h2 id="private-banner-heading">{copy.privateBanner.title}</h2>
-              <p>{copy.privateBanner.description}</p>
+          <section id="private" className={styles.contact} aria-labelledby="private-banner-heading">
+            <div>
+              <h2 id="private-banner-heading">{privateBanner.title}</h2>
+              <p>{privateBanner.description}</p>
             </div>
-
-            <div className={styles.privateActions}>
-              <Link
-                href={localizeHref(copy.privateBanner.primaryHref, locale)}
-                className={styles.bannerPrimaryBtn}
-              >
-                <span>{copy.privateBanner.primaryLabel}</span>
-                <ArrowRight size={15} aria-hidden="true" />
+            <div className={styles.actions}>
+              <Link href={localizeHref(privateBanner.primaryHref, locale)} className={styles.primaryButton}>
+                {privateBanner.primaryLabel} <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <Link
-                href={localizeHref(copy.privateBanner.secondaryHref, locale)}
-                className={styles.secondaryTextLink}
-              >
-                <span>{copy.privateBanner.secondaryLabel}</span>
-                <ArrowRight size={14} aria-hidden="true" />
+              <Link href={localizeHref(privateBanner.secondaryHref, locale)} className={styles.link}>
+                {privateBanner.secondaryLabel} <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </section>
