@@ -117,6 +117,13 @@
   }
   .result { padding-top: 3cqw; border-top: 1px solid var(--scene-line); }
   .compact [data-visible="false"] { opacity: 0; }
+  @container (max-height: 220px) {
+    .compact { line-height: 1.35; padding-bottom: 5px; }
+    .appTitle { min-height: 24px; font-size: 14px; }
+    .appTitle span { font-size: 12px; }
+    .request { padding-block: 5px; }
+    .result { padding-top: 4px; }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .workspace[data-active="true"] { transition: opacity .32s ease; }

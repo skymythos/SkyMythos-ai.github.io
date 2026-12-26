@@ -22,6 +22,55 @@ async function previewImage(frame, pseudo = null) {
 }
 
 const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/fusion" };
+const products = ["harness", "ai-gateway", "solir"];
+const productNames = { harness: "Harness", "ai-gateway": "AI-Gateway", solir: "Solir" };
+const staticPhases = ["3", "1", "2"];
+
+async function checkNeighbors(hero, language, dark, current) {
+  const expected = {
+    harness: `${roots.harness}/home/harness/${language}-delivery${dark ? "-dark" : ""}.webp`,
+    "ai-gateway": `${roots.lyra}/home/lyra/${language}-standard${dark ? "-dark" : ""}.webp`,
+    solir: `${roots.solir}/home/solir/${language}/tasks-window${dark ? "-dark.webp" : ".png"}`,
+  };
+  for (const [direction, offset] of [["previous", -1], ["next", 1]]) {
+    const product = products[(current + offset + products.length) % products.length];
+    const neighbor = hero.locator(`button[data-neighbor="${direction}"]`);
+    const label = neighbor.locator("[data-preview-label]");
+    const preview = neighbor.locator("[data-preview]");
+    assert.equal(await neighbor.count(), 1);
+    assert.equal(await neighbor.getAttribute("aria-label"), language === "zh" ? `切换到 ${productNames[product]}` : `Switch to ${productNames[product]}`);
+    assert(await label.isVisible());
+    assert((await label.innerText()).includes(productNames[product]));
+    assert.equal(await preview.getAttribute("data-preview"), product);
+    assert.equal((await previewImage(preview)).path, expected[product]);
+  }
+}
+
+async function checkNeighborLayout(hero, frame, width, height, label) {
+  for (const direction of ["previous", "next"]) {
+    const neighbor = hero.locator(`button[data-neighbor="${direction}"]`);
+    const name = neighbor.locator("[data-preview-label]");
+    const box = await name.boundingBox();
+    assert(await neighbor.isVisible() && await neighbor.isEnabled() && box, `侧边入口不可用 ${direction} ${label}`);
+    assert(box.x + box.width <= frame.x + 1 || box.x >= frame.x + frame.width - 1 ||
+      box.y + box.height <= frame.y + 1 || box.y >= frame.y + frame.height - 1,
+      `侧边入口遮挡中心画面 ${direction} ${label}`);
+    if (width >= 1200 && height >= 700) {
+      assert(direction === "previous" ? box.x + box.width <= frame.x + 1 : box.x >= frame.x + frame.width - 1,
+        `侧边入口未位于画面两侧 ${direction} ${label}`);
+    }
+    await name.click({ trial: true });
+  }
+}
+
+async function swipeHero(hero, start, end) {
+  await hero.evaluate((element, [start, end]) => {
+    for (const [type, x] of [["touchstart", start], ["touchend", end]]) {
+      const touch = new Touch({ identifier: 1, target: element, clientX: x, clientY: 210 });
+      element.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchstart" ? [touch] : [], changedTouches: [touch] }));
+    }
+  }, [start, end]);
+}
 
 async function checkWorkspace(screen, language, dark) {
   for (const view of ["request", "response", "delivery"]) {
@@ -116,15 +165,17 @@ try {
   const title = hero.getByRole("heading", { level: 1 });
   const scene = hero.locator("[data-phase]");
   const screen = scene.locator("button[aria-haspopup=dialog]");
+  const playback = hero.locator("button[data-playback]");
   const dialog = hero.getByRole("dialog");
-  const products = ["harness", "ai-gateway", "solir"];
   const first = await previewImage(screen.locator('[data-view="request"]'));
   if (process.env.GITHUB_PAGES === "true" || origin.startsWith("https://") || first.path.startsWith("/sites/fusion/harness/")) {
     for (const product of Object.keys(roots)) roots[product] = (await screenshotAssets("public/sites/fusion", product)).root;
   }
   const rolePaths = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
   assert.equal(await title.innerText(), "SkyMythos Harness");
-  assert.equal(await hero.getByRole("button").count(), 2);
+  assert.equal(await hero.getByRole("button").count(), 4);
+  assert.equal(await button(hero, "暂停演示").count(), 1);
+  await checkNeighbors(hero, "zh", false, 0);
   await title.filter({ hasText: "AI-Gateway" }).waitFor();
   for (const [view, label] of [["logs", "调用日志"], ["detail", "依赖图"], ["timeline", "时间线"]]) {
     await checkGateway(screen, "zh", false, view);
@@ -141,11 +192,28 @@ try {
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     assert(await screen.evaluate(node => document.activeElement === node));
+    if (view !== "timeline") assert.equal(await scene.getAttribute("data-paused"), "false");
   }
   await screen.press("ArrowRight");
   assert.equal(await title.innerText(), "Solir");
   assert(await screen.evaluate(node => document.activeElement === node));
+  assert.equal(await scene.getAttribute("data-phase"), "2");
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  assert.equal(await button(hero, "播放演示").count(), 1);
+  await page.waitForTimeout(1200);
+  assert.equal(await title.innerText(), "Solir");
+  assert.equal(await scene.getAttribute("data-phase"), "2");
+  await playback.click();
   assert.equal(await scene.getAttribute("data-phase"), "0");
+  assert.equal(await button(hero, "暂停演示").count(), 1);
+  await playback.click();
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  assert.equal(await button(hero, "继续演示").count(), 1);
+  await page.waitForTimeout(2600);
+  assert.equal(await scene.getAttribute("data-phase"), "0");
+  await playback.click();
+  assert.equal(await button(hero, "暂停演示").count(), 1);
+  await screen.hover();
   for (const view of ["project", "session", "tasks"]) {
     const frame = screen.locator(`[data-active="true"][data-view="${view}"]`);
     await frame.waitFor();
@@ -154,6 +222,7 @@ try {
   }
   await page.waitForTimeout(4000);
   assert.equal(await title.innerText(), "Solir");
+  assert.equal(await scene.getAttribute("data-phase"), "2");
   const solir = button(hero, "放大查看 Solir 工作区");
   await solir.click();
   assert.equal(await button(dialog, "任务总览").getAttribute("aria-pressed"), "true");
@@ -169,6 +238,53 @@ try {
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   assert(await solir.evaluate(node => document.activeElement === node));
+  await checkNeighbors(hero, "zh", false, 2);
+  for (const [direction, index] of [["next", 0], ["previous", 2], ["previous", 1], ["next", 2]]) {
+    await hero.locator(`button[data-neighbor="${direction}"]`).click();
+    assert.equal(await scene.getAttribute("data-screen"), products[index]);
+    assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
+    assert.equal(await scene.getAttribute("data-paused"), "true");
+    assert.equal(await button(hero, "播放演示").count(), 1);
+    await checkNeighbors(hero, "zh", false, index);
+  }
+  await swipeHero(hero, 40, 245);
+  assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
+  assert.equal(await scene.getAttribute("data-phase"), "1");
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  assert.equal(await button(hero, "播放演示").count(), 1);
+  await swipeHero(hero, 245, 40);
+  assert.equal(await scene.getAttribute("data-screen"), "solir");
+  assert.equal(await scene.getAttribute("data-phase"), "2");
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  await page.mouse.move(0, 0);
+  await playback.focus();
+  await playback.press("ArrowRight");
+  assert.equal(await scene.getAttribute("data-screen"), "harness");
+  assert.equal(await scene.getAttribute("data-phase"), "3");
+  assert.equal(await button(hero, "播放演示").count(), 1);
+  assert(await playback.evaluate(node => node === document.activeElement));
+  await playback.press("Enter");
+  assert.equal(await scene.getAttribute("data-phase"), "0");
+  assert(await playback.evaluate(node => node === document.activeElement));
+  await title.filter({ hasText: "AI-Gateway" }).waitFor();
+  assert(await playback.evaluate(node => node === document.activeElement));
+
+  await page.goto(origin + "/", { waitUntil: "networkidle" });
+  assert.equal(await hero.getByRole("button").count(), 4);
+  assert.equal(await button(hero, "Pause demo").count(), 1);
+  await checkNeighbors(hero, "en", false, 0);
+  await hero.locator('button[data-neighbor="previous"]').click();
+  assert.equal(await scene.getAttribute("data-screen"), "solir");
+  assert.equal(await scene.getAttribute("data-phase"), "2");
+  assert.equal(await button(hero, "Play demo").count(), 1);
+  await playback.click();
+  assert.equal(await scene.getAttribute("data-phase"), "0");
+  assert.equal(await button(hero, "Pause demo").count(), 1);
+  await playback.click();
+  assert.equal(await scene.getAttribute("data-paused"), "true");
+  assert.equal(await button(hero, "Resume demo").count(), 1);
+  await playback.click();
+  assert.equal(await button(hero, "Pause demo").count(), 1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const urls = new Set();
   for (const path of ["/zh/", "/"]) {
@@ -273,18 +389,23 @@ try {
     await button(page, zh ? "切换到深色主题" : "Switch to dark theme").click();
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     const language = zh ? "zh" : "en";
+    assert.equal(await hero.getByRole("button").count(), 4);
+    assert.equal(await playback.count(), 0);
+    await checkNeighbors(hero, language, true, 0);
     await checkWorkspace(screen, language, true);
     await screen.click();
     assert.equal(await dialog.locator("img").getAttribute("src"), `${roots.harness}/home/harness/${language}-dark.webp`);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
+    await checkNeighbors(hero, language, true, 1);
     await checkGateway(screen, language, true);
     await screen.click();
     await checkGatewayDialog(dialog, language, true);
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await screen.press("ArrowRight");
+    await checkNeighbors(hero, language, true, 2);
     for (const view of ["project", "session", "tasks"]) {
       const frame = screen.locator(`[data-view="${view}"]`);
       const image = await previewImage(frame);
@@ -303,9 +424,12 @@ try {
     await dialog.waitFor({ state: "hidden" });
     await button(page, zh ? "切换到浅色主题" : "Switch to light theme").click();
     await page.setViewportSize({ width: 1440, height: 900 });
+    await checkNeighbors(hero, language, false, 2);
     await screen.press("ArrowLeft");
+    await checkNeighbors(hero, language, false, 1);
     await checkGateway(screen, language, false);
     await screen.press("ArrowLeft");
+    await checkNeighbors(hero, language, false, 0);
     await checkWorkspace(screen, language, false);
     const actions = zh ? ["查看工作区", "查看控制台"] : ["View workspace", "View console"];
     for (const [index, label] of actions.entries()) {
@@ -372,9 +496,9 @@ try {
       for (let index = 0; index < 3; index++) {
         if (await scene.getAttribute("data-screen") !== products[index]) await screen.press("ArrowRight");
         assert.equal(await scene.getAttribute("data-screen"), products[index]);
-        assert.equal(await hero.getByRole("button").count(), 2);
+        assert.equal(await hero.getByRole("button").count(), 4);
         assert.equal(await hero.locator("button[aria-pressed], [data-playback]").count(), 0);
-        assert.equal(await scene.getAttribute("data-phase"), ["3", "1", "2"][index]);
+        assert.equal(await scene.getAttribute("data-phase"), staticPhases[index]);
         if (index === 1) await checkGateway(screen, language, false);
         if (index === 2) {
           const { path: source } = await previewImage(screen.locator('[data-active="true"]'));
@@ -393,15 +517,20 @@ try {
         assert.equal(await page.locator("#about").evaluate(node => Math.round(node.getBoundingClientRect().top + scrollY)), height, label);
         assert.deepEqual(frame, initialFrame, "轮播切换导致画面移动 " + label);
         assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
+        if (index === 0 && width <= 700) {
+          const bottom = await screen.locator("[data-visible]").last().boundingBox();
+          assert(bottom && bottom.y + bottom.height <= frame.y + frame.height, "紧凑工作区底部被裁切 " + label);
+        }
+        await checkNeighborLayout(hero, frame, width, height, label);
         if (width >= 1200 && height >= 700) {
           const heading = await title.boundingBox();
           const action = await hero.getByRole("link").boundingBox();
-          const detail = await hero.getByRole("button").first().boundingBox();
+          const detail = await button(hero, actions[index === 1 ? 1 : 0]).boundingBox();
           assert(Math.abs(heading.x * 2 + heading.width - width) < 1, "标题未居中 " + label);
           assert(Math.abs(action.x + detail.x + detail.width - width) < 1, "操作按钮未居中 " + label);
           assert.equal(action.height, detail.height, label);
           assert(Math.abs(frame.x * 2 + frame.width - width) < 1, "产品画面未居中 " + label);
-          assert(frame.width <= 1320 && frame.width >= 1000, "产品画面宽度异常 " + label);
+          assert(frame.width <= 1320 && frame.width >= Math.min(1000, width * 0.74) - 1, "产品画面宽度异常 " + label);
           assert(frame.height <= frame.width * 5 / 8 + 1, "产品窗口过高导致侧栏被裁切 " + label);
           if (width >= 1920 && height >= 1080) {
             assert.equal(frame.width, 1320, label);
@@ -429,13 +558,9 @@ try {
         for (const url of await hero.locator("a").evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
       }
     }
-    await hero.evaluate(element => {
-      for (const [type, x] of [["touchstart", 245], ["touchend", 40]]) {
-        const touch = new Touch({ identifier: 1, target: element, clientX: x, clientY: 210 });
-        element.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchstart" ? [touch] : [], changedTouches: [touch] }));
-      }
-    });
+    await swipeHero(hero, 245, 40);
     await title.filter({ hasText: "Harness" }).waitFor();
+    assert.equal(await scene.getAttribute("data-phase"), "3");
     await button(page, zh ? "打开导航" : "Open navigation").click();
     const mobileNav = page.getByRole("dialog");
     assert.equal(routePath(await mobileNav.locator('a[href$="#editions"]').getAttribute("href")), path + "harness#editions");
