@@ -445,6 +445,109 @@ async function checkSolirDialog(dialog, language, dark, variant = "", initial = 
   await checkScreenshotZoom(dialog, language, true);
 }
 
+async function checkProductSections(page, language, product) {
+  const scenarios = page.locator("main [data-scenarios] button");
+  const preview = page.locator("main [data-product-preview]");
+  const tour = page.locator("#tour");
+  const steps = tour.locator("button[aria-pressed]");
+  assert.equal(await scenarios.count(), 4);
+  assert.equal(await steps.count(), 4);
+  for (const id of ["breakdown", "lab", product === "ai-gateway" ? "gw-faq" : "faq"]) {
+    assert.equal(await page.locator("#" + id).count(), 1, `${product} #${id}`);
+  }
+  const shots = product === "ai-gateway" ? [0, 1, 2, 3] : [2, 0, 1, 3];
+  for (const [index, shot] of shots.entries()) {
+    await scenarios.nth(index).click();
+    assert.equal(await scenarios.nth(index).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator('main [data-scenarios] button[aria-pressed="true"]').count(), 1);
+    assert.equal(await preview.getAttribute("data-product-preview"), String(index));
+    const expected = product === "ai-gateway" ? gatewayPicture(language, false, gatewayViews[shot], false) :
+      solirPicture(language, false, solirViews[shot], "-window");
+    await checkPicture(preview, expected);
+  }
+  await scenarios.first().click();
+  await scenarios.first().press("ArrowRight");
+  assert.equal(await scenarios.nth(1).getAttribute("aria-pressed"), "true");
+  await scenarios.nth(1).press("ArrowLeft");
+  assert.equal(await scenarios.first().getAttribute("aria-pressed"), "true");
+  for (const [index, step] of (await steps.all()).entries()) {
+    await step.click();
+    assert.equal(await step.getAttribute("aria-pressed"), "true");
+    assert.equal(await tour.locator('button[aria-pressed="true"]').count(), 1);
+    const expected = product === "ai-gateway" ? gatewayPicture(language, false, gatewayViews[index], false) :
+      solirPicture(language, false, solirViews[index], "-window");
+    await checkPicture(tour, expected, true);
+  }
+  const tourOpen = tour.locator('button[aria-haspopup="dialog"]');
+  await tourOpen.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  const expected = product === "ai-gateway" ? gatewayPicture(language, false, "timeline", false) :
+    solirPicture(language, false, "thread", "");
+  await checkDialogPicture(dialog, language, product, 3, expected);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await button(dialog, dialogLabels[product][language][0]).getAttribute("aria-pressed"), "true");
+  await dialog.locator("[data-zoomed]").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await button(dialog, dialogLabels[product][language][2]).getAttribute("aria-pressed"), "true");
+  await closeWithEscape(dialog, tourOpen);
+  await tour.getByRole("button", { name: language === "zh" ? "从头查看" : "Start again" }).click();
+  assert.equal(await steps.first().getAttribute("aria-pressed"), "true");
+  const calls = page.locator("#breakdown button");
+  assert.equal(await calls.count(), product === "ai-gateway" ? 3 : 2);
+  await calls.last().click();
+  assert.equal(await calls.last().getAttribute("aria-pressed"), "true");
+  const lab = page.locator("#lab");
+  if (product === "ai-gateway") {
+    for (const mode of ["Auto", "Composition"]) {
+      const choice = button(lab, mode);
+      await choice.click();
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+    }
+  } else {
+    const draft = lab.getByRole("textbox");
+    const reset = button(lab, language === "zh" ? "重置" : "Reset");
+    await draft.press("Tab");
+    assert(await draft.inputValue());
+    await draft.fill("local draft");
+    await draft.press("Tab");
+    assert.equal(await draft.inputValue(), "local draft");
+    await reset.click();
+    await draft.press("Escape");
+    assert.equal(await draft.inputValue(), "");
+    assert.equal(await lab.getByRole("button").count(), 1);
+  }
+}
+
+async function checkProductPreview(page, language, product) {
+  const launch = page.locator("main [data-product-preview]");
+  assert.equal(await launch.count(), 1);
+  assert.equal(await launch.evaluate(node => node.tagName), "BUTTON");
+  assert.equal(await launch.getAttribute("aria-haspopup"), "dialog");
+  assert(await launch.getAttribute("aria-label"));
+  assert.equal(await launch.getAttribute("data-product-preview"), "0");
+  const compact = await matchesMedia(launch, product === "ai-gateway" ?
+    "(max-width: 700px) and (orientation: portrait)" : "(max-width: 640px) and (orientation: portrait)");
+  const expected = product === "ai-gateway" ? gatewayPicture(language, false, "overview", compact) :
+    solirPicture(language, false, "tasks", compact ? "-compact" : "-window");
+  await checkPicture(launch, expected);
+  const { frame, box, fit, viewport } = await launch.evaluate(node => {
+    const img = node.querySelector("picture img");
+    return {
+      frame: node.getBoundingClientRect().toJSON(), box: img.getBoundingClientRect().toJSON(),
+      fit: getComputedStyle(img).objectFit, viewport: innerWidth,
+    };
+  });
+  const label = `${product} ${language} ${viewport}px`;
+  assert(frame.width > 0 && frame.left >= -1 && frame.right <= viewport + 1, `产品预览超出视口 ${label}`);
+  assert(box.width > 0 && box.height > 0 && box.left >= frame.left - 1 && box.right <= frame.right + 1 &&
+    box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1, `首图超出预览区域 ${label}`);
+  if (compact) assert.equal(fit, "cover", label);
+  else assert(Math.abs(box.width * expected[2] / expected[1] - box.height) < 2, `首图比例失真 ${label}`);
+  return launch;
+}
+
 async function checkProductFrame(center, language, dark, product, phase) {
   await waitWindow(center);
   if (product === "ai-gateway" && phase > 0) {
@@ -983,49 +1086,38 @@ try {
   }
   for (const language of ["en", "zh"]) {
     const zh = language === "zh";
-    await page.goto(origin + (zh ? "/zh/ai-gateway/" : "/ai-gateway/"), { waitUntil: "networkidle" });
-    const launch = button(page, zh ? "放大查看 Lyra 控制台" : "Enlarge Lyra console");
-    const preview = page.getByRole("dialog");
-    for (const width of [2440, 1440, 1024, 320]) {
-      await page.setViewportSize({ width, height: width === 2440 ? 1360 : 800 });
-      assert(await launch.evaluate(button => {
-        const figure = button.parentElement.querySelector("figure");
-        const frame = figure.getBoundingClientRect();
-        const image = [...figure.querySelectorAll("img")].find(img => img.clientWidth);
-        const hit = button.getBoundingClientRect();
-        return !figure.querySelector("figcaption") && !button.querySelector("svg") &&
-          image && Math.abs(image.clientWidth / image.clientHeight - 1.6) < 0.02 &&
-          frame.left >= 0 && frame.right <= window.innerWidth &&
-          (window.innerWidth < 2400 || image.clientWidth >= 1000) &&
-          ["left", "right", "top", "bottom"].every(edge => Math.abs(hit[edge] - frame[edge]) < 1);
-      }), `Lyra ${language} ${width}px`);
-      await launch.focus();
-      await launch.press("Enter");
-      await preview.waitFor();
-      await checkGatewayDialog(preview, language, false, width === 320);
-      await page.keyboard.press("Escape");
-      await preview.waitFor({ state: "hidden" });
-      assert(await launch.evaluate(node => document.activeElement === node));
-    }
-    await page.goto(origin + (zh ? "/zh/solir/" : "/solir/"), { waitUntil: "networkidle" });
-    const workspace = button(page, zh ? "放大查看 Solir 工作区" : "Enlarge Solir workspace");
-    for (const [width, variant] of [[1440, ""], [1024, "-window"], [320, "-compact"]]) {
-      await page.setViewportSize({ width, height: 800 });
-      const cover = workspace.locator("..").locator("figure img:visible");
-      const expected = `${roots.solir}/home/solir/${language}/tasks${width === 320 ? "-compact" : "-window"}.png`;
-      await page.waitForFunction(({ img, path }) => img.complete && img.currentSrc === new URL(path, location.href).href,
-        { img: await cover.elementHandle(), path: expected });
-      const image = await cover.evaluate(async img => {
-        await img.decode();
-        return [new URL(img.currentSrc).pathname, img.naturalWidth, img.naturalHeight];
-      });
-      assert.deepEqual(image, [expected, ...(width === 320 ? [1200, 1648] : [2800, 1750])]);
-      await workspace.press("Enter");
-      await preview.waitFor();
-      await checkSolirDialog(preview, language, false, variant);
-      await page.keyboard.press("Escape");
-      await preview.waitFor({ state: "hidden" });
-      assert(await workspace.evaluate(node => document.activeElement === node));
+    for (const product of ["ai-gateway", "solir"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(origin + (zh ? "/zh/" : "/") + product + "/", { waitUntil: "networkidle" });
+      await checkProductSections(page, language, product);
+      const sizes = product === "ai-gateway"
+        ? [[2440, 1360, true], [1440, 900, true], [1024, 800, true], [701, 1000, false], [700, 1000, false], [640, 360, false], [320, 800, true]]
+        : [[1440, 900, true], [1024, 800, true], [641, 1000, false], [640, 1000, false], [640, 360, false], [320, 800, true]];
+      for (const [width, height, checkDialog] of sizes) {
+        await page.setViewportSize({ width, height });
+        const launch = await checkProductPreview(page, language, product);
+        if (!checkDialog) continue;
+        const preview = page.getByRole("dialog");
+        if (width === 1440) {
+          await launch.locator("picture img").click({ position: { x: 35, y: 45 } });
+          await preview.waitFor();
+          const expected = product === "ai-gateway" ? gatewayPicture(language, false, "overview", false) :
+            solirPicture(language, false, "tasks", "");
+          await checkDialogPicture(preview, language, product, product === "ai-gateway" ? 0 : 2, expected);
+          await closeWithEscape(preview, launch);
+        }
+        await launch.focus();
+        await launch.press("Enter");
+        await preview.waitFor();
+        if (product === "ai-gateway") {
+          await checkGatewayDialog(preview, language, false, await matchesMedia(launch, "(max-width: 700px)"), 0);
+        } else {
+          const compact = await matchesMedia(launch, "(max-width: 640px) and (orientation: portrait)");
+          const window = await matchesMedia(launch, "(max-aspect-ratio: 7/5), (max-height: 640px) and (max-aspect-ratio: 27/10)");
+          await checkSolirDialog(preview, language, false, compact ? "-compact" : window ? "-window" : "", 2);
+        }
+        await closeWithEscape(preview, launch);
+      }
     }
   }
   await page.goto(origin + "/zh/#work", { waitUntil: "networkidle" });

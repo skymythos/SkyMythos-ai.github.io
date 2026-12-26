@@ -150,6 +150,11 @@
   align-items: center;
 }
 
+.connectionDiagram {
+  container-type: inline-size;
+  min-width: 0;
+}
+
 .connectionField {
   position: relative;
   width: 100%;
@@ -481,275 +486,16 @@
   }
 }
 
-/* Chapter 03: Interactive Lyra Routing Visualizer */
-.routingCard {
-  border-radius: 2px;
-  background: var(--f-surface);
-  border: 1px solid var(--f-line);
-  box-shadow: 0 16px 36px color-mix(in oklab, var(--f-action) 6%, transparent);
-  overflow: hidden;
-}
-
-:global(html[data-theme="dark"]) .routingCard {
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-}
-
-.routeControls {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-  padding: 0 18px;
-  overflow-x: auto;
-  background: var(--f-raised);
-  border-bottom: 1px solid var(--f-line);
-  scrollbar-width: none;
-}
-
-.routeControls::-webkit-scrollbar {
-  display: none;
-}
-
-.routeButton {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 14px;
-  border: 0;
-  background: transparent;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--f-muted);
-  white-space: nowrap;
-  transition: color 150ms ease;
-}
-
-.routeButton:hover {
-  color: var(--f-text);
-}
-
-.routeButtonNum {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  opacity: 0.72;
-}
-
-.routeButton[aria-pressed="true"] {
-  color: var(--f-accent);
-}
-
-.routeButton[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 8px 0;
-  border-block-end: 2px solid var(--f-accent);
-}
-
-.routingStage {
-  position: relative;
-  height: 360px;
-  padding: 20px;
-  background:
-    radial-gradient(
-      circle at 46% 50%,
-      color-mix(in oklab, var(--f-accent) 7%, transparent),
-      transparent 52%
-    ),
-    var(--f-surface);
-}
-
-.routingMapWide {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.routingMapMobile {
-  display: none;
-  width: 100%;
-  height: 100%;
-}
-
-.routingInputLine {
-  stroke: var(--f-line);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 6;
-}
-
-.routingPathBase {
-  stroke: var(--f-line);
-  stroke-width: 1.4;
-  transition: stroke 180ms ease;
-}
-
-.routingPathActive {
-  stroke: color-mix(in oklab, var(--f-accent) 62%, var(--f-line));
-  stroke-width: 2;
-}
-
-.routingPathActiveSynth {
-  stroke: color-mix(in oklab, var(--f-positive) 68%, var(--f-line));
-  stroke-width: 2;
-}
-
-.routingPacket {
-  stroke: var(--f-accent);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 34 420;
-  animation: routingCurrent 3.4s linear infinite;
-}
-
-.routingPacketSynth {
-  stroke: var(--f-positive);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 34 420;
-  animation: routingCurrent 3.4s linear infinite;
-  animation-delay: -1.1s;
-}
-
-@keyframes routingCurrent {
-  from {
-    stroke-dashoffset: 454;
+@container (width < 350px) {
+  .ledgerTable tbody td {
+    flex-direction: column;
+    align-items: start;
+    gap: 3px;
   }
-  to {
-    stroke-dashoffset: 0;
+
+  .ledgerTarget {
+    white-space: normal;
   }
-}
-
-.routingRequest {
-  position: absolute;
-  left: 24px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 12px 15px;
-  border-radius: 2px;
-  background: var(--f-raised);
-  border: 1px solid var(--f-line);
-}
-
-.routingRequest strong {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--f-text);
-}
-
-.routingRequest small {
-  font-family: var(--f-mono);
-  font-size: 11px;
-  color: var(--f-muted);
-}
-
-.routingEngine {
-  position: absolute;
-  left: 46%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 14px 20px;
-  border-radius: 2px;
-  background: var(--f-surface);
-  border: 1.5px solid color-mix(in oklab, var(--f-accent) 48%, var(--f-line));
-  box-shadow: 0 10px 28px color-mix(in oklab, var(--f-accent) 13%, transparent);
-  text-align: center;
-}
-
-.routingEngine strong {
-  font-family: var(--f-mono);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--f-text);
-}
-
-.routingEngine span {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--f-accent);
-}
-
-.routingDestinations {
-  position: absolute;
-  right: 24px;
-  top: 20px;
-  bottom: 20px;
-  width: 224px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.routingCandidate {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 2px;
-  background: var(--f-raised);
-  border: 1px solid var(--f-line-soft);
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.routingCandidate[data-selected="true"] {
-  background: var(--f-accent-soft);
-  border-color: color-mix(in oklab, var(--f-accent) 42%, var(--f-line));
-}
-
-.routingCandidate[data-synth="true"] {
-  background: color-mix(in oklab, var(--f-positive) 11%, var(--f-surface));
-  border-color: color-mix(in oklab, var(--f-positive) 45%, var(--f-line));
-}
-
-.candidateDot {
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
-  border-radius: 50%;
-  border: 1.5px solid var(--f-muted);
-  flex-shrink: 0;
-}
-
-.routingCandidate[data-selected="true"] .candidateDot {
-  border-color: var(--f-accent);
-  background: var(--f-accent);
-}
-
-.routingCandidate[data-synth="true"] .candidateDot {
-  border-color: var(--f-positive);
-  background: var(--f-positive);
-}
-
-.routingCandidate strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--f-text);
-}
-
-.routingCandidate small {
-  display: block;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--f-muted);
-}
-
-.routeExplanation {
-  margin: 0;
-  padding: 15px 22px;
-  background: var(--f-raised);
-  border-top: 1px solid var(--f-line-soft);
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--f-text);
 }
 
 /* Interactive Deployment Architecture Tabs */
@@ -1220,93 +966,6 @@
   color: var(--f-positive);
 }
 
-/* FAQ Accordion */
-.faqLayout {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
-  gap: 56px;
-  align-items: start;
-}
-
-.faqIntro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.faqIntro p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--f-muted);
-}
-
-.faqLinks {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.faqList {
-  border-top: 1px solid var(--f-line);
-}
-
-.faqItem {
-  border-bottom: 1px solid var(--f-line);
-}
-
-.faqItem > summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 4px;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--f-text);
-  cursor: pointer;
-}
-
-.faqItem > summary::-webkit-details-marker {
-  display: none;
-}
-
-.faqItem[open] .detailsChevron {
-  transform: rotate(90deg);
-}
-
-.faqItem::details-content {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  contain: layout;
-}
-
-.faqItem:not([open])::details-content {
-  block-size: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .faqItem::details-content {
-    transition: block-size 260ms ease, content-visibility 260ms ease, display 260ms ease;
-    transition-behavior: allow-discrete;
-  }
-}
-
-.faqAnswer {
-  padding: 0 4px 20px 28px;
-}
-
-.faqAnswer p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--f-muted);
-  max-width: 66ch;
-}
-
 .bannerActions {
   display: flex;
   flex-wrap: wrap;
@@ -1318,8 +977,7 @@
 @media (max-width: 960px) {
   .connectionLayout,
   .chapterHeadingRow,
-  .archTabsLayout,
-  .faqLayout {
+  .archTabsLayout {
     grid-template-columns: 1fr;
     gap: 28px;
   }
@@ -1334,39 +992,6 @@
 }
 
 @media (max-width: 768px) {
-  .routingStage {
-    height: 410px;
-    padding: 16px;
-  }
-
-  .routingMapWide {
-    display: none;
-  }
-
-  .routingMapMobile {
-    display: block;
-  }
-
-  .routingRequest {
-    left: 16px;
-    top: 16px;
-    transform: none;
-  }
-
-  .routingEngine {
-    left: 22px;
-    top: 52%;
-    transform: translateY(-50%);
-    padding: 10px 14px;
-  }
-
-  .routingDestinations {
-    right: 14px;
-    top: 16px;
-    bottom: 16px;
-    width: 175px;
-  }
-
   .diagramCore {
     grid-template-columns: 1fr;
   }
@@ -1378,54 +1003,42 @@
   }
 }
 
-@media (max-width: 640px) {
+@container (width < 520px) {
+  .connectionField {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    aspect-ratio: auto;
+    padding: 16px 10px;
+  }
+
+  .connectionMap {
+    display: none;
+  }
+
+  .connectionField > div,
+  .fieldCaption {
+    position: static;
+    transform: none;
+    text-align: center;
+    white-space: normal;
+  }
+
   .providerNode {
-    padding: 5px 8px;
+    flex: 1 1 104px;
+    padding: 6px 4px;
   }
 
-  .providerNode strong {
-    font-size: 11px;
-  }
-
-  .providerNode small {
-    font-size: 9.5px;
-  }
-
-  .connectionCenter {
-    padding: 8px 12px;
-  }
-
-  .connectionCenter strong {
-    font-size: 11px;
-  }
-
+  .connectionCenter,
   .connectionDestination {
-    font-size: 10.5px;
-    padding: 5px 10px;
-  }
-
-  .routingDestinations {
-    width: 158px;
-  }
-
-  .routingCandidate {
-    padding: 7px 9px;
-  }
-
-  .routingCandidate strong {
-    font-size: 12px;
-  }
-
-  .routingCandidate small {
-    font-size: 10.5px;
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .connectionPackets,
-  .connectionOrbit,
-  .routingPacket,
-  .routingPacketSynth {
+  .connectionOrbit {
     animation: none;
   }
 

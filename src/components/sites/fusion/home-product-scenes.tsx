@@ -7,9 +7,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
-import { GatewayFrame, GatewayPreview, gatewayDagPhase, gatewayViews, type GatewayView } from "./gateway-preview";
+import { GatewayFrame, GatewayPreview, gatewayViews, type GatewayView } from "./gateway-preview";
 import { HarnessConsoleView, HarnessWalkthrough, isHarnessConsolePhase } from "./home-harness-demo";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
+import { useSwipe } from "./use-swipe";
 import styles from "./home-product-scenes.module.css";
 
 type SceneProps = {
@@ -31,7 +32,7 @@ function subscribeTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-function useDarkTheme() {
+export function useDarkTheme() {
   return useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
 }
 
@@ -113,8 +114,15 @@ function Screenshot(props: ScreenshotProps) {
   );
 }
 
-function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number; text: Text }) {
-  const [view, setView] = useState<GatewayView>(gatewayViews[phase]);
+type DetailProps = {
+  locale: Locale;
+  phase: number;
+  onSelect: (phase: number) => void;
+  text: Text;
+};
+
+function GatewayDetails({ locale, phase, onSelect, text }: DetailProps) {
+  const view = gatewayViews[phase];
   const labels = {
     overview: text("总览", "Overview"),
     logs: text("调用日志", "Call Logs"),
@@ -130,8 +138,8 @@ function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number
   return (
     <div className={styles.detailBody}>
       <div className={styles.views} role="group" aria-label={text("选择 Lyra 界面", "Choose a Lyra view")}>
-        {gatewayViews.map(item => (
-          <button key={item} type="button" aria-pressed={item === view} onClick={() => setView(item)}>
+        {gatewayViews.map((item, index) => (
+          <button key={item} type="button" aria-pressed={item === view} onClick={() => onSelect(index)}>
             {labels[item]}
           </button>
         ))}
@@ -142,8 +150,8 @@ function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number
   );
 }
 
-function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; text: Text }) {
-  const [view, setView] = useState<SolirView>(solirViews[phase]);
+function SolirDetails({ locale, phase, onSelect, text }: DetailProps) {
+  const view = solirViews[phase];
   const labels = {
     project: text("项目工作区", "Project"),
     session: text("主会话", "Chat"),
@@ -159,8 +167,8 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
   return (
     <div className={styles.detailBody}>
       <div className={styles.views} role="group" aria-label={text("选择 Solir 界面", "Choose a Solir view")}>
-        {solirViews.map(item => (
-          <button key={item} type="button" aria-pressed={item === view} onClick={() => setView(item)}>
+        {solirViews.map((item, index) => (
+          <button key={item} type="button" aria-pressed={item === view} onClick={() => onSelect(index)}>
             {labels[item]}
           </button>
         ))}
@@ -173,9 +181,24 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
 
 type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "onClose"> & { trigger: HTMLButtonElement | null };
 
-function ProductDialog({ locale, product, phase, trigger, onClose }: DialogProps) {
+export function ProductDialog(props: DialogProps) {
+  return props.trigger ? <OpenProductDialog {...props} trigger={props.trigger} /> : null;
+}
+
+function OpenProductDialog({ locale, product, phase, trigger, onClose }: DialogProps & { trigger: HTMLButtonElement }) {
+  const [selected, setSelected] = useState(phase);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const step = (offset: number) => {
+    const dialog = dialogRef.current;
+    if (!dialog || product === "harness" || dialog.querySelector('[data-zoomed="true"]')) return;
+    const count = product === "ai-gateway" ? gatewayViews.length : solirViews.length;
+    const next = (selected + offset + count) % count;
+    dialog.querySelectorAll<HTMLButtonElement>('[role="group"] button')[next]?.focus({ preventScroll: true });
+    setSelected(next);
+    return true;
+  };
+  const swipe = useSwipe(step);
   const text: Text = (zh, en) => locale === "zh" ? zh : en;
   const consolePhase = product === "harness" && isHarnessConsolePhase(phase) ? phase : null;
   const title = product === "harness"
@@ -188,7 +211,7 @@ function ProductDialog({ locale, product, phase, trigger, onClose }: DialogProps
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || !trigger) return;
+    if (!dialog) return;
     if (!dialog.open) dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
@@ -197,44 +220,27 @@ function ProductDialog({ locale, product, phase, trigger, onClose }: DialogProps
   }, [trigger]);
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} data-walkthrough={consolePhase !== null} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      {trigger && <>
-        <div className={styles.dialogHeader}>
-          <h2 id={titleId}>{title}</h2>
-          <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
-        </div>
-        {consolePhase !== null && <HarnessWalkthrough locale={locale} phase={consolePhase} />}
-        {product === "harness" && consolePhase === null && <div className={styles.detailBody}><Screenshot locale={locale} kind="harness" text={text} /></div>}
-        {product === "ai-gateway" && <GatewayDetails locale={locale} phase={phase} text={text} />}
-        {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
-      </>}
-    </dialog>
-  );
-}
-
-export function ProductPreview({ product, locale, children }: {
-  product: "ai-gateway" | "solir";
-  locale: Locale;
-  children: ReactNode;
-}) {
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
-  const solir = product === "solir";
-  const label = solir
-    ? (locale === "zh" ? "放大查看 Solir 工作区" : "Enlarge Solir workspace")
-    : (locale === "zh" ? "放大查看 Lyra 控制台" : "Enlarge Lyra console");
-  return (
-    <>
-      <div className={styles.productPreview}>
-        {children}
-        <button
-          type="button"
-          aria-label={label}
-          aria-haspopup="dialog"
-          onClick={event => setTrigger(event.currentTarget)}
-        />
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      data-walkthrough={consolePhase !== null}
+      aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={event => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        if (step(event.key === "ArrowRight" ? 1 : -1)) event.preventDefault();
+      }}
+      {...swipe}
+    >
+      <div className={styles.dialogHeader}>
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
       </div>
-      <ProductDialog locale={locale} product={product} phase={solir ? solirViews.indexOf("tasks") : gatewayDagPhase} trigger={trigger} onClose={() => setTrigger(null)} />
-    </>
+      {consolePhase !== null && <HarnessWalkthrough locale={locale} phase={consolePhase} />}
+      {product === "harness" && consolePhase === null && <div className={styles.detailBody}><Screenshot locale={locale} kind="harness" text={text} /></div>}
+      {product === "ai-gateway" && <GatewayDetails locale={locale} phase={selected} onSelect={setSelected} text={text} />}
+      {product === "solir" && <SolirDetails locale={locale} phase={selected} onSelect={setSelected} text={text} />}
+    </dialog>
   );
 }
 

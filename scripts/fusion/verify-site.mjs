@@ -185,6 +185,41 @@ async function verifyHarness(page, prefix) {
   await page.locator("#scenes").getByRole("tab", { name: prefix === "/zh/" ? "项目协作" : "Projects", exact: true }).click();
 }
 
+async function checkProductPreview(page, product, language, dark) {
+  const compact = await page.evaluate(query => matchMedia(query).matches,
+    product === "ai-gateway" ? "(max-width: 700px) and (orientation: portrait)" : "(max-width: 640px) and (orientation: portrait)");
+  const suffix = product === "ai-gateway"
+    ? `/home/lyra/${language}-${compact ? "compact" : "overview"}${dark ? "-dark" : ""}.webp`
+    : `/home/solir/${language}/tasks${compact ? "-compact" : "-window"}${dark ? "-dark.webp" : ".png"}`;
+  const dimensions = product === "ai-gateway"
+    ? compact ? [1280, 1728] : [2880, 2032]
+    : compact ? [1200, 1648] : [2800, 1750];
+  const image = page.locator("main [data-product-preview] picture img");
+  assert.equal(await image.count(), 1);
+  await page.waitForFunction(suffix => {
+    const img = document.querySelector("main [data-product-preview] picture img");
+    return img?.complete && img.currentSrc && new URL(img.currentSrc).pathname.endsWith(suffix);
+  }, suffix);
+  const result = await image.evaluate(async img => {
+    await img.decode();
+    const frame = img.closest("[data-product-preview]").getBoundingClientRect();
+    const box = img.getBoundingClientRect();
+    return {
+      path: new URL(img.currentSrc).pathname,
+      dimensions: [img.naturalWidth, img.naturalHeight],
+      frame: frame.toJSON(), box: box.toJSON(), viewport: innerWidth, fit: getComputedStyle(img).objectFit,
+    };
+  });
+  assert(result.path.endsWith(suffix), result.path);
+  assert.deepEqual(result.dimensions, dimensions);
+  const { frame, box, viewport } = result;
+  assert(frame.width > 0 && frame.left >= -1 && frame.right <= viewport + 1, `${product} 预览超出视口`);
+  assert(box.width > 0 && box.height > 0 && box.left >= frame.left - 1 && box.right <= frame.right + 1 &&
+    box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1, `${product} 首图被裁切`);
+  if (compact) assert.equal(result.fit, "cover", `${product} 紧凑截图未按原型适配`);
+  else assert(Math.abs(box.width * dimensions[1] / dimensions[0] - box.height) < 2, `${product} 首图比例失真`);
+}
+
 async function checkWidth(page, path, width) {
   await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
   const problems = await page.evaluate(() => {
@@ -201,11 +236,8 @@ async function checkWidth(page, path, width) {
     return out;
   });
   if (problems.length) issues.push([path, width, problems]);
-  if (path.endsWith("/ai-gateway")) {
-    const screenshot = page.locator("main figure img:visible").first();
-    const box = await screenshot.boundingBox();
-    if (!box || Math.abs(box.width / box.height - 1.6) > 0.02) issues.push([path, width, "执行详情截图比例异常"]);
-  }
+  const product = ["ai-gateway", "solir"].find(name => path.endsWith("/" + name));
+  if (product) await checkProductPreview(page, product, path.startsWith("/zh/") ? "zh" : "en", false);
 }
 
 try {
@@ -239,14 +271,20 @@ try {
       }
       if (["solir", "harness", "ai-gateway", "product/skybot"].includes(route)) {
         if (route === "harness") await verifyHarness(page, prefix);
-        const images = page.locator(route === "product/skybot" ? "main a[target=_blank] img" :
-          route === "harness" ? '#scenes [role="tabpanel"] img' : "main figure img");
-        const visible = images.filter({ visible: true }).first();
-        await visible.evaluate(node => node.decode());
-        assert.match(await visible.getAttribute("src"), /\.png$/);
+        const productPreview = route === "solir" || route === "ai-gateway";
+        const visible = productPreview ? null : page.locator(route === "product/skybot" ? "main a[target=_blank] img" :
+          '#scenes [role="tabpanel"] img').filter({ visible: true }).first();
+        if (productPreview) await checkProductPreview(page, route, prefix === "/zh/" ? "zh" : "en", false);
+        else {
+          await visible.evaluate(node => node.decode());
+          assert.match(await visible.getAttribute("src"), /\.png$/);
+        }
         await page.getByRole("button", { name: /切换到深色主题|Switch to dark theme/ }).click();
-        await visible.evaluate(node => node.decode());
-        assert.match(await visible.getAttribute("src"), /-dark\.webp$/);
+        if (productPreview) await checkProductPreview(page, route, prefix === "/zh/" ? "zh" : "en", true);
+        else {
+          await visible.evaluate(node => node.decode());
+          assert.match(await visible.getAttribute("src"), /-dark\.webp$/);
+        }
         if (route === "product/skybot") {
           assert(await visible.evaluate(img => img.currentSrc === img.closest("a").href));
         }

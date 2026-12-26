@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronRight, Network } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import {
   AiGatewayArchitectureTabs,
   AiGatewayConnectionSection,
   AiGatewayEditionsSection,
-  AiGatewayFaqSection,
   AiGatewayFinOpsSection,
-  AiGatewayRoutingSection,
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
 import { HarnessDetails } from "./harness-details";
@@ -15,102 +13,16 @@ import { HarnessHighlights } from "./harness-highlights";
 import { HarnessWorkspace } from "./harness-workspace";
 import harness from "./harness-page.module.css";
 import { getPricingCopy } from "./pricing-data";
-import { ProductPreview } from "./home-product-scenes";
-import { ProductVisual } from "./product-visual";
+import { ProductTour, ProductClosing } from "./product-tour";
+import { ProductLab } from "./product-lab";
+import tour from "./product-tour.module.css";
 import { ProductShowcase } from "./product-showcase";
-import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
+import { getFlagshipProduct, type FlagshipProduct } from "./products-data";
 import { SiteShell } from "./site-shell";
-import { SolirDownloadButton, SolirDownloadDialog } from "./solir-download";
+import { SolirDownloadDialog } from "./solir-download";
 import { getRoleSolutions } from "./solutions-data";
 import site from "./site.module.css";
 import styles from "./flagship-product.module.css";
-
-function CtaLink({
-  link,
-  locale,
-  variant,
-}: {
-  link: ProductLink;
-  locale: Locale;
-  variant: "primary" | "secondary" | "text";
-}) {
-  const className =
-    variant === "primary"
-      ? site.primaryLink
-      : variant === "secondary"
-        ? site.secondaryLink
-        : site.textLink;
-
-  if (link.external) {
-    return (
-      <a
-        href={link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        <span>{link.label}</span>
-        <ArrowUpRight size={15} aria-hidden="true" />
-      </a>
-    );
-  }
-  return (
-    <Link href={localizeHref(link.href, locale)} className={className}>
-      <span>{link.label}</span>
-      <ArrowRight size={15} aria-hidden="true" />
-    </Link>
-  );
-}
-
-function ProductHeroHeader({
-  product,
-  locale,
-  visual,
-}: {
-  product: FlagshipProduct;
-  locale: Locale;
-  visual?: React.ReactNode;
-}) {
-  const zh = locale === "zh";
-
-  return (
-    <section className={styles.heroBand} data-product={product.slug}>
-      <div className={site.container}>
-        <nav className={styles.breadcrumbs} aria-label={zh ? "面包屑" : "Breadcrumb"}>
-          <Link href={localizeHref("/", locale)}>{zh ? "官网首页" : "Home"}</Link>
-          <ChevronRight size={13} aria-hidden="true" />
-          <span>{product.name}</span>
-        </nav>
-
-        <div className={visual ? styles.heroGrid : undefined}>
-          <div className={styles.heroCopy}>
-            <div className={styles.productIdentity}>
-              <strong>{product.name}</strong>
-              <span>{product.editionBadge}</span>
-            </div>
-            <h1 aria-label={product.heroTitle.replace("\n", " ")}>
-              {product.heroTitle.split("\n").map((line) => <span key={line}>{line}</span>)}
-            </h1>
-            <p>{product.heroDescription}</p>
-            <div className={styles.heroActions}>
-              {product.primaryCta === "download-solir" ? (
-                <SolirDownloadButton locale={locale} />
-              ) : (
-                <CtaLink link={product.primaryCta} locale={locale} variant="primary" />
-              )}
-              <CtaLink link={product.secondaryCta} locale={locale} variant="secondary" />
-              {product.tertiaryCta && (
-                <CtaLink link={product.tertiaryCta} locale={locale} variant="text" />
-              )}
-            </div>
-          </div>
-
-          {visual}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function ArchitectureTableSection({
   product,
@@ -197,116 +109,88 @@ export function SolirProductPage({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <SiteShell>
-      <main id="main-content" className={styles.page}>
-        <ProductHeroHeader
-          product={product}
-          locale={locale}
-          visual={
-            <ProductPreview product="solir" locale={locale}>
-              <ProductVisual product={product} locale={locale} showCaption={false} />
-            </ProductPreview>
-          }
-        />
-
-        <section className={styles.section} aria-labelledby="solir-features-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="solir-features-heading">{product.featuresTitle}</h2>
-              <p>{product.featuresSubtitle}</p>
-            </header>
-            <div className={styles.featureGrid}>
-              {product.features.map((feat) => (
-                <article key={feat.title} className={styles.featureCard}>
-                  <div className={styles.featureTop}>
-                    <h3>{feat.title}</h3>
-                    {feat.tag && <span className={styles.featureTag}>{feat.tag}</span>}
-                  </div>
-                  <p>{feat.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <ArchitectureTableSection product={product} id="solir-arch" />
-
-        <QuickStartSection product={product} id="solir-quickstart" />
-
-        {product.boundaryRows && product.boundaryHeaders && (
-          <section className={styles.section} aria-labelledby="solir-boundary-heading">
+      <main id="main-content" className={[harness.page, tour.page].join(" ")} lang={locale} data-product="solir">
+        <ProductTour product="solir" locale={locale} githubUrl={product.githubUrl} />
+        <ProductLab product="solir" locale={locale} />
+        <HarnessDetails id="technical" title={text("工作区架构与源码构建", "Workspace architecture and source build")}>
+          <section className={styles.section} aria-labelledby="solir-features-heading">
             <div className={site.container}>
               <header className={styles.sectionHeader}>
-                <h2 id="solir-boundary-heading">{product.boundaryTitle}</h2>
-                <p>{product.boundarySubtitle}</p>
+                <h2 id="solir-features-heading">{product.featuresTitle}</h2>
+                <p>{product.featuresSubtitle}</p>
               </header>
-
-              <div
-                tabIndex={0}
-                role="region"
-                aria-labelledby="solir-boundary-heading"
-                className={styles.tableWrapper}
-              >
-                <table className={styles.archTable}>
-                  <caption>{product.boundaryTitle}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{product.boundaryHeaders.dimension}</th>
-                      <th scope="col">{product.boundaryHeaders.oss}</th>
-                      <th scope="col">{product.boundaryHeaders.enterprise}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {product.boundaryRows.map((row) => (
-                      <tr key={row.dimension}>
-                        <th scope="row">{row.dimension}</th>
-                        <td>{row.ossValue}</td>
-                        <td>{row.enterpriseValue}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className={styles.featureGrid}>
+                {product.features.map((feat) => (
+                  <article key={feat.title} className={styles.featureCard}>
+                    <div className={styles.featureTop}>
+                      <h3>{feat.title}</h3>
+                      {feat.tag && <span className={styles.featureTag}>{feat.tag}</span>}
+                    </div>
+                    <p>{feat.description}</p>
+                  </article>
+                ))}
               </div>
-
-              {product.upgradeNote && (
-                <div className={styles.upgradeBanner}>
-                  <div>
-                    <h3>{product.upgradeNote.title}</h3>
-                    <p>{product.upgradeNote.description}</p>
-                  </div>
-                  <code className={styles.upgradeCmd}>{product.upgradeNote.command}</code>
-                </div>
-              )}
             </div>
           </section>
-        )}
 
-        <section className={site.cta}>
-          <div className={site.container}>
-            <h2>{text("在你的设备上使用 Solir", "Get Solir for your device")}</h2>
-            <p>
-              {text(
-                "选择适合你 Mac 芯片的安装包，打开本地项目，开始第一次对话。",
-                "Choose the installer for your Mac, open a local project and start your first conversation.",
-              )}
-            </p>
-            <div>
-              <SolirDownloadButton locale={locale} />
-              <a
-                href={product.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={site.secondaryLink}
-              >
-                {text("查看 GitHub 源码", "View source on GitHub")}
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-              <Link href={localizeHref("/harness", locale)} className={site.textLink}>
-                {text("了解企业级 Harness", "Explore Enterprise Harness")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
+          <ArchitectureTableSection product={product} id="solir-arch" />
+
+          <QuickStartSection product={product} id="solir-quickstart" />
+        </HarnessDetails>
+        <HarnessDetails id="comparison" title={text("Solir 开源版与企业版 Harness", "Open-source Solir and enterprise Harness")}>
+          {product.boundaryRows && product.boundaryHeaders && (
+            <section className={styles.section} aria-labelledby="solir-boundary-heading">
+              <div className={site.container}>
+                <header className={styles.sectionHeader}>
+                  <h2 id="solir-boundary-heading">{product.boundaryTitle}</h2>
+                  <p>{product.boundarySubtitle}</p>
+                </header>
+
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="solir-boundary-heading"
+                  className={styles.tableWrapper}
+                >
+                  <table className={styles.archTable}>
+                    <caption>{product.boundaryTitle}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{product.boundaryHeaders.dimension}</th>
+                        <th scope="col">{product.boundaryHeaders.oss}</th>
+                        <th scope="col">{product.boundaryHeaders.enterprise}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {product.boundaryRows.map((row) => (
+                        <tr key={row.dimension}>
+                          <th scope="row">{row.dimension}</th>
+                          <td>{row.ossValue}</td>
+                          <td>{row.enterpriseValue}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {product.upgradeNote && (
+                  <div className={styles.upgradeBanner}>
+                    <div>
+                      <h3>{product.upgradeNote.title}</h3>
+                      <p>{product.upgradeNote.description}</p>
+                    </div>
+                    <code className={styles.upgradeCmd}>{product.upgradeNote.command}</code>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+          <div className={tour.related}>
+            <Link href={localizeHref("/harness", locale)}>{text("了解企业级 Harness", "Explore enterprise Harness")} <ArrowRight size={16} /></Link>
+            <Link href={localizeHref("/pricing", locale)}>{text("查看定价", "View pricing")} <ArrowRight size={16} /></Link>
           </div>
-        </section>
+        </HarnessDetails>
+        <ProductClosing product="solir" locale={locale} githubUrl={product.githubUrl} />
         <SolirDownloadDialog locale={locale} />
       </main>
     </SiteShell>
@@ -320,62 +204,22 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <SiteShell>
-      <main id="main-content" className={styles.page}>
-        <ProductHeroHeader
-          product={product}
-          locale={locale}
-          visual={
-            <ProductPreview product="ai-gateway" locale={locale}>
-              <ProductVisual product={product} locale={locale} showCaption={false} />
-            </ProductPreview>
-          }
-        />
-
-        <AiGatewayConnectionSection locale={locale} />
-
-        <AiGatewayFinOpsSection locale={locale} />
-
-        <AiGatewayRoutingSection locale={locale} />
-
-        <AiGatewayArchitectureTabs locale={locale} />
-
-        <AiGatewayEditionsSection locale={locale} />
-
-        <AiGatewayFaqSection locale={locale} />
-
-        <section className={site.cta}>
-          <div className={site.container}>
-            <h2>
-              {text("部署 Lyra 网关与控制台", "Launch your open-source LLM gateway today")}
-            </h2>
-            <p>
-              {text(
-                "遵循 AGPL-3.0-only 开源，内置 Docker Compose 与 Kubernetes 部署指南。",
-                "Open-source under AGPL-3.0-only with Docker Compose and Kubernetes guides included.",
-              )}
-            </p>
-            <div>
-              <a
-                href={product.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={site.primaryLink}
-              >
-                <Network size={16} aria-hidden="true" />
-                {text("前往 GitHub 仓库", "View on GitHub")}
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-              <Link href={localizeHref("/docs/lyra/deployment", locale)} className={site.secondaryLink}>
-                {text("阅读部署指南", "Read Deployment Guide")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={site.textLink}>
-                {text("产品白皮书", "Product Whitepaper")}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
+      <main id="main-content" className={[harness.page, tour.page].join(" ")} lang={locale} data-product="lyra">
+        <ProductTour product="lyra" locale={locale} githubUrl={product.githubUrl} />
+        <ProductLab product="lyra" locale={locale} />
+        <HarnessDetails id="technical" title={text("模型接入、用量管理与部署架构", "Model access, spending limits and deployment")}>
+          <AiGatewayConnectionSection locale={locale} />
+          <AiGatewayFinOpsSection locale={locale} />
+          <AiGatewayArchitectureTabs locale={locale} />
+          <div className={tour.related}>
+            <Link href={localizeHref("/docs/lyra/lyra-models", locale)}>{text("路由与编排指南", "Routing and orchestration")} <ArrowRight size={16} /></Link>
+            <Link href={localizeHref("/docs/lyra/deployment", locale)}>{text("部署指南", "Deployment guide")} <ArrowRight size={16} /></Link>
           </div>
-        </section>
+        </HarnessDetails>
+        <HarnessDetails id="comparison" title={text("Lyra 开源版与 APIGO Cloud", "Open-source Lyra and APIGO Cloud")}>
+          <AiGatewayEditionsSection locale={locale} />
+        </HarnessDetails>
+        <ProductClosing product="lyra" locale={locale} githubUrl={product.githubUrl} />
       </main>
     </SiteShell>
   );

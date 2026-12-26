@@ -9,12 +9,12 @@ export function HarnessDetails({
   title,
   children,
 }: {
-  id: "architecture" | "editions";
+  id: "architecture" | "editions" | "technical" | "comparison";
   title: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
-  const Icon = id === "architecture" ? Blocks : Users;
+  const Icon = id === "architecture" || id === "technical" ? Blocks : Users;
 
   useEffect(() => {
     const reveal = (hash: string) => {
@@ -45,7 +45,7 @@ export function HarnessDetails({
   }, []);
 
   return (
-    <details className={styles.details} ref={ref} id={id}>
+    <details className={styles.details} ref={ref} id={id} suppressHydrationWarning>
       <summary>
         <Icon size={23} />
         <h2 id={id === "editions" ? "harness-editions-heading" : undefined}>{title}</h2>

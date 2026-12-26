@@ -414,20 +414,6 @@
   border-color: currentColor;
 }
 
-.productPreview {
-  position: relative;
-  min-width: 0;
-}
-
-.productPreview > button {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: zoom-in;
-}
-
-.productPreview > button:focus-visible,
 .root button:focus-visible,
 .dialog button:focus-visible,
 .dialog .imageViewport:focus-visible {

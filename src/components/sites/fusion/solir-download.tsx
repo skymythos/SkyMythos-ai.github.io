@@ -35,11 +35,11 @@ function devicePlatform() {
   return "macOS";
 }
 
-export function SolirDownloadButton({ locale }: { locale: Locale }) {
+export function SolirDownloadButton({ locale, className }: { locale: Locale; className?: string }) {
   return (
     <button
       type="button"
-      className={`${site.primaryLink} ${styles.trigger}`}
+      className={className ?? `${site.primaryLink} ${styles.trigger}`}
       aria-haspopup="dialog"
       aria-controls={dialogId}
       onClick={() => {

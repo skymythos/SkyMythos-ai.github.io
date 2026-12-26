@@ -9,7 +9,6 @@ import flagship from "./flagship-product.module.css";
 import site from "./site.module.css";
 import styles from "./ai-gateway-sections.module.css";
 
-type RouteMode = "cost" | "latency" | "quality" | "composition";
 type ArchTabKey = "community" | "cloud";
 
 export function AiGatewayConnectionSection({ locale }: { locale: Locale }) {
@@ -57,84 +56,86 @@ export function AiGatewayConnectionSection({ locale }: { locale: Locale }) {
           </div>
 
           <div
-            className={styles.connectionField}
+            className={styles.connectionDiagram}
             role="img"
             aria-label={t(
               "接入示意：OpenAI、Anthropic、Gemini、开源模型和私有模型汇聚到 AI-Gateway 与 Lyra，再服务应用、Solir 与 SkyMythos Harness",
               "Connection illustration: OpenAI, Anthropic, Gemini, open-source models, and private VPC models converge into AI-Gateway & Lyra to serve applications, Solir, and SkyMythos Harness",
             )}
           >
-            <svg
-              className={styles.connectionMap}
-              viewBox="0 0 620 490"
-              fill="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient
-                  id={gradientId}
-                  gradientUnits="userSpaceOnUse"
-                  x1="0"
-                  y1="0"
-                  x2="620"
-                  y2="490"
-                >
-                  <stop stopColor="#0052d9" />
-                  <stop offset="0.55" stopColor="#6366f1" />
-                  <stop offset="1" stopColor="#2ba471" />
-                </linearGradient>
-              </defs>
-              <g className={styles.connectionTraces}>
-                {paths.map((d) => (
-                  <path key={d} d={d} />
-                ))}
-                <path d="M310 295V415" />
-              </g>
-              <g className={styles.connectionPackets} stroke={`url(#${gradientId})`}>
-                {paths.map((d) => (
-                  <path key={d} d={d} />
-                ))}
-              </g>
-              <circle className={styles.connectionOrbit} cx="310" cy="264" r="93" />
-              <circle
-                className={`${styles.connectionOrbit} ${styles.orbitOuter}`}
-                cx="310"
-                cy="264"
-                r="119"
-              />
-            </svg>
+            <div className={styles.connectionField}>
+              <svg
+                className={styles.connectionMap}
+                viewBox="0 0 620 490"
+                fill="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient
+                    id={gradientId}
+                    gradientUnits="userSpaceOnUse"
+                    x1="0"
+                    y1="0"
+                    x2="620"
+                    y2="490"
+                  >
+                    <stop stopColor="#0052d9" />
+                    <stop offset="0.55" stopColor="#6366f1" />
+                    <stop offset="1" stopColor="#2ba471" />
+                  </linearGradient>
+                </defs>
+                <g className={styles.connectionTraces}>
+                  {paths.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                  <path d="M310 295V415" />
+                </g>
+                <g className={styles.connectionPackets} stroke={`url(#${gradientId})`}>
+                  {paths.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                </g>
+                <circle className={styles.connectionOrbit} cx="310" cy="264" r="93" />
+                <circle
+                  className={`${styles.connectionOrbit} ${styles.orbitOuter}`}
+                  cx="310"
+                  cy="264"
+                  r="119"
+                />
+              </svg>
 
-            <div className={`${styles.providerNode} ${styles.providerOpenai}`}>
-              <strong>OpenAI</strong>
-              <small>{t("Chat & Responses", "Chat & Responses")}</small>
-            </div>
-            <div className={`${styles.providerNode} ${styles.providerAnthropic}`}>
-              <strong>Anthropic</strong>
-              <small>{t("Messages 协议", "Messages API")}</small>
-            </div>
-            <div className={`${styles.providerNode} ${styles.providerGemini}`}>
-              <strong>Gemini</strong>
-              <small>{t("原生兼容接口", "Native Compatible")}</small>
-            </div>
-            <div className={`${styles.providerNode} ${styles.providerOpen}`}>
-              <strong>{t("开源模型", "Open Source")}</strong>
-              <small>DeepSeek · Kimi · GLM</small>
-            </div>
-            <div className={`${styles.providerNode} ${styles.providerPrivate}`}>
-              <strong>{t("私有模型", "Private VPC")}</strong>
-              <small>{t("自托管推理集群", "Self-Hosted Endpoints")}</small>
-            </div>
+              <div className={`${styles.providerNode} ${styles.providerOpenai}`}>
+                <strong>OpenAI</strong>
+                <small>{t("Chat & Responses", "Chat & Responses")}</small>
+              </div>
+              <div className={`${styles.providerNode} ${styles.providerAnthropic}`}>
+                <strong>Anthropic</strong>
+                <small>{t("Messages 协议", "Messages API")}</small>
+              </div>
+              <div className={`${styles.providerNode} ${styles.providerGemini}`}>
+                <strong>Gemini</strong>
+                <small>{t("原生兼容接口", "Native Compatible")}</small>
+              </div>
+              <div className={`${styles.providerNode} ${styles.providerOpen}`}>
+                <strong>{t("开源模型", "Open Source")}</strong>
+                <small>DeepSeek · Kimi · GLM</small>
+              </div>
+              <div className={`${styles.providerNode} ${styles.providerPrivate}`}>
+                <strong>{t("私有模型", "Private VPC")}</strong>
+                <small>{t("自托管推理集群", "Self-Hosted Endpoints")}</small>
+              </div>
 
-            <div className={styles.connectionCenter}>
-              <strong>AI-Gateway · Lyra</strong>
-              <span>{t("统一模型入口", "Unified Gateway")}</span>
-            </div>
+              <div className={styles.connectionCenter}>
+                <strong>AI-Gateway · Lyra</strong>
+                <span>{t("统一模型入口", "Unified Gateway")}</span>
+              </div>
 
-            <div className={styles.connectionDestination}>
-              {t("应用 / Solir / SkyMythos Harness", "Apps / Solir / SkyMythos Harness")}
-            </div>
+              <div className={styles.connectionDestination}>
+                {t("应用 / Solir / SkyMythos Harness", "Apps / Solir / SkyMythos Harness")}
+              </div>
 
-            <span className={styles.fieldCaption}>{t("接入架构示意", "Architecture Illustration")}</span>
+              <span className={styles.fieldCaption}>{t("接入架构示意", "Architecture Illustration")}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -164,19 +165,19 @@ export function AiGatewayFinOpsSection({ locale }: { locale: Locale }) {
       user: t("业务运营", "Operations Lead"),
       team: t("增长与运营", "Growth & Ops"),
       scenario: t("内容生成与多模型对比", "Content & Multi-Model Eval"),
-      control: t("部门月度预算上限", "Dept Monthly USD Budget"),
+      control: t("成员 30 天消费上限", "30-day member limit"),
     },
     {
       user: t("客户支持", "Support & Success"),
       team: t("客户服务", "Customer Success"),
       scenario: t("知识检索与工单问答", "Knowledge Search & Triage"),
-      control: t("成本中心实时账单", "Cost Center Ledger"),
+      control: t("成员 7 天消费上限", "7-day member limit"),
     },
     {
       user: t("自动化流水线", "Autonomous Agent"),
       team: t("平台 CI / Harness", "Platform CI / Harness"),
       scenario: t("7×24 Autopilot 与回归测试", "24/7 Autopilot & CI Gates"),
-      control: t("项目 Key 配额与正余额门控", "Project Quota & Balance Gate"),
+      control: t("API Key 消费上限", "API key spending limit"),
     },
   ];
 
@@ -255,259 +256,6 @@ export function AiGatewayFinOpsSection({ locale }: { locale: Locale }) {
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function AiGatewayRoutingSection({ locale }: { locale: Locale }) {
-  const zh = locale === "zh";
-  const t = (z: string, e: string) => (zh ? z : e);
-  const [mode, setMode] = useState<RouteMode>("cost");
-
-  const modes: { id: RouteMode; num: string; label: string; explanation: string }[] = [
-    {
-      id: "cost",
-      num: "01",
-      label: t("成本优先", "Cost Priority"),
-      explanation: t(
-        "Auto 优先选择单位成本最低且余额充足的候选模型。",
-        "Auto picks the lowest-cost active model with positive balance.",
-      ),
-    },
-    {
-      id: "latency",
-      num: "02",
-      label: t("低延迟优先", "Low Latency"),
-      explanation: t(
-        "面向实时对话与 IDE 补全，优先调度至低首字延迟节点。",
-        "Routes interactive chat and IDE traffic to lowest-TTFT endpoints.",
-      ),
-    },
-    {
-      id: "quality",
-      num: "03",
-      label: t("质量优先", "Quality Priority"),
-      explanation: t(
-        "面向复杂推理与长上下文，优先路由至旗舰模型并自动回退。",
-        "Sends complex reasoning to flagship models with automatic fallback.",
-      ),
-    },
-    {
-      id: "composition",
-      num: "04",
-      label: t("多模型合成 (Composition)", "Multi-Model Composition"),
-      explanation: t(
-        "并行调用最多 4 个模型并由 Synthesizer 汇总，底层零重复计费。",
-        "Fans out up to 4 models into a Synthesizer with zero double-billing.",
-      ),
-    },
-  ];
-
-  const activeMode = modes.find((m) => m.id === mode) ?? modes[0];
-
-  const candidates: {
-    id: RouteMode;
-    title: string;
-    detail: string;
-    widePath: string;
-    mobilePath: string;
-  }[] = [
-    {
-      id: "cost",
-      title: t("成本适配", "Cost-Optimized"),
-      detail: t("高性价比模型 · 经济批处理", "High-efficiency tier · Batch & triage"),
-      widePath: "M580 170C740 170 740 44 880 44",
-      mobilePath: "M38 165C54 165 56 44 70 44",
-    },
-    {
-      id: "latency",
-      title: t("速度适配", "Latency-Optimized"),
-      detail: t("低延迟节点 · 实时交互响应", "Fast edge tier · Interactive UX"),
-      widePath: "M580 170C740 170 740 128 880 128",
-      mobilePath: "M38 165C54 165 56 125 70 125",
-    },
-    {
-      id: "quality",
-      title: t("质量适配", "Quality-Optimized"),
-      detail: t("旗舰推理模型 · 复杂分析任务", "Frontier reasoning · Complex tasks"),
-      widePath: "M580 170C740 170 740 212 880 212",
-      mobilePath: "M38 165C54 165 56 205 70 205",
-    },
-    {
-      id: "composition",
-      title: t("Synthesizer 合成", "Synthesizer Merge"),
-      detail: t("并行聚合候选结论 · 零重复计费", "Parallel candidate synthesis · No double bill"),
-      widePath: "M580 170C740 170 740 296 880 296",
-      mobilePath: "M38 165C54 165 56 286 70 286",
-    },
-  ];
-
-  const isPathActive = (candidateId: RouteMode) => {
-    if (mode === "composition") return true;
-    return mode === candidateId;
-  };
-
-  return (
-    <section
-      id="gw-routing"
-      className={`${styles.section} ${styles.sectionAlt}`}
-      aria-labelledby="gw-routing-heading"
-    >
-      <div className={site.container}>
-        <div className={styles.chapterHeadingRow}>
-          <div>
-            <p className={styles.chapterLabel}>
-              <span className={styles.chapterNum}>03</span>
-              <span>{t("Lyra 智能路由与多模型编排", "Lyra Orchestration & Smart Routing")}</span>
-            </p>
-            <h2 id="gw-routing-heading" className={styles.chapterTitle}>
-              {t("目标由你定义，模型交给策略。", "Define your goal. Let policy choose the model.")}
-            </h2>
-          </div>
-
-          <div className={styles.chapterSide}>
-            <p>
-              {t(
-                "用 lyra/<slug> 自动选路，或让多个模型并行作答后合成。打开调用日志，通过依赖图查看合成路径，切到时间线核对各次调用的耗时。",
-                "Use lyra/<slug> for Auto routing or combine parallel answers with Composition. In Call Logs, follow the DAG to see which answers fed into synthesis. Switch to the timeline to compare durations.",
-              )}
-            </p>
-            <Link
-              href={localizeHref("/docs/lyra/lyra-models", locale)}
-              className={styles.inlineLink}
-            >
-              <span>{t("阅读 Lyra 编排引擎文档", "Read Lyra Orchestration Docs")}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-
-        <div className={styles.routingCard}>
-          <div
-            className={styles.routeControls}
-            role="group"
-            aria-label={t("Lyra 路由与编排策略切换", "Lyra routing and composition policy modes")}
-          >
-            {modes.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.routeButton}
-                aria-pressed={mode === item.id}
-                onClick={() => setMode(item.id)}
-              >
-                <span className={styles.routeButtonNum}>{item.num}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className={styles.routingStage}>
-            <svg
-              className={styles.routingMapWide}
-              viewBox="0 0 1120 340"
-              preserveAspectRatio="none"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path className={styles.routingInputLine} d="M165 170H460" />
-              {candidates.map((c) => {
-                const active = isPathActive(c.id);
-                const synth = mode === "composition" && c.id === "composition";
-                return (
-                  <g key={c.id}>
-                    <path
-                      d={c.widePath}
-                      className={
-                        active
-                          ? synth
-                            ? styles.routingPathActiveSynth
-                            : styles.routingPathActive
-                          : styles.routingPathBase
-                      }
-                    />
-                    {active && (
-                      <path
-                        d={c.widePath}
-                        className={synth ? styles.routingPacketSynth : styles.routingPacket}
-                      />
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-
-            <svg
-              className={styles.routingMapMobile}
-              viewBox="0 0 100 320"
-              preserveAspectRatio="none"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path className={styles.routingInputLine} d="M12 42V140" />
-              {candidates.map((c) => {
-                const active = isPathActive(c.id);
-                const synth = mode === "composition" && c.id === "composition";
-                return (
-                  <g key={c.id}>
-                    <path
-                      d={c.mobilePath}
-                      className={
-                        active
-                          ? synth
-                            ? styles.routingPathActiveSynth
-                            : styles.routingPathActive
-                          : styles.routingPathBase
-                      }
-                    />
-                    {active && (
-                      <path
-                        d={c.mobilePath}
-                        className={synth ? styles.routingPacketSynth : styles.routingPacket}
-                      />
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-
-            <div className={styles.routingRequest}>
-              <strong>{t("业务请求", "API Request")}</strong>
-              <small>model: lyra/&lt;slug&gt;</small>
-            </div>
-
-            <div className={styles.routingEngine}>
-              <strong>lyra-engine</strong>
-              <span>{mode === "composition" ? t("多路合成", "Composition") : t("智能路由", "Auto Routing")}</span>
-            </div>
-
-            <div className={styles.routingDestinations}>
-              {candidates.map((c) => {
-                const active = isPathActive(c.id);
-                const synth = mode === "composition" && c.id === "composition";
-                return (
-                  <div
-                    key={c.id}
-                    className={styles.routingCandidate}
-                    data-selected={active && !synth}
-                    data-synth={synth}
-                  >
-                    <span className={styles.candidateDot} aria-hidden="true" />
-                    <div>
-                      <strong>{c.title}</strong>
-                      <small>{c.detail}</small>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <p className={styles.routeExplanation} aria-live="polite">
-            {activeMode.explanation}
-          </p>
         </div>
       </div>
     </section>
@@ -601,7 +349,7 @@ export function AiGatewayArchitectureTabs({ locale }: { locale: Locale }) {
         <div className={styles.archTabsLayout}>
           <div>
             <p className={styles.chapterLabel}>
-              <span className={styles.chapterNum}>04</span>
+              <span className={styles.chapterNum}>03</span>
               <span>{t("清晰的控制与数据边界", "Clear Control & Data Separation")}</span>
             </p>
             <h2 id="gw-arch-explorer-heading" className={styles.chapterTitle}>
@@ -813,7 +561,7 @@ export function AiGatewayEditionsSection({ locale }: { locale: Locale }) {
       <div className={site.container}>
         <header className={flagship.sectionHeader}>
           <p className={styles.chapterLabel}>
-            <span className={styles.chapterNum}>05</span>
+            <span className={styles.chapterNum}>04</span>
             <span>{t("部署路径与版本边界", "Deployment Paths & Edition Boundaries")}</span>
           </p>
           <h2 id="gw-editions-heading">
@@ -908,96 +656,6 @@ export function AiGatewayEditionsSection({ locale }: { locale: Locale }) {
             </table>
           </div>
         </details>
-      </div>
-    </section>
-  );
-}
-
-export function AiGatewayFaqSection({ locale }: { locale: Locale }) {
-  const zh = locale === "zh";
-  const t = (z: string, e: string) => (zh ? z : e);
-
-  const faqs = [
-    {
-      q: t(
-        "开源 AI-Gateway 与托管云服务 apigo.ai 是什么关系？",
-        "How does open-source AI-Gateway relate to apigo.ai?",
-      ),
-      a: t(
-        "AI-Gateway（AGPL-3.0-only）适合在自有环境完全掌控路由与账本；apigo.ai 提供免运维的托管 MaaS 服务。两者接口兼容，可随时切换。",
-        "AI-Gateway (AGPL-3.0-only) lets you self-host routing and ledgers on your own infra, while apigo.ai provides turnkey managed MaaS with compatible APIs.",
-      ),
-    },
-    {
-      q: t(
-        "Lyra 多模型合成（Composition）与 Auto 自动路由是否已包含在开源仓库中？",
-        "Are Lyra Composition and Auto routing included in the open-source repository?",
-      ),
-      a: t(
-        "是的，crates/lyra-engine/ 与控制台编排界面均完整开源。你可在控制台发布 lyra/<slug> 虚拟模型，底层调用仅按实际消耗结算一次。",
-        "Yes—both crates/lyra-engine/ and the console UI are open source. Publish virtual lyra/<slug> models with zero double-charging on underlying calls.",
-      ),
-    },
-    {
-      q: t(
-        "“同步幂等用量结算”如何避免漏账或超额消耗？",
-        "How does synchronous idempotent settlement prevent missed records or overspending?",
-      ),
-      a: t(
-        "网关先检查供应商余额和消费上限，再预留额度并同步上报用量。相同记录重试不会重复扣费。若上游用量证据不完整，费用可能仍待核对。",
-        "The gateway checks provider balances and spending limits, reserves capacity and reports usage synchronously. Retrying the same report does not charge twice. Incomplete usage evidence can leave charges pending review.",
-      ),
-    },
-  ];
-
-  return (
-    <section
-      id="gw-faq"
-      className={styles.section}
-      aria-labelledby="gw-faq-heading"
-    >
-      <div className={site.container}>
-        <div className={styles.faqLayout}>
-          <div className={styles.faqIntro}>
-            <p className={styles.chapterLabel}>
-              <span className={styles.chapterNum}>06</span>
-              <span>{t("常见问题", "FAQ")}</span>
-            </p>
-            <h2 id="gw-faq-heading" className={styles.chapterTitle}>
-              {t("开始之前。", "Before you start.")}
-            </h2>
-            <p>
-              {t(
-                "开源许可、Lyra 编排与同步结算常见解答。",
-                "Key answers on licensing, Lyra routing, and USD settlement.",
-              )}
-            </p>
-            <div className={styles.faqLinks}>
-              <Link href={localizeHref("/docs/lyra", locale)} className={styles.inlineLink}>
-                <span>{t("阅读完整技术文档", "Read Full Technical Docs")}</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={styles.inlineLink}>
-                <span>{t("查看产品白皮书", "Open Product Whitepaper")}</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className={styles.faqList}>
-            {faqs.map((item) => (
-              <details key={item.q} className={styles.faqItem}>
-                <summary>
-                  <ChevronRight size={16} className={styles.detailsChevron} aria-hidden="true" />
-                  <span>{item.q}</span>
-                </summary>
-                <div className={styles.faqAnswer}>
-                  <p>{item.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );
