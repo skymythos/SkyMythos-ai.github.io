@@ -7,7 +7,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
-import { GatewayFrame, GatewayPreview, gatewayDagPhase, gatewayDemoViews, gatewayViews, type GatewayView } from "./gateway-preview";
+import { GatewayFrame, GatewayPreview, gatewayDagPhase, gatewayViews, type GatewayView } from "./gateway-preview";
 import { HarnessConsoleView, HarnessWalkthrough, isHarnessConsolePhase } from "./home-harness-demo";
 import { SolirFrame, SolirPreview, solirViews, type SolirView } from "./solir-preview";
 import styles from "./home-product-scenes.module.css";
@@ -30,6 +30,10 @@ function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
   return () => observer.disconnect();
+}
+
+function useDarkTheme() {
+  return useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
 }
 
 const workspaceViews = ["request", "response", "delivery"];
@@ -75,7 +79,7 @@ type ScreenshotProps = { locale: Locale; text: Text } & (
 function Screenshot(props: ScreenshotProps) {
   const { locale, kind, text } = props;
   const [zoomed, setZoomed] = useState(false);
-  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === "dark", () => false);
+  const dark = useDarkTheme();
   const solir = kind === "solir";
   const thread = solir && props.view === "thread";
   const viewport = useRef<HTMLDivElement>(null);
@@ -111,7 +115,7 @@ function Screenshot(props: ScreenshotProps) {
 }
 
 function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number; text: Text }) {
-  const [view, setView] = useState<GatewayView>(gatewayDemoViews[phase]);
+  const [view, setView] = useState<GatewayView>(gatewayViews[phase]);
   const labels = {
     overview: text("总览", "Overview"),
     logs: text("调用日志", "Call Logs"),
@@ -133,6 +137,7 @@ function GatewayDetails({ locale, phase, text }: { locale: Locale; phase: number
           </button>
         ))}
       </div>
+      <p className={styles.sceneDescription} aria-hidden="true">{descriptions[view]}</p>
       <Screenshot key={view} locale={locale} kind="ai-gateway" view={view} text={text} alt={descriptions[view]} />
     </div>
   );
@@ -161,6 +166,7 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
           </button>
         ))}
       </div>
+      <p className={styles.sceneDescription} aria-hidden="true">{descriptions[view]}</p>
       <Screenshot key={view} locale={locale} kind="solir" view={view} text={text} alt={descriptions[view]} />
     </div>
   );
@@ -233,15 +239,36 @@ export function ProductPreview({ product, locale, children }: {
   );
 }
 
+function FeaturedScreen({ locale, product }: { locale: Locale; product: "solir" | "ai-gateway" }) {
+  const dark = useDarkTheme();
+  return (
+    <span className={styles.featuredScreen} data-extra={product}>
+      {product === "solir" ? (
+        <SolirFrame locale={locale} view="thread" dark={dark} alt="" />
+      ) : (
+        <GatewayFrame locale={locale} view="overview" dark={dark} alt="" preview />
+      )}
+    </span>
+  );
+}
+
+function ProductScreen({ locale, product, phase }: { locale: Locale; product: "solir" | "ai-gateway"; phase: number }) {
+  if (product === "solir") {
+    if (solirViews[phase] !== "thread") return <SolirPreview phase={phase} locale={locale} />;
+  } else {
+    const view = gatewayViews[phase];
+    if (view !== "overview") return <GatewayPreview locale={locale} view={view} />;
+  }
+  return <FeaturedScreen locale={locale} product={product} />;
+}
+
 export function ProductWindow({ locale, product, phase, slot }: Pick<SceneProps, "locale" | "product" | "phase"> & { slot: number }) {
   const consolePhase = isHarnessConsolePhase(phase) ? phase : null;
   return (
     <span className={styles.window} data-slot={slot} data-product={product} aria-hidden="true" style={{ "--slot": slot } as CSSProperties}>
       <span className={styles.display}>
-        {product === "solir" ? (
-          <SolirPreview phase={phase} locale={locale} />
-        ) : product === "ai-gateway" ? (
-          <GatewayPreview locale={locale} phase={phase} />
+        {product !== "harness" ? (
+          <ProductScreen product={product} phase={phase} locale={locale} />
         ) : (
           <>
             {(consolePhase === null || slot !== 0) && <>

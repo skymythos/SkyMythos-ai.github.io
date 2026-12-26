@@ -4,9 +4,9 @@ import type { Locale } from "@/lib/i18n";
 import { lyraScreenRoot } from "@/lib/screenshot-roots";
 import styles from "./gateway-preview.module.css";
 
-export const gatewayDemoViews = ["logs", "detail", "timeline"] as const;
-export const gatewayDagPhase = gatewayDemoViews.indexOf("detail");
+const gatewayDemoViews = ["logs", "detail", "timeline"] as const;
 export const gatewayViews = ["overview", ...gatewayDemoViews] as const;
+export const gatewayDagPhase = gatewayViews.indexOf("detail");
 export type GatewayView = typeof gatewayViews[number];
 
 const previewSizes = [
@@ -22,7 +22,7 @@ function screenshot(locale: Locale, view: string, dark: boolean) {
   return `${lyraScreenRoot}/home/lyra/${locale}-${view}${dark ? "-dark" : ""}.webp`;
 }
 
-export function GatewayPreview({ locale, phase }: { locale: Locale; phase: number }) {
+export function GatewayPreview({ locale, view: current }: { locale: Locale; view: typeof gatewayDemoViews[number] }) {
   const viewport = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState<typeof previewSizes[number]>();
 
@@ -42,17 +42,17 @@ export function GatewayPreview({ locale, phase }: { locale: Locale; phase: numbe
       {size && (
         <span
           className={styles.frame}
-          data-current={gatewayDemoViews[phase]}
+          data-current={current}
           style={{ "--width": size.width, "--height": size.height } as CSSProperties}
         >
-          {gatewayDemoViews.map((view, index) => {
+          {gatewayDemoViews.map((view) => {
             const file = view === "detail" ? size.name : `${view}-${size.name}`;
             return (
               <span
                 key={view}
                 className={styles.layer}
                 data-view={view}
-                data-active={index === phase}
+                data-active={view === current}
                 style={{
                   "--light": `url("${screenshot(locale, file, false)}")`,
                   "--dark": `url("${screenshot(locale, file, true)}")`,
@@ -71,13 +71,14 @@ type GatewayFrameProps = {
   view: GatewayView;
   dark: boolean;
   alt: string;
+  preview?: boolean;
 };
 
-export function GatewayFrame({ locale, view, dark, alt }: GatewayFrameProps) {
+export function GatewayFrame({ locale, view, dark, alt, preview }: GatewayFrameProps) {
   return (
     <picture>
       <source
-        media="(max-width: 700px)"
+        media={preview ? "(max-width: 700px) and (orientation: portrait)" : "(max-width: 700px)"}
         srcSet={screenshot(locale, view === "overview" ? "compact" : `${view}-compact`, dark)}
         width={1280}
         height={view === "overview" ? 1728 : 1440}

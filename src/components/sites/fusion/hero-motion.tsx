@@ -5,17 +5,20 @@ import { ArrowRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play } from "l
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { gatewayDagPhase } from "./gateway-preview";
-import { HarnessChapters, harnessImPhase, harnessSceneDescription, harnessWorkspacePhase, isHarnessConsolePhase } from "./home-harness-demo";
+import { harnessImPhase, harnessWorkspacePhase, isHarnessConsolePhase } from "./home-harness-demo";
+import { currentChapter, ProductChapters } from "./home-product-chapters";
 import { HomeProductScene, ProductWindow } from "./home-product-scenes";
 import { useSiteMotion } from "./site-motion";
+import { solirViews } from "./solir-preview";
 import styles from "./hero-motion.module.css";
 
-const interval = 9000;
+const interval = 18800;
+const chapterMilestones = [4400, 9000, 14000];
 const harnessInterval = 20100;
 const slideMilestones = {
   harness: [730, 2090, 4200, 6200, 9150, 11400, 16500],
-  "ai-gateway": [2300, 5600],
-  solir: [2300, 5400],
+  "ai-gateway": chapterMilestones,
+  solir: chapterMilestones,
 };
 
 function slidesFor(locale: Locale) {
@@ -25,21 +28,18 @@ function slidesFor(locale: Locale) {
       slug: "harness",
       name: "Harness",
       title: "SkyMythos Harness",
-      description: text("让 SkyBot 对照项目规范整理交付清单，逐项标出原文出处。", "SkyBot turns project standards into a delivery checklist with sources your team can review."),
       action: text("查看工作区", "View workspace"),
     },
     {
       slug: "ai-gateway",
       name: "AI-Gateway",
-      title: "AI-Gateway",
-      description: text("从 Lyra 调用日志打开依赖图，查看模型如何协作，再用时间线比较耗时。", "Trace a Lyra request from Call Logs to the DAG, then compare timings on the timeline."),
+      title: "AI-Gateway · Lyra",
       action: text("查看控制台", "View console"),
     },
     {
       slug: "solir",
       name: "Solir",
       title: "Solir",
-      description: text("在主会话里跟进 Codex 和 Claude Code 的进度，打开任务总览查看待审批操作。", "Follow Codex and Claude Code in chat and check pending approvals in Tasks Overview."),
       action: text("查看工作区", "View workspace"),
     },
   ] as const;
@@ -49,7 +49,7 @@ type Slide = ReturnType<typeof slidesFor>[number];
 
 function previewPhase(product: Slide["slug"]) {
   if (product === "harness") return harnessWorkspacePhase;
-  return product === "ai-gateway" ? gatewayDagPhase : slideMilestones[product].length;
+  return product === "ai-gateway" ? gatewayDagPhase : solirViews.indexOf("tasks");
 }
 
 function Neighbor({ locale, slide, direction, onSelect, onHover }: {
@@ -84,7 +84,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const slides = slidesFor(locale);
   const count = slides.length;
   const text = (zh: string, en: string) => locale === "zh" ? zh : en;
-  const { running, reducedMotion } = useSiteMotion();
+  const { enabled, running, reducedMotion } = useSiteMotion();
   const [{ position, outgoing }, setCursor] = useState<{
     position: number;
     outgoing?: { position: number; phase: number };
@@ -102,18 +102,27 @@ export function HomeHero({ locale }: { locale: Locale }) {
   const slide = slideAt(position);
   const milestones = slideMilestones[slide.slug];
   const harness = slide.slug === "harness";
-  const staticPreview = harness ? reducedMotion && phase < harnessImPhase : reducedMotion || playback === "selected";
-  const visiblePhase = staticPreview ? previewPhase(slide.slug) : phase;
+  const visiblePhase = harness && reducedMotion && phase < harnessImPhase ? harnessWorkspacePhase : phase;
   const hold = hovered || focused;
   const auto = playback === "auto";
-  const playing = auto && running && inView && !details && (!hold || phase < milestones.length);
+  const playing = auto && running && inView && !details && (!hold || (harness && phase < milestones.length));
   const move = useCallback((step: -1 | 1, fromPhase: number, nextPhase = 0) => {
     setCursor(cursor => ({
       position: cursor.position + step,
-      outgoing: { position: cursor.position, phase: fromPhase },
+      outgoing: enabled ? { position: cursor.position, phase: fromPhase } : undefined,
     }));
     setPhase(nextPhase);
-  }, []);
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!outgoing) return;
+    const center = section.current?.querySelector('[data-slot="0"]');
+    const slide = center?.getAnimations().find(item => item instanceof CSSTransition && item.transitionProperty === "transform");
+    const resetPreview = () => {
+      setCursor(cursor => cursor.outgoing === outgoing ? { position: cursor.position } : cursor);
+    };
+    void Promise.resolve(slide?.finished).then(resetPreview, resetPreview);
+  }, [outgoing]);
 
   useEffect(() => {
     const node = section.current;
@@ -167,7 +176,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
     move(step, visiblePhase, nextPhase);
   }
 
-  function selectHarnessChapter(nextPhase: number) {
+  function selectChapter(nextPhase: number) {
     setHovered(false);
     setPlayback("selected");
     setPhase(nextPhase);
@@ -220,7 +229,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
           <div aria-live={playing && !hold ? "off" : "polite"} aria-atomic="true">
             <div key={slide.slug} className={styles.words}>
               <h1 id="home-title">{slide.title}</h1>
-              <p>{harness && isHarnessConsolePhase(visiblePhase) ? harnessSceneDescription(locale, visiblePhase) : slide.description}</p>
+              <p>{currentChapter(slide.slug, visiblePhase).description[locale]}</p>
             </div>
           </div>
           <div className={styles.actions}>
@@ -239,7 +248,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
               </button>
             )}
           </div>
-          {harness && <HarnessChapters locale={locale} phase={visiblePhase} onSelect={selectHarnessChapter} />}
+          <ProductChapters product={slide.slug} locale={locale} phase={visiblePhase} onSelect={selectChapter} />
         </div>
         <div className={styles.gallery} data-switched={!!outgoing}>
           <Neighbor locale={locale} slide={slideAt(position - 1)} direction="previous" onSelect={() => select(-1)} onHover={setHovered} />
@@ -256,7 +265,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
             {[-2, -1, 0, 1, 2].map(slot => {
               const index = position + slot;
               const product = slideAt(index).slug;
-              const frame = slot === 0 ? visiblePhase : outgoing?.position === index ? outgoing.phase : previewPhase(product);
+              const frame = slot === 0 ? visiblePhase : enabled && outgoing?.position === index ? outgoing.phase : previewPhase(product);
               return <ProductWindow key={index} slot={slot} locale={locale} product={product} phase={frame} />;
             })}
           </HomeProductScene>

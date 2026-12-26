@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, ChevronLeft, FolderOpen, Link2, MessagesSquare, MousePointer2, RotateCcw, UsersRound, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, ChevronLeft, MousePointer2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { harnessDemoImage } from "./harness-media";
@@ -60,52 +60,8 @@ const walkthroughCopy = {
   ],
 } as const;
 
-const chapters = [
-  { id: "workspace", phase: harnessWorkspacePhase, Icon: FolderOpen, zh: "项目工作区", en: "Workspace" },
-  { id: "im", phase: harnessImPhase, Icon: Link2, zh: "IM 绑定", en: "IM setup" },
-  { id: "agents", phase: 6, Icon: UsersRound, zh: "驻群智能体", en: "Group agents" },
-  { id: "chat", phase: 7, Icon: MessagesSquare, zh: "群内协作", en: "Group chat" },
-] as const;
-
 export function isHarnessConsolePhase(phase: number): phase is ConsolePhase {
-  return phase >= harnessImPhase && phase <= chapters[3].phase;
-}
-
-export function harnessSceneDescription(locale: Locale, phase: ConsolePhase) {
-  if (phase === 6) {
-    return locale === "zh" ? "企业版支持多个智能体驻群。值守助手接收告警，排障助手核查订单。" : "In Enterprise, one agent can triage alerts and delegate checks to a second agent in the group.";
-  }
-  if (phase === 7) {
-    return locale === "zh" ? "企业版群组协作中，值守助手将两笔超时支付委派给排障助手核查。" : "In Enterprise, the triage agent asks a second agent to investigate two payments in the Feishu group.";
-  }
-  return locale === "zh" ? "为 Managed Agent 绑定飞书、钉钉、Lark、企业微信或 Slack。" : "Bind your on-call agent to Feishu, DingTalk, Lark, WeCom or Slack in Managed Agents.";
-}
-
-export function HarnessChapters({ locale, phase, onSelect }: { locale: Locale; phase: number; onSelect: (phase: number) => void }) {
-  const active = phase < harnessImPhase ? 0 : phase < 6 ? 1 : phase - 4;
-  return (
-    <div className={styles.chapters} role="group" aria-label={locale === "zh" ? "Harness 演示场景" : "Harness demo scenes"}>
-      {chapters.map(({ id, phase, Icon, ...labels }, index) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={active === index}
-          onClick={() => onSelect(phase)}
-          onKeyDown={event => {
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-            const step = event.key === "ArrowRight" ? 1 : -1;
-            const next = (index + step + chapters.length) % chapters.length;
-            event.preventDefault();
-            event.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
-            onSelect(chapters[next].phase);
-          }}
-        >
-          <Icon size={16} aria-hidden="true" />{labels[locale]}
-        </button>
-      ))}
-    </div>
-  );
+  return phase >= harnessImPhase && phase <= 7;
 }
 
 function walkthroughIndex(phase: ConsolePhase) {
