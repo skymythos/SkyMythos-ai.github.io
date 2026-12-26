@@ -259,7 +259,7 @@ export const enEnterprisePages: PaperPage[] = [
     },
     takeaway: [
       "Reconcile the cost of one report",
-      "Composition can make several underlying calls. Check settled charges in the Lyra execution record and list pending calls separately. If the bill shows zero after the report arrives, verify that usage records are complete before comparing costs.",
+      "Composition can make several underlying calls. Open the request in Lyra Call Logs to check settled charges. List pending calls separately. If the bill shows zero after the report arrives, verify that usage records are complete before comparing costs.",
     ],
     continuations: [
       {

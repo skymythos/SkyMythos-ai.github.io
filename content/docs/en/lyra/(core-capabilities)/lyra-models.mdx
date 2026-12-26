@@ -30,21 +30,35 @@ Save Auto again to include newly added supply. Its router must remain available 
      -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
    ```
 
-Members can inspect their own Lyra executions; administrators can inspect all users' executions. Open a record to inspect the mode, status, underlying calls and associated settled cost.
+## Inspect executions in Call Logs [#execution-details]
 
-<ProductScreenshot name="lyra-orchestration-detail" alt="Lyra execution detail" />
+Open **Monitoring → Call Logs** and find the record by time, model or request ID. Once the execution report arrives, Lyra groups each execution into one row. Select it to open the **Execution details** drawer and inspect the mode, status, duration, token usage, settled cost and model calls. Members can view their own executions. Administrators can view executions across the instance.
+
+- For a Composition execution with complete call and timing data and candidates feeding one successful synthesis, **Orchestration** opens on **DAG** with **Synthesis** selected. Select a candidate or synthesis node to inspect it. Switch to **Timeline** to see when calls started, ended and overlapped, measured from the first model call. Other executions show a timeline or a list of model calls, depending on the records available.
+- With [call content capture](/docs/lyra/deployment#composition-content-capture) enabled, select a node with a snapshot to see **Input** and **Output**. Input shows what Lyra sent to the gateway and includes **Full request JSON**. The gateway can then adapt the request for the provider's protocol. Output shows the visible text the model returned. A call that used only reasoning tokens may have empty text and still incur a charge.
+- In the synthesis node's **Input**, view the **Original user request** and the candidate answers in the order they were passed to synthesis. Expand an answer to see its model and request ID. When the matching call is available, select **View source node**. Use the candidate answers listed here to check what the synthesizer received.
+- Open **Billing breakdown** to check usage, settlement rates and the actual charge for a model call, or select **Request detail** to inspect that call. Content capture is off by default. Execution and billing records are available even when content was uncaptured, has expired or is otherwise unavailable.
+
+<ProductScreenshot name="lyra-orchestration-detail" alt="Composition execution details and DAG in Call Logs" />
 
 ## APIs and limits [#capabilities-and-limits]
 
-The three creation endpoints—Chat Completions, Responses and Messages—support JSON and SSE text generation. For client function tools in Composition, select a synthesizer that supports the requested API **natively**. Candidates give advisory text; the synthesizer receives the original conversation and tool declarations. Responses supports client functions, including namespaced functions. Upstream-hosted tools such as Responses `web_search` are unsupported.
+Chat Completions, Responses and Messages support JSON and SSE text generation. For client function tools in Composition, select a synthesizer that supports the requested API **natively**. On the first turn, non-search candidates give written advice on the next tool and its arguments. The synthesizer receives the original conversation and tool declarations. The client executes the tool calls returned by the synthesizer. Responses supports client functions, including namespaced functions. Composition does not support upstream-hosted tools such as Responses `web_search`.
 
-For Composition's first native tool turn, non-search candidate advice has an additional default limit of 2048 output tokens per candidate (`engine.composition_tool_candidate_max_output_tokens`; Helm: `engine.compositionToolCandidateMaxOutputTokens`). Set it to `0` to disable this additional cap. Caller and known model/key limits still apply. Empty or truncated advice does not meet quorum, though its actual usage is recorded. Synthesizer and tool continuation budgets are unchanged.
+**Output limits for Composition**
+
+- An explicit limit applies to each candidate and the synthesizer. For example, a Responses request with `max_output_tokens: 4096` gives each call its own limit of 4,096 output tokens, even with `tools`. The request can fail if the limit exceeds API key policy or no available offer supports it.
+- If you omit the limit, each call uses the maximum output configured on its first selected offer. Two candidates might have limits of 8,192 and 4,096 tokens. A call keeps its original limit if it switches providers.
+
+The legacy `engine.composition_tool_candidate_max_output_tokens` setting and Helm's `engine.compositionToolCandidateMaxOutputTokens` are accepted for compatibility and ignored.
+
+Empty responses are excluded from the valid candidate count for synthesis. On the first native tool turn, truncated or incomplete advice from non-search candidates is also excluded. Usage for these calls is still reported.
 
 Requests containing `lyra.hard_cost_cap_usd` are rejected before any model call; use member or API key spending limits instead. Responses requires caller-provided conversation history: `previous_response_id` and retrieval by response ID are unsupported.
 
 ## Continue a client tool call [#tool-continuation]
 
-The client, not Lyra, executes a function. Keep the same session header on every turn, send the full conversation and retain the tool call IDs. Direct API clients can use `X-Lyra-Session-ID`; Claude Code uses `X-Claude-Code-Session-ID` with Messages, and Codex uses `Session-ID` with Responses. Lyra binds continuations to the same synthesizer.
+The client executes the function. Keep the same session header on every turn, send the full conversation and retain the tool call IDs. Direct API clients can use `X-Lyra-Session-ID`. Claude Code uses `X-Claude-Code-Session-ID` with Messages, and Codex uses `Session-ID` with Responses. Lyra binds continuations to the same synthesizer.
 
 For example, after authorizing a Composition model whose synthesizer natively supports Chat Completions and tools, send a request with a client function:
 
@@ -53,23 +67,23 @@ curl -fsS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_LYRA_KEY' \
   -H 'Content-Type: application/json' \
   -H 'X-Lyra-Session-ID: example-session-1' \
-  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+  -d '{"model":"lyra/my-model","max_tokens":1024,"messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
 ```
 
-If the response contains `choices[0].message.tool_calls`, execute each function in your application. Append the **complete assistant message returned by the API** and a `role: "tool"` result for each call, using its original `tool_call_id`. Send the same declarations and session header on the next request. The following shows the shape for a single returned call; replace the example assistant message with the actual returned message, including its ID and arguments, and replace the result with your tool's output:
+If the response contains `choices[0].message.tool_calls`, execute each function in your application. The response text can be empty. Append the **complete assistant message returned by the API** and a `role: "tool"` result for each call, using its original `tool_call_id`. Send the same declarations and session header on the next request. Replace the example assistant message below with the message returned by the API, including its ID and arguments, and use the actual tool output.
 
 ```bash
 curl -fsS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_LYRA_KEY' \
   -H 'Content-Type: application/json' \
   -H 'X-Lyra-Session-ID: example-session-1' \
-  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+  -d '{"model":"lyra/my-model","max_tokens":1024,"messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
 ```
 
 For parallel calls, return one successful result per unique ID before continuing. For converted routes, effort, strict schema and private reasoning have additional [protocol restrictions](/docs/lyra/model-catalog#protocol-translation).
 
 ## Usage and report recovery [#settlement-and-outbox]
 
-Every underlying attempt follows the gateway's reservation and synchronous usage reporting path, so one Lyra request can incur several charges. An Engine execution report summarizes the calls and does not charge again. A displayed zero can mean settlement has not yet occurred. Interrupted reads, missing protocol completion or incomplete usage evidence may leave charges pending review even if an answer was visible.
+Before each model attempt, the gateway reserves funds based on the input budget and output limit. It reports actual usage synchronously. Settlement uses actual billable usage at the applicable rates. One Lyra request can incur several model call charges, and the execution's settled cost sums those settled amounts. A displayed zero can mean settlement is still pending. Interrupted reads, missing protocol completion or incomplete usage evidence may leave charges pending review even after the client receives an answer.
 
 The Engine writes reports to `engine.report_dir` and replays undelivered reports after delivery failures. Preserve the `lyra-data` report volume through restarts and upgrades until reports are delivered or reconciled. This outbox contains execution reports only; it does not replace synchronous Gateway usage reporting or recover unreported Gateway usage after a process crash. See [billing](/docs/lyra/console-and-billing#settlement-guarantees) and [deployment](/docs/lyra/deployment#upgrades).

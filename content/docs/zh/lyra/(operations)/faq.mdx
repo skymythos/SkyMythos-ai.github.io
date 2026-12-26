@@ -24,7 +24,10 @@ description: 排查首次使用、协议访问、费用、部署布局与平台�
 
 <Accordions type="multiple">
   <Accordion id="lyra-faq-double-billing" title="Composition 会重复扣费吗？">
-    每次实际底层模型尝试都可能产生费用；Lyra 执行报告只汇总这些调用，不会再次扣费。报告显示零也可能表示结算仍在等待，应结合用量和上游记录核对。
+    执行汇总不会额外扣费。每次实际子模型调用都可能产生费用，**调用日志**显示已结算的子调用费用之和。显示为零也可能表示结算待处理，可在[执行详情](/zh/docs/lyra/lyra-models#execution-details)打开每次子调用的计费明细。
+  </Accordion>
+  <Accordion id="lyra-faq-call-content" title="为什么执行详情里只有费用，没有输入和输出？">
+    Composition 的内容采集默认关闭。管理员可为排查临时[启用采集](/zh/docs/lyra/deployment#composition-content-capture)。开启后，在调用日志中选择有可用快照的候选或合成节点。开启前的请求，以及快照过期或不可用的请求，仍可查阅执行和费用记录。
   </Accordion>
   <Accordion id="lyra-faq-hard-cap" title="为什么 lyra.hard_cost_cap_usd 被拒绝？">
     当前不支持该请求字段，会在模型调用前拒绝。请在控制台设置成员或 API Key 美元消费上限。
@@ -41,7 +44,7 @@ description: 排查首次使用、协议访问、费用、部署布局与平台�
 
 <Accordions type="multiple">
   <Accordion id="lyra-faq-upgrade-order" title="如何升级已有安装？">
-    Compose 发布包仅用于全新安装。先备份现有数据、密钥和报告存储，再遵循与版本匹配的[源码部署流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)或 [Kubernetes 流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.zh-CN.md)。镜像回滚不会撤销 Schema 变更。
+    Compose 发布包用于全新安装。已有实例先备份数据、密钥和报告存储，再遵循与版本匹配的[源码部署流程](/zh/docs/lyra/deployment#upgrades)或 [Kubernetes 流程](/zh/docs/lyra/kubernetes#migrations)。回滚镜像会保留已应用的数据库 Schema。
   </Accordion>
   <Accordion id="lyra-faq-enterprise-maas" title="是否有托管方案？">
     有，托管 MaaS 请参见 [apigo.ai](https://apigo.ai)；也可将 [Harness 接入](/zh/docs/lyra/platform-integration#harness-integration)自建网关。

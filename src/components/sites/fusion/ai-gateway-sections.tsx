@@ -370,8 +370,8 @@ export function AiGatewayRoutingSection({ locale }: { locale: Locale }) {
           <div className={styles.chapterSide}>
             <p>
               {t(
-                "通过虚拟模型 lyra/<slug> 按成本、延迟或质量自动选路，或并行多模型合成输出。",
-                "Publish virtual lyra/<slug> models for Auto routing by cost, latency, or quality, or multi-model Composition.",
+                "用 lyra/<slug> 自动选路，或让多个模型并行作答后合成。打开调用日志，通过依赖图查看合成路径，切到时间线核对各次调用的耗时。",
+                "Use lyra/<slug> for Auto routing or combine parallel answers with Composition. In Call Logs, follow the DAG to see which answers fed into synthesis. Switch to the timeline to compare durations.",
               )}
             </p>
             <Link

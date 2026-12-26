@@ -11,6 +11,7 @@ import {
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
 import { getPricingCopy } from "./pricing-data";
+import { GatewayProductPreview } from "./home-product-scenes";
 import { ProductVisual } from "./product-visual";
 import { ProductShowcase } from "./product-showcase";
 import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
@@ -315,7 +316,11 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
         <ProductHeroHeader
           product={product}
           locale={locale}
-          visual={<ProductVisual product={product} locale={locale} />}
+          visual={
+            <GatewayProductPreview locale={locale}>
+              <ProductVisual product={product} locale={locale} />
+            </GatewayProductPreview>
+          }
         />
 
         <AiGatewayConnectionSection locale={locale} />

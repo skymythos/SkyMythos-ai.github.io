@@ -30,15 +30,29 @@ Lyra 模型选择或组合现有供给模型。默认 `all` 布局将 Engine 嵌
      -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
    ```
 
-成员可查看自己的 Lyra 执行，管理员可查看所有用户的执行。打开记录可核对模式、状态、底层调用及关联的已结算费用。
+## 在调用日志中查看执行 [#execution-details]
 
-<ProductScreenshot name="lyra-orchestration-detail" alt="Lyra 执行记录详情" />
+在 **监控 → 调用日志**按时间、模型或请求 ID 查找记录。执行报告送达后，每次 Lyra 执行聚合为一行。点击该行打开 **执行详情** 抽屉，可查看模式、状态、耗时、Token 用量、已结算费用和子模型调用。成员可查看自己的执行，管理员可查看全平台记录。
+
+- 对于子调用和时序完整、候选汇入一次成功合成的 Composition 执行，**执行编排**默认打开 **依赖图**并选中 **合成回答**。点击候选或合成节点查看其详情。切换 **时间线**可从首次子调用开始查看各次调用的起止时间及并行区间。其他执行按可用记录显示时间线或子调用列表。
+- 开启[调用内容采集](/zh/docs/lyra/deployment#composition-content-capture)后，选中有快照的节点可查看 **输入**和 **输出**。输入显示 Lyra 实际发给网关的数据，可展开 **完整请求 JSON**。网关之后可能按供应商协议转换请求。输出显示返回的可见文本。只消耗推理 Token 的调用可能显示空文本，仍可能产生费用。
+- 在合成节点的 **输入**中，可查看 **原始用户请求**和按传入顺序排列的 **候选回答**。展开回答查看其模型和请求 ID，有关联记录时可点击 **查看来源节点**。以这里列出的候选为准，核对合成节点实际收到了哪些回答。
+- 打开 **计费明细**核对子调用的用量、结算单价及实际扣费，或点击 **请求详情**查看该次调用。内容采集默认关闭。未采集、过期或不可用时，可继续核对执行和费用记录。
+
+<ProductScreenshot name="lyra-orchestration-detail" alt="调用日志中的 Composition 执行详情与依赖图" />
 
 ## 接口与限制 [#capabilities-and-limits]
 
-Chat Completions、Responses、Messages 三个创建接口均支持 JSON 和 SSE 文本生成。Composition 使用客户端函数工具时，应选择**原生支持**所请求接口的合成器。候选模型提供建议文本，合成器接收原始对话和工具声明。Responses 支持客户端函数，包括命名空间中的函数；不支持上游托管工具，例如 Responses `web_search`。
+Chat Completions、Responses、Messages 三个创建接口均支持 JSON 和 SSE 文本生成。Composition 使用客户端函数工具时，应选择**原生支持**所请求接口的合成器。首轮的非搜索候选只提供下一步工具及参数的文字建议。合成器接收原始对话和工具声明，由客户端执行合成器返回的工具调用。Responses 支持客户端函数，包括命名空间中的函数。Composition 不支持 Responses `web_search` 等上游托管工具。
 
-Composition 的首个原生工具轮次中，非搜索候选建议默认每个候选额外限制 2048 个输出 Token（`engine.composition_tool_candidate_max_output_tokens`；Helm 为 `engine.compositionToolCandidateMaxOutputTokens`），设为 `0` 可关闭此额外上限。调用方及已知的模型和 Key 限制仍然生效。空建议或被截断的建议不计入所需的有效候选数量，但实际用量仍会记录；合成器和工具续轮预算不变。
+**组合请求的输出上限**
+
+- 指定上限时，每个候选和合成模型都使用这个值。即使请求带有 `tools`，Responses 的 `max_output_tokens: 4096` 也会给每个子调用各 4096 个输出 Token 的上限。若超过 API Key 策略限制，或没有报价能满足该上限，请求可能被拒绝。
+- 省略上限时，每个子调用使用它首次选中的报价所配置的最大输出 Token 数。两个候选的上限可以分别为 8192 和 4096。同一次子调用切换供应商时沿用首次确定的上限。
+
+旧配置项 `engine.composition_tool_candidate_max_output_tokens` 和 Helm 的 `engine.compositionToolCandidateMaxOutputTokens` 仅为兼容保留，运行时忽略。
+
+空白回答不计入合成所需的有效候选数。首个原生工具轮次中，非搜索候选被截断或未完成的建议也会排除，相关用量仍会上报。
 
 请求包含 `lyra.hard_cost_cap_usd` 时会在模型调用前被拒绝，请使用成员或 API Key 消费上限。Responses 需要调用方提供对话历史，不支持 `previous_response_id` 或按响应 ID 检索。
 
@@ -53,23 +67,23 @@ curl -fsS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_LYRA_KEY' \
   -H 'Content-Type: application/json' \
   -H 'X-Lyra-Session-ID: example-session-1' \
-  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+  -d '{"model":"lyra/my-model","max_tokens":1024,"messages":[{"role":"user","content":"What time is it? Use the tool."}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
 ```
 
-若响应包含 `choices[0].message.tool_calls`，由应用执行每个函数。将**接口返回的完整 assistant 消息**和每个调用的 `role: "tool"` 结果追加到对话，结果中使用原始 `tool_call_id`；下一次请求保留相同工具声明和会话头。下例展示单个调用的结构：请用实际返回的 assistant 消息替换示例，包括 ID 和参数，并用实际工具输出替换结果：
+若响应包含 `choices[0].message.tool_calls`，由应用执行每个函数，响应文本可以为空。将**接口返回的完整 assistant 消息**和每个调用的 `role: "tool"` 结果追加到对话，结果中使用原始 `tool_call_id`。下一次请求保留相同工具声明和会话头。将下例的 assistant 消息替换为实际返回的消息，包括 ID 和参数，再填入实际工具输出。
 
 ```bash
 curl -fsS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Authorization: Bearer YOUR_LYRA_KEY' \
   -H 'Content-Type: application/json' \
   -H 'X-Lyra-Session-ID: example-session-1' \
-  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
+  -d '{"model":"lyra/my-model","max_tokens":1024,"messages":[{"role":"user","content":"What time is it? Use the tool."},{"role":"assistant","content":null,"tool_calls":[{"id":"CALL_ID_FROM_RESPONSE","type":"function","function":{"name":"get_time","arguments":"{}"}}]},{"role":"tool","tool_call_id":"CALL_ID_FROM_RESPONSE","content":"2026-12-20T12:00:00Z"}],"tools":[{"type":"function","function":{"name":"get_time","description":"Return the current time","parameters":{"type":"object","properties":{},"additionalProperties":false}}}]}'
 ```
 
 并行调用时，继续前要为每个唯一 ID 返回一个成功结果。转换路由对推理力度、严格 Schema 和私有推理另有[协议限制](/zh/docs/lyra/model-catalog#protocol-translation)。
 
 ## 用量与报告恢复 [#settlement-and-outbox]
 
-每次底层尝试都经过网关预留与同步用量上报，因此一个 Lyra 请求可能产生多笔费用。Engine 执行报告只汇总调用，不会再次扣费；显示零费用也可能表示尚未结算。即使已看到回答，读取中断、协议未完成或用量证据不足仍可能使费用等待核查。
+网关在每次底层尝试前按输入预算和输出上限预留资金，并同步上报实际用量。结算金额按实际可计费用量及本次适用单价计算。一次 Lyra 请求可以产生多笔子调用费用，执行详情的已结算费用是这些已结算金额的合计。显示零费用也可能表示尚未结算。读取中断、协议未完成或用量证据不足时，即使客户端已收到回答，费用也可能仍在等待核查。
 
 Engine 将报告写入 `engine.report_dir`，投递失败后会重放未送达报告。重启和升级时应保留 `lyra-data` 报告卷，直到报告投递完成或完成核对。该 outbox 仅保存执行报告，不能替代 Gateway 同步用量上报，也不能恢复 Gateway 进程崩溃时未上报的用量。参见[账单](/zh/docs/lyra/console-and-billing#settlement-guarantees)和[部署](/zh/docs/lyra/deployment#upgrades)。

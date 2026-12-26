@@ -7,7 +7,7 @@ description: 校验并安装 Lyra 发布包，选择布局、配置 HTTPS 并保
 
 ## 选择并安装布局 [#deploy-modes]
 
-主机需要 Docker 和 Docker Compose v2.20 或更高版本；发布镜像面向 Linux amd64 和 arm64。从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 选择一个压缩包：
+主机需要 Docker 和 Docker Compose v2.20 或更高版本。发布镜像面向 Linux amd64 和 arm64。按所需布局从 [v1.0.0-ALPHA.2 发布页](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2) 选择压缩包。
 
 | 压缩包 | 布局 |
 | --- | --- |
@@ -32,7 +32,7 @@ docker compose ps
 
 其他布局请替换压缩包名称，并进入去掉 `.tar.gz` 后同名的目录。等待服务健康，打开 [http://localhost:18888](http://localhost:18888)，创建首位管理员并按[首次使用](/zh/docs/lyra/quick-start#first-use)配置模型。系统没有预设管理员密码。首次启动会初始化全新空数据库并生成私有凭据。
 
-不要将发布包连接到已有数据、原地替换旧安装，也不要通过解压另一份包切换现有布局。源码构建和升级是单独且依赖版本的流程，请参照仓库[部署与升级指南](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)，并选择与实际安装版本匹配的文档。旧版 `v1.0.0-ALPHA.1` 标签请从其[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 进入 `docs/deployment.zh-CN.md` 指南。
+已有安装请直接查阅下文的[备份与升级流程](/zh/docs/lyra/deployment#upgrades)。
 
 ## 端口与远程访问 [#ports]
 
@@ -46,7 +46,19 @@ docker compose ps
 
 后续启动保持解压目录名和默认 Compose 项目名不变，不要用 `-p` 或 `COMPOSE_PROJECT_NAME` 覆盖。将部署文件与所有命名卷一起安全备份：PostgreSQL、Redis、包含 `source-secrets` 的生成凭据，以及 `all` 或 `split` 的 Engine 报告卷。其他数据仍在而 `source-secrets` 丢失时，启动会停止，应恢复原始匹配卷。丢失加密密钥可能导致已保存的供应商凭据无法读取。请规划并测试一致性恢复。需要保留数据时切勿运行 `docker compose down -v`。
 
-已有源码部署需保留配置、密钥和数据，按旧版本要求排空或核对待处理用量。请遵循与版本匹配的[源码部署及迁移流程](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.zh-CN.md)。数据库初始化不是增量迁移，回滚镜像也不会回滚 Schema。
+已有源码部署需保留配置、密钥和数据，按旧版本要求排空或核对待处理用量。按与安装版本匹配的源码部署及迁移流程操作。升级到 `v1.0.0-ALPHA.2` 请查阅[该版本的部署附录](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.2/context-kg/technical/operations/deployment.zh-CN.md)。旧版 `v1.0.0-ALPHA.1` 可从[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 打开对应的部署附录。回滚镜像会保留已应用的数据库 Schema。
+
+## Composition 调用内容采集 [#composition-content-capture]
+
+采集默认关闭。在 `all` 或 `split` 布局下，可临时保存候选和合成节点的请求与可见输出，用于[在调用日志中排查](/zh/docs/lyra/lyra-models#execution-details)。TTL 从快照写入时开始计算，接受 1 到 86400 秒的整数。选择足够复查请求的最短时长，例如为需要在半小时内查看的快照设置 `1800` 秒。
+
+1. 在 `all` 的 `gateway.yaml` 或 `split` 的 `engine.yaml` 中，为已有的 `engine` 段添加 `content_capture_ttl_seconds: 1800`。
+2. 在 `control-plane.yaml` 的 `data` 段添加 `lyra_content_capture_ttl_seconds: 1800`。两处使用同一个 TTL 值，Engine 和控制面须连接同一个 Redis 实例和数据库。
+3. 在已运行实例的发布目录重新创建受影响的服务。对于 `all`，运行 `docker compose up -d --no-deps --force-recreate control-plane gateway`。对于 `split`，运行 `docker compose up -d --no-deps --force-recreate control-plane lyra-engine`。Kubernetes 使用 [Helm 配置](/zh/docs/lyra/kubernetes#composition-content-capture)。
+
+每条快照最多 256 KiB。超过上限、采集失败或过期时，仍可通过执行和费用记录复查。排查结束后，将两处 TTL 设为 `0` 并重新创建相应服务，停止写入和读取内容。已写入的快照会按原 TTL 到期。
+
+快照仅供有权查看对应调用的管理员和成员访问。Lyra 会遮盖识别出的凭据和敏感内容，有时也会遮盖相关回答，避免回显秘密。HTTP 请求头和独立的模型推理内容不采集。自由文本仍可能包含未识别的秘密或个人信息，请按敏感数据处理。启用前限制 Redis 访问，并单独审查其持久化文件与备份的保留期。
 
 ## 验证安装 [#verification]
 

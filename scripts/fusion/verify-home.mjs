@@ -66,17 +66,23 @@ async function checkGatewayDialog(dialog, language, dark, compact = false) {
   const zh = language === "zh";
   const views = [
     [zh ? "总览" : "Overview", compact ? "compact" : "overview"],
-    [zh ? "执行详情" : "Execution details", compact ? "detail-compact" : "detail"],
+    [zh ? "调用日志" : "Call Logs", compact ? "logs-compact" : "logs"],
+    [zh ? "依赖图" : "DAG", compact ? "detail-compact" : "detail"],
+    [zh ? "时间线" : "Timeline", compact ? "timeline-compact" : "timeline"],
   ];
   for (const [label, view] of views) {
     const tab = button(dialog, label);
     await tab.click();
     assert.equal(await tab.getAttribute("aria-pressed"), "true");
-    const source = await dialog.locator("picture img").evaluate(async img => {
+    assert.equal(await dialog.locator('[role="group"] [aria-pressed="true"]').count(), 1);
+    const image = await dialog.locator("picture img").evaluate(async img => {
       await img.decode();
-      return new URL(img.currentSrc).pathname;
+      return [new URL(img.currentSrc).pathname, img.naturalWidth, img.naturalHeight];
     });
-    assert.equal(source, `${roots.lyra}/home/lyra/${language}-${view}${dark ? "-dark" : ""}.webp`);
+    const overview = view === "overview" || view === "compact";
+    const size = compact ? [1280, overview ? 1728 : 1440] : [2880, overview ? 2032 : 1800];
+    assert.deepEqual(image, [`${roots.lyra}/home/lyra/${language}-${view}${dark ? "-dark" : ""}.webp`, ...size]);
+    assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), label);
   }
 }
 
@@ -417,6 +423,31 @@ try {
     assert.equal(await page.locator("dialog[open]").count(), 0);
     for (const url of await page.locator('main a[href^="/"]').evaluateAll(nodes => nodes.map(node => node.href))) urls.add(url);
     await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  for (const language of ["en", "zh"]) {
+    const zh = language === "zh";
+    await page.goto(origin + (zh ? "/zh/ai-gateway/" : "/ai-gateway/"), { waitUntil: "networkidle" });
+    const launch = button(page, zh ? "放大查看 Lyra 控制台" : "Enlarge Lyra console");
+    const preview = page.getByRole("dialog");
+    for (const width of [1440, 1024, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert(await launch.evaluate(button => {
+        const figure = button.parentElement.querySelector("figure");
+        const frame = figure.getBoundingClientRect();
+        const icon = button.querySelector("svg").getBoundingClientRect();
+        const caption = figure.querySelector("figcaption span:last-child").getBoundingClientRect();
+        const hit = button.getBoundingClientRect();
+        return Math.abs(hit.width - frame.width) < 1 && icon.right <= frame.right && icon.left > caption.right;
+      }), `Lyra ${language} ${width}px`);
+      await launch.focus();
+      await launch.press("Enter");
+      await preview.waitFor();
+      assert.equal(await button(preview, zh ? "依赖图" : "DAG").getAttribute("aria-pressed"), "true");
+      await checkGatewayDialog(preview, language, false, width === 320);
+      await page.keyboard.press("Escape");
+      await preview.waitFor({ state: "hidden" });
+      assert(await launch.evaluate(node => document.activeElement === node));
+    }
   }
   await page.goto(origin + "/zh/#work", { waitUntil: "networkidle" });
   await page.locator("dialog[open] #work").waitFor();

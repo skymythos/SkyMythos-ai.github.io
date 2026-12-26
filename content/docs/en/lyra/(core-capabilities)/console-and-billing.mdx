@@ -1,6 +1,6 @@
 ---
 title: Console, Chat and billing
-description: Manage access, use Chat attachments, inspect usage and investigate settlement.
+description: Manage access, use Chat attachments, inspect executions in Call Logs and investigate settlement.
 ---
 
 The embedded console manages one platform instance. Administrators configure supply, users and budgets; members use their authorized models and inspect their own activity.
@@ -13,7 +13,7 @@ On **API Keys**, check that the intended key is enabled and has the required mod
 
 <ProductScreenshot name="api-keys-quotas" alt="API keys and spend limits" />
 
-Provider procurement balances are an operator's ledger of upstream funds, not a customer wallet or payment. The native console does not provide public registration, top-up payments, subscriptions, invoices, billing export or notification and retention workers.
+Provider procurement balances are an operator's ledger of upstream funds, not a customer wallet or payment. The native console does not provide public registration, top-up payments, subscriptions, invoices, billing export or notifications.
 
 ## Chat and attachments [#chat-attachments]
 
@@ -24,13 +24,19 @@ Provider procurement balances are an operator's ledger of upstream funds, not a 
 
 Chat with a regular provider model consumes upstream credits but does not create a gateway billing record. To verify gateway billing, [make an API request](/docs/lyra/quick-start#first-use). Lyra requests can trigger multiple underlying calls.
 
+## Call Logs [#call-logs]
+
+Lyra executions are now in **Call Logs**. The former `/workspace/lyra-executions` address redirects here. Filter by time, model or status, or search by request or execution ID. Administrators can also filter by member.
+
+Select a regular request to open **Request detail**, or a Lyra execution to open **Execution details**. Select a model call in the drawer to check its charges. See [Lyra execution details](/docs/lyra/lyra-models#execution-details) for how to inspect candidate and synthesis nodes.
+
 ## Usage and settlement [#settlement-guarantees]
 
-For gateway traffic, each underlying call reserves supply funds and reports usage synchronously. Success acknowledgement requires the control plane to return HTTP success, `recorded=true`, and the matching `request_id`; it does **not** require `settled=true`. An answer or successful report is therefore not proof of final settlement. Unknown outcomes can retain reservations for reconciliation, and a gateway crash cannot recover an unreported request from a local queue.
+Before each model call, the gateway reserves supply funds based on the input budget and output limit. Settlement uses actual billable usage at the applicable rates. The gateway reports usage synchronously. An HTTP success from the control plane with `recorded=true` and a matching `request_id` confirms recording. `settled=true` indicates completed settlement. Unknown outcomes can retain reservations for reconciliation, and a gateway crash cannot recover an unreported request from a local queue.
 
 To investigate an unexpected amount:
 
-1. Find the request in **Call Logs** and **Usage billing** using its time, model and member/key. For a Lyra request inspect **Lyra executions** as well; each underlying attempt can incur cost and its report does not charge again.
+1. Find the request in **Call Logs**. For a Lyra request, open **Billing breakdown** for the relevant model call in **Execution details**. Check the token counts, settlement rates and actual charge. The execution total sums settled model call charges. Use **Usage billing** to check billing period totals.
 2. Check the supplier's available procurement balance, active reservations and offer purchase/retail prices. A release of unused reserved funds is not revenue. Provider purchase price is not a customer retail price.
 3. If cost is zero, pending or differs from expectation, inspect request completion and usage evidence. Interrupted reads, incomplete usage or missing TTL price details may require review. Do not assume a displayed zero proves a free call; [cache pricing](/docs/lyra/model-catalog#cache-write-pricing) describes tier requirements.
 4. Reconcile with upstream records and investigate reporting failures before retrying a potentially billable request. Health and monitoring graphs alone cannot prove the ledger has settled.

@@ -7,7 +7,7 @@ Use the release archives for a **new installation**. They do not provide in-plac
 
 ## Choose and install a layout [#deploy-modes]
 
-The host needs Docker and Docker Compose v2.20 or later; the published images target Linux amd64 and arm64. Select one archive from the same [GitHub Release](https://github.com/skymythos/lyra/releases):
+The host needs Docker and Docker Compose v2.20 or later. The published images target Linux amd64 and arm64. Choose the archive for your layout from the [v1.0.0-ALPHA.2 release](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2).
 
 | Archive | Layout |
 | --- | --- |
@@ -32,7 +32,7 @@ docker compose ps
 
 For another layout, replace the archive name and enter the extracted directory with the same name minus `.tar.gz`. Wait for health, open [http://localhost:18888](http://localhost:18888), create the first administrator and follow [first use](/docs/lyra/quick-start#first-use). No administrator password is preconfigured. The package initializes a new empty database and generates private credentials on first start.
 
-Do not attach a release package to existing data, replace an older installation in place, or change an existing layout by extracting another archive. Source builds and upgrades are separate, version-sensitive procedures: see the repository's [deployment and upgrade guide](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md), selecting the documentation matching the installed version. For the older `v1.0.0-ALPHA.1` tag, open its [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md) to reach `docs/deployment.md`.
+For an existing installation, use the [backup and upgrade procedure](/docs/lyra/deployment#upgrades).
 
 ## Ports and remote access [#ports]
 
@@ -46,7 +46,19 @@ The archive contains `compose.yaml`, `control-plane.yaml`, `gateway.yaml` and, f
 
 Keep the extracted directory name and its default Compose project name unchanged across starts; do not override it with `-p` or `COMPOSE_PROJECT_NAME`. Securely back up the deployment files and all named volumes together: PostgreSQL, Redis, generated credentials including `source-secrets`, and Engine reports for `all` or `split`. If `source-secrets` is lost while other data remains, startup stops; restore the matching original volume. Losing the encryption key can make saved provider credentials unreadable. Plan and test a consistent restore. Never use `docker compose down -v` on data you need.
 
-For existing source deployments, preserve configuration, secrets and data; drain or reconcile older pending usage as required by that version. Follow the matching [source deployment and migration procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md). Database initialization is not an incremental migration and image rollback does not roll back schema.
+For existing source deployments, preserve configuration, secrets and data, and drain or reconcile pending usage as required by the installed version. Follow the source deployment and migration procedure for your release. To upgrade to `v1.0.0-ALPHA.2`, see its [deployment appendix](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.2/context-kg/technical/operations/deployment.md). For `v1.0.0-ALPHA.1`, follow the deployment appendix from the [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md). Rolling back images keeps the applied database schema.
+
+## Composition call content capture [#composition-content-capture]
+
+Capture is off by default. In the `all` and `split` layouts, enable it temporarily to store candidate and synthesis requests and visible outputs for [troubleshooting in Call Logs](/docs/lyra/lyra-models#execution-details). The TTL starts when a snapshot is written and accepts integers from 1 to 86400 seconds. Choose the shortest time that lets you inspect the request, such as `1800` seconds for snapshots you can review within 30 minutes.
+
+1. In `gateway.yaml` for `all` or `engine.yaml` for `split`, add `content_capture_ttl_seconds: 1800` to the existing `engine` section.
+2. In `control-plane.yaml`, add `lyra_content_capture_ttl_seconds: 1800` to the `data` section. Use the same TTL in both files and connect the Engine and control plane to the same Redis instance and database.
+3. For a running installation, recreate the affected services from the release directory. For `all`, run `docker compose up -d --no-deps --force-recreate control-plane gateway`. For `split`, run `docker compose up -d --no-deps --force-recreate control-plane lyra-engine`. On Kubernetes, use the [Helm setting](/docs/lyra/kubernetes#composition-content-capture).
+
+Snapshots are limited to 256 KiB each. If a snapshot exceeds the limit, capture fails or the snapshot expires, you can still inspect execution and billing records. After troubleshooting, set both TTLs to `0` and recreate the affected services to stop writes and reads. Existing snapshots expire on their original schedule.
+
+Snapshots are available to administrators and members who can view the corresponding calls. Lyra masks recognized credentials and sensitive content, and may mask related answers to avoid repeating a secret. Capture excludes HTTP headers and separate model reasoning content. Free text can still contain unrecognized secrets or personal information, so handle snapshots as sensitive data. Before enabling capture, restrict Redis access and review retention for persistence files and backups separately.
 
 ## Verify the installation [#verification]
 

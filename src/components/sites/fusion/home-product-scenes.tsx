@@ -3,7 +3,7 @@
 import { harnessScreenRoot } from "@/lib/screenshot-roots";
 import Image from "next/image";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { FlagshipSlug } from "./products-data";
 import { productScreen } from "./product-screens";
@@ -100,15 +100,19 @@ function Screenshot(props: ScreenshotProps) {
   );
 }
 
-function GatewayDetails({ locale, text }: { locale: Locale; text: Text }) {
-  const [view, setView] = useState<GatewayView>("overview");
+function GatewayDetails({ locale, text, initialView = "overview" }: { locale: Locale; text: Text; initialView?: GatewayView }) {
+  const [view, setView] = useState<GatewayView>(initialView);
   const labels = {
     overview: text("总览", "Overview"),
-    detail: text("执行详情", "Execution details"),
+    logs: text("调用日志", "Call Logs"),
+    detail: text("依赖图", "DAG"),
+    timeline: text("时间线", "Timeline"),
   };
   const descriptions = {
     overview: text("Lyra 控制台的请求量趋势和各模型费用占比", "Request volume and cost share by model in the Lyra console"),
-    detail: text("Lyra 代码评审的执行状态、Token 用量和结算费用", "Status, token usage and cost of a code review in Lyra"),
+    logs: text("调用日志按请求汇总 Lyra 代码评审的用量和费用", "Lyra Call Logs showing usage and cost grouped by request"),
+    detail: text("代码评审的依赖图显示两个候选模型如何将回答交给合成模型", "Code review DAG showing two candidate models passing answers to the synthesizer"),
+    timeline: text("代码评审中候选与合成模型的调用顺序和耗时", "Order and duration of the candidate and synthesis calls in a code review"),
   };
   return (
     <div className={styles.detailBody}>
@@ -150,7 +154,11 @@ function SolirDetails({ locale, phase, text }: { locale: Locale; phase: number; 
   );
 }
 
-export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose }: SceneProps) {
+type DialogProps = Pick<SceneProps, "locale" | "product" | "phase" | "detailsOpen" | "onClose"> & {
+  initialView?: GatewayView;
+};
+
+function ProductDialog({ locale, product, phase, detailsOpen, onClose, initialView }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -172,6 +180,43 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
     };
   }, [detailsOpen]);
 
+  return (
+    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      {detailsOpen && <>
+        <div className={styles.dialogHeader}>
+          <h2 id={titleId}>{title}</h2>
+          <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
+        </div>
+        {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
+        {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} initialView={initialView} />}
+        {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
+      </>}
+    </dialog>
+  );
+}
+
+export function GatewayProductPreview({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className={styles.gatewayProduct}>
+        {children}
+        <button
+          type="button"
+          aria-label={locale === "zh" ? "放大查看 Lyra 控制台" : "Enlarge Lyra console"}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <ZoomIn size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <ProductDialog locale={locale} product="ai-gateway" phase={0} detailsOpen={open} onClose={() => setOpen(false)} initialView="detail" />
+    </>
+  );
+}
+
+export function HomeProductScene({ locale, product, phase, paused, onHover, onDetails, detailsOpen, onClose }: SceneProps) {
+  const text: Text = (zh, en) => locale === "zh" ? zh : en;
   return (
     <div className={styles.root} data-phase={phase} data-paused={paused} data-screen={product}>
       <button
@@ -196,17 +241,7 @@ export function HomeProductScene({ locale, product, phase, paused, onHover, onDe
           )}
         </span>
       </button>
-      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }}>
-        {detailsOpen && <>
-          <div className={styles.dialogHeader}>
-            <h2 id={titleId}>{title}</h2>
-            <button type="button" className={styles.closeButton} onClick={onClose} aria-label={text("关闭详情", "Close details")} autoFocus><X aria-hidden="true" /></button>
-          </div>
-          {product === "harness" && <div className={styles.detailBody}><Screenshot key={product} locale={locale} kind="harness" text={text} /></div>}
-          {product === "ai-gateway" && <GatewayDetails key={product} locale={locale} text={text} />}
-          {product === "solir" && <SolirDetails locale={locale} phase={phase} text={text} />}
-        </>}
-      </dialog>
+      <ProductDialog locale={locale} product={product} phase={phase} detailsOpen={detailsOpen} onClose={onClose} />
     </div>
   );
 }

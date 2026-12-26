@@ -9,7 +9,7 @@ description: 校验发布制品、准备密钥、初始化新数据库并检查�
 
 准备 Kubernetes 1.26+、Helm 3 或 4、实际执行 NetworkPolicy 的 CNI、StorageClass 或已有报告 PVC、私有 PostgreSQL 和 Redis，以及用于本次新装的**专用空数据库**。创建首位管理员之前限制控制台访问。Ingress 只应暴露控制台公开端口 `18888` 和网关 `8080`；内部 `18889`、Redis 和 PostgreSQL 保持私有。
 
-从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 下载 `ai-gateway-<version>.tgz`、`images.yaml` 和 `SHA256SUMS`。分别计算 Chart 和 `images.yaml` 的 SHA-256（Linux 使用 `sha256sum`，macOS 使用 `shasum -a 256`），与 `SHA256SUMS` 中对应条目比较。配套的 `images.yaml` 固定控制面、网关和迁移镜像 Digest；每次调用 Helm 时将它放在自定义 values 文件之后。
+从 [v1.0.0-ALPHA.2 发布页](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2) 下载 `ai-gateway-1.0.0-ALPHA.2.tgz`、`images.yaml` 和 `SHA256SUMS`。计算 Chart 与 `images.yaml` 的 SHA-256（Linux 使用 `sha256sum`，macOS 使用 `shasum -a 256`），分别与 `SHA256SUMS` 对应条目核对。匹配的 `images.yaml` 固定控制面、网关和迁移镜像 digest，每次 Helm 调用时都放在自有 values 文件之后。
 
 布局可选 `layout: all`（默认，Engine 嵌入 Gateway）、`split`（同一个数据面 Pod 内独立容器）或 `gateway-only`（不提供 Lyra 编排）。不要用新装步骤切换现有安装布局。
 
@@ -70,10 +70,10 @@ redis:
   existingSecret: gateway-redis
 ```
 
-确认目标数据库为空，将 `VERSION` 替换为下载的 Chart 版本并安装：
+确认目标数据库为空后，使用已校验的发布文件安装。
 
 ```bash
-helm install lyra ./ai-gateway-VERSION.tgz -n lyra \
+helm install lyra ./ai-gateway-1.0.0-ALPHA.2.tgz -n lyra \
   -f values.yaml -f images.yaml \
   --set migration.enabled=true --set migration.mode=initialize --wait
 kubectl -n lyra get pods,svc,pvc
@@ -97,11 +97,22 @@ oidc:
 
 身份提供方要求及账号分配语义见[平台集成](/zh/docs/lyra/platform-integration#env-vars)。
 
+## Composition 调用内容采集 [#composition-content-capture]
+
+`engine.contentCaptureTTLSeconds` 默认为 `0`，即关闭。对于 `all` 和 `split`，在 `values.yaml` 中设为 1 到 86400 秒的整数可开启采集，Chart 会为 Engine 和控制面配置同一 TTL。两个服务须使用同一个 Redis 数据库。
+
+```yaml
+engine:
+  contentCaptureTTLSeconds: 1800
+```
+
+使用更新后的 values 进行 Helm 安装或配置升级。已有实例修改采集配置时保持迁移关闭。排查结束后可设回 `0` 并应用 Helm 配置。`gateway-only` 布局忽略该设置。选择保留期和处理快照时，参见[采集容量与隐私边界](/zh/docs/lyra/deployment#composition-content-capture)。
+
 ## 迁移与升级边界 [#migrations]
 
 迁移默认关闭。全新空数据库需要显式运行 `initialize` Job，它会获取数据库 Advisory Lock，并拒绝非空 public Schema。已有安装需要先备份、按版本审查迁移并执行单独的升级流程，不要重新运行初始化。Schema 成功应用后，日常纯镜像更新可保持迁移关闭。Helm 回滚不会撤销数据库 Schema；保留报告 PVC，并在替换其写入进程前排空已接收工作。
 
-请查看仓库 [Kubernetes 部署与升级指南](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.zh-CN.md)，选择与安装版本匹配的修订。旧版 `v1.0.0-ALPHA.1` 标签请从其[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 进入 `docs/kubernetes.zh-CN.md` 指南。迁移失败时检查保留的 Job 和 PostgreSQL 错误，不要通过删除数据或切换到初始化来消除故障。
+升级到 `v1.0.0-ALPHA.2` 请查阅[该版本的 Kubernetes 附录](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.2/context-kg/technical/operations/kubernetes.zh-CN.md)。旧版 `v1.0.0-ALPHA.1` 可从[标签版中文 README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.zh-CN.md) 打开对应的 Kubernetes 附录。迁移失败时，保留数据库数据和迁移 Job，在 Job 中检查 PostgreSQL 错误。
 
 ## 验证 [#verification]
 

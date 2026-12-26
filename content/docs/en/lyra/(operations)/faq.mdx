@@ -24,7 +24,10 @@ description: Troubleshoot setup, protocol access, costs, deployment layouts and 
 
 <Accordions type="multiple">
   <Accordion id="lyra-faq-double-billing" title="Does Composition charge twice?">
-    Each actual underlying model attempt can incur a charge. The Lyra execution report summarizes those calls and does not create another charge. A zero shown on a report can mean settlement is still pending. Compare the execution with usage and upstream records.
+    The execution summary adds no separate charge. Each underlying call can incur a charge. **Call Logs** shows the sum of settled charges. A displayed zero can mean settlement is pending. Open the billing breakdown for each model call in [Execution details](/docs/lyra/lyra-models#execution-details).
+  </Accordion>
+  <Accordion id="lyra-faq-call-content" title="Why do I see charges in the execution details but no input or output?">
+    Composition content capture is off by default. An administrator can [enable capture](/docs/lyra/deployment#composition-content-capture) temporarily for troubleshooting. Then select a candidate or synthesis node with an available snapshot in Call Logs. Execution and billing records are still available for calls made before capture was enabled and for calls with expired or unavailable snapshots.
   </Accordion>
   <Accordion id="lyra-faq-hard-cap" title="Why is lyra.hard_cost_cap_usd rejected?">
     This request field is not supported and is rejected before a model call. Configure member or API key USD spending limits in the console instead.
@@ -41,7 +44,7 @@ description: Troubleshoot setup, protocol access, costs, deployment layouts and 
 
 <Accordions type="multiple">
   <Accordion id="lyra-faq-upgrade-order" title="How do I upgrade an existing installation?">
-    The Compose release package is for new installations only. Back up the existing data, secrets and report storage, and follow the version-matched [source deployment procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/deployment.md) or [Kubernetes procedure](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.md). Image rollback does not undo schema changes.
+    The Compose release package is for new installations. For an existing instance, back up data, secrets and report storage, then follow the version-matched [source deployment procedure](/docs/lyra/deployment#upgrades) or [Kubernetes procedure](/docs/lyra/kubernetes#migrations). Rolling back images keeps the applied database schema.
   </Accordion>
   <Accordion id="lyra-faq-enterprise-maas" title="Is a hosted option available?">
     Yes. See [apigo.ai](https://apigo.ai) for hosted MaaS, or [connect Harness](/docs/lyra/platform-integration#harness-integration) to your own gateway.

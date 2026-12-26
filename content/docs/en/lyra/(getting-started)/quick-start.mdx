@@ -7,7 +7,7 @@ This walkthrough uses a new local installation. If your team already runs Lyra, 
 
 ## First use [#first-use]
 
-1. **Start a new instance.** On a host with Docker and Docker Compose v2.20 or later, download `lyra-compose.tar.gz` and `SHA256SUMS` from the same [GitHub Release](https://github.com/skymythos/lyra/releases). Compute `sha256sum lyra-compose.tar.gz` (or `shasum -a 256 lyra-compose.tar.gz` on macOS) and compare the result with that archive's entry in `SHA256SUMS`. Then run:
+1. **Start a new instance.** On a host with Docker and Docker Compose v2.20 or later, download `lyra-compose.tar.gz` and `SHA256SUMS` from the [v1.0.0-ALPHA.2 release](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2). Run `sha256sum lyra-compose.tar.gz` (or `shasum -a 256 lyra-compose.tar.gz` on macOS) and compare the result with that archive's entry in `SHA256SUMS`. Once the checksum matches, run these commands.
 
    ```bash
    tar -xzf lyra-compose.tar.gz
@@ -42,7 +42,7 @@ This walkthrough uses a new local installation. If your team already runs Lyra, 
      -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}]}'
    ```
 
-   Find the reply in `choices[0].message.content`, then look for the request by model and time in the console usage records. If the list is empty, check access, provider balance and offer status with the administrator.
+   Find the reply in `choices[0].message.content`. In **Call Logs**, find the request by model and time and open its details to see usage and cost. If the model list is empty, check access, provider balance and offer status with the administrator.
 
 ## Other client APIs [#client-apis]
 

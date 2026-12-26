@@ -8,7 +8,7 @@ export function productScreen(slug: FlagshipSlug, locale: Locale) {
     "ai-gateway": {
       light: `${lyraScreenRoot}/lyra-whitepaper/${locale}/lyra-orchestration-detail.png`,
       dark: `${lyraScreenRoot}/home/lyra/${locale}-dark.webp`,
-      label: zh ? "Lyra 编排执行详情" : "Lyra orchestration details",
+      label: zh ? "Lyra 调用日志与依赖图" : "Lyra call logs and execution DAG",
     },
     harness: {
       light: `${harnessScreenRoot}/whitepaper/${locale}/skybot-project-workspace.png`,

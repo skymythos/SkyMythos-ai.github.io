@@ -7,7 +7,7 @@ description: 用发布包新装、配置首个供应商、发现模型并调用�
 
 ## 首次使用 [#first-use]
 
-1. **启动新实例。** 在装有 Docker 和 Docker Compose v2.20 或更高版本的主机上，从同一个 [GitHub Release](https://github.com/skymythos/lyra/releases) 下载 `lyra-compose.tar.gz` 和 `SHA256SUMS`。运行 `sha256sum lyra-compose.tar.gz`（macOS 可用 `shasum -a 256 lyra-compose.tar.gz`），将结果与 `SHA256SUMS` 中对应条目比较，然后运行：
+1. **启动新实例。** 在装有 Docker 和 Docker Compose v2.20 或更高版本的主机上，从 [v1.0.0-ALPHA.2 发布页](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2) 下载 `lyra-compose.tar.gz` 和 `SHA256SUMS`。运行 `sha256sum lyra-compose.tar.gz`（macOS 可用 `shasum -a 256 lyra-compose.tar.gz`），将结果与 `SHA256SUMS` 中对应条目比较。校验通过后运行以下命令。
 
    ```bash
    tar -xzf lyra-compose.tar.gz
@@ -42,7 +42,7 @@ description: 用发布包新装、配置首个供应商、发现模型并调用�
      -d '{"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}]}'
    ```
 
-   回复位于 `choices[0].message.content`。随后在控制台按模型和时间查找该请求的用量记录。如果目录为空，请与管理员核对授权、供应商余额和报价状态。
+   回复位于 `choices[0].message.content`。在控制台的 **调用日志**按模型和时间找到请求，再打开详情查看用量与费用。如果目录为空，请与管理员核对授权、供应商余额和报价状态。
 
 ## 其他客户端接口 [#client-apis]
 

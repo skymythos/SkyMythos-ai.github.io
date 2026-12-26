@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 import { lyraScreenRoot } from "@/lib/screenshot-roots";
 import styles from "./gateway-preview.module.css";
 
-export const gatewayViews = ["overview", "detail"] as const;
+export const gatewayViews = ["overview", "logs", "detail", "timeline"] as const;
 export type GatewayView = typeof gatewayViews[number];
 
 function screenshot(locale: Locale, view: string, dark: boolean) {
@@ -33,7 +33,7 @@ export function GatewayFrame({ locale, view, dark, alt }: GatewayFrameProps) {
     <picture>
       <source
         media="(max-width: 700px)"
-        srcSet={screenshot(locale, view === "overview" ? "compact" : "detail-compact", dark)}
+        srcSet={screenshot(locale, view === "overview" ? "compact" : `${view}-compact`, dark)}
         width={1280}
         height={view === "overview" ? 1728 : 1440}
       />

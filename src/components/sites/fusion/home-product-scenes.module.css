@@ -298,13 +298,42 @@
   border-color: currentColor;
 }
 
+.gatewayProduct {
+  position: relative;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.gatewayProduct > figure > figcaption {
+  padding-right: 44px;
+}
+
+.gatewayProduct > button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 13px 16px;
+  cursor: zoom-in;
+  color: var(--f-accent);
+}
+
+.gatewayProduct > button:focus-visible,
 .root button:focus-visible,
-.root .imageViewport:focus-visible {
+.dialog button:focus-visible,
+.dialog .imageViewport:focus-visible {
   outline: 2px solid var(--f-accent);
   outline-offset: 3px;
 }
 
 @media (max-width: 540px) {
+  .views {
+    gap: clamp(8px, 3vw, 16px);
+  }
+
   .dialogHeader {
     padding: 0 16px;
   }

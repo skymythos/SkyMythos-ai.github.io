@@ -9,7 +9,7 @@ The release chart runs the control plane with embedded console and a data plane;
 
 Provide Kubernetes 1.26+, Helm 3 or 4, a CNI that enforces NetworkPolicy, a StorageClass or existing report PVC, private PostgreSQL and Redis, and a dedicated **empty** database for this new installation. Restrict console access until the first administrator is created. Ingress should expose only the public console `18888` and gateway `8080`; keep internal `18889`, Redis and PostgreSQL private.
 
-Download `ai-gateway-<version>.tgz`, `images.yaml` and `SHA256SUMS` from the same [GitHub Release](https://github.com/skymythos/lyra/releases). Calculate the SHA-256 of the chart and `images.yaml` (`sha256sum` on Linux or `shasum -a 256` on macOS) and compare each with its line in `SHA256SUMS`. The matching `images.yaml` pins control-plane, gateway and migration image digests; pass it after your own values file in every Helm invocation.
+Download `ai-gateway-1.0.0-ALPHA.2.tgz`, `images.yaml` and `SHA256SUMS` from the [v1.0.0-ALPHA.2 release](https://github.com/skymythos/lyra/releases/tag/v1.0.0-ALPHA.2). Calculate the SHA-256 of the chart and `images.yaml` (`sha256sum` on Linux or `shasum -a 256` on macOS) and compare each with its line in `SHA256SUMS`. The matching `images.yaml` pins the control-plane, gateway and migration image digests. Pass it after your own values file in every Helm invocation.
 
 Choose `layout: all` (default, Engine embedded in Gateway), `split` (separate containers in the same data-plane Pod), or `gateway-only` (no Lyra orchestration). Do not change an existing installation's layout using new-install instructions.
 
@@ -70,10 +70,10 @@ redis:
   existingSecret: gateway-redis
 ```
 
-Verify the target database is empty, replace `VERSION` with the downloaded chart version, and install:
+Verify the target database is empty, then install using the verified release files.
 
 ```bash
-helm install lyra ./ai-gateway-VERSION.tgz -n lyra \
+helm install lyra ./ai-gateway-1.0.0-ALPHA.2.tgz -n lyra \
   -f values.yaml -f images.yaml \
   --set migration.enabled=true --set migration.mode=initialize --wait
 kubectl -n lyra get pods,svc,pvc
@@ -97,11 +97,22 @@ oidc:
 
 See [platform integration](/docs/lyra/platform-integration#env-vars) for identity-provider requirements and provisioning semantics.
 
+## Composition call content capture [#composition-content-capture]
+
+`engine.contentCaptureTTLSeconds` defaults to `0` (off). In `all` and `split`, set it to an integer from 1 to 86400 seconds in `values.yaml` to enable capture. The chart applies the same TTL to the Engine and control plane. Both services must use the same Redis database.
+
+```yaml
+engine:
+  contentCaptureTTLSeconds: 1800
+```
+
+Use the updated values for the Helm install or configuration upgrade. Keep migrations disabled when changing capture on an existing installation. Set the TTL back to `0` and apply the Helm configuration when troubleshooting is complete. The `gateway-only` layout ignores this setting. Before choosing a TTL, review the [capture limits and privacy guidance](/docs/lyra/deployment#composition-content-capture).
+
 ## Migration and upgrade boundaries [#migrations]
 
 Migrations are disabled by default. For a new empty database the explicit `initialize` Job obtains an advisory lock and refuses a nonempty public schema. Existing installations require backup, version-specific migration review and a separate upgrade procedure; do not rerun initialization. After a successful schema application, ordinary image-only updates can leave migrations disabled. Helm rollback does not undo the database schema. Preserve the report PVC and drain accepted work before replacing its writer.
 
-Consult the repository [Kubernetes deployment and upgrade guide](https://github.com/skymythos/lyra/blob/main/context-kg/technical/operations/kubernetes.md), choosing the revision matching the installation. For the older `v1.0.0-ALPHA.1` tag, open its [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md) to reach `docs/kubernetes.md`. If a migration fails, inspect the retained Job and PostgreSQL errors; do not delete data or switch to initialization to clear the failure.
+To upgrade to `v1.0.0-ALPHA.2`, see its [Kubernetes appendix](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.2/context-kg/technical/operations/kubernetes.md). For `v1.0.0-ALPHA.1`, follow the Kubernetes appendix from the [tagged README](https://github.com/skymythos/lyra/blob/v1.0.0-ALPHA.1/README.md). If a migration fails, keep the database data and migration Job, and inspect the Job for PostgreSQL errors.
 
 ## Verify [#verification]
 

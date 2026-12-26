@@ -491,8 +491,8 @@ export const enLyraPages: PaperPage[] = [
       "Start with a named model for a baseline. Try Auto to select a model for each request. Try Composition when several independent suggestions could help one model prepare a better answer.",
     points: [
       [
-        "Read one execution",
-        "This separate code review example used 4,200 input and 860 output tokens, totaling 5,060. It took four seconds and shows USD 0.041820. Check the model and mode before tracing the calls.",
+        "Open the DAG in Call Logs",
+        "Two candidates review code in parallel. A third model combines their findings. This request took four seconds, used 5,060 tokens and cost USD 0.04182.",
       ],
       [
         "Compare cost with quality",
@@ -501,7 +501,7 @@ export const enLyraPages: PaperPage[] = [
     ],
     figure: {
       file: "lyra-orchestration-detail.png",
-      alt: "Lyra Composition execution with status, token usage, and cost",
+      alt: "A DAG in Lyra Call Logs showing two candidate branches feeding the synthesizer",
       caption:
         "A code review using Composition. The Q17 refund example uses separate illustrative figures.",
     },
@@ -519,7 +519,7 @@ export const enLyraPages: PaperPage[] = [
             heading: "Record what was eligible at the time of the save",
             paragraphs: [
               "The administrator configures a routing model for Chat Completions. The project key is authorized for the example model lyra/support-auto and its underlying models. Suppose M1 and M2 are eligible on that interface when the administrator saves the definition. The team records both as candidates for that version.",
-              "The support application submits a text question like Q17 and includes the material it selected. The team checks that the named model appears in the project key’s catalog, then looks at the execution record for the run status, underlying calls, and settled charges. It keeps the findings with its own pilot notes.",
+              "The support application submits a text question like Q17 and includes the material it selected. The team checks that the named model appears in the project key’s catalog, then opens the request in Call Logs to check its status, underlying calls and settled charges. It keeps the findings with its own pilot notes.",
             ],
           },
           {
@@ -532,7 +532,7 @@ export const enLyraPages: PaperPage[] = [
           {
             heading: "Have Support try the new definition",
             paragraphs: [
-              "The team first tests a direct call to M3 with the project key, then exercises the saved Auto definition. The execution record shows the choice for that request. The administrator uses the supply and authorization at save time to review the eligible set. The team repeats the question while M2 is unavailable to check what the application can complete.",
+              "The team first tests a direct call to M3 with the project key, then exercises the saved Auto definition. Opening the request in Call Logs shows which model Auto chose. The administrator uses the supply and authorization at save time to review the eligible set. The team repeats the question while M2 is unavailable to check what the application can complete.",
               "Support checks that the Q17 answer starts the clock at approval and leaves the posting date to the bank. If a change affects the answer, Support reviews the facts while the platform team checks the chosen model and settled cost before approving the revision for another round.",
             ],
           },
@@ -561,7 +561,7 @@ export const enLyraPages: PaperPage[] = [
             heading: "Count the underlying calls",
             paragraphs: [
               "With no retries, each candidate receives 2,000 input tokens and produces 200 or 400 output tokens. The synthesizer receives 4,000 and produces 600. The totals are 8,000 input and 1,200 output tokens. At hypothetical internal charges of $0.02, $0.03, and $0.05, the three calls cost $0.10 together.",
-              "In a real pilot, platform staff use the Lyra execution record to check the underlying calls and associated settled charges. The report summarizes the calls. Settlement follows each underlying call, and staff can follow up on unsettled usage. Support keeps the review outcome alongside the execution so the team can judge what the additional calls contributed.",
+              "In Call Logs, open the Composition request. Check each call’s status and settled cost in the DAG and compare durations on the timeline. If capture was enabled, select the synthesis node during the retention period to see which answers it received. Link the support review to the request to judge what the extra calls contributed.",
             ],
           },
         ],
@@ -716,7 +716,7 @@ export const enLyraPages: PaperPage[] = [
     points: [
       [
         "Identify the scope",
-        "Administrators see platform totals. Members see their own records. Check the viewer, period and time zone. Match calls by time, model and key. For orchestration, also open the execution record.",
+        "Administrators see platform totals. Members see their own records. Check the viewer, period and time zone. Match calls by time, model and key. For Composition, open the request and check each call.",
       ],
       [
         "Group usage before pricing",
