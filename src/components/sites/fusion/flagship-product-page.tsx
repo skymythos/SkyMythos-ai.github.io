@@ -424,7 +424,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
             "选一个团队常用的 IM，带上具体任务，一起验证接入和交付效果。",
             "Bring a team chat app and a real task to see how Harness connects and delivers.",
           )}</p>
-          <div>
+          <div className={site.productActions}>
             <Link href={localizeHref("/poc", locale)} className={site.primaryLink}>
               {text("预约产品演示", "Book a demo")} <ArrowRight size={16} aria-hidden="true" />
             </Link>

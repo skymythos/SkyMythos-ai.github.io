@@ -24,6 +24,7 @@ import { HarnessLightbox } from "./harness-lightbox";
 import { channelIcon, harnessDemoImage } from "./harness-media";
 import { StoryArt, Teamwork } from "./harness-teamwork";
 import { SiteMotionProvider, useSiteMotion } from "./site-motion";
+import site from "./site.module.css";
 import styles from "./harness-highlights.module.css";
 
 const slideMs = 10_000;
@@ -164,13 +165,13 @@ function Campaign({
                 <p>{slide.body}</p>
               </div>
             </div>
-            <div className={styles.actions}>
-              <Link className={styles.primary} href={localizeHref("/poc", locale)}>
+            <div className={`${site.productActions} ${styles.actions}`}>
+              <Link className={site.primaryLink} href={localizeHref("/poc", locale)}>
                 {zh ? "预约产品演示" : "Book a demo"}
                 <ArrowRight size={17} />
               </Link>
               <a
-                className={styles.secondary}
+                className={site.secondaryLink}
                 href={slide.to}
                 onClick={() => {
                   setPaused(true);

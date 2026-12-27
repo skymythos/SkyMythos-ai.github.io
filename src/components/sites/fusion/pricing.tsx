@@ -62,7 +62,7 @@ function PlanCard({ plan, locale }: { plan: PricingPlanCard; locale: Locale }) {
       <div className={styles.actions}>
         <Link
           href={localizeHref(plan.primaryHref, locale)}
-          className={enterprise ? styles.primaryButton : styles.button}
+          className={`${styles.button} ${enterprise ? site.primaryLink : site.secondaryLink}`}
         >
           {plan.shortCta} <ArrowRight size={15} aria-hidden="true" />
         </Link>
@@ -101,7 +101,12 @@ function OpenSourceProduct({ card, locale }: { card: OpenSourceTierCard; locale:
         ))}
       </ul>
       <div className={styles.actions}>
-        <a href={card.primaryHref} target="_blank" rel="noopener noreferrer" className={styles.button}>
+        <a
+          href={card.primaryHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${styles.button} ${site.secondaryLink}`}
+        >
           {card.primaryLabel} <ArrowUpRight size={15} aria-hidden="true" />
         </a>
         <Link href={localizeHref(card.secondaryHref, locale)} className={styles.link}>
@@ -170,7 +175,7 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
               <p>{privateBanner.description}</p>
             </div>
             <div className={styles.actions}>
-              <Link href={localizeHref(privateBanner.primaryHref, locale)} className={styles.primaryButton}>
+              <Link href={localizeHref(privateBanner.primaryHref, locale)} className={`${styles.button} ${site.primaryLink}`}>
                 {privateBanner.primaryLabel} <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link href={localizeHref(privateBanner.secondaryHref, locale)} className={styles.link}>

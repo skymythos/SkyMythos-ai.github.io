@@ -25,6 +25,7 @@ const roots = { harness: "/sites/fusion", solir: "/sites/fusion", lyra: "/sites/
 const products = ["harness", "ai-gateway", "solir"];
 const productTitles = { harness: "SkyMythos Harness", "ai-gateway": "AI-Gateway · Lyra", solir: "Solir" };
 const chapterNames = { harness: "Harness", "ai-gateway": "Lyra", solir: "Solir" };
+const productNames = { harness: "Harness", "ai-gateway": "AI-Gateway", solir: "Solir" };
 const chapterDelays = [4400, 4600, 5000, 4800];
 const phaseDelays = {
   harness: [730, 1360, 2110, 2000, 2950, 2250, 5100, 3600],
@@ -58,11 +59,42 @@ async function checkChapters(hero, language, product, phase) {
 }
 
 async function checkCarouselControls(hero, screen) {
-  assert.equal(await hero.locator("[data-playback], [data-neighbor], [role=tab]").count(), 0);
-  assert.equal(await hero.locator("button").count(), 1);
-  assert.equal(await hero.getByRole("button").count(), 1);
+  assert.equal(await hero.locator("[data-playback], [role=tab]").count(), 0);
+  assert.equal(await hero.locator("button").count(), 3);
+  assert.equal(await hero.getByRole("button").count(), 3);
   assert(await screen.isVisible());
   assert.equal(await hero.getByRole("link").count(), 1);
+  const language = await hero.page().locator("html").getAttribute("lang");
+  const current = products.indexOf(await hero.locator("[data-screen][data-phase]").getAttribute("data-screen"));
+  assert(current >= 0);
+  for (const [direction, offset] of [["previous", -1], ["next", 1]]) {
+    const name = productNames[products[(current + offset + products.length) % products.length]];
+    const control = hero.locator(`button[data-neighbor="${direction}"]`);
+    assert.equal(await control.count(), 1);
+    assert.equal(await control.getAttribute("aria-label"), language.startsWith("zh") ? `切换到 ${name}` : `Switch to ${name}`);
+    const label = control.locator("[data-preview-label]");
+    assert(await control.isVisible() && await label.isVisible());
+    assert.equal((await label.innerText()).trim(), name);
+  }
+}
+
+async function checkNeighborPlayback(hero, scene, screen, compact) {
+  const page = hero.page();
+  const switches = [
+    ["previous", "solir"], ["next", "harness"],
+    ["next", "ai-gateway"], ["next", "solir"], ["next", "harness"],
+  ];
+  for (const [direction, product] of switches) {
+    const label = hero.locator(`button[data-neighbor="${direction}"] [data-preview-label]`);
+    if (compact) await label.tap();
+    else await label.click();
+    await waitScene(scene, product, 0, false);
+    await checkCarouselControls(hero, screen);
+    if (product === "solir") {
+      await page.clock.runFor(chapterDelays[0]);
+      await waitScene(scene, product, 1, false);
+    }
+  }
 }
 
 function sceneState(product, phase, paused) {
@@ -198,12 +230,23 @@ async function checkWindowMotion(hero, direction, reduced = false) {
   assert(Math.abs(currentShift - incomingShift) < 1, `窗口移动距离不一致 ${direction}`);
 }
 
-async function checkNeighborLayout(screen, frame, label) {
+async function checkNeighborLayout(hero, screen, frame, label) {
   for (const offset of [-1, 1]) {
     const slot = screen.locator(`[data-slot="${offset}"]`);
     const box = await slot.boundingBox();
     assert(box && (offset < 0 ? box.x + box.width <= frame.x + 1 : box.x >= frame.x + frame.width - 1),
       `预览窗口遮挡中心画面 ${offset} ${label}`);
+    const direction = offset < 0 ? "previous" : "next";
+    const control = hero.locator(`[data-neighbor="${direction}"]`);
+    const area = await control.boundingBox();
+    assert(area && area.width >= 44 && area.height >= 44, `切换按钮过小 ${direction} ${label}`);
+    assert(area.y >= frame.y + frame.height - 1 ||
+      (offset < 0 ? area.x + area.width <= frame.x + 1 : area.x >= frame.x + frame.width - 1),
+      `切换按钮遮挡中心画面 ${direction} ${label}`);
+    assert(await control.evaluate(node => {
+      const rect = node.querySelector("[data-preview-label]").getBoundingClientRect();
+      return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }), `无法点击产品名 ${direction} ${label}`);
   }
 }
 
@@ -225,6 +268,7 @@ async function checkWorkspace(screen, language, dark) {
   }
   const active = screen.locator('[data-active="true"]');
   assert.equal(await active.getAttribute("data-view"), "delivery");
+  await waitWindow(screen);
   await active.scrollIntoViewIfNeeded();
   await active.evaluate(async node => {
     const opacity = node.getAnimations().filter(animation => animation.transitionProperty === "opacity");
@@ -666,7 +710,7 @@ function trackPageErrors(page) {
   });
 }
 
-async function checkCarouselTiming(language, dark = false, compact = false) {
+async function checkCarouselTiming(language, dark = false, compact = false, controlsOnly = false) {
   const viewport = compact ? { width: 390, height: 844 } : { width: 1440, height: 900 };
   const page = await browser.newPage({ viewport, hasTouch: compact, reducedMotion: "no-preference" });
   try {
@@ -684,6 +728,8 @@ async function checkCarouselTiming(language, dark = false, compact = false) {
     if (dark) await button(page, language === "zh" ? "切换到深色主题" : "Switch to dark theme").click();
     await waitScene(scene, "harness", 0, false);
     await checkCarouselControls(hero, screen);
+    await checkNeighborPlayback(hero, scene, screen, compact);
+    if (controlsOnly) return;
     for (const product of products) {
       const copy = new Set();
       for (const [phase, delay] of phaseDelays[product].entries()) {
@@ -782,6 +828,8 @@ try {
   await screenHandle.dispose();
   await checkCarouselTiming("zh");
   await checkCarouselTiming("en", true, true);
+  await checkCarouselTiming("zh", false, true, true);
+  await checkCarouselTiming("en", false, false, true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const urls = new Set();
   for (const path of ["/zh/", "/"]) {
@@ -1039,7 +1087,7 @@ try {
         if (index === 1) gatewayFrame = frame;
         if (index === 2) assert.deepEqual(frame, gatewayFrame, "AI-Gateway 和 Solir 切换导致画面移动 " + label);
         assert(frame.y >= 68 && frame.y + frame.height <= height, "产品画面超出首屏 " + label);
-        await checkNeighborLayout(screen, frame, label);
+        await checkNeighborLayout(hero, screen, frame, label);
         if (width >= 1200 && height >= 700) {
           const heading = await title.boundingBox();
           const action = await hero.getByRole("link").boundingBox();

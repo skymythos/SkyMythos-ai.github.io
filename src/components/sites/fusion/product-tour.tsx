@@ -58,12 +58,12 @@ function Picture({
 
 function MainAction({ product, locale }: ProductProps) {
   return product === "lyra" ? (
-    <Link className={[styles.btn, styles.primary].join(" ")} href={localizeHref("/docs/lyra/quick-start", locale)}>
+    <Link className={site.primaryLink} href={localizeHref("/docs/lyra/quick-start", locale)}>
       <CodeXml size={18} />
-      {locale === "zh" ? "快速接入" : "Quickstart"}
+      <span>{locale === "zh" ? "快速接入" : "Quickstart"}</span>
     </Link>
   ) : (
-    <SolirDownloadButton locale={locale} className={[styles.btn, styles.primary].join(" ")} />
+    <SolirDownloadButton locale={locale} />
   );
 }
 
@@ -117,9 +117,9 @@ function Campaign(props: SceneProps & { blocked: boolean }) {
               </h1>
               <p>{current.desc}</p>
             </div>
-            <div className={styles.actions}>
+            <div className={`${site.productActions} ${styles.actions}`}>
               <MainAction {...props} />
-              <a href="#tour" className={[styles.btn, styles.secondary].join(" ")}>
+              <a href="#tour" className={site.secondaryLink}>
                 {lyra ? t("查看评审案例", "See a review") : t("体验工作区", "Take a tour")}
                 <ArrowDown size={16} />
               </a>
@@ -389,10 +389,10 @@ export function ProductClosing(props: ProductProps) {
               ? t("用 Lyra 发起第一次调用", "Make your first call with Lyra")
               : t("用 Solir 打开本地项目", "Open a project in Solir")}
           </h2>
-          <div className={styles.actions}>
+          <div className={site.productActions}>
             <MainAction {...props} />
             <a
-              className={[styles.btn, styles.secondary].join(" ")}
+              className={site.secondaryLink}
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"

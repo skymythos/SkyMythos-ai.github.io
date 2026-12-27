@@ -76,6 +76,52 @@
   width: var(--window-width);
   height: 100%;
 }
+.neighbor {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  height: 84%;
+  width: calc((100% - var(--window-width)) / 2 - var(--gap));
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--f-text);
+  touch-action: pan-y pinch-zoom;
+}
+.neighbor[data-neighbor="previous"] { left: 0; }
+.neighbor[data-neighbor="next"] { right: 0; }
+.label {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  font-size: clamp(12px, 1.3cqw, 15px);
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.label svg {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  background: var(--f-bg);
+  border-radius: 50%;
+  box-shadow: 0 2px 14px #1532581a, 0 0 0 1px #233e6010;
+}
+.gallery .neighbor:focus-visible { outline: none; }
+.neighbor:focus-visible .label svg {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .neighbor:hover .label svg {
+    background: var(--f-action);
+    color: #fff;
+  }
+}
+.neighbor:active .label svg { background: var(--f-action); color: #fff; }
 .words h1 {
   font: 580 clamp(38px, 5.85dvh, 68px)/1.08 var(--font-inter), sans-serif;
   letter-spacing: -.045em;
@@ -144,11 +190,22 @@
   .hero { --inset: 13px; }
 }
 @media (max-width: 900px), (min-aspect-ratio: 3/2) and (max-height: 640px) {
+  .gallery { margin-bottom: 48px; }
   .gallery > * { --window-width: min(82cqw, 250cqh); --gap: 1.5cqw; }
+  .neighbor {
+    top: calc(100% + 4px);
+    height: 44px;
+    width: auto;
+    padding-inline: 4cqw;
+    color: var(--f-muted);
+  }
+  .label { flex-direction: row; gap: 6px; }
+  .neighbor[data-neighbor="next"] .label { flex-direction: row-reverse; }
+  .label svg { width: 28px; height: 28px; padding: 5px; color: var(--f-text); }
 }
 @media (max-width: 700px) and (max-aspect-ratio: 1/1) {
   .hero { height: 100dvh; }
-  .stage { min-height: 0; grid-template-rows: max-content minmax(220px, 102vw); align-content: center; }
+  .stage { min-height: 0; grid-template-rows: max-content minmax(220px, calc(102vw + 48px)); align-content: center; }
   .copy { gap: 13px; padding: 0 13px 12px; }
   .words p { max-width: 26em; }
 }
@@ -205,6 +262,7 @@
   .copy .explore { min-height: 28px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .label svg { transition: color .18s ease, background-color .18s ease; }
   .words { animation: copyIn .3s ease-out; }
   @keyframes copyIn {
     from { opacity: .4; transform: translateY(4px); }

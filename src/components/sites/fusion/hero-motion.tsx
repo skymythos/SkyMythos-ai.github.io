@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { gatewayDagPhase } from "./gateway-preview";
@@ -112,6 +112,25 @@ export function HomeHero({ locale }: { locale: Locale }) {
     setDetails({ trigger, phase: visiblePhase });
   }
 
+  function productSwitch(step: -1 | 1) {
+    const { name } = slideAt(position + step);
+    const Icon = step < 0 ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        className={styles.neighbor}
+        data-neighbor={step < 0 ? "previous" : "next"}
+        aria-label={text(`切换到 ${name}`, `Switch to ${name}`)}
+        onClick={() => select(step)}
+      >
+        <span className={styles.label} data-preview-label>
+          <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+          {name}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <section
       id="product-demo"
@@ -156,6 +175,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
           <ProductChapters product={slide.slug} locale={locale} phase={visiblePhase} />
         </div>
         <div className={styles.gallery}>
+          {productSwitch(-1)}
           <HomeProductScene
             locale={locale}
             product={slide.slug}
@@ -172,6 +192,7 @@ export function HomeHero({ locale }: { locale: Locale }) {
               return <ProductWindow key={index} slot={slot} locale={locale} product={product} phase={frame} />;
             })}
           </HomeProductScene>
+          {productSwitch(1)}
         </div>
       </div>
     </section>

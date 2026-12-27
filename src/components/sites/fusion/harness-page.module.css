@@ -11,7 +11,6 @@
   --soft: #eaf1ff;
   --blue: #1556e5;
   --primary: #1153dd;
-  --hover: #003ec0;
   --deep: #101d40;
   --shadow: 0 28px 60px -26px #3455b033, 0 4px 15px -8px #2f42701c;
   padding-top: var(--f-header-height);
@@ -34,7 +33,6 @@
   --soft: #1b325a;
   --blue: #83aaff;
   --primary: #2664e9;
-  --hover: #417af3;
   --deep: #f1f5ff;
   --shadow: 0 24px 55px -24px #01050c91, 0 6px 18px -8px #0005;
 }
@@ -92,14 +90,11 @@
   font-size: 15px;
   line-height: 1.75;
 }
-.resources,
-.closing > div {
+.resources {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
   align-items: center;
-}
-.resources {
   padding-bottom: 34px;
 }
 .resources a,
@@ -139,10 +134,6 @@
   font-size: clamp(15px, 1.45vw, 17px);
   margin: 16px auto 28px;
   text-wrap: balance;
-}
-.closing > div {
-  justify-content: center;
-  gap: 12px;
 }
 @media (min-width: 780px) {
   .details {
