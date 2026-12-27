@@ -25,7 +25,7 @@
   position: relative;
   display: block;
   align-self: start;
-  width: 100%;
+  width: min(100%, 196cqh);
 }
 
 .focusRow {
@@ -40,7 +40,7 @@
   box-shadow: 0 0 0 4px #417bff12;
 }
 
-.focusRow:lang(en) { top: 36.84%; height: 8.75%; }
+:where([data-shot="select-im"]) .focusRow:lang(en) { top: 36.84%; height: 8.75%; }
 .focusRow svg {
   position: absolute;
   top: 55%;

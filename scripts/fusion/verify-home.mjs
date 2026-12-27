@@ -299,6 +299,29 @@ async function checkHarnessImages(parent, language, names) {
   assert.deepEqual(images, names.map(name => `${roots.harness}/product/${language}/${name}.webp`));
 }
 
+const dingTalkRowBottom = {
+  "select-im": { en: 1171, zh: 1144 },
+  "bound-im": { en: 1144, zh: 1144 },
+  "select-small": { en: 962, zh: 881 },
+  "bound-small": { en: 881, zh: 854 },
+};
+
+async function checkChannelList(shot, language) {
+  const image = shot.locator("img:visible").first();
+  const { name, height, available } = await image.evaluate(async img => {
+    await img.decode();
+    const rect = img.getBoundingClientRect();
+    const frame = img.closest("[data-shot]").getBoundingClientRect();
+    return {
+      name: new URL(img.currentSrc).pathname.split("/").pop().replace(/\.webp$/, ""),
+      height: img.naturalHeight,
+      available: (frame.bottom - rect.top) / rect.height * img.naturalHeight,
+    };
+  });
+  const bottom = dingTalkRowBottom[name][language];
+  assert(available >= bottom && bottom <= height, `${language} ${name} 的 DingTalk 行底部被裁切，可见至 ${available.toFixed(1)}px，需 ${bottom}px`);
+}
+
 async function checkHarnessWalkthrough(dialog, language, compact = false) {
   const zh = language === "zh";
   const steps = [
@@ -710,16 +733,22 @@ function trackPageErrors(page) {
   });
 }
 
-async function checkCarouselTiming(language, dark = false, compact = false, controlsOnly = false) {
+async function openCarouselAtStart(page, language) {
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 10000);
+  await page.goto(origin + (language === "zh" ? "/zh/" : "/"), { waitUntil: "domcontentloaded" });
+  await page.locator("#product-demo " + sceneState("harness", 0, false)).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+async function checkCarouselTiming(language, dark = false, compact = false) {
   const viewport = compact ? { width: 390, height: 844 } : { width: 1440, height: 900 };
   const page = await browser.newPage({ viewport, hasTouch: compact, reducedMotion: "no-preference" });
   try {
     trackPageErrors(page);
     page.setDefaultTimeout(12000);
-    const start = Date.UTC(2026, 0, 1);
-    await page.clock.install({ time: start });
-    await page.clock.pauseAt(start + 10000);
-    await page.goto(origin + (language === "zh" ? "/zh/" : "/"), { waitUntil: "networkidle" });
+    await openCarouselAtStart(page, language);
     const hero = page.locator("#product-demo");
     const scene = hero.locator("[data-phase]");
     const screen = scene.locator("button[aria-haspopup=dialog]");
@@ -729,7 +758,6 @@ async function checkCarouselTiming(language, dark = false, compact = false, cont
     await waitScene(scene, "harness", 0, false);
     await checkCarouselControls(hero, screen);
     await checkNeighborPlayback(hero, scene, screen, compact);
-    if (controlsOnly) return;
     for (const product of products) {
       const copy = new Set();
       for (const [phase, delay] of phaseDelays[product].entries()) {
@@ -752,7 +780,9 @@ async function checkCarouselTiming(language, dark = false, compact = false, cont
         if (product === "harness") {
           if (phase >= 3) {
             const [shot, full, small] = harnessFrames[phase - 3];
-            await checkHarnessImages(center.locator(`[data-shot="${shot}"]`), language, compact ? small : full);
+            const frame = center.locator(`[data-shot="${shot}"]`);
+            await checkHarnessImages(frame, language, compact ? small : full);
+            if (phase === 3 || phase === 5) await checkChannelList(frame, language);
           }
           if (phase === 2 && !compact) await checkWorkspace(center, language, dark);
         } else {
@@ -800,7 +830,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true, reducedMotion: "no-preference" });
   trackPageErrors(page);
   page.setDefaultTimeout(12000);
-  await page.goto(origin + "/zh/", { waitUntil: "networkidle" });
+  await openCarouselAtStart(page, "zh");
   const hero = page.locator("#product-demo");
   const title = hero.getByRole("heading", { level: 1 });
   const scene = hero.locator("[data-phase]");
@@ -815,6 +845,7 @@ try {
   assert.equal(await title.innerText(), productTitles.harness);
   await checkCarouselControls(hero, screen);
   await checkNeighbors(hero, "zh", false, 0);
+  await page.clock.resume();
   await checkWindowMotion(hero, "next");
   assert.equal(await scene.getAttribute("data-screen"), "ai-gateway");
   await checkWindowMotion(hero, "previous");
@@ -828,8 +859,8 @@ try {
   await screenHandle.dispose();
   await checkCarouselTiming("zh");
   await checkCarouselTiming("en", true, true);
-  await checkCarouselTiming("zh", false, true, true);
-  await checkCarouselTiming("en", false, false, true);
+  await checkCarouselTiming("zh", false, true);
+  await checkCarouselTiming("en");
   await page.emulateMedia({ reducedMotion: "reduce" });
   const urls = new Set();
   for (const path of ["/zh/", "/"]) {
@@ -1071,7 +1102,8 @@ try {
         await checkScene(scene, product, phase, true);
         await checkCarouselControls(hero, screen);
         await checkChapters(hero, language, product, phase);
-        if (index > 0) await checkProductFrame(center, language, false, product, phase);
+        if (index === 0) await checkChannelList(center.locator('[data-shot="select-im"]'), language);
+        else await checkProductFrame(center, language, false, product, phase);
         if (index === 2) {
           for (const view of ["project", "session", "tasks"]) {
             await checkSolirFrame(center.locator(`[data-view="${view}"]`), language, false);
